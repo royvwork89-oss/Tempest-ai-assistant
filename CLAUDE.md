@@ -105,6 +105,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 - Diseño y decisiones: usar /analisis (Opus). El resto del trabajo, con el modelo de la sesión.
 - El modelo se elige solo con opusplan: Opus al planear, Sonnet al ejecutar. /analisis queda para análisis sueltos fuera de una tarea.
 - No pedir permiso para activar /analisis cuando el pedido encaje con su descripción: se activa sola. La línea "Análisis con [modelo]" con la que empieza es el aviso de qué modelo se usó. Sigue pudiéndose activar a mano con /analisis en cualquier momento.
+- Extraer datos puntuales de un log o consola ya pegado, sin juzgar si una prueba pasó o falló: usar /extraccion (Haiku), también sola cuando aplique.
 
 ## Skills
 - Las skills del proyecto viven en .claude/skills/<nombre>/SKILL.md.

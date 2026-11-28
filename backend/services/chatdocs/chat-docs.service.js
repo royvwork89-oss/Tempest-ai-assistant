@@ -177,21 +177,31 @@ async function prepareTurn({ dirInfo, message, docFiles = [], extractFull, provi
     }
   }
 
-  // Si varios documentos largos se adjuntan juntos en este mensaje, repartir
-  // entre ellos el tope de fragmentos (en vez de dárselo completo a cada uno),
-  // para que los dos pasen la selección; renderForModel ya reparte el
-  // presupuesto real entre los incluidos (pendiente 18, arreglo del 26/11).
+  // Si varios documentos largos van a competir por el presupuesto en este
+  // turno, repartir entre ellos el tope de fragmentos (en vez de dárselo
+  // completo a cada uno), para que pasen la selección; renderForModel ya
+  // reparte el presupuesto real entre los incluidos (pendiente 18, arreglo
+  // del 26/11). Los candidatos son los mismos que usará selectDocuments:
+  // lo adjuntado ahora; si no hay nada, lo del turno anterior; si tampoco,
+  // todos los activos. Antes solo miraba attachedNow, así que un
+  // seguimiento sin adjuntar nada perdía el reparto (pendiente 25).
   const fragmentCharsCap = fragmentTokens ? Math.ceil(fragmentTokens * CHARS_PER_TOKEN_ESTIMATE) : null;
-  const longAttachedNowCount = fragmentCharsCap && !retriever.isGlobalQuestion(message)
-    ? attachedNow.filter((d) => (d.chars || 0) > fragmentCharsCap).length
+  const previousUsedIds = store.getLastUsedIds(dirInfo);
+  const budgetCandidates = attachedNowIds.length > 0
+    ? activeDocs.filter((d) => attachedNowIds.includes(d.id))
+    : previousUsedIds.length > 0
+      ? activeDocs.filter((d) => previousUsedIds.includes(d.id))
+      : activeDocs;
+  const longCandidateCount = fragmentCharsCap && !retriever.isGlobalQuestion(message)
+    ? budgetCandidates.filter((d) => (d.chars || 0) > fragmentCharsCap).length
     : 0;
-  const longShareCount = Math.max(longAttachedNowCount, 1);
+  const longShareCount = Math.max(longCandidateCount, 1);
 
   const selection = selector.selectDocuments({
     message,
     documents: activeDocs.map((d) => ({ ...d, chars: estimateCharsForBudget(d, message, fragmentTokens, longShareCount) })),
     attachedNowIds,
-    previousUsedIds: store.getLastUsedIds(dirInfo),
+    previousUsedIds,
     budgetChars: provisionalBudgetChars,
   });
 

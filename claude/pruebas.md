@@ -6,7 +6,39 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.0
 
-### 27/11/2026 · laptop (NEXUS) · Dos documentos activos, pregunta concreta de relatividad con la línea D (pasó; un solo añadido del modelo: "especial")
+### 28/11/2026 · desktop · Dos documentos juntos con la línea D (pasó: una sección por documento, fiel a cada texto)
+
+- **Fecha:** 28/11/2026.
+- **Equipo:** desktop (RTX 4070), `[server] Perfil de hardware activo: desktop`; misma máquina (INDOMITA), confirmado por el bloque `[MODEL ROUTER]` (`hardware: desktop`).
+- **Documentos:** el podcast (165,041 car.) y el texto de relatividad (10,925 car.), adjuntados juntos en el primer mensaje de un chat nuevo (`chat-1795817767604`).
+- **Consulta:** "analiza los documentos y dime que de trata cada uno" (misma frase usada en laptop el 27/11, para comparar directo).
+- **Cambio aplicado antes:** línea D (`chat-docs.service.js`, traída de laptop el 27/11) + reparto de presupuesto + C + A + B, todo ya en desktop.
+- **Resultado:** pasó. Respuesta con una sección por documento: el podcast "trata sobre el Premio Dirac... premios otorgados a Starobinsky por su predicción de ondas gravitacionales... período de evolución tipo Sitter... supersimetría"; Relatividad "explora conceptos... relatividad especial y general... velocidad de la luz constante... dilatación del tiempo... efecto de la gravedad". Sin "Soy Tempest.", sin mezclar contenido entre los dos.
+- **Datos técnicos (consola):** modo explain, `doc-read` (`llama-3.1-8b-q5`), presupuesto 5656 tok, `usados=2 omitidos=0`, `promptTokens` estimado 4746. Podcast: 4 de 131 fragmentos (5,157 car.).
+- **Conclusión y siguiente paso:** la línea D funciona igual en desktop que en laptop para el primer mensaje con los dos documentos juntos. Falta la segunda parte (ver siguiente entrada): el turno de seguimiento reveló un hueco en el reparto de presupuesto.
+
+### 28/11/2026 · desktop · Seguimiento sobre la gemela viajera, mismo chat (falló: Relatividad quedó fuera, el podcast respondió sin tener el dato)
+
+- **Fecha:** 28/11/2026.
+- **Equipo:** desktop (RTX 4070), misma máquina (INDOMITA), mismo chat que la prueba anterior (`chat-1795817767604`), sin reiniciar entre una y otra.
+- **Documentos:** los mismos dos, ya activos, sin adjuntar nada en este turno.
+- **Consulta:** "¿cuánto tiempo pasa para la gemela viajera?" (misma frase usada en laptop el 27/11, que ahí pasó).
+- **Cambio aplicado antes:** ninguno adicional.
+- **Resultado:** falló. `[CHAT DOCS] usados=1 omitidos=1`. El podcast se reenvió (4 de 131 fragmentos, 6,290 car.) y Relatividad quedó fuera: "no se envió al modelo (no cabía en el contexto de este mensaje)". El aviso del podcast dice bien que "gemela" y "viajera" no aparecen ahí. La respuesta fue "no tengo información sobre la 'gemela viajera' en los documentos que recibí" — correcta dado lo que recibió, pero el dato sí existe en Relatividad, que no llegó.
+- **Causa (lectura de código, sin cambiar nada):** `longShareCount` (el reparto de presupuesto de ayer) solo cuenta los documentos adjuntados EN ESE MENSAJE (`attachedNow`) para decidir si reparte el tope entre varios. En este turno no se adjunta nada — los dos documentos entran por la regla 3 del selector ("se repiten los del turno anterior") — así que `attachedNow` queda vacío, `longShareCount` vuelve a 1, y cada documento largo recupera el tope completo (10,500 car.) en vez de compartirlo. El podcast (primero en la lista) se queda con los 10,500 completos; Relatividad (10,925 car., también por encima del tope) ya no cabe y sale `budget_exceeded`.
+- **Por qué en laptop esta misma prueba pasó:** laptop usó la ventana ampliada (`large-context`, 16,384 tokens) para este turno, con presupuesto de sobra para los dos documentos completos sin necesitar repartir nada. Desktop no tiene perfil de ventana ampliada (`large-context` está vacío para `desktop` en `LARGE_CONTEXT_PROFILES`), así que se quedó con la ventana normal (8192) y el hueco del reparto sí se nota.
+- **Conclusión y siguiente paso:** el reparto de presupuesto del 26/11 tiene un hueco: no cubre el caso de "documentos ya activos, sin adjuntar nada, por la regla de seguimiento". Pendiente: diseñar el arreglo (contar también los documentos que entran por la regla 3, no solo por `attachedNow`) y decidir con el usuario antes de tocar código.
+
+### 28/11/2026 · desktop · Mismo seguimiento, DESPUÉS del arreglo del pendiente 25 (pasó: los dos documentos entraron, respuesta correcta con el dato de Relatividad)
+
+- **Fecha:** 28/11/2026.
+- **Equipo:** desktop (RTX 4070), misma máquina (INDOMITA), `npm start` reiniciado para cargar el arreglo, chat nuevo (`chat-1795908612651`).
+- **Documentos:** el podcast y Relatividad, adjuntados juntos en el primer mensaje de este chat nuevo.
+- **Consulta (en orden, mismo chat):** (1) "analiza los documentos y dime que de trata cada uno"; (2) sin adjuntar nada, "¿cuánto tiempo pasa para la gemela viajera?".
+- **Cambio aplicado antes:** arreglo del pendiente 25 (`longShareCount` calculado sobre los candidatos reales del turno: adjuntado ahora → turno anterior → todos los activos).
+- **Resultado:** pasó. Turno 1: `usados=2 omitidos=0` (una sección por documento, igual que antes). **Turno 2 (el que fallaba): `usados=2 omitidos=0`** — los dos documentos entraron esta vez. Respuesta: "la gemela viajera que se mueve a 87% de la velocidad de la luz... su hermana en la Tierra pasa unos 10 años... para ella solo pasan unos 5 años... al volver, tiene que frenar, dar la vuelta y acelerar de nuevo". Coincide con el texto real (verificado antes en esta sesión): 87%, ~10 años, ~5 años, la asimetría del frenado. Única imprecisión menor: dice "regresa después de unos 4 años luz" cuando el texto dice que la estrella está a "poco más de cuatro años luz" (confunde distancia con tiempo de regreso, no es un dato inventado nuevo).
+- **Datos técnicos (consola):** modo general, `doc-read` (`llama-3.1-8b-q5`), presupuesto 5413 tok, `promptTokens` estimado 5276 (subió de los ~2500 de antes del arreglo, porque ahora sí se procesan los dos documentos). El podcast mostró su aviso de palabras ausentes ("gemela", "viajera" no están ahí, correcto); Relatividad no muestra aviso de fragmentos porque se envía completa.
+- **Conclusión y siguiente paso:** el pendiente 25 queda resuelto y confirmado en la app. Falta repetir esta misma prueba en laptop para confirmar que no introduce ninguna regresión ahí (laptop no debería verse afectado, porque ese turno ya usaba la ventana ampliada y tenía presupuesto de sobra, pero conviene confirmarlo).
 
 - **Fecha:** 27/11/2026.
 - **Equipo:** laptop (RTX 4050), hostname NEXUS confirmado, versión de desarrollo, con la línea D aplicada.
