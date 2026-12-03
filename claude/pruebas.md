@@ -6,6 +6,32 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.0
 
+### 03/12/2026 · laptop (NEXUS) · Arreglo del pendiente 25, turnos 2 y 3: seguimientos sin adjuntar (pasó lo mecánico: sin regresión; turno 2 con errores del 3B, turno 3 correcto)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** laptop (RTX 4050), hostname NEXUS confirmado, mismo chat y misma sesión de `npm start` que el turno 1 (`chat-1796321454113`).
+- **Documentos:** el podcast y el texto de relatividad, ya activos; sin adjuntar nada en estos turnos.
+- **Consultas:** (2) "¿cuánto tiempo pasa para la gemela viajera?"; (3) "¿qué dice sobre las Islas Belcher?".
+- **Cambio aplicado antes:** arreglo del pendiente 25 (`prepareTurn`): en estos turnos sí actúa, porque los candidatos salen del turno anterior (`previousUsedIds`).
+- **Resultado:** pasó lo mecánico en los dos turnos: `usados=2 omitidos=0`, ventana ampliada, sin error de memoria; nada quedó fuera (en desktop, antes del arreglo, Relatividad quedaba fuera en el turno 2).
+  - Turno 2: las cifras 5 y 10 años son del texto (verificado el 27/11). Errores del 3B: "cada día para ella solo son unos 5 años" (frase sin sentido: son 5 años en total, no por día) y "según las observaciones del GPS" (el texto habla del GPS, pero no para el caso de la gemela; atribución inventada). "Albert Einstein" sí aparece en el texto (verificado el 27/11, línea de 1915). No mencionó el 87 % esta vez. El aviso del podcast marcó bien "gemela" y "viajera" como ausentes.
+  - Turno 3: correcto. **Verificado el 03/12, con permiso del usuario, contando en la copia guardada del podcast:** "Belcher" 1 vez, "subártico" 1, "meseta" 1, "azufre" 10, "isótopo" 8; las cifras "2.020" y "1.950 millones de años" están en el texto (partidas en dos líneas en la transcripción: el texto dice que analizan rocas de entre hace 2.020 y hace 1.950 millones de años). El "2.050" del 25/11 es otra cifra del mismo tramo, no una contradicción. Único matiz: el texto compara las islas con una meseta llenada con agua y el 3B dijo "rodeada por agua".
+- **Datos técnicos (consola):** turno 2: modo general, `estimado=6000tok presupuesto ventana normal=4568tok → ventana ampliada: sí`, `large-context` (`qwen2.5-3b-q5`, 16384), `presupuesto=13234tok usados=2 omitidos=0`, `promptTokens` 5085; aviso del podcast 4 de 131 fragmentos (6,290 car.). Turno 3: modo general, `estimado=6122tok presupuesto ventana normal=4572tok → ventana ampliada: sí`, `presupuesto=13142tok usados=2 omitidos=0`, `promptTokens` 4561; aviso del podcast 3 de 131 (4,094 car.). La ventana ampliada ya se activaba en estos turnos antes del arreglo, así que no sube el uso de VRAM.
+- **Conclusión y siguiente paso:** el arreglo del pendiente 25 no causa regresión en laptop. Los errores del turno 2 son de lectura del 3B (ya conocidos), no del arreglo. El turno 3 quedó verificado como correcto.
+
+### 03/12/2026 · laptop (NEXUS) · Arreglo del pendiente 25, turno 1: dos documentos adjuntados juntos (pasó lo mecánico; el modelo añadió datos falsos)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** laptop (RTX 4050), hostname NEXUS confirmado, versión de desarrollo, `npm start` reiniciado tras bajar v3.0.11.13 (`5030f95`).
+- **Documentos:** el podcast (165,041 car.) y el texto de relatividad, adjuntados juntos en el primer mensaje de un chat nuevo (`chat-1796321454113`).
+- **Consulta:** "analiza los documentos y dime que de trata cada uno?"
+- **Cambio aplicado antes:** arreglo del pendiente 25 en `prepareTurn` (reparto del tope entre los documentos candidatos del turno). En este turno no cambia nada: hay adjuntos, así que los candidatos son los mismos de antes (`attachedNow`).
+- **Resultado:** pasó lo mecánico, sin regresión: los mismos números que el 27/11 sin el arreglo. La respuesta cubre los dos documentos ("El primer documento… El segundo documento…"), aunque sin el nombre de cada archivo como el 27/11. Contenido:
+  - Podcast: "Premio Nobel de Física 2014 otorgado a Starobinsky por su contribución al desarrollo de la inflación". El podcast sí habla del Nobel, de Starobinsky y de la inflación (contados el 27/11), pero no se verificó que diga que Starobinsky ganó un Nobel ni el año 2014; por conocimiento general, Starobinsky no ha recibido el Nobel, así que lo más probable es que el 3B haya unido dos datos sueltos. Sin verificar contra el texto.
+  - Relatividad: dilatación del tiempo y efecto de la gravedad, fiel; "relatividad especial" otra vez (0 veces en el texto, contado el 27/11).
+- **Datos técnicos (consola):** modo explain ("adjunto + verbo de lectura"); `estimado=6000tok presupuesto ventana normal=4570tok → ventana ampliada: sí`; alias `large-context` (`qwen2.5-3b-q5`, ventana 16384); `presupuesto=13337tok usados=2 omitidos=0`; `promptTokens` estimado 4688 (igual que el 27/11). Aviso del podcast: 4 de 131 fragmentos (5,157 car.). Sin error de memoria. Observación sin relación con el arreglo: la línea `[CONFIG]` dice `hardwareProfile: 'desktop'` aunque el servidor y el router usan `laptop` (sin investigar).
+- **Conclusión y siguiente paso:** el turno 1 no cambia con el arreglo, como se esperaba. Faltan los turnos 2 (gemela, sin adjuntar) y 3 (Islas Belcher, sin adjuntar), que son los que pasan por el código nuevo.
+
 ### 28/11/2026 · desktop · Dos documentos juntos con la línea D (pasó: una sección por documento, fiel a cada texto)
 
 - **Fecha:** 28/11/2026.
@@ -39,6 +65,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Resultado:** pasó. Turno 1: `usados=2 omitidos=0` (una sección por documento, igual que antes). **Turno 2 (el que fallaba): `usados=2 omitidos=0`** — los dos documentos entraron esta vez. Respuesta: "la gemela viajera que se mueve a 87% de la velocidad de la luz... su hermana en la Tierra pasa unos 10 años... para ella solo pasan unos 5 años... al volver, tiene que frenar, dar la vuelta y acelerar de nuevo". Coincide con el texto real (verificado antes en esta sesión): 87%, ~10 años, ~5 años, la asimetría del frenado. Única imprecisión menor: dice "regresa después de unos 4 años luz" cuando el texto dice que la estrella está a "poco más de cuatro años luz" (confunde distancia con tiempo de regreso, no es un dato inventado nuevo).
 - **Datos técnicos (consola):** modo general, `doc-read` (`llama-3.1-8b-q5`), presupuesto 5413 tok, `promptTokens` estimado 5276 (subió de los ~2500 de antes del arreglo, porque ahora sí se procesan los dos documentos). El podcast mostró su aviso de palabras ausentes ("gemela", "viajera" no están ahí, correcto); Relatividad no muestra aviso de fragmentos porque se envía completa.
 - **Conclusión y siguiente paso:** el pendiente 25 queda resuelto y confirmado en la app. Falta repetir esta misma prueba en laptop para confirmar que no introduce ninguna regresión ahí (laptop no debería verse afectado, porque ese turno ya usaba la ventana ampliada y tenía presupuesto de sobra, pero conviene confirmarlo).
+
+### 27/11/2026 · laptop (NEXUS) · Dos documentos activos, pregunta concreta de relatividad con la línea D (pasó; un solo añadido del modelo: "especial")
 
 - **Fecha:** 27/11/2026.
 - **Equipo:** laptop (RTX 4050), hostname NEXUS confirmado, versión de desarrollo, con la línea D aplicada.
