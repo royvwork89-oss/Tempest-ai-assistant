@@ -2,10 +2,20 @@
 
 ## 🚧 Estado actual
 
-Versión actual: **v3.0.11**
+Versión actual: **v3.1.0**
 
 Sistema funcional con:
 
+- **Documentos persistentes por chat (v3.1.0)** — un documento adjuntado a un chat (TXT) queda
+  guardado y se reenvía en cada turno mientras esté activo, separado de los adjuntos por mensaje
+  (temporales) y de los context files (por proyecto). Documentos largos se leen por fragmentos
+  elegidos con BM25 en vez de mandar todo el texto; preguntas globales (resume, de qué trata) usan
+  el documento completo o su principio y final. Compuerta "sin coincidencia": si ninguna palabra
+  con contenido de la pregunta aparece en los documentos activos, responde sin llamar al modelo.
+  Alias de router propio `doc-read` (`qwen2.5-3b-q5` laptop, `llama-3.1-8b-q5` desktop).
+  Limitación conocida: dos documentos largos adjuntados juntos pueden quedar fuera del
+  presupuesto si su tamaño combinado, ya repartido entre los dos, sigue sin alcanzar. Probado en
+  laptop y desktop. Ver DECISIONS.md
 - **Tempest avisa cuando el adjunto no llegó completo (v3.0.11)** — un documento largo se
   recorta a 7500 caracteres y se le quita la parte del medio, pero hasta ahora nada lo decía:
   una respuesta basada en el 15 % del archivo se leía igual que una completa. Ahora, arriba de
@@ -1292,6 +1302,73 @@ de fondo (ventana del modelo y procesamiento por bloques) queda pendiente — ve
 
 ---
 
+## 📄 v3.1.0 — Documentos persistentes por chat ✅
+
+Documentos adjuntados a un chat (TXT) pasan a guardarse y reenviarse en cada turno mientras estén
+activos, en vez de ser temporales como el resto de los adjuntos por mensaje. Nuevo módulo
+`backend/services/chatdocs/`.
+
+- [x] **Alcance = chat** — los documentos se guardan completos y se reenvían cada turno mientras
+      estén activos; descartado el camino temporal de adjuntos (recortaba en silencio) y los
+      context files del proyecto (son del proyecto, no del chat)
+- [x] **Nunca recortar en silencio** — el encabezado dice qué rangos de caracteres recibió el
+      modelo, y la interfaz avisa "N de M fragmentos"
+- [x] **Documentos largos por fragmentos con BM25** (no embeddings) — hasta 4 fragmentos con
+      puntaje ≥ 0.4 del mejor, más vecinos si caben; preguntas globales (resume, de qué trata)
+      usan el documento completo o su principio y final
+- [x] **Compuerta "sin coincidencia"** (`checkNoMatchGate`) — si ninguna palabra con contenido de
+      la pregunta aparece en los documentos activos, responde sin llamar al modelo; si falta solo
+      alguna, el encabezado lo dice
+- [x] **Cortocircuitos sin llamar al modelo** — documento quitado, con error o perdido; "el
+      documento" sin ninguno activo (ampliado para cubrir también preguntas de existencia como
+      "¿tienes algún documento?"); varios que no caben; compuerta sin coincidencia
+- [x] **Alias de router propio `doc-read`** (`qwen2.5-3b-q5` laptop, `llama-3.1-8b-q5` desktop)
+- [x] **Presupuesto repartido entre documentos largos** cuando hay más de uno activo en el mismo
+      turno, incluidos los turnos de seguimiento sin adjuntar nada nuevo
+- [x] **Umbral de fragmentos en desktop decidido en 3000** (igual que laptop) tras una prueba
+      comparando fragmentos contra documento completo con un extracto real: el documento completo
+      no mejoró la lectura del modelo y la empeoró en una de las dos consultas de prueba
+- [x] **Probado en laptop y desktop**, versión de desarrollo. Ver DECISIONS.md para el detalle
+      completo (opciones evaluadas, descartadas y errores encontrados)
+
+**Limitación conocida:** dos documentos largos adjuntados juntos pueden quedar fuera del
+presupuesto si, ya repartido entre los dos, su tamaño combinado sigue sin alcanzar (verificado con
+un caso real de ~165,000 y ~11,000 caracteres). Ver DECISIONS.md.
+
+---
+
+## 🩹 v3.1.1 — Pendientes de Documentos persistentes por chat
+
+Encontrados durante las pruebas de v3.1.0, sin resolver todavía; ninguno bloqueó el cierre de
+esa versión. Detalle completo en DECISIONS.md → "v3.1.0" y `claude/pruebas.md` → `## v3.1.0`.
+
+- [ ] **Historial limitado en turnos con documentos** — probado y revertido en v3.1.0 (la línea
+      "Preguntas anteriores..." rompía al 3B); queda pendiente encontrar una forma de limitar el
+      historial con documentos sin ese efecto (opción D: sin historial cuando hay documentos),
+      junto con el siguiente punto
+- [ ] **Quitar "fue" de `STOPWORDS`** (`chat-docs.retriever.js:21`) — en la prueba de chat
+      largo, "¿Y eso cuándo fue?" buscó la palabra "fue" y mandó fragmentos al azar en vez de
+      reutilizar los del turno anterior; faltan formas verbales comunes ("fue", "era", "fueron").
+      Con evidencia antes/después, probando también la compuerta
+- [ ] **Agregar el alias del router al `debugPayload`** (`chat.controller.js`) para que
+      `routerDecision.alias` quede en `requests-*.jsonl` — hoy solo sale en la consola
+      (`[MODEL ROUTER]`)
+- [ ] **Nombre fijo `'Rogelio'` en el código** (`localai.service.js`, saludo de respaldo) — rompe
+      la regla de `CLAUDE.md` de no poner nombres de usuario en el código
+- [ ] **"Guarda este documento" activa la compuerta sin coincidencia** — "documento" está en
+      `DOC_QUESTION_RE` y "guarda" no está en el texto largo, así que responde "no encontré
+      'guarda' en el documento" aunque el documento sí se guardó. Hipótesis sin evaluar: no
+      activar la compuerta cuando el mensaje solo trae un verbo de guardado
+- [ ] **"Analiza estos documentos" (plural) no se reconoce como pregunta global** —
+      `GLOBAL_QUESTION_RE` solo cubre el singular, así que manda fragmentos casi al azar en vez
+      de principio y final; cualquier arreglo debe tocar también `estimateCharsForBudget` (para
+      no reabrir el límite de presupuesto de dos documentos largos)
+- [ ] **Visión abortada con LLaVA en laptop / error de VRAM en la primera consulta tras
+      reiniciar** (laptop y desktop) — patrón de poca VRAM libre justo después del arranque o
+      tras usar visión; sin cambio de código propuesto todavía, ver hipótesis en DECISIONS.md
+
+---
+
 ## 🎯 v4.0 — Perfiles de modelo flexibles + multi-motor + servidor/cliente
 
 Alcance deliberadamente acotado a estas 3 implementaciones — grandes, secuencialmente
@@ -1317,6 +1394,15 @@ las 3 implementaciones de esta versión.
 - [ ] Ubicación del modelo: el archivo GGUF no tiene que estar en la carpeta por defecto. El explorador guarda la ruta donde esté el archivo y la app lo carga desde ahí. Lo mismo para el mmproj en Visión
 - [ ] Reglas de VRAM en la pantalla: verde hasta 80 % de la VRAM libre, amarillo entre 80 % y 100 %, rojo por encima de 100 %. Es asesoría; no bloquea guardar
 - [ ] Perfiles automáticos Brisa / Vendaval / Tormenta / Tempestad, con hardware de cada preset por definir
+- [ ] **Perfil interno por clase de lectura del modelo (idea del usuario, v3.1.0)** — separado de
+      los perfiles de hardware/VRAM de arriba: un perfil invisible para el usuario, calculado en
+      cada turno a partir del modelo que elige el router (clase de lectura por tamaño: p. ej.
+      chico ≤4B, mediano 7-9B, grande), usado para decidir cosas como el umbral de fragmentos de
+      documentos (`DOC_FRAGMENT_TOKENS`) en vez de un valor fijo por laptop/desktop — necesario
+      porque en v4.0 los perfiles los crea el usuario, así que esas reglas no pueden depender de
+      laptop/desktop. Por definir: tamaño del modelo leído de los metadatos del GGUF (sin
+      comprobar en node-llama-cpp; respaldo: tamaño del archivo); los límites de cada clase se
+      calibran con pruebas
 - [ ] Pestaña Modelos descargados: está dirigida a usuarios que no saben elegir modelos. La app recomienda los modelos para descargar y usar; el usuario no tiene que decidir cuáles son
 - [ ] Sin selector de perfil automático: la app elige la lista de modelos recomendados según la VRAM detectada en el equipo. No aparece ninguna opción para cambiar entre Brisa, Vendaval, Tormenta o Tempestad
 - [ ] Cada modelo recomendado ocupa su propia fila: una etiqueta "Modelo recomendado · General" (o Visión, Código), el nombre del modelo debajo y, a la derecha del nombre, el botón "Descargar" para bajarlo por separado

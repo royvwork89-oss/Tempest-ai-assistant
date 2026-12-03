@@ -4,7 +4,40 @@ Registro de cada intento de prueba, incluidos los que fallaron o se revirtieron.
 
 Formato por intento: fecha · equipo · documento (descripción genérica, nunca contenido) · consulta · cambio aplicado antes (o "ninguno") · resultado (pasó / falló / parcial) · datos técnicos · conclusión y siguiente paso.
 
+## v3.1.1
+
+(sin intentos todavía)
+
 ## v3.1.0
+
+**Sección cerrada el 03/12/2026** (cierre de versión, con permiso del usuario). Ningún intento se borra; los pendientes que quedaron abiertos pasaron a v3.1.1 (ver `claude/avance.md` y ROADMAP.md).
+
+### 03/12/2026 · desktop (INDOMITA) · Pendiente 8, condición 2 (umbral subido a 4000, documento completo): 2 consultas x2 intentos (parcial: FIAS estable, Jocelyn Bell inconsistente entre intentos)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** desktop (RTX 4070), hostname INDOMITA confirmado (`[server] Perfil de hardware activo: desktop`, bloque `[MODEL ROUTER]` con `hardware: desktop`).
+- **Documento:** el mismo extracto de 13,303 caracteres de la condición 1, chat nuevo (`chat-1796327823000`).
+- **Consultas:** las mismas 4 de la condición 1: (1) "¿Qué pasó con Jocelyn Bell y el premio Nobel?" (2 intentos); (2) "¿En qué año se entregó por primera vez el premio FIAS, y a quién?" (2 intentos).
+- **Cambio aplicado antes:** `DOC_FRAGMENT_TOKENS.desktop` subido de 3000 a 4000 (`token.profiles.js:70`), temporal solo para esta prueba. El extracto (≈3,801 tokens estimados) queda por debajo del nuevo umbral: se envía completo, sin fragmentar.
+- **Resultado:** parcial.
+  - Consulta 1, intento 1: "Jocelyn Bell recibió un premio Breakthrough por su trabajo, pero no menciona que haya sido candidata al Premio Nobel. Sin embargo, se comenta que ella es la 'gran descubridora' y había sido una gran candidata al Premio Nobel en algún momento del pasado." Respuesta confusa y contradictoria dentro de sí misma (dice "no menciona" y luego "había sido candidata").
+  - Consulta 1, intento 2: "Jocelyn Bell fue la 'gran descubridora' y había sido una gran candidata al Premio Nobel. Sin embargo, no recibió el premio porque su jefe lo recibió en su lugar. El Breakthrough Prize le fue otorgado a ella como un reconocimiento especial por sus contribuciones." Agrega el dato "su jefe lo recibió en su lugar", **sin verificar contra el extracto** (coincide con la historia real de Jocelyn Bell y Antony Hewish, pero no se confirmó que el texto lo diga así). Las dos respuestas de esta consulta son distintas entre sí, a diferencia de la condición 1 donde fueron idénticas y limpias.
+  - Consulta 2, los dos intentos: "Según el documento, se menciona que Sabine Hossenfelder recibió el premio FIAS en 2019." Igual en ambos intentos, correcto y estable (coincide con la condición 1; solo cambia la ortografía "Hossenfelder" por "Hosenfelder", sin relevancia).
+- **Datos técnicos (consola):** alias `doc-read` (`llama-3.1-8b-q5`) en las 4; ventana normal 8192 (no se activó `large-context`); `presupuesto` entre 5443 y 5667 tok, `usados=1 omitidos=0` en todos los turnos; sin aviso de "X de Y fragmentos" en consola (a diferencia de la condición 1), consistente con documento completo; `promptTokens` estimado entre 3839 y 4048, cercano a los ≈3,801 tokens del extracto completo (confirma que no se fragmentó).
+- **Conclusión y siguiente paso:** con el documento completo, la consulta 2 (FIAS) se mantuvo estable y correcta en los dos intentos, igual que con fragmentos. La consulta 1 (Jocelyn Bell) fue inconsistente entre intentos (una respuesta confusa, otra con un dato no verificado) con documento completo, mientras que con fragmentos (condición 1) fue idéntica y limpia en los dos intentos. No hay evidencia de que el documento completo mejore la lectura del 8B en desktop; hay evidencia de que la empeora en al menos una de las dos consultas. Revertir el umbral a 3000 y presentar la comparación al usuario para decidir el pendiente 8.
+
+### 03/12/2026 · desktop (INDOMITA) · Pendiente 8, condición 1 (umbral actual 3000, por fragmentos): 2 consultas x2 intentos (pasaron las 4, sin inventar)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** desktop (RTX 4070), hostname INDOMITA confirmado (`[server] Perfil de hardware activo: desktop`, bloque `[MODEL ROUTER]` con `hardware: desktop`).
+- **Documento:** extracto de prueba de 13,303 caracteres cortado del podcast (dos datos verificables: el Nobel de Jocelyn Bell y el premio FIAS), adjuntado solo (sin el texto de relatividad), chat nuevo.
+- **Consultas:** (1) "¿Qué pasó con Jocelyn Bell y el premio Nobel?" (2 intentos); (2) "¿En qué año se entregó por primera vez el premio FIAS, y a quién?" (2 intentos).
+- **Cambio aplicado antes:** ninguno; `DOC_FRAGMENT_TOKENS` sigue en 3000 para desktop (valor actual, sin modificar). Esta es la condición 1 (por fragmentos) de la prueba C del pendiente 8.
+- **Resultado:** pasaron las 4 (2 intentos de cada consulta, mismas respuestas):
+  - Consulta 1: "Jocelyn Bell no recibió el premio Nobel, pero sí un premio Breakthrough por su trabajo en la detección de pulsars. Este reconocimiento se consideró una forma especial de honrarla después de haber sido 'olvidada' como candidata al premio Nobel." Coincide con el extracto.
+  - Consulta 2: "El premio FIAS se entregó por primera vez en 2019 a Sabine Hosenfelder." Coincide con el extracto.
+- **Datos técnicos (consola):** alias `doc-read` (`llama-3.1-8b-q5`) en ambas. Consulta 1: 2 de 12 fragmentos (2,034 de 13,303 car.), `usados=1 omitidos=0`. Consulta 2: 3 de 12 fragmentos (1,710 de 13,303 car.), `usados=1 omitidos=0`; el aviso de la compuerta marcó "año" y "entregó" como ausentes del documento (falso positivo benigno sobre palabras funcionales, no sobre el contenido real).
+- **Conclusión y siguiente paso:** con el umbral actual (3000, por fragmentos) el modelo responde bien a las 4 consultas sobre este extracto. Falta la condición 2: subir el umbral temporalmente para que este mismo extracto se mande completo, repetir las mismas 4 consultas y comparar.
 
 ### 03/12/2026 · laptop (NEXUS) · Arreglo del pendiente 25, turnos 2 y 3: seguimientos sin adjuntar (pasó lo mecánico: sin regresión; turno 2 con errores del 3B, turno 3 correcto)
 

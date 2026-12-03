@@ -320,6 +320,69 @@ POST /project/:projectId/context/linked-folder/toggle
 
 ---
 
+## 📄 Documentos persistentes por chat (v3.1.0)
+
+Separado del Sistema de Context Files (son del proyecto) y del adjunto por mensaje (temporal):
+un documento adjuntado a un chat queda guardado y se reenvía en cada turno mientras esté activo.
+
+### Arquitectura
+
+```text
+backend/services/chatdocs/
+├── chat-docs.store.js      ← persistencia: index.json + <docId>.txt por chat, dedupe SHA-256
+├── chat-docs.selector.js   ← función pura: qué documentos van al modelo (sin saber de fragmentos)
+├── chat-docs.retriever.js  ← fragmentos BM25, preguntas globales, palabras ausentes, isSmallTalk — función pura, sin disco ni modelo
+└── chat-docs.service.js    ← orquestador: prepareTurn (fase 1), renderForModel (fase 2), checkNoMatchGate, skipDocumentsForSmallTalk, finalizeTurn
+```
+
+### Storage por chat
+
+```text
+backend/data/users/{userId}/projects/{projectId}/chat-docs/{chatId}/
+├── index.json          ← inventario de documentos activos (id, name, chars, hash, active)
+└── {docId}.txt         ← contenido completo del documento
+```
+
+Tope 500,000 caracteres por documento (`storageTruncated` si se excede), máx. 10 documentos
+activos por chat, dedupe por hash SHA-256.
+
+### Flujo por turno
+
+1. `prepareTurn` (fase 1): resuelve qué documentos están activos, calcula el presupuesto de
+   tokens disponible (ventana − system − respuesta − historial − mensaje − margen), y si hay
+   más de un documento largo candidato reparte el tope de fragmentos entre ellos
+   (`estimateCharsForBudget`, `longShareCount`) — el reparto usa como candidatos los documentos
+   adjuntados en este turno, o si no hay adjunto nuevo, los del turno anterior.
+2. `checkNoMatchGate`: si ninguna palabra con contenido de la pregunta aparece en ningún
+   documento largo activo, responde con un aviso fijo sin llamar al modelo.
+3. `renderForModel` (fase 2): arma el bloque de documentos para el prompt — documento completo,
+   fragmentos BM25 (`chat-docs.retriever.js`) o principio/final si es pregunta global
+   (`isGlobalQuestion`); con 2+ documentos agrega una línea pidiendo cubrir cada uno si la
+   pregunta lo requiere; termina repitiendo la pregunta del usuario.
+
+### Fragmentos (BM25, no embeddings)
+
+Fragmentos de ~1400 caracteres; hasta 4 con puntaje ≥ 0.4 del mejor, más vecinos si caben.
+Umbral `DOC_FRAGMENT_TOKENS` (`token.profiles.js`) por encima del cual un documento se lee por
+fragmentos en vez de completo: 3000 tokens en laptop y en desktop (decisión 16, ver
+DECISIONS.md). Los seguimientos sin palabras buscables en la pregunta reutilizan los fragmentos
+del turno anterior, sin vecinos.
+
+### Alias de router
+
+`doc-read` (`capability.matrix.js` / `task.detector.js`): `qwen2.5-3b-q5` en laptop,
+`llama-3.1-8b-q5` en desktop. Se activa con `hasChatDocs && (mode === 'explain' || mode ===
+'general')`.
+
+### Endpoints REST
+
+```text
+GET  /chat/documents
+POST /chat/documents/status
+```
+
+---
+
 ## 🧹 Capa de sanitización
 
 ```text
