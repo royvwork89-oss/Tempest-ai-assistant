@@ -6,7 +6,32 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.1
 
-(sin intentos todavía)
+### 07/12/2026 · laptop (NEXUS) · build empaquetado 3.1.0 · Seguimientos sin adjuntar: gemela viajera y Belcher (pasó lo mecánico, idéntico a dev; turno 2 con error de lectura del 3B)
+- **Documento:** los mismos dos .txt, ya activos en el chat; sin adjuntar nada.
+- **Consultas:** (2) "¿cuánto tiempo pasa para la gemela viajera?" (23:01:17 UTC); (3) "¿qué dice sobre las Islas Belcher?" (23:01:30 UTC).
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó lo mecánico, con las mismas cifras que dev en laptop el 03/12: turno 2 podcast 4/131 (6290 car.), turno 3 podcast 3/131 (4094 car.), Relatividad completo, usados=2 omitidos=0, ventana 16384, aviso de palabras ausentes "gemela" y "viajera" correcto.
+  - Turno 2: el 87 % es del texto, pero "cada año para ella es equivalente a 5 años para su gemela" es un error del 3B: el texto da 5 años para la viajera frente a 10 en la Tierra (verificado el 27/11). También añadió "y general". Mismo tipo de error que en dev (03/12: "cada día… 5 años"), con otra redacción.
+  - Turno 3: subártico de Canadá, rocas del paleoproterozoico, azufre y oxígeno: coincide con lo verificado el 03/12. "Circuito de carreras" y "muy chulas" sin verificar (en dev el texto comparaba las islas con una meseta llenada con agua).
+- **Datos técnicos (log):** turno 2: presupuesto 13131, tokensIn 5629, tokensOut 76, 5,0 s, historial 2/2. Turno 3: presupuesto 13045, tokensIn 5111, tokensOut 88, 4,8 s, historial 4/4. finishReason stop en los dos; sin errores nuevos en errors-2026-12-07.jsonl.
+- **Conclusión y siguiente paso:** el build instalado se comporta igual que dev en laptop. Los errores son de lectura del 3B, no del empaquetado. El log no registra la decisión de ventana ampliada (estimado contra presupuesto de ventana normal) ni el alias; en dev solo salían en la consola.
+
+### 07/12/2026 · laptop (NEXUS) · build empaquetado 3.1.0 · Dos documentos adjuntados juntos, perfil ya en laptop (pasó)
+- **Documento:** los dos .txt de siempre (transcripción del podcast de divulgación, largo, y el texto de divulgación sobre relatividad).
+- **Consulta:** "analiza los documentos y dime que de trata cada uno" (16:57 hora local, 22:57 UTC).
+- **Cambio aplicado antes:** perfil de hardware cambiado a laptop en Configuración.
+- **Resultado:** pasó. Una sección por documento (línea D). Podcast resumido solo por el tema de los 4 fragmentos que llegaron (premio, inflación, Starobinsky). Relatividad: dilatación del tiempo, relojes a distinta altitud y GPS. Barra "Documentos del chat (2/10)" y avisos correctos; título del chat generado.
+- **Datos técnicos (log):** appVersion 3.1.0, model qwen2.5-3b-q5, hardwareProfile laptop, ventana 16384, presupuesto 13338, usados=2 omitidos=0, podcast 4/131 fragmentos (5157 de 165041 car.), Relatividad completo (10925 car.), tokensIn 5082, tokensOut 207, 9,9 s, finishReason stop.
+- **Conclusión y siguiente paso:** el build instalado se comporta igual que dev en laptop. Faltan los dos seguimientos sin adjuntar (gemela, Belcher). El "antes" en 3.0.11 ya no se puede capturar en esta laptop: el log muestra que a las 22:29 UTC ya corría 3.1.0.
+
+### 07/12/2026 · laptop (NEXUS) · build empaquetado · Dos documentos adjuntados juntos en la app instalada (falló antes de llegar al modelo: perfil de hardware equivocado)
+- **Documento:** dos .txt de prueba (transcripción de un podcast de divulgación y una lista de preguntas).
+- **Consulta:** "analiza los documentos y dime que de trata cada uno".
+- **Cambio aplicado antes:** ninguno. Versión instalada sin confirmar en la captura (3.0.11 o 3.1.0).
+- **Resultado:** falló. Selector "Automático local · LLaMA 3.1 8B Q5 - General" y aviso "El modelo "llama-3.1-8b-q5" todavía no está descargado".
+- **Datos técnicos:** `%APPDATA%\tempest\data\app-settings.json` contiene `"hardwareProfile": "desktop"`. `getHardwareProfile()` toma primero ese archivo, así que la laptop usa los modelos del desktop. Ese archivo lo escribe el instalador (página de perfil) o el selector de Configuración.
+- **Conclusión y siguiente paso:** es configuración, no código. Cambiar a laptop en Configuración → Preferencias → Rendimiento de esta máquina y repetir la consulta. **Causa aclarada por el usuario:** al actualizar, el instalador preguntó el perfil y el usuario eligió Storm por error. No es falla de la app ni del instalador; no hay pendiente de UI.
+- **Confirmado después por el log (22:51 UTC):** appVersion 3.1.0, model llama-3.1-8b-q5, ok:false, ENOENT del .gguf del 8B; la app intentó recuperar el modelo anterior (Hermes 8B Q4) y la generación de título falló con "A context size of 512 is too large for the available VRAM". La línea del fallo no trae hardwareProfile ni tokens: con solo ese log no se vería que la causa era el perfil.
 
 ## v3.1.0
 

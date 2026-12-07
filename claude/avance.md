@@ -8,7 +8,7 @@ Versión en curso: v3.1.1
 - **Último cierre:** v3.1.0 (03/12/2026). Documentación completa en DECISIONS.md → "v3.1.0",
   ROADMAP.md → historial, `claude/contratos.md` → "DOCUMENTOS DEL CHAT (v3.1.0)" y
   ARCHITECTURE.md/FLOW.md/MODELS.md/README.md (secciones de Documentos persistentes por chat).
-  Commit, tag `v3.1.0` y push: los hace el usuario, pendiente de su confirmación.
+  Commit `b8f345a`, tag `v3.1.0` y release Latest (instalador, blockmap y latest.yml) ya publicados.
 - **Siguiente paso:** decidir con cuál de los pendientes de abajo se empieza.
 
 ## Hecho
@@ -50,7 +50,10 @@ Asignados a v3.1.1 el 03/12 por el usuario (detalle completo de cada uno en DECI
 
 ## Dónde se probó
 
-(nada todavía en esta versión)
+- **Build empaquetado 3.1.0, laptop (NEXUS), 07/12:** dos documentos juntos pasó (una sección por
+  documento). Antes falló porque en el instalador se eligió Storm por error (no es falla de la
+  app); corregido a Breeze en Configuración. Seguimientos sin adjuntar (gemela, Belcher): mismos fragmentos y resultado que
+  dev en laptop; el 3B repite el error de cifras en la gemela. Detalle en `claude/pruebas.md` → v3.1.1.
 
 ## Módulos relevantes
 
@@ -64,4 +67,8 @@ Borrador sin revisar contra el código real. Al cerrar la versión se revisa y s
 ANTES/DESPUÉS. Los resultados de pruebas van en `claude/pruebas.md`, no aquí. Donde dice "sin
 registro" no hay dato anotado.
 
-(sin decisiones nuevas todavía)
+### Nombres de los perfiles de hardware en la interfaz (07/12, decisión del usuario)
+- **Opciones evaluadas:** mostrar "laptop/desktop" junto a Breeze/Storm, o dejar solo Breeze/Storm.
+- **Elegida:** solo Breeze y Storm, sin "laptop" ni "desktop" (decisión del usuario).
+- **Contexto:** surgió al probar el build 3.1.0 en laptop, donde el perfil había quedado en Storm
+  y la app pedía el 8B sin descargar.
