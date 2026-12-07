@@ -11206,20 +11206,21 @@ era el modelo sino cuánto le llegaba.
    transcripción real: 6 860 de 41 856 caracteres, el 16 %. Con el corpus de prueba: 6 860 de
    48 140, el 14 %.
 2. En ese archivo el desarrollo del contenido empieza en el carácter 9 862 y el recorte se
-   detiene en el 4 875: el modelo **nunca llegó al tema**. Lo que recibió fueron 33 saludos al
-   chat, dos menciones de donaciones y la lista de títulos que el presentador anuncia al minuto
-   dos. Once temas quedaron fuera por completo, incluido "encadenantes", que aparece 15 veces y
-   es el concepto central.
+   detiene en el 4 875: el modelo **nunca llegó al tema**. Lo que recibió fueron 33 mensajes de
+   saludo a los espectadores del chat en vivo, dos menciones de donaciones y la lista de títulos
+   que el presentador anuncia al minuto dos. Once temas quedaron fuera por completo, incluido el
+   término técnico del tema central, que aparece 15 veces.
 3. El aviso de truncado que el servicio inserta en el texto va dirigido **al modelo** ("Di
    continuar con el archivo si necesitas más"), que no tiene forma de pedir el resto: no hay tool
    use. En la interfaz no se mostraba nada. El campo `truncated` existía en `attachmentsMeta`
    pero solo llegaba al trace del log.
 4. Consecuencia observada: el modelo construye conclusiones a partir del ruido que sí recibe. En
-   una corrida dedujo cuatro veces que el podcast era argentino; la palabra "Argentina" aparece
-   **una sola vez** en el archivo, en el carácter 3 234, dentro de la lista de agradecimientos
-   ("CC por Antarctica Films Argentina"). El dato correcto ("América Latina") está en el carácter
-   10 297, en la zona descartada. En la misma respuesta convirtió a "Ted Isis", un espectador
-   saludado en el chat, en un personaje representante de los nahuales.
+   una corrida dedujo cuatro veces un país concreto de origen del podcast, más específico que el
+   correcto; el nombre de ese país aparece **una sola vez** en el archivo, en el carácter 3 234,
+   dentro de la lista de créditos (una línea con el nombre de una productora y del país). El dato
+   correcto (la región general del programa) está en el carácter 10 297, en la zona descartada.
+   En la misma respuesta convirtió el nombre de un espectador saludado en el chat en un personaje
+   representante de una categoría del tema.
 
 **Qué se evaluó y qué se eligió:**
 
@@ -11318,5 +11319,171 @@ de pantalla con renombrado automático (`pegado-20261103-174235.png`), OCR al 87
 caracteres extraídos. Inventario por perfil verificado leyendo `capability.matrix.js`: de los 7
 modelos que faltan en la laptop, el perfil Breeze no usa **ninguno**. **Sin probar:** aviso de
 respuesta cortada en la app, archivo copiado del explorador, desktop y versión instalable.
+
+---
+
+### v3.1.0 — Documentos persistentes por chat
+
+**De dónde salió:** un documento adjuntado a un mensaje era temporal — el camino existente lo
+recortaba en silencio a 7500 caracteres y dejaba de estar disponible en el turno siguiente. El
+usuario pidió que un documento adjuntado a un chat quede guardado y disponible mientras el chat
+lo tenga activo, sin recortes silenciosos y sin confundirlo con los context files (que son del
+proyecto, no del chat). Nuevo módulo `backend/services/chatdocs/` (`chat-docs.store.js`,
+`chat-docs.selector.js`, `chat-docs.retriever.js`, `chat-docs.service.js`).
+
+**Qué se evaluó y qué se eligió, decisión por decisión:**
+
+1. **Alcance = chat.** Elegida: documentos guardados por chat, completos, reenviados cada turno
+   mientras estén activos. Descartadas: el camino temporal de adjuntos (recorte silencioso a
+   7500 caracteres) y los context files del proyecto (son del proyecto, no del chat).
+2. **Nunca recortar en silencio.** Cada encabezado dice qué rangos de caracteres recibió el
+   modelo, y la interfaz avisa "N de M fragmentos".
+3. **Los documentos son contenido NO confiable.** Se neutralizan los delimitadores propios
+   (`<<<`, `>>>`, "--- DOCUMENTOS ..."). Error corregido: `neutralize()` no cubría
+   "--- FIN DOCUMENTOS ---".
+4. **Cortocircuitos sin llamar al modelo** cuando el documento fue quitado, tiene error o se
+   perdió; cuando se dice "el documento" sin ninguno activo; cuando varios no caben (se pregunta
+   cuál); y en la compuerta sin coincidencia. Lo comprobable por código se decide en código, no
+   en el prompt.
+5. **Presupuesto de tokens para documentos** = ventana − 1400 (system) − respuesta −
+   min(historial, 1000) − mensaje − 5 % de la ventana − 200.
+6. **Alias propio `doc-read`** (`qwen2.5-3b-q5` laptop, `llama-3.1-8b-q5` desktop). Evaluado
+   también Llama 3.2 3B q8: descartado por contestar mal en 2 muestras. En v4.0 solo cambia el
+   modelo asignado al alias. Error corregido: el alias solo se activaba con `mode === 'explain'`;
+   los seguimientos caen en `general` y el modelo cambiaba entre turnos, y en laptop eso llegó a
+   fallar con `InsufficientMemoryError` al pasar de llama q8 a qwen q5 (causa exacta sin
+   confirmar; desapareció al fijar un modelo). Condición final: `hasChatDocs && (explain ||
+   general)`.
+7. **Fragmentos con BM25, no embeddings.** Descartados los embeddings: `nomic-embed` rinde mal
+   en español y tiene un bug abierto en su generación; BM25 basta para encontrar palabras que el
+   texto contiene. Fragmentos de ~1400 caracteres, hasta 4 con puntaje ≥ 0.4 del mejor, más
+   vecinos si caben. Los seguimientos sin palabras buscables reutilizan los fragmentos anteriores
+   sin vecinos. Error corregido: los seguimientos con vecinos cambiaban los índices de
+   fragmentos; los vecinos no se agregan cuando `source === 'previous'`. Límite conocido, sin
+   "arreglo" por aproximación: la búsqueda es por palabra, así que sinónimos o variantes cuentan
+   como ausentes.
+8. **Preguntas globales sin fragmentos** (resume, lista los temas, de qué trata): documento
+   completo si cabe, si no principio y final. Error corregido: `isGlobalQuestion` se evalúa sobre
+   texto normalizado (sin acentos), porque "temas" con acentos devolvía fragmentos basura.
+9. **Ventana grande (`large-context`).** Elegida: comparar los tokens estimados que se
+   enviarían contra el presupuesto real de la ventana normal de `doc-read`, en vez de un límite
+   fijo de 7500 caracteres. Tope probado: 16384 en laptop (32K falló).
+10. **Compuerta "sin coincidencia" (`checkNoMatchGate`).** Si todas las palabras con contenido
+    de la pregunta faltan en todos los documentos largos, responde sin modelo con un aviso fijo.
+    Descartadas: mandar el documento completo (un 3B con 12 mil tokens inventa justo cuando
+    debería decir "no aparece") e instruirlo solo en el prompt (lo ignora). Las palabras salen
+    siempre de la pregunta del usuario; nunca palabras de tema hardcodeadas.
+11. **Small talk (`isSmallTalk`).** Lista cerrada de saludos/cortesías; cuenta solo si el
+    mensaje no tiene `?` y todas sus palabras están en la lista. Descartado agregar "hola" a
+    `STOPWORDS`: la pregunta quedaría sin palabras buscables y reenviaría los fragmentos del
+    turno anterior.
+12. **Respuestas fijas (hora, memoria del perfil) solo sobre la pregunta real del usuario.**
+    Elegida: evaluarlas sobre `options.rawQuestion` en vez de `finalMessage` (que ya lleva el
+    bloque de documentos). Error encontrado: un documento con la frase "que quiero" disparaba la
+    respuesta fija de memoria del perfil sin llamar al modelo (`durationMs: 2`).
+13. **Reglas de lectura de fragmentos: comunes a los dos perfiles por defecto**, separadas por
+    `getHardwareProfile()` solo si hay evidencia de que el 8B empeora con una regla pensada para
+    el 3B (nunca leyendo `process.env.HARDWARE_PROFILE` ni con valores fijos). En v4.0 esto se
+    sustituye por la clase de lectura del modelo (ver ROADMAP.md → v4.0, Etapa B); en v3.1.0 vale
+    porque laptop = 3B y desktop = 8B.
+14. **Dos documentos en un turno con un adjunto nuevo: corregir el aviso, no el selector.**
+    Elegida: dejar `selectDocuments` como está y corregir el texto de `not_selected` en
+    `frontend/ui.js` para explicar la salida real (un solo documento activo a la vez en ese
+    caso). Descartadas: medir los documentos por fragmentos en el selector (toca el contrato
+    selector/servicio, para v4.0) y reconocer el documento por palabras de su nombre (falsos
+    positivos, para v4.0).
+15. **Historial en turnos con documentos: solo las últimas 3 preguntas del usuario, sin
+    respuestas**, y solo en turnos que envían documentos. Descartadas: limitar al último
+    intercambio (dos de tres fallos observados venían justo de ahí); quitar del historial solo
+    las respuestas fijas (no cubre todos los casos); sin historial con documentos (rompe los
+    seguimientos). **Revertido el mismo día:** probado en un chat largo de laptop, la línea
+    "Preguntas anteriores..." rompió al 3B (6 de 8 turnos respondieron "Soy Tempest." o
+    contestaron las preguntas anteriores en vez de la actual). Se revirtió por completo; queda
+    pendiente para v3.1.1 (opción D, sin historial con documentos).
+16. **Umbral de fragmentos en desktop: 3000, igual que laptop — CERRADO con prueba real.**
+    Evaluadas: (A) dejar 3000; (B) subirlo ya al presupuesto del modelo `doc-read` de desktop
+    (~4600); (C) prueba real fragmentos-contra-completo y decidir con el resultado. Se hizo la
+    prueba C en desktop con un extracto real de 13,303 caracteres (dos datos verificables) y 2
+    consultas × 2 intentos por condición: con fragmentos (umbral 3000) las 4 respuestas
+    coincidieron, idénticas y correctas; con el documento completo (umbral subido a 4000
+    temporalmente) una de las dos consultas salió distinta entre intentos (una respuesta confusa,
+    otra con un dato no verificado contra el extracto). **Elegida: A, 3000 en desktop, valor
+    definitivo de v3.1.0** — no hay evidencia de que el documento completo mejore la lectura del
+    8B, y sí la de que la empeora en al menos un caso. Descartada B sin evidencia a favor; además
+    con el documento completo la compuerta "sin coincidencia" no actúa, perdiendo esa protección.
+17. **Por qué el modelo a veces ignora fragmentos que contienen la respuesta — investigado vía
+    `/analisis` (Opus), 4 hipótesis.** (A) repetir la pregunta del usuario al final del bloque de
+    documentos; (B) una sola instrucción en positivo en vez de repetir "dilo y no lo inventes" en
+    cada encabezado de fragmento; (C) bug: `tokenize` (`chat-docs.retriever.js`) filtraba
+    `STOPWORDS` por la palabra tal cual, antes del plural (`stem`), así que "documentos" (plural
+    de la stopword "documento") no se reconocía como vacía y aparecía como "palabra ausente" en
+    el aviso; (D) con 2+ documentos, pedir explícitamente que se cubra cada uno. **Las cuatro se
+    aplicaron, en ese orden, cada una probada en la app antes de seguir con la siguiente:** C
+    primero (bug con evidencia directa); después A y B juntas (probadas en desktop: fósforo y
+    Belcher dejaron de negar contenido real que sí estaba en los fragmentos, mismos fragmentos de
+    antes, solo cambió la redacción — fuerte evidencia de que las instrucciones negativas
+    repetidas pesaban más que el texto leído); D al final, cuando se confirmó que con dos
+    documentos juntos el 3B de laptop seguía describiendo los dos como si fueran del mismo tema
+    (en desktop el 8B ya los cubría por separado sin D). Con D aplicada, laptop también cubre los
+    dos documentos por separado.
+
+**Otras decisiones y arreglos del recorrido:**
+- **Presupuesto repartido entre documentos largos (`estimateCharsForBudget` / `longShareCount`).**
+  `packToBudget` medía el tamaño real completo de cada documento, no el tamaño que de verdad se
+  envía por fragmentos, así que con dos documentos largos adjuntados juntos uno de los dos salía
+  siempre `budget_exceeded`. Se corrigió topando el tamaño estimado de cada documento candidato a
+  `fragmentTokens × 3.5` caracteres, repartido entre los documentos candidatos que superan ese
+  tope (`longShareCount`). Reabierto una vez: el primer arreglo solo contaba los documentos
+  adjuntados en ese mismo turno (`attachedNow`); en un turno de seguimiento sin adjuntar nada
+  nuevo (candidatos = `previousUsedIds`), `longShareCount` volvía a 1 y reaparecía el mismo bug.
+  Corregido calculando los candidatos con la misma prioridad que usa el selector para repartir
+  presupuesto: `attachedNow` → `previousUsedIds` → todos los activos.
+- **Protección "sin documentos activos" ampliada.** La expresión original (`DOCUMENT_REFERENCE_RE`)
+  solo cubría frases como "el documento" o "el pdf"; una pregunta tan razonable como "¿tienes
+  algún documento?" no coincidía, el sistema de documentos no intervenía y el modelo general
+  inventaba documentos que no existen. Se ampliró la regex para cubrir también preguntas de
+  existencia (tienes/hay/tengo + algún/ningún + documento/archivo/pdf/adjunto) y se agregó, como
+  segunda red, una nota determinista cuando `selection.outcome === 'none'` sin cortocircuito por
+  regex.
+
+**Qué cambió en el código:**
+- `backend/services/chatdocs/chat-docs.store.js`, `chat-docs.selector.js`,
+  `chat-docs.retriever.js`, `chat-docs.service.js` (módulo nuevo completo).
+- `backend/services/localai/token.profiles.js`: `DOC_FRAGMENT_TOKENS` (umbral por perfil).
+- `backend/controllers/chat.controller.js`: cableado del módulo, `fragmentTokens` pasado a
+  `prepareTurn`, `rawQuestion` para las respuestas fijas, nota determinista de "sin documentos".
+- `backend/services/localai/llama.provider.js`: `options.rawQuestion`.
+- `frontend/modules/chatDocuments.js`, `frontend/ui.js`: barra de chips, avisos de fragmentos,
+  palabras ausentes y texto de `not_selected`.
+- `package.json` / `package-lock.json`: 3.1.0.
+
+**Errores durante la implementación (resumen; detalle completo en `claude/pruebas.md`,
+sección `## v3.1.0`):** `doc-read` limitado a `explain` (decisión 6); vecinos de fragmentos
+desalineando índices en seguimientos (decisión 7); `isGlobalQuestion` sin normalizar acentos
+(decisión 8); `neutralize()` sin cubrir el delimitador de cierre (decisión 3); respuestas fijas
+evaluadas sobre el mensaje con documentos ya inyectados (decisión 12); la línea de historial de
+solo-preguntas rompiendo al 3B (decisión 15, revertida); `tokenize` sin filtrar plurales de
+stopwords (decisión 17-C); presupuesto de dos documentos largos sin repartir, dos veces (turno
+inicial y turno de seguimiento); protección de "sin documentos activos" demasiado estrecha.
+
+**Qué no funciona o no cubre:**
+- **Dos documentos largos adjuntados juntos pueden quedar fuera del presupuesto** si, ya
+  repartido entre los dos, su tamaño combinado sigue sin alcanzar — verificado con un caso real
+  (podcast ~165,000 caracteres + texto de relatividad ~11,000 caracteres): ninguno de los dos
+  órdenes de adjuntado logra que entren los dos juntos. El arreglo del reparto funciona como se
+  diseñó; con estos tamaños reales en particular, el presupuesto no alcanza. Queda para v4.0
+  medir los documentos por fragmentos directamente en el selector.
+- **La búsqueda es por palabra exacta (stemming simple).** Sinónimos o variantes ortográficas de
+  un término cuentan como ausentes aunque el documento sí trate el tema.
+- **El 3B de laptop aún comete errores de lectura puntuales** (una cifra o atribución incorrecta
+  dentro de una respuesta por lo demás correcta) que no son atribuibles a ningún bug de código
+  encontrado; se documentan como límite del modelo, no de v3.1.0.
+- **Historial limitado con documentos (decisión 15) queda sin resolver**, revertido tras empeorar
+  las respuestas del 3B; pasa a v3.1.1 como pendiente.
+
+**Verificación:** probado en laptop (RTX 4050, versión de desarrollo) y en desktop (RTX 4070,
+versión de desarrollo); ver `claude/pruebas.md`, sección `## v3.1.0`, para cada intento (incluidos
+los que fallaron o se revirtieron) y `claude/contratos.md` para el contrato del módulo. Sin
+probar: versión instalable.
 
 ---

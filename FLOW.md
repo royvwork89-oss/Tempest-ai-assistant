@@ -253,6 +253,37 @@ system prompt con chunks semánticos más relevantes
 
 ---
 
+## 📄 Flujo de documentos persistentes por chat (v3.1.0)
+
+1. Usuario adjunta un documento a un chat (o ya tiene documentos activos guardados de un turno
+   anterior).
+2. `chat.controller.js` llama a `chatDocs.prepareTurn()` (fase 1) antes de construir
+   `finalMessage`: resuelve qué documentos están activos, calcula el presupuesto de tokens para
+   documentos y, si hay más de un documento largo candidato, reparte el tope de fragmentos entre
+   ellos.
+3. `skipDocumentsForSmallTalk`: si el mensaje es solo saludo/cortesía (sin `?`, todas sus
+   palabras en la lista cerrada), se vacía la selección y el turno sigue como chat normal, sin
+   documentos.
+4. `checkNoMatchGate`: si ninguna palabra con contenido de la pregunta aparece en ningún
+   documento largo activo, el backend responde con un aviso fijo y corta el turno — no llama al
+   modelo.
+5. Otros cortocircuitos sin modelo: documento quitado/con error/perdido; "el documento" sin
+   ninguno activo (regex + nota determinista); varios documentos que no caben (se pregunta cuál).
+6. Si no hubo cortocircuito, `chatDocs.renderForModel()` (fase 2) arma el bloque de documentos —
+   completo, por fragmentos BM25, o principio/final si es pregunta global — y se inyecta a
+   `finalMessage`, con los delimitadores propios neutralizados.
+7. `rawTrimmed` (la pregunta del usuario, sin el bloque de documentos) se guarda por separado en
+   `options.rawQuestion`, para que las respuestas fijas de hora/memoria del perfil se evalúen
+   sobre lo que el usuario escribió, no sobre el contenido del documento.
+8. El turno sigue el flujo normal de chat (modo `explain`/`general`, alias de router `doc-read`,
+   streaming).
+9. Al terminar, `chatDocs.finalizeTurn()` actualiza qué documentos se usaron en este chat, para
+   que el próximo turno sepa qué repetir si no se adjunta nada nuevo.
+10. El frontend (`chatDocuments.js`) muestra la barra de chips con los documentos activos y, si
+    corresponde, el aviso de "N de M fragmentos" o de palabras ausentes.
+
+---
+
 ## 🧠 Flujo con memoria
 
 1. Frontend envía `userId`, `projectId` y `chatId`.

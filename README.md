@@ -114,6 +114,15 @@ Cada capa se puede modificar de forma independiente sin tocar el código. Ver `A
 - Gestión desde el menú `⋯` del proyecto → "Archivos de contexto".
 - Separado de los adjuntos por mensaje — los context files persisten, los adjuntos son temporales.
 
+### 📄 Documentos persistentes por chat
+
+- Documento adjuntado a un chat (TXT) queda guardado y se reenvía cada turno mientras esté activo — distinto del adjunto por mensaje (temporal) y del context file (por proyecto).
+- Barra de chips en el frontend para ver, quitar y reactivar documentos del chat.
+- Documentos largos se leen por fragmentos elegidos con BM25 (no embeddings); preguntas globales (resume, de qué trata) usan el documento completo o su principio y final.
+- Aviso siempre visible de cuántos fragmentos de cuántos llegaron al modelo — nunca se recorta en silencio.
+- Compuerta "sin coincidencia": si ninguna palabra con contenido de la pregunta aparece en los documentos activos, responde sin llamar al modelo.
+- Alias de router propio `doc-read` (`qwen2.5-3b-q5` laptop, `llama-3.1-8b-q5` desktop).
+
 ### 🖥️ Renderizado de código
 
 - Bloques de código estilo terminal con etiqueta de lenguaje y botón de copiar.
@@ -396,10 +405,21 @@ Leer `MODELS.md` primero. Contiene los problemas conocidos con Hermes-3 Q4 y lo 
 
 ## 🧠 Estado del proyecto
 
-Versión actual: **v3.0.11**
+Versión actual: **v3.1.0**
 
 Tempest cuenta con:
 
+- ✅ **Documentos persistentes por chat (v3.1.0)** — un documento adjuntado a un chat (TXT por
+  ahora) queda guardado y se reenvía en cada turno mientras esté activo, distinto del adjunto por
+  mensaje (temporal) y del context file (por proyecto). Barra de chips para ver, quitar y
+  reactivar. Documentos largos se leen por fragmentos elegidos con BM25 en vez de mandar todo el
+  texto; preguntas globales (resume, de qué trata) usan el documento completo o su principio y
+  final. El encabezado y la interfaz siempre dicen cuántos fragmentos de cuántos llegaron — nunca
+  se recorta en silencio. Si ninguna palabra con contenido de la pregunta aparece en los
+  documentos activos, Tempest responde sin llamar al modelo. Alias de router propio `doc-read`
+  (`qwen2.5-3b-q5` en laptop, `llama-3.1-8b-q5` en desktop). **Limitación conocida:** dos
+  documentos largos adjuntados juntos pueden quedar fuera del presupuesto si, ya repartido entre
+  los dos, su tamaño combinado sigue sin alcanzar. Probado en laptop y desktop. Ver DECISIONS.md
 - ✅ **Avisa cuando el archivo adjunto no llegó completo (v3.0.11)** — un documento largo se
   recorta antes de llegar al modelo y se le quita la parte del medio. Hasta ahora nada lo decía,
   así que una respuesta basada en una fracción del archivo se leía igual que una completa. Ahora

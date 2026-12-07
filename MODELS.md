@@ -32,7 +32,7 @@ Hugging Face (ver DECISIONS.md para la fuente exacta de cada uno).
 | `gemma-2-9b-q4` | `gemma-2-9b-it-Q4_K_M.gguf` | Explicaciones detalladas |
 | `deepseek-coder-6.7b-q6` | `deepseek-coder-6.7b-instruct.Q6_K.gguf` | Patch mode, código quirúrgico |
 | `qwen-coder-14b-q4` | `qwen2.5-coder-14b-instruct-q4_k_m.gguf` | Código complejo |
-| `llama-3.1-8b-q5` | `Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf` | Auxiliar |
+| `llama-3.1-8b-q5` | `Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf` | Auxiliar; alias `doc-read` desktop (v3.1.0, lectura de documentos del chat) |
 | `qwen2.5-vl-7b-q4` | `Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf` | **Análisis visual — modelo multimodal** |
 | `qwen2.5-14b-q3` | `Qwen2.5-14B-Instruct-Q3_K_M.gguf` | Análisis profundo, alias `large-context` (solo selección manual) |
 
@@ -132,7 +132,7 @@ Advertencias normales al cargarlo: `special_eos_id is not in special_eog_ids` y 
 |--------|-------------|-----------------|
 | `llama-3.2-3b-q4` | `Hermes-3-Llama-3.2-3B-Q4_K_M.gguf` | Rápido, bajo consumo |
 | `qwen2.5-3b-q4` | `qwen2.5-3b-instruct-q4_k_m.gguf` | Equilibrado |
-| `qwen2.5-3b-q5` | `qwen2.5-3b-instruct-q5_k_m.gguf` | Mayor calidad |
+| `qwen2.5-3b-q5` | `qwen2.5-3b-instruct-q5_k_m.gguf` | Mayor calidad; alias `doc-read` laptop (v3.1.0, lectura de documentos del chat) |
 | `llava-1.6` | `llava-v1.6-mistral-7b.Q4_K_M.gguf` | Análisis visual laptop (requiere `mmproj-model-f16.gguf`) |
 | `qwen2.5-coder-3b-q8` | `qwen2.5-coder-3b-instruct-q8_0.gguf` | Código, patch mode laptop |
 | `qwen2.5-7b-q4` | `Qwen2.5-7B-Instruct-Q4_K_M.gguf` | Mayor calidad, alias `large-context` laptop |
