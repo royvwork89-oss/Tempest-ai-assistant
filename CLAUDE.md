@@ -93,6 +93,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 ## Archivo de avance
 - Al iniciar cada sesión, leer claude/avance.md.
 - Anotar en ese archivo AL MOMENTO, no al final: cada resultado de prueba (en la tabla prueba · desktop · laptop), cada decisión y cada error resuelto.
+- Solo se anota el trabajo sobre el código de Tempest; lo que no tiene que ver con él (Toggl, skills personales, herramientas) se omite.
 - Mantener ahí una sección "Borrador para DECISIONS.md" con el formato: opciones evaluadas, elegida y por qué, descartadas y por qué, errores y cómo se resolvieron. Al cerrar la versión, ese borrador se revisa contra el código real y se propone como ANTES/DESPUÉS para DECISIONS.md.
 - CLAUDE.md solo contiene reglas permanentes; nunca resultados, estado ni pendientes.
 - El archivo de avance incluye: Hecho, Pendiente, Dónde se probó y la tabla de pruebas.
@@ -119,7 +120,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 - Antes de editar archivos que Tempest lee mientras corre (backend/config/prompts/, configs, data/), pedirme que cierre la app. La relectura posterior sigue la regla de "Cómo mostrar los cambios".
 
 ## Guardado intermedio (solo cuando yo lo pida)
-- Versión con 4.º dígito (vX.X.X.N), solo commit y push a work, sin tag.
+- Versión con 4.º dígito (vX.X.X.N), donde vX.X.X es la última versión terminada, no la que está en curso (ej.: trabajando en v3.1.1 tras cerrar v3.1.0 → v3.1.0.2, v3.1.0.3…). Solo commit y push a work, sin tag.
 - Primero git status y la lista de archivos esperados; si aparece otro, detenerse. Agregar archivos por ruta, nunca git add . Esperar mi confirmación.
 - Reportar el hash y la salida del push. Sin --force y sin tocar dev ni main.
 
