@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.1
 
+### 09/12/2026 · desktop (INDOMITA) · Node 24.20.0 · Tests de chatdocs con frases propias (pasó, 4 de 4)
+- **Documento:** las cuatro frases propias del test (GPS, Newton, muones, tiempo cerca de una masa grande).
+- **Consulta:** `npm test` en `backend/` (dev, `work` en `cdc6810`). **Cambio aplicado antes:** ninguno (mismo test que pasó en laptop el 09/12).
+- **Resultado:** pasó. tests 4, pass 4, fail 0, 454 ms. Hostname INDOMITA confirmado con `hostname`.
+- **Datos técnicos:** Node 24.20.0 (la laptop usó 24.15.0); `node --test` sin argumentos encontró solo `tests/chat-docs.test.js`.
+- **Conclusión y siguiente paso:** los tests pasan igual en desktop y laptop. Queda decidir con qué pendiente de v3.1.1 se sigue.
+
 ### 09/12/2026 · laptop (NEXUS) · build `--dir` 3.1.0 (work, sin commit) · Carpetas del instalador con las 5 exclusiones (pasó)
 - **Documento:** ninguno; inspección de `dist/win-unpacked/resources/app` recién generado (13:57).
 - **Consulta:** `npx electron-builder --dir` y comprobar las mismas carpetas que en el "antes".

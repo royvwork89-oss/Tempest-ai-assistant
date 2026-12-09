@@ -50,13 +50,17 @@ Versión en curso: v3.1.1
   convención (última versión terminada + 4.º dígito) debió ser **v3.1.0.2**. No se corrige (haría falta
   reescribir el commit y push --force). El siguiente guardado es **v3.1.0.3**. La regla quedó aclarada
   en CLAUDE.md → "Guardado intermedio" (línea 123).
+- **Guardado intermedio v3.1.0.4 (09/12, desktop, sin push):** `711d82b` guarda el intento del 03/12
+  (build instalable en desktop) y la nota de CUDA, que solo existían en el disco del desktop. El pull
+  de `work` dio conflicto en `claude/pruebas.md` (los dos lados agregaron intentos a v3.1.1); se
+  resolvió conservando ambos, del más reciente al más antiguo. Merge `cdc6810`.
 - **Regla nueva en CLAUDE.md (09/12):** línea 96, "Solo se anota el trabajo sobre el código de Tempest…".
   Antes estaba solo en la memoria local de la laptop; en el repo viaja a cualquier máquina.
 
 | Prueba | Desktop | Laptop |
 |---|---|---|
 | `npm test` en `backend/` (4 tests de chatdocs) | sin probar | pasó (08/12) |
-| `npm test` con frases propias | sin probar | pasó (09/12) |
+| `npm test` con frases propias | pasó (09/12, Node 24.20.0) | pasó (09/12) |
 | Build sin tests/logs/linkedin/claude/.claude | sin probar | pasó (09/12, `--dir`; app sin abrir) |
 
 ## Cabos sueltos de la sesión del 08/12 (tests)
@@ -140,6 +144,7 @@ lento. Evaluar agregar una sugerencia de instalar CUDA junto al enlace de Ollama
 - **Dev, laptop (NEXUS), 08/12:** `npm test` en `backend/`, 4 de 4.
 - **Dev, laptop (NEXUS), 09/12:** `npm test` con frases propias, 4 de 4.
 - **Build `--dir` 3.1.0, laptop (NEXUS), 09/12:** las 5 exclusiones del instalador funcionan; app sin abrir.
+- **Dev, desktop (INDOMITA), 09/12:** `npm test` con frases propias, 4 de 4 (Node 24.20.0).
 
 ## Módulos relevantes
 
