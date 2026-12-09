@@ -46,6 +46,10 @@ Versión en curso: v3.1.1
   Motivo: el build 3.0.11 de esta laptop llevaba `backend/logs/` (5 logs de desarrollo de noviembre).
   Verificado por grep que ningún código usa esas carpetas instalado (`LOGS_DIR` apunta a `%APPDATA%`).
   JSON válido, versión sin tocar. Build de comprobación sin hacer.
+- **Guardado intermedio 43c6ab7 (09/12, push a work):** se nombró por error "v3.1.1.1"; por la
+  convención (última versión terminada + 4.º dígito) debió ser **v3.1.0.2**. No se corrige (haría falta
+  reescribir el commit y push --force). El siguiente guardado es **v3.1.0.3**. La regla quedó aclarada
+  en CLAUDE.md → "Guardado intermedio" (línea 123).
 - **Regla nueva en CLAUDE.md (09/12):** línea 96, "Solo se anota el trabajo sobre el código de Tempest…".
   Antes estaba solo en la memoria local de la laptop; en el repo viaja a cualquier máquina.
 

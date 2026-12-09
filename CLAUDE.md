@@ -120,7 +120,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 - Antes de editar archivos que Tempest lee mientras corre (backend/config/prompts/, configs, data/), pedirme que cierre la app. La relectura posterior sigue la regla de "Cómo mostrar los cambios".
 
 ## Guardado intermedio (solo cuando yo lo pida)
-- Versión con 4.º dígito (vX.X.X.N), solo commit y push a work, sin tag.
+- Versión con 4.º dígito (vX.X.X.N), donde vX.X.X es la última versión terminada, no la que está en curso (ej.: trabajando en v3.1.1 tras cerrar v3.1.0 → v3.1.0.2, v3.1.0.3…). Solo commit y push a work, sin tag.
 - Primero git status y la lista de archivos esperados; si aparece otro, detenerse. Agregar archivos por ruta, nunca git add . Esperar mi confirmación.
 - Reportar el hash y la salida del push. Sin --force y sin tocar dev ni main.
 
