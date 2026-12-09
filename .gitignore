@@ -103,3 +103,6 @@ documentation/
 
 ffmpeg-bin/
 .claude/settings.local.json
+
+# Material de publicaciones de LinkedIn — se genera fuera del flujo del código
+/linkedin/

@@ -93,6 +93,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 ## Archivo de avance
 - Al iniciar cada sesión, leer claude/avance.md.
 - Anotar en ese archivo AL MOMENTO, no al final: cada resultado de prueba (en la tabla prueba · desktop · laptop), cada decisión y cada error resuelto.
+- Solo se anota el trabajo sobre el código de Tempest; lo que no tiene que ver con él (Toggl, skills personales, herramientas) se omite.
 - Mantener ahí una sección "Borrador para DECISIONS.md" con el formato: opciones evaluadas, elegida y por qué, descartadas y por qué, errores y cómo se resolvieron. Al cerrar la versión, ese borrador se revisa contra el código real y se propone como ANTES/DESPUÉS para DECISIONS.md.
 - CLAUDE.md solo contiene reglas permanentes; nunca resultados, estado ni pendientes.
 - El archivo de avance incluye: Hecho, Pendiente, Dónde se probó y la tabla de pruebas.

@@ -6,6 +6,60 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.1
 
+### 09/12/2026 · laptop (NEXUS) · build `--dir` 3.1.0 (work, sin commit) · Carpetas del instalador con las 5 exclusiones (pasó)
+- **Documento:** ninguno; inspección de `dist/win-unpacked/resources/app` recién generado (13:57).
+- **Consulta:** `npx electron-builder --dir` y comprobar las mismas carpetas que en el "antes".
+- **Cambio aplicado antes:** `package.json:51-55` (5 exclusiones en `build.files`). Captura del "antes" tomada por el usuario.
+- **Resultado:** pasó. No entran `backend/tests`, `backend/logs`, `linkedin`, `claude` ni `.claude` (tampoco `backend/data` ni `documentation`). Exit 0 en 45 s, sin errores en la salida (solo el aviso conocido de asar desactivado).
+- **Datos técnicos:** siguen entrando `CLAUDE.md` y los demás `.md` de la raíz, `test-patch/` (1 archivo), `backend/test_llava.json` y `backend/backend/` (carpeta duplicada, ignorada en git). La app empaquetada no se abrió: sin probar que arranque.
+- **Conclusión y siguiente paso:** las 5 exclusiones funcionan. Lo que sigue entrando queda para que el usuario decida.
+
+### 09/12/2026 · laptop (NEXUS) · build empaquetado 3.0.11 (dist/win-unpacked del 03/11) · Qué carpetas entran al instalador (falló: entran los logs de desarrollo)
+- **Documento:** ninguno; inspección de `dist/win-unpacked/resources/app` (solo nombres de archivo, sin abrir los logs).
+- **Consulta:** listar la raíz del app empaquetado y comprobar `linkedin`, `backend/tests`, `backend/logs`, `claude`, `.claude`, `documentation` y `backend/data`.
+- **Cambio aplicado antes:** ninguno (es el build viejo).
+- **Resultado:** falló. Entra `backend/logs/` con 5 archivos (`errors-2026-11-02/03/04.jsonl`, `requests-2026-11-03/04.jsonl`). No entran `linkedin`, `backend/tests` ni `claude` porque no existían en ese build (`claude/` entró a git el 25/11); `backend/data` y `documentation` no entran. También entra `test-patch/` (no ignorado en git).
+- **Datos técnicos:** `build.files` empieza con `**/*` y no excluía `backend/logs/`. Instalada, la app escribe sus logs en `%APPDATA%\tempest\logs\` (`appPaths.js:16-23`), así que la carpeta del repo no le sirve. El build 3.1.0 no está en esta laptop: sin comprobar si llevó `claude/`.
+- **Conclusión y siguiente paso:** se agregaron 5 exclusiones a `build.files` (`package.json:51-55`). Falta un build (`npx electron-builder --dir`) para el "después"; antes, captura del `dist\win-unpacked\resources\app\backend\logs` actual como "antes".
+
+### 09/12/2026 · laptop (NEXUS) · Node 24.15.0 · Tests de chatdocs con frases propias (pasó, 4 de 4)
+- **Documento:** cuatro frases escritas por nosotros sobre GPS, Newton, muones y el tiempo cerca de una masa grande, dentro del test. Reemplazan las copiadas del texto de divulgación de terceros.
+- **Consulta:** `npm test` en `backend/`. **Cambio aplicado antes:** `backend/tests/chat-docs.test.js:9-12` (solo el texto; los 4 tests sin cambios).
+- **Resultado:** pasó. tests 4, pass 4, fail 0, 160 ms. Antes de aplicarlo se probó igual en una copia temporal fuera del repo (4 de 4).
+- **Datos técnicos:** cada frase mide entre 95 y 110 caracteres, así que `splitIntoChunks(TEXT, 100)` sigue dando 4 fragmentos. "Newton" solo aparece en una frase; ninguna contiene "isla", "belcher" ni "volcán"; "muon" sigue presente. El archivo conserva LF.
+- **Conclusión y siguiente paso:** el test ya no publica texto ajeno. Desktop sin probar.
+
+### 08/12/2026 · laptop (NEXUS) · Node 24.15.0 · Primeros tests automáticos con node:test (pasó, 4 de 4)
+- **Documento:** cuatro frases sueltas del texto de divulgación sobre relatividad, copiadas dentro del test.
+- **Consulta:** `npm test` en `backend/`. **Cambio aplicado antes:** `backend/tests/chat-docs.test.js` (nuevo) y script "test" = `node --test`.
+- **Resultado:** pasó. tests 4, pass 4, fail 0, 198 ms.
+- **Datos técnicos:** `node --test tests/` falla en Node 24.15 (MODULE_NOT_FOUND: toma la carpeta como módulo), por eso se usa sin argumentos. El nombre "Fiorelli" del pedido no está en los documentos de prueba; se usó "Newton". `fragmentTokens: 20` es artificial: no prueba el umbral real de Breeze ni de Storm.
+- **Conclusión y siguiente paso:** cubre isSmallTalk, BM25, compuerta sin coincidencia y coincidencia parcial. Desktop sin probar.
+
+### 07/12/2026 · laptop (NEXUS) · dev 3.1.0 (work) · Capturas del "después", mismas 5 pruebas en chats nuevos (4 pasaron; la 4 cayó en la limitación conocida de dos documentos)
+- **Documentos:** los mismos dos .txt. **Cambio aplicado antes:** ninguno. Horas locales (UTC-7) tomadas de backend/logs/requests-2026-12-08.jsonl: prueba 1 17:17 y 17:18; 2 17:20; 3 17:21; 4 17:22:03; 5 17:22:40.
+- **Resultado por prueba:**
+  1. Documento persistente: pasó lo mecánico (barra "Documentos del chat (1/10)", aviso de guardado, el seguimiento sin adjuntar tuvo el documento). Contenido: repite el error del 3B de atribuir el 87 % de la velocidad de la luz a los satélites del GPS (falso; es la cifra de la gemela). Sin verificar contra el texto: "20,000 km" y "ajustan los relojes antes de lanzarlos".
+  2. Podcast + Belcher: pasó. 3 de 131 fragmentos (4,094 car.); subártico de Canadá, rocas del Paleoproterozoico, isótopos de azufre y oxígeno. "Circuito de carreras" sin verificar (sale por segunda vez). "Entre 2500 y 1600 millones de años" es definición general del periodo, no la cifra del texto (2.020 a 1.950).
+  3. Relatividad + Belcher: pasó. La compuerta respondió sin llamar al modelo: "No encontré "islas" ni "belcher" en el documento…".
+  4. Dos documentos + "analiza los documentos y dime de qué trata cada uno": **falló.** Podcast 47,400 de 165,041 car. (29 %, principio y final) y Relatividad "no se envió al modelo (no cabía en el contexto)". El modelo dijo que el segundo no se incluyó completo y añadió "premio Nobel de Irak" (probable invención, sin verificar).
+  5. Sin documentos + "¿tienes algún documento?": pasó. Respuesta fija: "No tengo ningún documento activo en este chat…".
+- **Causa probable de la 4 (por código, sin log):** "de qué trata" coincide con `GLOBAL_QUESTION_RE` (`chat-docs.retriever.js:31`), así que el podcast va como pregunta global (principio y final, 47,400 car.) y llena el presupuesto; Relatividad queda fuera. Las pruebas anteriores de hoy escribían "que de trata" (errata), que no coincide, y por eso iban por fragmentos (4/131) con los dos documentos dentro. Es la limitación conocida de ROADMAP v3.1.0 ("dos documentos largos adjuntados juntos…"), pero aquí deja fuera un documento corto. **Confirmado con el log (17:22:03):** ventana 16384, presupuesto 13338, podcast completeness "partial" 47,400 car. sin fragmentos (camino de pregunta global), tokensIn 13346, Relatividad omitida con "budget_exceeded". El log no registra que la pregunta se tomó como global; se deduce de "partial" sin fragmentos. Resto del log: 3 no_match (compuerta) y 5 no_documents (cortocircuito), sin llamar al modelo.
+- **Conclusión y siguiente paso:** par antes/después completo. Para publicar, los pares más limpios son la 3 y la 5 (respuestas fijas, sin contenido del modelo). La 4 no sirve como "después" positivo; decidir si el caso entra como pendiente.
+
+### 07/12/2026 · laptop (NEXUS) · dev 3.0.11 (git switch --detach v3.0.11) · Capturas del "antes" para el par antes/después de v3.1.0 (5 pruebas, cada una en un chat nuevo)
+- **Documentos:** el texto de divulgación sobre relatividad (10,925 car.) y la transcripción del podcast (165,041 car.).
+- **Cambio aplicado antes:** ninguno; es la versión anterior a Documentos persistentes por chat. Perfil laptop.
+- **Horas locales (UTC-7) del log de dev** (requests-2026-12-08.jsonl): prueba 1 17:03 y 17:04; 2 17:07:27 (17:05:08 es el intento con comilla; 17:04:53 y 17:09:57 son otros intentos con el podcast, misma respuesta de la hora); 3 17:11:03 (tokensOut 500: respuesta cortada por el límite de tokens); 4 17:12:48; 5 17:13:59. Las respuestas de la hora quedan en el log con tokensIn null y tokensOut 5, sin ningún campo que diga que respondió el detector de la hora.
+- **Resultado por prueba:**
+  1. Relatividad + "¿de qué trata este documento?" y, mismo chat sin adjuntar, "¿por qué los relojes del GPS se tienen que corregir?": recorte al 63 % (6,860 de 10,925). En el seguimiento ya no tiene el documento; responde desde el historial y atribuye el 87 % de la velocidad de la luz a los satélites del GPS (falso).
+  2. Podcast + "¿qué dice sobre las Islas Belcher?" (17:07; el intento de 17:05 llevaba una comilla de más y se descarta): recorte al 4 % (6,861 de 165,041) y respuesta "Son las 05:07 p.m.".
+  3. Solo Relatividad + "¿qué dice sobre las Islas Belcher?": no dice que Belcher no aparece; resume el documento con errores (dilatación como consecuencia de E=mc², "efecto Doppler temporal") y se corta a media frase.
+  4. Podcast + Relatividad + "analiza los documentos y dime de qué trata cada uno" (17:12): los dos recortados (4 % y 63 %) y respuesta "Son las 05:12 p.m.".
+  5. Sin adjuntar, "¿tienes algún documento?": respuesta genérica del modelo, no dice que no hay documentos.
+- **Hallazgo (pruebas 2 y 4):** `getCurrentTimeAnswer()` (`backend/services/localai/memory.answers.js`) se aplica al mensaje completo, que en 3.0.11 incluye el texto del adjunto (`chat.controller.js:549`), y usa `includes('que hora')` sin límite de palabra. Comprobado ejecutando la función de v3.0.11: la pregunta sola da null; "aunque horas después" da la hora. La función sigue igual en work: en 3.1.0 los documentos del chat van aparte (Belcher salió bien), pero probablemente sigue afectando a otros adjuntos que viajan en el mensaje y a mensajes con "aunque hora…" (sin probar).
+- **Conclusión y siguiente paso:** "antes" completo. Repetir las 5 pruebas en 3.1.0, mismas preguntas y chats nuevos, para el "después".
+
 ### 07/12/2026 · laptop (NEXUS) · build empaquetado 3.1.0 · Seguimientos sin adjuntar: gemela viajera y Belcher (pasó lo mecánico, idéntico a dev; turno 2 con error de lectura del 3B)
 - **Documento:** los mismos dos .txt, ya activos en el chat; sin adjuntar nada.
 - **Consultas:** (2) "¿cuánto tiempo pasa para la gemela viajera?" (23:01:17 UTC); (3) "¿qué dice sobre las Islas Belcher?" (23:01:30 UTC).
@@ -18,7 +72,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ### 07/12/2026 · laptop (NEXUS) · build empaquetado 3.1.0 · Dos documentos adjuntados juntos, perfil ya en laptop (pasó)
 - **Documento:** los dos .txt de siempre (transcripción del podcast de divulgación, largo, y el texto de divulgación sobre relatividad).
-- **Consulta:** "analiza los documentos y dime que de trata cada uno" (16:57 hora local, 22:57 UTC).
+- **Consulta:** "analiza los documentos y dime que de trata cada uno" (15:57 hora local, 22:57 UTC; la laptop está en UTC-7).
 - **Cambio aplicado antes:** perfil de hardware cambiado a laptop en Configuración.
 - **Resultado:** pasó. Una sección por documento (línea D). Podcast resumido solo por el tema de los 4 fragmentos que llegaron (premio, inflación, Starobinsky). Relatividad: dilatación del tiempo, relojes a distinta altitud y GPS. Barra "Documentos del chat (2/10)" y avisos correctos; título del chat generado.
 - **Datos técnicos (log):** appVersion 3.1.0, model qwen2.5-3b-q5, hardwareProfile laptop, ventana 16384, presupuesto 13338, usados=2 omitidos=0, podcast 4/131 fragmentos (5157 de 165041 car.), Relatividad completo (10925 car.), tokensIn 5082, tokensOut 207, 9,9 s, finishReason stop.
