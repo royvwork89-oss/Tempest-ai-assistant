@@ -48,6 +48,11 @@ Asignados a v3.1.1 el 03/12 por el usuario (detalle completo de cada uno en DECI
 **Observación sin investigar** (03/12, laptop): la línea `[CONFIG]` de la consola dice
 `hardwareProfile: 'desktop'` aunque el servidor y el router usan `laptop`.
 
+**Sin asignar a ninguna versión** (instalador, 03/12): la pantalla "Análisis de imágenes con IA
+Opcional" del instalador (NSIS) ofrece descargar Ollama pero no menciona CUDA. Si el usuario no
+tiene CUDA instalado, Ollama puede terminar corriendo visión en CPU sin que quede claro por qué es
+lento. Evaluar agregar una sugerencia de instalar CUDA junto al enlace de Ollama.
+
 ## Dónde se probó
 
 (nada todavía en esta versión)

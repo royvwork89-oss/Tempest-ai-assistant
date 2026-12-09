@@ -6,7 +6,20 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.1
 
-(sin intentos todavía)
+### 03/12/2026 · desktop (INDOMITA) · Verificación de la build instalable (v3.1.0): 4 consultas (pasó)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** desktop (RTX 4070), hostname INDOMITA confirmado por el usuario.
+- **Documento:** build instalada desde `dist/Tempest-IA-Setup-3.1.0.exe` (no la versión de desarrollo). Chat con dos documentos adjuntos: el extracto de relatividad y el de premios Dirac/Breakthrough, usados ya en pruebas anteriores.
+- **Consultas:** (1) "¿cuánto tiempo pasa para la gemela viajera?"; (2) "¿qué dice sobre las Islas Belcher?" (sin re-adjuntar); (3) "¿quién es Jocelyn Bell?" (sin re-adjuntar); (4) "¿tienes algún documento?" (sin re-adjuntar).
+- **Cambio aplicado antes:** ninguno (primera verificación de la lectura de documentos en la versión instalable; hasta ahora solo se había probado en desarrollo).
+- **Resultado:** pasó.
+  - Consulta 1: correcta, citó el documento de relatividad, 5 años vs. 10 años.
+  - Consulta 2: respondió con contenido real del documento (rocas de las Islas Belcher), pero dijo "ubicadas en la Antártida"; en pruebas previas del mismo documento el modelo había dicho "subártico de Canadá". Error puntual de atribución/ubicación del modelo, ya documentado como no atribuible a bug de código.
+  - Consulta 3: respondió de forma breve y coherente ("gran descubridora y candidata al premio Nobel"), sin la contradicción interna vista en pruebas anteriores de esta misma pregunta.
+  - Consulta 4: listó correctamente los dos documentos activos, sin inventar.
+- **Datos técnicos (logs en `%APPDATA%\tempest\logs\`):** `requests-2026-12-03.jsonl` y `errors-2026-12-03.jsonl` se escriben igual que en desarrollo, mismo formato de `debugPayload` (`chatDocs` con `activeCount`, `budgetTokens`, `used` por fragmentos, alias `llama-3.1-8b-q5`, `hardwareProfile: "desktop"`). Único warning del día para `appVersion: "3.1.0"`: `PrefetchVirtualMemory` de node-llama-cpp, sin relación con documentos.
+- **Conclusión y siguiente paso:** la lectura de documentos y el sistema de logs funcionan igual en la build instalada que en desarrollo. El error de ubicación de las Islas Belcher es una inconsistencia puntual del modelo, no un bug de la build. Sin pendientes nuevos de este intento más allá de los ya registrados en `claude/avance.md`.
 
 ## v3.1.0
 
