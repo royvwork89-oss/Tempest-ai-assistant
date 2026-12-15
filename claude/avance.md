@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Servidor/Cliente con modelo real (15/12, laptop): cola, chat desde cliente y documento pasaron; imagen parcial (descripción inexacta de llava-1.6). Detalle en pruebas.md.
+
 - Servidor/Cliente, entrega 7 (instalador) (15/12, laptop, vista previa): pasó el recorrido; sin probar firewall, build real ni instalación. Las 7 entregas están escritas.
 
 - Servidor/Cliente, entrega 5 (versión cliente/servidor) y corrección de la caída al arrancar como cliente con servidor rápido (15/12, laptop Electron, servidor simulado): pasó; sin probar botones del aviso ni segundo equipo.

@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Servidor/Cliente con modelo real
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor `node` y Electron en desarrollo como cliente en el mismo equipo, datos temporales.
+- **Documento:** imagen generada para la prueba (dos figuras y un texto corto).
+- **Consulta:** «Explica en ocho frases cómo se forma la lluvia» y otras dos a la vez; «cuánto es 7 por 8»; «Genera un documento txt con tres consejos para ahorrar agua»; «Describe la imagen: qué figuras y colores hay, y qué texto aparece».
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** cola pasó (el segundo usuario recibió aviso y esperó su turno, `queueWaitMs` 5595; la cancelada salió sin generar; la siguiente respondió). Chat y documento desde el cliente pasaron (los dos enlaces abren con permiso, 200). Imagen parcial: se adjunta y se analiza con llava-1.6, pero la descripción confunde figuras y el texto. Imagen de un usuario mientras otro recibe texto: las dos respondieron (9.9 s y 20 s), sin aviso de cola para la imagen.
+- **Conclusión y siguiente paso:** sin probar el aviso de cola visto en pantalla, segundo equipo, desktop ni instalado.
+
+
 ### Instalador con opción de cliente (Servidor/Cliente, entrega 7)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), vista previa del instalador (no instala nada).
 - **Documento:** ninguno.
