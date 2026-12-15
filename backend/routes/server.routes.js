@@ -8,8 +8,7 @@ const { hasDefaultAdminPassword } = require('../services/auth.service');
 const network = require('../services/network.service');
 const { version } = require('../../package.json');
 
-// Sube solo cuando cambia el contrato entre la interfaz y el servidor.
-const API_VERSION = 1;
+const { API_VERSION } = require('../config/apiVersion');
 
 router.get('/version', (req, res) => {
   res.json({ ok: true, app: version, api: API_VERSION });

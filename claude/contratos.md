@@ -1,5 +1,10 @@
 # Contratos internos críticos
 
+## VERSIÓN CLIENTE/SERVIDOR (v4.0, Servidor/Cliente entrega 5)
+
+- `backend/config/apiVersion.js` es la única fuente; la usan `GET /version` y `shell/versionCheck.js`. Se sube cuando un cliente anterior dejaría de funcionar (ruta, respuesta o evento SSE nuevo que no tolere).
+- El cliente exige el mismo `api`; un servidor sin `/version` no se admite. No sube mientras no se haya publicado ningún cliente.
+
 ## TURNOS DE GENERACIÓN (v4.0, Servidor/Cliente entrega 6)
 
 - `lifecycle.generate`/`stream` con `modelPath` van por turnos en orden de llegada; sin `modelPath` (títulos, reescritor) no esperan.

@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Versión cliente/servidor (Servidor/Cliente, entrega 5) y caída al arrancar como cliente
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, servidor simulado.
+- **Documento:** ninguno.
+- **Consulta:** ninguna; arranque como cliente con `api` 1 y 99.
+- **Cambio aplicado antes:** comprobación de `/version` al conectar.
+- **Resultado:** primero falló: «A JavaScript error occurred in the main process», `Cannot read properties of null (reading 'show')` en `shell/main.js` (venía de la entrega 4: el servidor respondía antes de que se mostrara la carga). Corregido con `splashWindow?.show()`, pasó: `api` 1 abre la app; `api` 99 muestra «La versión de este equipo no es compatible con la del servidor».
+- **Conclusión y siguiente paso:** sin probar los botones del aviso, segundo equipo, desktop ni instalado.
+
+
 ### Turnos de respuesta y aviso de cola (Servidor/Cliente, entrega 6)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, motor simulado.
 - **Documento:** ninguno.

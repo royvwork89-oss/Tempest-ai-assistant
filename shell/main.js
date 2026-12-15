@@ -20,6 +20,7 @@ const { registerTranscriptionDelivery } = require('./transcription.delivery');
 
 const BACKEND_PORT = 3005;
 const { resolveServerUrl, DEFAULT_URL } = require('./serverUrl');
+const { checkServerVersion } = require('./versionCheck');
 const SERVER_URL = resolveServerUrl(app.getPath('userData'));
 const IS_CLIENT = SERVER_URL !== DEFAULT_URL;
 
@@ -79,6 +80,29 @@ function pingServer() {
   });
 }
 
+function useThisMachine() {
+  fs.rmSync(path.join(app.getPath('userData'), 'client.json'), { force: true });
+  delete process.env.TEMPEST_SERVER_URL;
+  app.relaunch();
+}
+
+async function acceptServerVersion() {
+  const result = await checkServerVersion(SERVER_URL);
+  if (result.compatible) return true;
+  const server = result.serverApp ? `Tempest ${result.serverApp}` : 'una versión sin comprobación';
+  const { response } = await dialog.showMessageBox({
+    type: 'error',
+    title: 'Tempest',
+    message: 'La versión de este equipo no es compatible con la del servidor',
+    detail: `Este equipo: Tempest ${app.getVersion()}. Servidor: ${server}. Actualiza los dos a la misma versión.`,
+    buttons: ['Usar este equipo', 'Salir'],
+    defaultId: 1,
+    cancelId: 1
+  });
+  if (response === 0) useThisMachine();
+  return false;
+}
+
 // Devuelve false si el usuario decide no seguir como cliente.
 async function connectToServer() {
   for (;;) {
@@ -96,11 +120,7 @@ async function connectToServer() {
       cancelId: 2
     });
     if (response === 0) continue;
-    if (response === 1) {
-      fs.rmSync(path.join(app.getPath('userData'), 'client.json'), { force: true });
-      delete process.env.TEMPEST_SERVER_URL;
-      app.relaunch();
-    }
+    if (response === 1) useThisMachine();
     return false;
   }
 }
@@ -189,7 +209,7 @@ function createSplashWindow() {
   splashWindow.loadFile(path.join(__dirname, 'splash.html'), {
     query: { server: SERVER_URL, client: IS_CLIENT ? '1' : '' }
   });
-  splashWindow.once('ready-to-show', () => splashWindow.show());
+  splashWindow.once('ready-to-show', () => splashWindow?.show());
   splashWindow.on('closed', () => { splashWindow = null; });
 }
 
@@ -356,7 +376,7 @@ app.whenReady().then(async () => {
   try {
     setupEnvironment();
     if (IS_CLIENT) {
-      if (!await connectToServer()) return app.quit();
+      if (!await connectToServer() || !await acceptServerVersion()) return app.quit();
     } else {
       startBackend();
       await waitForBackend();     // Express respondiendo
