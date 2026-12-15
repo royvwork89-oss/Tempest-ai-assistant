@@ -1,6 +1,7 @@
 import { BASE_URL } from '../config.js';
 import { fetchWithAuth, logout } from './login.js';
 import { HARDWARE_PROFILE, initHardwareProfile } from './models.js';
+import { initModelProfiles, setModelsPanelVisible } from './modelProfiles.js';
 
 let _isAdmin = false;
 // Formato: "profile:<id>" (incluye "profile:global") o "user:<username>".
@@ -883,6 +884,11 @@ function _bindDownloadAllButton() {
   });
 }
 
+function _setDownloadsPolling(visible) {
+  if (visible) _startModelsPolling();
+  else _stopModelsPolling();
+}
+
 function _startModelsPolling() {
   _stopModelsPolling();
   _bindDownloadAllButton();
@@ -1000,7 +1006,7 @@ export async function initSettings(isAdmin) {
   // Cerrar modal
   closeBtn.addEventListener('click', () => {
     modal.classList.add('hidden');
-    _stopModelsPolling();
+    setModelsPanelVisible(false);
   });
 
   // Cerrar sesión
@@ -1010,7 +1016,7 @@ export async function initSettings(isAdmin) {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) {
       modal.classList.add('hidden');
-      _stopModelsPolling();
+      setModelsPanelVisible(false);
     }
   });
 
@@ -1277,11 +1283,7 @@ export async function initSettings(isAdmin) {
 
       // Panel de Modelos: arrancar/parar el polling de descarga según
       // corresponda — evita pegarle a /models/catalog cuando no se está viendo.
-      if (target === 'modelos') {
-        _startModelsPolling();
-      } else {
-        _stopModelsPolling();
-      }
+      setModelsPanelVisible(target === 'modelos');
 
       // Servicios/Usuarios: recargar datos frescos del backend cada vez que
       // se entra a la pestaña — el modal no se recarga solo al abrir/cerrar,
@@ -1631,6 +1633,7 @@ export async function initSettings(isAdmin) {
   // defensa en profundidad además de ocultar la sección, no solo cosmético.
   if (_isAdmin) _bindUpdateCheck();
   await _bindHardwareProfileToggle();
+  initModelProfiles({ isAdmin: _isAdmin, onDownloadsVisible: _setDownloadsPolling });
 
   await _initSearchSettings();
 }

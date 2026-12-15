@@ -272,6 +272,15 @@ const DOWNLOAD_INFO = {
     sizeBytes: 5027784224,
     required: false
   },
+  // ── NVIDIA Nemotron (chat). Sin URL a propósito: el archivo viene de una
+  // descarga manual y el sha256 es el del archivo local ya probado, no el de
+  // una fuente verificada. Ver DECISIONS.md cuando se cierre la versión.
+  'nemotron3-nano-4b-q4': {
+    url: null,
+    sha256: 'be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2',
+    sizeBytes: 2837072864,
+    required: false
+  },
   // ── Proyectores de visión (ver nota en EXTRA_MODELS) ──
   // llava: sha256 confirmado por partida doble — la API de HF (lfs.sha256) y
   // el hash calculado sobre el archivo que ya está en la máquina de
@@ -335,6 +344,7 @@ const UNMATRIXED_PROFILE_TAGS = {
   'qwen-coder-14b-q4': 'desktop', // 14B, solo viable con VRAM de desktop
   'phi-4-mini-reasoning': 'laptop', // selección manual, función "Razonamiento" en laptop
   'qwen3-8b': 'laptop',              // selección manual, función "Análisis" en laptop
+  'nemotron3-nano-4b-q4': 'both',    // prueba de modelos NVIDIA, selección manual
 };
 
 // A qué perfil de hardware pertenece un modelo — usado por el panel de

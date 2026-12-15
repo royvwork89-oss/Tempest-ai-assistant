@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../config/appPaths');
+const profileStore = require('./profiles/profile.store');
 
 // ─── Settings persistentes de la app (hoy solo hardwareProfile, pensado para
 // sumar más claves acá si hace falta) — vive en DATA_DIR, la misma raíz que
@@ -41,7 +42,7 @@ function _writeSettings(patch) {
 //   2. process.env.HARDWARE_PROFILE (compatibilidad con el .env que ya usa
 //      el desktop de Roy hoy — no se rompe nada en esa máquina con este cambio)
 //   3. 'desktop' — default conservador si no hay nada configurado
-function getHardwareProfile() {
+function getLegacyHardwareProfile() {
   const saved = _readSettings().hardwareProfile;
   if (VALID_PROFILES.includes(saved)) return saved;
 
@@ -49,6 +50,18 @@ function getHardwareProfile() {
   if (VALID_PROFILES.includes(fromEnv)) return fromEnv;
 
   return 'desktop';
+}
+
+function getHardwareProfileSource() {
+  if (VALID_PROFILES.includes(_readSettings().hardwareProfile)) return 'user';
+  if (VALID_PROFILES.includes(process.env.HARDWARE_PROFILE)) return 'env';
+  return 'default';
+}
+
+// Clase de hardware ('laptop' | 'desktop') del perfil de modelo activo; sin
+// archivo de perfiles cae en la lógica anterior.
+function getHardwareProfile() {
+  return profileStore.peekActiveHardwareClass() || getLegacyHardwareProfile();
 }
 
 // true solo si el usuario (o el instalador) ya eligió explícitamente un
@@ -63,7 +76,93 @@ function setHardwareProfile(profile) {
     throw new Error(`Perfil de hardware inválido: "${profile}" (válidos: ${VALID_PROFILES.join(', ')})`);
   }
   _writeSettings({ hardwareProfile: profile });
+  if (profileStore.exists()) {
+    const autoId = profile === 'laptop' ? 'auto-breeze' : 'auto-storm';
+    profileStore.mutate((d) => {
+      if (d.profiles.some((p) => p.id === autoId)) {
+        d.activeProfileId = autoId;
+        d.hardwareChoice = 'user';
+      }
+    });
+  }
   return profile;
+}
+
+const VALID_TRANSCRIPTION_PROVIDERS = ['whisper', 'nemo'];
+
+function getTranscriptionProviderId() {
+  const saved = _readSettings().transcriptionProvider;
+  return VALID_TRANSCRIPTION_PROVIDERS.includes(saved) ? saved : 'whisper';
+}
+
+function setTranscriptionProviderId(provider) {
+  if (!VALID_TRANSCRIPTION_PROVIDERS.includes(provider)) {
+    throw new Error(`Proveedor de transcripción inválido: "${provider}" (válidos: ${VALID_TRANSCRIPTION_PROVIDERS.join(', ')})`);
+  }
+  _writeSettings({ transcriptionProvider: provider });
+  return provider;
+}
+
+function _hasExtension(value, extension) {
+  return typeof value === 'string' && value.trim() !== '' && value.trim().toLowerCase().endsWith(extension);
+}
+
+function getNemoSpeechExePath() {
+  const saved = _readSettings().nemoSpeechExePath;
+  return _hasExtension(saved, '.exe') ? saved.trim() : null;
+}
+
+function setNemoSpeechExePath(exePath) {
+  if (!_hasExtension(exePath, '.exe')) {
+    throw new Error('La ruta de nemo-speech debe ser un texto no vacío que termine en .exe');
+  }
+  _writeSettings({ nemoSpeechExePath: exePath.trim() });
+  return exePath.trim();
+}
+
+function getNemoSpeechModelPath() {
+  const saved = _readSettings().nemoSpeechModelPath;
+  return _hasExtension(saved, '.gguf') ? saved.trim() : null;
+}
+
+function setNemoSpeechModelPath(modelPath) {
+  if (!_hasExtension(modelPath, '.gguf')) {
+    throw new Error('La ruta del modelo ASR debe ser un texto no vacío que termine en .gguf');
+  }
+  _writeSettings({ nemoSpeechModelPath: modelPath.trim() });
+  return modelPath.trim();
+}
+
+const DEFAULT_LOCALAI_PORT = 8081;
+
+function _isValidPort(value) {
+  return Number.isInteger(value) && value >= 1024 && value <= 65535;
+}
+
+function getLocalAiExePath() {
+  const saved = _readSettings().localAiExePath;
+  return _hasExtension(saved, '.exe') ? saved.trim() : null;
+}
+
+function setLocalAiExePath(exePath) {
+  if (!_hasExtension(exePath, '.exe') || !path.isAbsolute(exePath.trim())) {
+    throw new Error('La ruta de LocalAI debe ser absoluta y terminar en .exe');
+  }
+  _writeSettings({ localAiExePath: exePath.trim() });
+  return exePath.trim();
+}
+
+function getLocalAiPort() {
+  const saved = _readSettings().localAiPort;
+  return _isValidPort(saved) ? saved : DEFAULT_LOCALAI_PORT;
+}
+
+function setLocalAiPort(port) {
+  if (!_isValidPort(port)) {
+    throw new Error('El puerto de LocalAI debe ser un entero entre 1024 y 65535');
+  }
+  _writeSettings({ localAiPort: port });
+  return port;
 }
 
 // NOTA: getLogQuestionText/setLogQuestionText/getLogResponseText/
@@ -78,6 +177,20 @@ function setHardwareProfile(profile) {
 module.exports = {
   VALID_PROFILES,
   getHardwareProfile,
+  getLegacyHardwareProfile,
+  getHardwareProfileSource,
   setHardwareProfile,
-  hasHardwareProfileSet
+  hasHardwareProfileSet,
+  VALID_TRANSCRIPTION_PROVIDERS,
+  getTranscriptionProviderId,
+  setTranscriptionProviderId,
+  getNemoSpeechExePath,
+  setNemoSpeechExePath,
+  getNemoSpeechModelPath,
+  setNemoSpeechModelPath,
+  DEFAULT_LOCALAI_PORT,
+  getLocalAiExePath,
+  setLocalAiExePath,
+  getLocalAiPort,
+  setLocalAiPort
 };

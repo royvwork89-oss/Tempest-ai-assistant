@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { generateTitleFromText, resolveModelPath } = require('../services/localai.service');
-const llamaProvider = require('../services/localai/llama.provider');
+const lifecycle = require('../services/engine/model.lifecycle');
 // Misma fuente única de verdad que ya usa chat.controller.js
 // (getHardwareProfile: readHardwareProfile) — lee el perfil persistido en
 // cada request, NUNCA el que manda el frontend en config.hardwareProfile.
@@ -50,11 +50,7 @@ async function generateDocumentContent({ prompt, format, model }) {
     throw err;
   }
 
-  if (modelPath !== llamaProvider.getActiveModel()) {
-    await llamaProvider.switchModel(modelPath);
-  }
-
-  const reply = await llamaProvider.generate([
+  const reply = await lifecycle.generate([
     {
       role: 'system',
       content: [
@@ -75,6 +71,7 @@ async function generateDocumentContent({ prompt, format, model }) {
       content: documentPrompt
     }
   ], {
+    modelPath,
     temperature: 0,
     maxTokens: 900
   });

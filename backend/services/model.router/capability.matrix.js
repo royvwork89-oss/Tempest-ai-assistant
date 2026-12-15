@@ -53,8 +53,21 @@ const MATRIX = {
  * @param {string[]} exclude    - ModelIds a excluir (usados por fallback manager)
  * @returns {{ modelId: string, provider: string, alias: string }}
  */
+let _poolProvider = null;
+
+// Permite que el perfil activo (profile.service.js) entregue su propia tabla.
+// Devuelve null para usar la tabla de la clase de hardware.
+function setPoolProvider(fn) {
+  _poolProvider = typeof fn === 'function' ? fn : null;
+}
+
+function _poolFor(hardware) {
+  const custom = _poolProvider ? _poolProvider(hardware) : null;
+  return custom || MATRIX[hardware] || MATRIX.desktop;
+}
+
 function resolve(alias, hardware = 'desktop', exclude = []) {
-  const pool = MATRIX[hardware] ?? MATRIX.desktop;
+  const pool = _poolFor(hardware);
 
   // Intentar con el alias solicitado
   const target = pool[alias];
@@ -91,4 +104,4 @@ function getAvailableModelIds(hardware = 'desktop') {
   return [...new Set(Object.values(pool).map(e => e.modelId))];
 }
 
-module.exports = { resolve, getAvailableModelIds, MATRIX };
+module.exports = { resolve, getAvailableModelIds, setPoolProvider, MATRIX };

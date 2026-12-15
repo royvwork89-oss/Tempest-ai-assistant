@@ -8,7 +8,8 @@ const HARDWARE_TOKEN_PROFILES = {
     // respuesta final, necesita más presupuesto de tokens que un modelo
     // de chat normal o se corta a mitad del razonamiento.
     'phi-4-mini-reasoning': { normal: 900, code: 1200, continue: 1200 },
-    'qwen3-8b': { normal: 600, code: 1200, continue: 1200 }
+    'qwen3-8b': { normal: 600, code: 1200, continue: 1200 },
+    'nemotron3-nano-4b-q4': { normal: 600, code: 1200, continue: 1200 },
   },
   desktop: {
     default: { normal: 400, code: 1200, continue: 1200 },
@@ -47,6 +48,7 @@ const MODEL_CONTEXT_SIZES = {
   'qwen2.5-14b-q3':          6144,
   'phi-4-mini-reasoning':    8192, // soporta 128K nativo, pero acá se limita por VRAM disponible en laptop
   'qwen3-8b':                6144, // igual criterio que qwen2.5-14b-q3 en desktop: modelo grande, contexto reducido
+  'nemotron3-nano-4b-q4':    8192, // el GGUF declara 1M de contexto; se limita por VRAM
 };
 
 // Modo documento largo: la ventana se amplía solo en la petición que lo
@@ -78,6 +80,13 @@ function getContextSize(model) {
   return MODEL_CONTEXT_SIZES[model] || 4096; // fallback conservador
 }
 
+// Contexto que se usa de verdad: el del perfil activo si es de usuario y define
+// uno para este modelo; si no, el de MODEL_CONTEXT_SIZES.
+function getEffectiveContextSize(model) {
+  const params = require('../profiles/profile.params').getParamsFor(model);
+  return (params && params.contextSize) || getContextSize(model);
+}
+
 function isCodeRequest(message) {
   return /archivo|archivos|genera|crea|código|codigo|función|funcion|proyecto|html|css|javascript|js|node|express|backend|frontend/i
     .test(String(message || ''));
@@ -103,6 +112,7 @@ module.exports = {
   isCodeRequest,
   getMaxTokens,
   getContextSize,  // ← agregar
+  getEffectiveContextSize,
   LARGE_CONTEXT_PROFILES,
   getLargeContextConfig,
   DOC_FRAGMENT_TOKENS,

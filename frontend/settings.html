@@ -168,6 +168,18 @@
 
       <!-- ═══ PANEL: MODELOS ═══ -->
       <div class="settings-panel hidden" data-panel="modelos">
+
+        <div class="settings-subtabs">
+          <button class="settings-subtab active" data-subtab="perfiles">Perfiles</button>
+          <button class="settings-subtab" data-subtab="descargados">Modelos descargados</button>
+          <button class="settings-subtab hidden" data-subtab="motores" id="settingsSubtabMotores">Motores</button>
+        </div>
+
+        <div data-subpanel="perfiles">
+          <div id="modelProfilesRoot"><p class="settings-hint">Cargando perfiles…</p></div>
+        </div>
+
+        <div data-subpanel="descargados" class="hidden">
         <div class="settings-section">
           <div class="settings-section-title">Modelos locales</div>
           <p class="settings-hint" style="margin-bottom:12px;">
@@ -182,6 +194,11 @@
             <p class="settings-hint">Cargando catálogo…</p>
           </div>
         </div>
+        </div>
+
+        <div data-subpanel="motores" class="hidden">
+          <div id="modelEnginesRoot" class="settings-section"></div>
+        </div>
       </div>
 
       <!-- ═══ PANEL: PREFERENCIAS ═══ -->
@@ -189,13 +206,9 @@
 
         <div id="settingsHardwareProfileSection" class="settings-section">
           <div class="settings-section-title">Rendimiento de esta máquina</div>
-          <div class="settings-row" style="gap:8px;">
-            <button id="settingsProfileLaptopBtn" class="btn-secondary settings-profile-btn" data-profile="laptop" style="padding:6px 14px; font-size:13px;">Breeze 🌬️</button>
-            <button id="settingsProfileDesktopBtn" class="btn-secondary settings-profile-btn" data-profile="desktop" style="padding:6px 14px; font-size:13px;">Storm ⛈️</button>
-          </div>
           <p class="settings-hint">
-            Breeze (brisa) = modelos livianos (equipos con menos VRAM). Storm (tormenta) = modelos grandes (equipos con GPU potente).
-            Determina qué modelo se descarga solo en el primer arranque y qué modelos aparecen en el panel de Modelos.
+            Tempest detecta tu equipo y elige el perfil: Breeze (modelos livianos, menos VRAM) o Storm (modelos grandes, GPU potente).
+            El perfil activo y el estado del modelo se ven y se cambian en Configuración → Modelos → Perfiles.
           </p>
         </div>
 

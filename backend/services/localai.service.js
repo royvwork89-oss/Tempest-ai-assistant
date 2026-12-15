@@ -4,14 +4,17 @@ const memory = require('./memory.service');
 const { getCurrentTimeAnswer, getControlledMemoryAnswer } = require('./localai/memory.answers');
 const { buildSystemPrompt } = require('../config/buildSystemPrompt');
 const { looksLikeCutReply, removeIncompleteFileBlock } = require('./localai/response.validator');
-const { getMaxTokens, getContextSize } = require('./localai/token.profiles');
+const { getMaxTokens, getEffectiveContextSize } = require('./localai/token.profiles');
+const profileParams = require('./profiles/profile.params');
+const { isFreeModelPath, validateModelFile } = require('./localai/model.paths');
 const { getHardwareProfile } = require('./settings.service');
 const llamaProvider = require('./localai/llama.provider');
+const lifecycle = require('./engine/model.lifecycle');
 const { countTokens } = require('./localai/llama.provider');
 
 // ─── CÁLCULO DINÁMICO DE PRESUPUESTO PARA HISTORIAL CONVERSACIONAL ─────────────
 async function calculateMaxHistoryTokens(modelId, systemPromptTokens, options = {}) {
-  const contextSize = getContextSize(modelId);
+  const contextSize = getEffectiveContextSize(modelId);
   const maxTokensForResponse = getMaxTokens(modelId, '', options.mode || 'general', options.hardwareProfile || 'laptop');
   const hardwareProfile = options.hardwareProfile || 'laptop';
 
@@ -51,9 +54,16 @@ const MODEL_FILES = {
   'llava-1.6': 'llava-v1.6-mistral-7b.Q4_K_M.gguf',
   'phi-4-mini-reasoning': 'microsoft_Phi-4-mini-reasoning-Q4_K_M.gguf',
   'qwen3-8b': 'Qwen_Qwen3-8B-Q4_K_M.gguf',
+  'nemotron3-nano-4b-q4': 'NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf',
 };
 
 function resolveModelPath(modelName) {
+  if (isFreeModelPath(modelName)) {
+    const reason = validateModelFile(modelName);
+    if (reason) throw new Error(`Ruta de modelo inválida: ${reason}`);
+    return path.normalize(modelName);
+  }
+
   const modelsDir = process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
     : path.join(__dirname, '../../models-localai');
@@ -64,6 +74,10 @@ function resolveModelPath(modelName) {
     return path.join(modelsDir, MODEL_FILES['hermes-q4']);
   }
   return path.join(modelsDir, filename);
+}
+
+function getKnownModelFiles() {
+  return Object.values(MODEL_FILES).map((name) => name.toLowerCase());
 }
 
 function getKnownModelIds() {
@@ -159,14 +173,14 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
   const maxTokens = getMaxTokens(options.primaryModel, message, options.mode || 'general', options.hardwareProfile || 'laptop');
 
   const modelPath = resolveModelPath(options.primaryModel || 'hermes-q4');
-  if (modelPath !== llamaProvider.getActiveModel()) {
-    await llamaProvider.switchModel(modelPath);
-  }
-
-  const contextSize = getContextSize(options.primaryModel || 'hermes-q4');
-  let reply = await llamaProvider.generate(messages, {
-    temperature: 0.3,
-    repeatPenalty: 1.18,
+  const contextSize = getEffectiveContextSize(options.primaryModel || 'hermes-q4');
+  const profileValues = profileParams.getParamsFor(options.primaryModel || 'hermes-q4') || {};
+  const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
+  let reply = await lifecycle.generate(messages, {
+    modelPath,
+    gpuLayers,
+    temperature: profileValues.temperature ?? 0.3,
+    repeatPenalty: profileValues.repeatPenalty ?? 1.18,
     maxTokens,
     contextSize,
     maxHistoryTokens
@@ -184,9 +198,11 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
         { role: 'assistant', content: reply },
         { role: 'user', content: 'Tu respuesta anterior quedó cortada. NO repitas los archivos completos que ya entregaste. Regenera COMPLETO el archivo que quedó incompleto y después continúa con los archivos faltantes. Usa bloques separados.' }
       ];
-      const continueReply = cleanReply(await llamaProvider.generate(continueMessages, {
-        temperature: 0.3,
-        repeatPenalty: 1.18,
+      const continueReply = cleanReply(await lifecycle.generate(continueMessages, {
+        modelPath,
+        gpuLayers,
+        temperature: profileValues.temperature ?? 0.3,
+        repeatPenalty: profileValues.repeatPenalty ?? 1.18,
         maxTokens: getMaxTokens(options.primaryModel, message, 'continue', options.hardwareProfile || 'laptop')
       }));
       if (continueReply) reply = reply + '\n\n' + continueReply;
@@ -337,7 +353,7 @@ async function generateTitleFromText(text, type = 'chat', model = null) {
       }
     }
 
-    const rawTitle = await llamaProvider.generate([
+    const rawTitle = await lifecycle.generate([
       {
         role: 'user',
         content: `Asigna 2-4 palabras clave que describan el tema principal de esta consulta. Solo las palabras, nada más.\n\n"Háblame sobre el río Nilo" → Río Nilo\n"Cómo instalar Docker en Windows" → Docker Windows\n"Explícame la fotosíntesis" → Fotosíntesis Plantas\n"Genera una función para validar emails" → Validación Email\n\n"${cleanedText}" →`
@@ -439,7 +455,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   // calcula el lugar que queda de verdad y el historial se recorta a eso. En
   // un mensaje normal el tope base es el más chico de los dos y nada cambia.
   // Ver DECISIONS.md.
-  const effectiveContextSize = options.contextSizeOverride || getContextSize(options.primaryModel || 'hermes-q4');
+  const effectiveContextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
   const reservedForReply = options.maxTokens || getMaxTokens(options.primaryModel, message, options.mode || 'general', options.hardwareProfile || 'laptop');
   const currentMessageTokens = countTokens(processedMessage);
   const roomForHistory = Math.floor((effectiveContextSize - systemPromptTokens - currentMessageTokens - reservedForReply) * 0.95);
@@ -482,24 +498,26 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
 
   try {
     const isPatchMode = options.mode === 'coder' && options.variant === 'patch';
-    const temperature = isPatchMode ? 0.2 : 0.3;
+    const profileValues = profileParams.getParamsFor(options.primaryModel || 'hermes-q4') || {};
+    const temperature = isPatchMode ? 0.2 : (profileValues.temperature ?? 0.3);
     // Patch mode exige repetir texto: el SEARCH copia el archivo y el REPLACE
     // copia el SEARCH. Penalizar la repetición va contra esa tarea.
     // 1.0 = sin penalización.
-    const repeatPenalty = isPatchMode ? 1.0 : 1.18;
+    const repeatPenalty = isPatchMode ? 1.0 : (profileValues.repeatPenalty ?? 1.18);
     const maxTokens = options.maxTokens || getMaxTokens(options.primaryModel, message, options.mode || 'general', options.hardwareProfile || 'laptop');
     console.log(`[DIAGNOSTICO maxTokens] options.maxTokens=${options.maxTokens} | maxTokens final=${maxTokens} | promptTokens estimado=${meta.promptTokens}`);
 
     const modelPath = resolveModelPath(options.primaryModel || 'hermes-q4');
-    if (modelPath !== llamaProvider.getActiveModel()) {
-      if (options.onSwitchingModel) options.onSwitchingModel();
-      await llamaProvider.switchModel(modelPath);
+    if (modelPath !== llamaProvider.getActiveModel() && options.onSwitchingModel) {
+      options.onSwitchingModel();
     }
 
     // contextSizeOverride: usado por chat.controller.js para reintentar con un
     // contextSize más chico tras un InsufficientMemoryError (ver salvaguarda ahí).
-    const contextSize = options.contextSizeOverride || getContextSize(options.primaryModel || 'hermes-q4');
-    for await (const rawToken of llamaProvider.stream(messages, { temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal })) {
+    const contextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
+    const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
+    meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, fromProfile: Object.keys(profileValues).length > 0 };
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal })) {
 
       if (stopped) break;
 
@@ -594,5 +612,6 @@ module.exports = {
   generateTitleFromText,
   getTokenMetrics,
   resolveModelPath,
+  getKnownModelFiles,
   getKnownModelIds
 };

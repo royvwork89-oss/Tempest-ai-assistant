@@ -39,7 +39,7 @@ const { isDevModeEnabled, logRequest } = require('../services/devMode.service');
 const { getUserLogConsent } = require('../services/auth.service');
 const { search: webSearch, formatResultsAsContext, buildContextualQuery, getSnippetMaxChars, getEffectiveRecord: getEffectiveSearchRecord } = require('../services/search/search.service');
 const { resolveSearchQuery } = require('../services/search/query.rewriter');
-const { getMaxTokens, getContextSize, getLargeContextConfig, getDocFragmentTokens } = require('../services/localai/token.profiles');
+const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens } = require('../services/localai/token.profiles');
 const { countTokens } = require('../services/localai/llama.provider');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
@@ -449,7 +449,7 @@ async function chat(req, res) {
         ? preferredModel
         : resolveCapability('general-standard', hardwareProfile).modelId;
       const provisionalTokens = chatDocs.computeDocBudgetTokens({
-        windowTokens: largeDocsAllowed ? largeContextConfig.contextSize : getContextSize(provisionalModel),
+        windowTokens: largeDocsAllowed ? largeContextConfig.contextSize : getEffectiveContextSize(provisionalModel),
         replyTokens: getMaxTokens(provisionalModel, rawTrimmed, mode, hardwareProfile),
         historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
         messageTokens: countTokens(rawTrimmed),
@@ -487,7 +487,7 @@ async function chat(req, res) {
       if (largeDocsAllowed && !chatDocsPrepared.shortCircuit && chatDocsPrepared.selection?.outcome === 'select') {
         const readModel = resolveCapability('doc-read', hardwareProfile).modelId;
         const normalBudgetTokens = chatDocs.computeDocBudgetTokens({
-          windowTokens: getContextSize(readModel),
+          windowTokens: getEffectiveContextSize(readModel),
           replyTokens: getMaxTokens(readModel, rawTrimmed, mode, hardwareProfile),
           historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
           messageTokens: countTokens(rawTrimmed),
@@ -851,7 +851,7 @@ async function chat(req, res) {
     // le dice al modelo qué rangos recibió, y el [DONE] se lo dice al usuario.
     let chatDocsRendered = null;
     if (chatDocsPrepared?.selection?.outcome === 'select') {
-      const docWindowTokens = largeContextSize || getContextSize(selectedModel);
+      const docWindowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
       const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
       const previousTurns = memory.getChatHistory(memoryOptions).slice(0, -1); // el mensaje actual ya se guardó
       const docHistoryTokens = countTokens(previousTurns.slice(-6).map((m) => m.content).join('\n'));
@@ -894,7 +894,7 @@ async function chat(req, res) {
     // Calcular presupuesto de contexto dinámico para el modelo seleccionado
     let dynamicMaxChars = null;
     if (memoryOptions.projectId && memoryOptions.projectId !== 'general') {
-      const modelContextTokens = largeContextSize || getContextSize(selectedModel);
+      const modelContextTokens = largeContextSize || getEffectiveContextSize(selectedModel);
       const maxOutputTokens = getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
       const messageTokens = countTokens(finalMessage);
       const SYSTEM_PROMPT_TOK = 1400; // global + mode + project + memory prompts
@@ -1131,7 +1131,7 @@ async function chat(req, res) {
 
         if (isMemoryError && !memoryRetried && replyLength === 0) {
           memoryRetried = true;
-          const baseContextSize = contextSizeOverride || getContextSize(streamOptions.primaryModel);
+          const baseContextSize = contextSizeOverride || getEffectiveContextSize(streamOptions.primaryModel);
           contextSizeOverride = Math.max(1024, Math.floor(baseContextSize / 2));
           console.warn(`[MEMORY RETRY] InsufficientMemoryError con modelo=${streamOptions.primaryModel} (contextSize base=${baseContextSize}) — reintentando con contextSize=${contextSizeOverride}`);
           continue;
@@ -1220,7 +1220,8 @@ async function chat(req, res) {
       // Cuánto ocupó el mensaje actual y si por eso hubo que mandar menos
       // historial (ver streamToLocalAI en localai.service.js).
       currentMessageTokens: streamMeta.currentMessageTokens ?? null,
-      historyTrimmedForMessage: streamMeta.historyTrimmedForMessage ?? null
+      historyTrimmedForMessage: streamMeta.historyTrimmedForMessage ?? null,
+      appliedParams: streamMeta.appliedParams ?? null
     };
     // Mismo criterio que en el retorno temprano de visión — el trace
     // completo va a disco, el payload de SSE (debugPayload) no cambia.

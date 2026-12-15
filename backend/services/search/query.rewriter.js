@@ -17,7 +17,7 @@
 // Si el modelo no se puede usar o devuelve algo que no sirve, se cae a la
 // vía de respaldo. La búsqueda nunca depende de que esto salga bien.
 
-const llamaProvider = require('../localai/llama.provider');
+const llamaProvider = require('../engine/model.lifecycle');
 const {
   buildContextualQuery,
   stripSearchCommands,

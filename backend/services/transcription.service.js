@@ -7,14 +7,9 @@ const execFileAsync = promisify(execFile);
 const { detectSilencePoints } = require('./transcription/vad.detector');
 const { UPLOADS_DIR, OUTPUTS_DIR } = require('../config/appPaths');
 const { reserveOutputPath } = require('./transcription/output.naming');
-const { createProgressTracker, createPercentReader } = require('./transcription/progress');
-const { toWhisperArgument } = require('./transcription/whisper.argument');
+const { createProgressTracker } = require('./transcription/progress');
+const { getTranscriptionProvider } = require('./transcription/provider.selector');
 const { cleanTranscriptText } = require('./transcription/text.cleanup');
-
-// Rutas del motor whisper.cpp standalone — binario estático que viene con la
-// instalación, no dato escribible, así que sigue relativo a __dirname.
-const WHISPER_BIN = path.join(__dirname, '../../whisper-bin/whisper-cli.exe');
-const WHISPER_MODEL = path.join(process.env.MODELS_DIR, 'whisper', 'ggml-large-v3.bin');
 
 // Antes: se invocaba 'ffmpeg'/'ffprobe' por nombre, dependiendo de que ya
 // estuvieran instalados y en el PATH del sistema — a diferencia de Whisper,
@@ -29,7 +24,7 @@ const WHISPER_MODEL = path.join(process.env.MODELS_DIR, 'whisper', 'ggml-large-v
 // `models-localai/`). Ver DECISIONS.md.
 const FFMPEG_BIN = path.join(__dirname, '../../ffmpeg-bin/ffmpeg.exe');
 const FFPROBE_BIN = path.join(__dirname, '../../ffmpeg-bin/ffprobe.exe');
-const WHISPER_LANG = 'es';
+const TRANSCRIPTION_LANGUAGE = 'es';
 const CHUNK_SECONDS = 60; // 1 minuto
 const OVERLAP_SECONDS = 5;
 const chunksBaseDir = path.join(UPLOADS_DIR, 'chunks');
@@ -112,43 +107,6 @@ async function createChunks(audioPath, sessionDir, signal) {
   }
 
   return chunks;
-}
-
-/**
- * Transcribe un chunk WAV usando whisper.cpp standalone via execFile.
- * Motor reemplazable — mismo patrón que ffmpeg.
- * @param {string|{path:string, startTime:number}} chunkPath
- * @returns {Promise<string>}
- */
-async function transcribeChunk(chunkPath, { signal, onPercent, promptArgs = [] } = {}) {
-  const filePath = typeof chunkPath === 'object' ? chunkPath.path : chunkPath;
-
-  // whisper-cli genera un archivo .txt junto al WAV si usamos -otxt
-  // Usamos -of para controlar el nombre exacto del output
-  const outputBase = filePath.replace(/\.wav$/i, '');
-
-  const running = execFileAsync(WHISPER_BIN, [
-    '-m', WHISPER_MODEL,
-    '-f', filePath,
-    '-l', WHISPER_LANG,
-    '--no-prints',
-    '--print-progress',
-    ...promptArgs,
-    '-otxt',
-    '-of', outputBase
-  ], { maxBuffer: 10 * 1024 * 1024, signal });
-
-  if (onPercent) running.child.stderr.on('data', createPercentReader(onPercent));
-  await running;
-
-  // Leer el .txt generado por whisper
-  const txtPath = outputBase + '.txt';
-  const text = await fsp.readFile(txtPath, 'utf8');
-
-  // Limpiar el archivo .txt temporal
-  await fsp.rm(txtPath, { force: true }).catch(() => {});
-
-  return text.trim();
 }
 
 function formatTimestamp(seconds) {
@@ -265,9 +223,8 @@ async function processAudioTranscription(audioPath, options = {}) {
     // que ya se aplicó al chat (modelo de texto) y a documentos (este mismo
     // v3.0.0): chequeo explícito antes de arrancar, no esperar a que un
     // proceso externo tire un error para recién ahí explicar qué pasó.
-    const missing = [];
-    if (!fs.existsSync(WHISPER_BIN)) missing.push('whisper-cli');
-    if (!fs.existsSync(WHISPER_MODEL)) missing.push('whisper-large-v3');
+    const provider = getTranscriptionProvider();
+    const missing = provider.getMissingComponents();
     // ffmpeg/ffprobe entran al mismo chequeo que Whisper: sin ellos el flujo
     // moria en getAudioDuration con un `spawn ... ENOENT` crudo, que no le
     // decia al usuario que existe un panel donde bajarlos. Se piden los dos
@@ -289,9 +246,7 @@ async function processAudioTranscription(audioPath, options = {}) {
     const chunks = await createChunks(audioPath, sessionDir, signal);
     const tracker = createProgressTracker(chunks.map(chunk => chunk.duration));
 
-    const promptArgs = vocabulary?.prompt
-      ? ['--prompt', await toWhisperArgument(WHISPER_BIN, vocabulary.prompt), '--carry-initial-prompt']
-      : [];
+    const promptArgs = await provider.buildPromptArgs(vocabulary?.prompt);
 
     const transcriptions = [];
     let lastChunkError = null;
@@ -303,7 +258,8 @@ async function processAudioTranscription(audioPath, options = {}) {
       console.log(`Transcribiendo fragmento ${i + 1} de ${chunks.length}...`);
 
       try {
-        const text = await transcribeChunk(chunk, {
+        const text = await provider.transcribeChunk(chunk.path, {
+          language: TRANSCRIPTION_LANGUAGE,
           signal,
           promptArgs,
           onPercent: percent => onProgress(tracker.update(percent))
@@ -377,6 +333,7 @@ async function processAudioTranscription(audioPath, options = {}) {
       filename,
       mode,
       format,
+      transcriptionProvider: provider.id,
       vocabulary: vocabulary?.stats ?? null,
       message: 'Transcripción finalizada correctamente.'
     };

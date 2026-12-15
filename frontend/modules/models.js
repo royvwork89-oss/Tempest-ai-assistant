@@ -16,6 +16,12 @@ export async function initHardwareProfile() {
 
 export const APP_MODE = 'dev';
 
+let _activeProfileName = null;
+
+export function setActiveProfileName(name) {
+  _activeProfileName = name || null;
+}
+
 export const MODEL_PROFILES = {
   laptop: [
     { model: 'auto',                   label: '⚡ Automático' },
@@ -54,7 +60,7 @@ export function getLabel(model) {
   return localMatch ? localMatch.label : (labels[model] || model);
 }
 
-export function renderLocalModels(menuViewLocal, onSelect) {
+export function renderLocalModels(menuViewLocal, onSelect, items = [], note = '') {
   menuViewLocal.innerHTML = '';
 
   const backButton = document.createElement('button');
@@ -64,19 +70,28 @@ export function renderLocalModels(menuViewLocal, onSelect) {
   backButton.addEventListener('click', () => onSelect('back'));
   menuViewLocal.appendChild(backButton);
 
-  MODEL_PROFILES[HARDWARE_PROFILE].forEach(item => {
+  items.forEach(item => {
     const btn = document.createElement('button');
     btn.className = 'menu-item local-model';
-    btn.dataset.model = item.model;
+    btn.dataset.model = item.id;
+    btn.dataset.active = item.active ? '1' : '0';
     btn.textContent = item.label;
-    btn.addEventListener('click', () => onSelect(item.model));
+    btn.disabled = Boolean(item.disabled);
+    btn.addEventListener('click', () => onSelect(item.id));
     menuViewLocal.appendChild(btn);
   });
+
+  if (note) {
+    const hint = document.createElement('div');
+    hint.className = 'menu-note';
+    hint.textContent = note;
+    menuViewLocal.appendChild(hint);
+  }
 }
 
-export function refreshLocalActiveState(menuViewLocal, primaryModel) {
+export function refreshLocalActiveState(menuViewLocal) {
   menuViewLocal.querySelectorAll('.local-model').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.model === primaryModel);
+    btn.classList.toggle('active', btn.dataset.active === '1');
   });
 }
 
@@ -84,9 +99,10 @@ export function updateMenuTriggerLabel(menuTrigger, primaryModel, assistantsStat
   let label;
   if (primaryModel === 'auto') {
     const base = APP_MODE === 'dev' ? 'Automático local' : 'Automático';
+    const prefix = _activeProfileName ? `perfil: ${_activeProfileName}` : `modo: ${base}`;
     label = autoResolvedModel
-      ? `modelo: ${base} · ${getLabel(autoResolvedModel)}`
-      : `modo: ${base}`;
+      ? `${prefix} · ${getLabel(autoResolvedModel)}`
+      : prefix;
   } else {
     label = `modelo: ${getLabel(primaryModel)}`;
   }

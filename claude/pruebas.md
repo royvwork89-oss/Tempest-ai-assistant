@@ -4,6 +4,120 @@ Registro de cada intento de prueba, incluidos los que fallaron o se revirtieron.
 
 Formato por intento: fecha · equipo · documento (descripción genérica, nunca contenido) · consulta · cambio aplicado antes (o "ninguno") · resultado (pasó / falló / parcial) · datos técnicos · conclusión y siguiente paso.
 
+## v4.0 (parte 1, rama `v4-perfiles`)
+
+### 14/12/2026 · laptop (NEXUS) · dev (backend con `node server.js` + `MODELS_DIR`, sin Electron) · F1 motor y detección (pasó)
+- **Documento:** ninguno.
+- **Consulta:** arranque del backend (modelo por defecto del perfil laptop) y, aparte, un script que usa el adaptador: `load`, `getLoadedModelInfo`, `detectHardware`, `generate` corto, `load` repetido, `unload` y `generate` sin modelo.
+- **Cambio aplicado antes:** `engine/engine.interface.js`, `engine/nodeLlamaCpp.engine.js`, `unload`/`getLlama`/`getLoadedModelInfo` en `llama.provider.js` y log `[engine]` en `server.js`.
+- **Resultado:** pasó.
+- **Datos técnicos:** el primer arranque sin `MODELS_DIR` cayó en `transcription.service.js:17` (esa variable la define `shell/main.js`; no es de F1). Con la variable: `[engine] node-llama-cpp · gpu=cuda · RTX 4050 Laptop · VRAM total 6.0 GiB / libre 3.2 GiB` y `/health` con `ai: ready`. Adaptador: modelo qwen2.5-3b-q4 cargado = 2,10 GB y 37 capas en GPU; VRAM libre 3,4 GB con el modelo y 5,3 GB tras `unload` (la VRAM se libera); `generate` respondió; `load` del mismo modelo no recarga; `generate` sin modelo lanza "Modelo no disponible (error)".
+- **Conclusión:** F1 cumple. Sin probar: chat desde la interfaz, Electron (`npm start`) y desktop (indomita). Antes del primer `load`, `getStatus()` ya devuelve `loading` (comportamiento previo del proveedor, F2 lo corrige con `idle`). Siguiente paso: F2.
+
+### 14/12/2026 · laptop (NEXUS) · dev (script aparte + backend con `node server.js` y `MODELS_DIR`) · F2 gestor del ciclo de vida (pasó)
+- **Documento:** ninguno.
+- **Consulta:** script con dos modelos reales (qwen2.5-3b-q4 y Hermes-3-Llama-3.2-3B Q8): `ensureModel`, un `stream` en curso mientras otra petición pide el otro modelo, tres `generate` concurrentes con modelos distintos, timeout de drenaje, carga de un archivo inexistente, `unload`. Después, arranque del backend completo y lectura de `/health`.
+- **Cambio aplicado antes:** `engine/model.lifecycle.js` nuevo; `localai.service.js` (generate, continuación, título y stream), `document.controller.js`, `query.rewriter.js` y `server.js` ahora pasan por el gestor; `/health` suma `engine`.
+- **Resultado:** pasó.
+- **Datos técnicos:** estado inicial `idle`; con un stream de A en curso, el pedido de B quedó `pendingPath` y B cargó a los 8,4 s, después de que el stream terminara (5,1 s) sin error; los 3 `generate` concurrentes terminaron en orden A, B, A2; con el modelo ocupado, `acquire` con tope de 600 ms devolvió `MODEL_BUSY` y el modelo siguió activo; el archivo inexistente falló con ENOENT, el estado quedó `ready` en el modelo anterior y la cola siguió viva; tras `unload`, `idle`. Backend completo: `/health` con `ai: ready` y `engine.state: ready`, log `[engine]` OK.
+- **Conclusión:** F2 cumple. Sin probar: chat desde la interfaz (stream real con `signal` de Detener), `npm start`, título automático en la app, documentos y reescritura de búsqueda web en uso real, y desktop (indomita). Siguiente paso: F3.
+
+### 14/12/2026 · laptop (NEXUS) · dev (scripts con `APP_DATA_DIR` temporal + backend completo con datos temporales) · F3 perfiles en backend (pasó, con 1 expectativa de prueba corregida)
+- **Documento:** ninguno.
+- **Consulta:** 3 escenarios de script (migración con elección previa, detección sin elección, archivo corrupto) con un motor simulado, más el backend completo con la detección real de esta laptop.
+- **Cambio aplicado antes:** `profiles/profile.store.js` y `profiles/profile.service.js` nuevos; `settings.service.js` (`getHardwareProfile` toma la clase del perfil activo; `getLegacyHardwareProfile`, `getHardwareProfileSource`; `setHardwareProfile` sincroniza el perfil), `capability.matrix.js` (`setPoolProvider`), `llama.provider.js` (`ensureLlama`, `init` reutiliza la instancia), `nodeLlamaCpp.engine.js` (detección con `ensureLlama`) y `server.js` (`profileService.init()` + detección antes del inventario).
+- **Resultado:** pasó.
+- **Datos técnicos:** 33 comprobaciones. Migración: crea Breeze y Storm, respeta la elección previa, guarda `app-settings.pre-v4.json` y deja intacto `app-settings.json`. Con perfil automático, `resolve()` devuelve exactamente la MATRIX en las dos clases y todos los alias. Perfil de usuario: General → alias de chat, Código → `coder-*`, Visión sin configurar → General. Validación rechaza nombre duplicado (sin distinguir mayúsculas), nombre vacío, modelo desconocido, General apagada, ruta que no es `.gguf` y contexto fuera de rango. No se elimina el perfil activo ni uno automático; "restaurar" regenera el automático. Detección: 6 GiB → Breeze, ~12 GiB → Storm, sin GPU → Breeze, error de detección no cambia nada; corte exacto en 9 GiB; una elección hecha a mano gana y avisa el conflicto. Archivo corrupto: se copia y se crea uno nuevo. Backend real: `[profiles] Equipo detectado: RTX 4050 Laptop · 6.0 GiB → Breeze`, `model-profiles.json` con `hardwareChoice: detected`, `/health` ready. La única comprobación fallida fue mi expectativa: excluir el único modelo de General devuelve el de Código (comportamiento previo de `resolve`).
+- **Conclusión:** F3 cumple. Sin probar: desktop (indomita), chat en la interfaz, `npm start`, instalador pisando `app-settings.json` con perfiles ya creados, Vulkan o equipo sin CUDA. Límites conocidos: los parámetros del perfil (contexto, capas, temperatura) se guardan pero aún no se aplican (F6); un modelo con ruta pero sin `modelId` queda fuera de la tabla del router (F6). Siguiente paso: F4.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, Electron real) · Arranque de la app completa con los cambios de v4.0 (parcial)
+- **Documento:** ninguno.
+- **Consulta:** `npm start` con los datos reales del repo; sin mensajes de chat (crearían chats en datos de usuario).
+- **Cambio aplicado antes:** todos los de v4.0 hasta LocalAI y el menú por perfiles.
+- **Resultado:** parcial.
+- **Datos técnicos:** Electron arrancó con ventana "Tempest" (2,3 GB), el backend respondió `/health` con `ai: ready` y `engine.state: ready` (node-llama-cpp 3.18.1, gpu cuda, 6,0 GiB); se creó `model-profiles.json` con migración (activo Breeze); modelo qwen2.5-3b cargado sin errores. El frontend cargado desde ese backend mostró "perfil: Breeze" y "Listo · Breeze", sin errores nuevos en consola (solo el 403 de `/debug/status` ya existente). Cierre por PID: 0 procesos Electron, puerto libre, GPU en 0 MiB. La captura de la ventana salió negra (pantalla sin sesión visible) y el permiso de control de pantalla no llegó a aprobarse, por lo que no se hizo clic dentro de la ventana de Electron.
+- **Conclusión:** el arranque empaquetado por Electron y la espera de `/health.ai` funcionan con el cambio. Sin probar: clics en la ventana de Electron, chat dentro de Electron, build instalable, desktop `indomita`.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend completo temporal + script con servidor y exe simulados) · LocalAI como segundo motor de chat (pasó con simulación)
+- **Documento:** ninguno.
+- **Consulta:** script de 23 casos con un servidor HTTP y un ejecutable simulados; `node --test backend/tests/*.test.js`; regresión: arranque de `server.js`, `GET /engine/list` y un mensaje de chat real ("Dime tres colores primarios en una frase.").
+- **Cambio aplicado antes:** `localai.engine.js` y `engine.registry.js` nuevos; `model.lifecycle.js`, `profile.activation.js`, `profile.store.js`, `settings.service.js`, `engine.routes.js` y `modelProfiles.js` editados.
+- **Resultado:** pasó (solo simulado para LocalAI).
+- **Datos técnicos:** 23/23 en el script (verificación de sha256 verified, mismatch y sin checksums; estados; generate, stream y abort; cambio de modelo; puerto ocupado; cierre sin procesos huérfanos, incluido PID huérfano de una sesión anterior y PID reciclado que no se toca); 28/28 en la suite. Regresión: el backend arrancó sin errores, `/engine/list` devolvió llama.cpp 3.18.1 usable y LocalAI "No instalado", y el chat respondió con etiqueta "perfil: Breeze · Qwen 3B Q5" y título automático "Colores Primarios"; 0 errores en el log; sin procesos huérfanos tras las pruebas.
+- **Conclusión:** la integración no rompe el motor por defecto. Sin probar: el binario real de LocalAI, Electron, desktop, `server.js` con LocalAI activo y generación de títulos con LocalAI.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend temporal, navegador del panel) · Menú del chat por perfiles (pasó)
+- **Documento:** ninguno.
+- **Consulta:** abrir el menú de la cabecera del chat, entrar a "perfil local" y activar Storm.
+- **Cambio aplicado antes:** `app.js` (lista de perfiles, activación, etiqueta por perfil), `modules/models.js` (`renderLocalModels` ahora recibe perfiles, `setActiveProfileName`), `index.html` ("perfil local"), `styles/chat.css`.
+- **Resultado:** pasó.
+- **Datos técnicos:** etiqueta "perfil: Breeze" al cargar; el menú lista Breeze (activo, en verde) y Storm; al activar Storm el chip mostró "Cargando 0%" y luego "Listo · Storm" y la etiqueta pasó a "perfil: Storm". Consola: solo rechazos de conexión de cuando el backend estaba apagado y el 403 de `/debug/status` (ya existía).
+- **Conclusión:** el menú cumple el cambio pedido. Sin probar: usuario no admin, perfil de usuario y rollback desde el menú, Electron, desktop, chat tras cambiar de perfil.
+
+### 15/12/2026 · laptop (NEXUS) · dev (scripts sueltos con node-llama-cpp 3.18.1, CUDA) · Comparación Nemotron3 Nano 4B frente a qwen2.5-3b y Hermes 3B Q8 (parcial: 6 preguntas, una muestra por modelo)
+- **Documento:** ninguno.
+- **Consulta:** 6 preguntas en español (resumen en dos frases, JSON estricto, función Python, acertijo libreta-lápiz, por qué el cielo es azul, frase de exactamente 8 palabras), temperatura 0.3, repeatPenalty 1.18, contexto 4096, máximo 300 tokens, una pregunta tras otra sobre el mismo modelo cargado.
+- **Cambio aplicado antes:** ninguno en el repo.
+- **Resultado:** parcial.
+- **Datos técnicos:** Nano: ~4,5 de 6, 44-48 tok/s (una pregunta a 21), VRAM 2938 MiB, carga 6,2 s; resumen correcto y conciso, JSON y código correctos, acertijo correcto (5 pesos), la explicación del cielo mezcla "refracción" con Rayleigh, frase de 9 palabras. qwen2.5-3b: 4 de 6, 44-63 tok/s, VRAM 2282 MiB; resumen, JSON (sin tilde), código y acertijo correctos, explicación del cielo incorrecta (absorción por CO2), frase de 7 palabras. Hermes 3B Q8: 2 de 6, 35-41 tok/s, VRAM 3962 MiB; resumen de una frase, JSON correcto, código incorrecto (invierte letras y no palabras), acertijo incorrecto (10 pesos), cielo parcial, frase de 9 palabras. Ninguno cumplió "exactamente 8 palabras". Con Nano en CUDA, crear un segundo contexto tras liberar el primero provocó `CUDA error` en `ggml-cuda.cu:98` y salida del proceso; solo funcionó con una única sesión reiniciada entre preguntas.
+- **Conclusión:** en esta muestra pequeña Nano rinde igual o mejor que los modelos de 3B con una velocidad parecida y 0,6 GiB más de VRAM que qwen, pero sigue siendo inestable en CUDA con node-llama-cpp 3.18.1 (fallo al liberar el modelo y al recrear contextos), por lo que no se expone en el menú. Con 6 preguntas y una ejecución por modelo no hay significancia; faltan más tareas (documentos, parches, búsqueda web) y repeticiones. Sin probar: desktop, otros modelos mayores (qwen3-8b), contexto largo. Siguiente paso: revisar si una versión de node-llama-cpp con CUDA utilizable corrige la inestabilidad.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend temporal, HTTP, GPU real) · F6 parámetros del perfil y rutas libres (pasó)
+- **Documento:** ninguno.
+- **Consulta:** perfiles de usuario con qwen2.5-3b-q4 (contexto 2048, temperatura 0.5, repeatPenalty 1.1), con 20 capas en GPU, con rutas libres a modelos del catálogo y a Phi-3-mini; rutas inválidas; volver a Breeze; `node --test backend/tests/*.test.js`.
+- **Cambio aplicado antes:** `model.paths.js` y `profile.params.js` nuevos; `localai.service.js`, `token.profiles.js`, `chat.controller.js`, `model.lifecycle.js`, `profile.activation/service/store.js`, `modelProfiles.routes.js`, `llama.provider.js` y `server.js` editados.
+- **Resultado:** pasó.
+- **Datos técnicos:** los valores del perfil de usuario aparecen en el log y en `debugPayload.appliedParams`; 20 capas recargaron el modelo y bajaron la VRAM de 1929 a 1181 MiB; la ruta libre respondió con contexto 3072; el modelo fuera del catálogo usó el wrapper de la plantilla del GGUF; las 7 rutas inválidas dieron 400; el perfil automático volvió a 8192/99/0.3/1.18; 28 de 28 pruebas pasaron.
+- **Conclusión:** F6 cumple en la laptop. Sin probar: patch mode por HTTP, desktop, build empaquetado, interfaz, Visión por ruta, modelos grandes.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend completo con datos temporales, interfaz en el navegador del panel) · Regresión de punta a punta tras F1-F3 y NVIDIA (pasó)
+- **Documento:** ninguno.
+- **Consulta:** "Explica en dos frases qué es una GPU." desde la interfaz, modo Automático local.
+- **Cambio aplicado antes:** todo lo de F1-F5 de v4.0 y F1-F3 de NVIDIA (proveedor de transcripción y ajustes de voz).
+- **Resultado:** pasó.
+- **Datos técnicos:** el backend arrancó sin errores (`[engine]` gpu=cuda RTX 4050, 6,0 GiB; chip "Listo · Breeze"). El chat respondió en español y generó el título automático; el router cambió en caliente de qwen2.5-3b-q4 a Hermes-3-Llama-3.2-3B Q8 por el gestor de ciclo de vida, sin DisposedError, MODEL_BUSY ni cierres del proceso; `/health` quedó `ai: ready` con `engine.state: ready`.
+- **Conclusión:** el chat de punta a punta sigue funcionando con los cambios. Sin probar: Electron (`npm start`), documentos adjuntos, búsqueda web, transcripción real con whisper tras la refactorización, Stop durante la carga, desktop.
+
+### 15/12/2026 · laptop (NEXUS) · dev (carpeta temporal `%TEMP%\nlc4`, fuera del repo) · NVIDIA: node-llama-cpp 3.22.4 frente a 3.18.1 (parcial)
+- **Documento:** ninguno.
+- **Consulta:** carga, respuesta corta y liberación de contexto, modelo y llama con Nemotron3-Nano-4B y Nemotron-3.5-Bolt-E2B.
+- **Cambio aplicado antes:** ninguno en el repo; `npm install node-llama-cpp@3.22.4` solo en la carpeta temporal.
+- **Resultado:** parcial.
+- **Datos técnicos:** con `gpu:'auto'` la 3.22.4 eligió **Vulkan**, no CUDA. Nano en Vulkan: carga, responde y se libera sin error (código 0). Bolt (`gemma4`): ahora carga y se libera bien (en 3.18.1 daba `unknown model architecture`), pero su respuesta a "Di hola." salió vacía y no se investigó (posible plantilla de chat o razonamiento). Forzando `gpu:'cuda'` la 3.22.4 intenta compilar el binario con CMake y falla; no hay binario CUDA utilizable en esta máquina. La comparación con el fallo 139 de 3.18.1 (que sí usaba CUDA) no es equivalente.
+- **Conclusión:** actualizar node-llama-cpp resolvería `gemma4` y quizá el fallo de liberación, pero implicaría pasar de CUDA a Vulkan o instalar la cadena de compilación de CUDA. No se actualizó el repo. Sin probar: rendimiento y VRAM en Vulkan frente a CUDA, el resto de la app con 3.22.4, la respuesta vacía del Bolt, desktop. Siguiente paso: decidir entre actualizar midiendo antes (tokens/s y VRAM de qwen2.5-3b en ambos backends), o dejar Nemotron solo en CPU con 3.18.1.
+
+### 15/12/2026 · laptop (NEXUS) · dev (scripts con `execFile` simulado, sin binarios reales) · NVIDIA F2 proveedor de transcripción (pasó con simulación)
+- **Documento:** ninguno (no se transcribió audio real).
+- **Consulta:** script simulado de 10 casos + `node --test tests/transcription-*.test.js`.
+- **Cambio aplicado antes:** `transcription/provider.whisper.js`, `provider.nemo.js`, `provider.selector.js` nuevos; `transcription.service.js` usa el proveedor elegido; `settings.service.js` con `transcriptionProvider` (whisper por defecto | nemo) y rutas del exe y del GGUF.
+- **Resultado:** pasó (solo simulado).
+- **Datos técnicos:** whisper conserva los mismos argumentos que antes; nemo arma `transcribe <wav> --model <gguf> --language <es-ES|en-US|auto> --json --device <cuda:0|cpu>` con laptop → cpu y desktop → cuda:0; código 3 → MODEL_NOT_DOWNLOADED, código 4 → NEMO_UNSUPPORTED_MODEL; reintento a CPU una sola vez ante falta de memoria de GPU; cancelación por signal; parseo de `{text}` y `{segments[].text}` con error claro ante otra forma. 10/10 en el script y 24/24 en la suite existente.
+- **Conclusión:** la refactorización no cambia el comportamiento de whisper según las pruebas simuladas. Sin probar: nemo-speech real (nunca se ejecutó), su formato JSON, whisper real, desktop. Siguiente paso: F0 (el usuario ejecuta `nemo-speech --help`, `doctor --json` y una transcripción corta) y F3 (ajustes en la interfaz).
+
+### 15/12/2026 · laptop (NEXUS) · dev (scripts sueltos sobre el ciclo de vida, sin interfaz) · NVIDIA F1 modelos de chat Nemotron (parcial: Nano carga pero su liberación en GPU falla)
+- **Documento:** ninguno.
+- **Consulta:** "Explica en dos frases qué es una GPU", "Di hola"; carga en CPU y GPU, `stream`, cambio de modelo en caliente y liberación paso a paso.
+- **Cambio aplicado antes:** `nemotron3-nano-4b-q4` en `localai.service.js` (nombre de archivo), `models.catalog.js` (sin URL; sha256 y tamaño del archivo local), `token.profiles.js` (tokens y contexto 8192) y copia del GGUF a `models-localai/`; el menú de `frontend/modules/models.js` se probó y se retiró.
+- **Resultado:** parcial.
+- **Datos técnicos:** Nano-4B (`nemotron_h`, 2,7 GB): en GPU carga en 8-10 s, responde coherente en español (1,4 s) y el `stream` entrega texto; VRAM libre tras cargarlo 2,59 GiB. Al cambiar de Nemotron a otro modelo, o al terminar el proceso, sale con código 139 (fallo nativo). Aislado con node-llama-cpp directo: en GPU el contexto se libera bien y `model.dispose()` mata el proceso; en CPU contexto, modelo y llama se liberan sin error (código 0); con qwen2.5-3b la misma secuencia termina en 0. Bolt-E2B (`gemma4`, 3,9 GB): `unknown model architecture: 'gemma4'` en node-llama-cpp 3.18.1, no carga ni en CPU; se quitó del registro y se borró mi copia (el original sigue en la carpeta de descargas). Prueba de CPU del Nano: 72 s entre carga y respuesta.
+- **Conclusión:** con node-llama-cpp 3.18.1, Nemotron en GPU no es seguro porque cambiar de modelo tumba el backend. Nano queda registrado pero sin entrada en el menú. Sin probar: desktop (indomita), versión 3.22.4 de node-llama-cpp (existe; podría arreglar el fallo y traer `gemma4`), Nano solo en CPU dentro de la app. Siguiente paso: decidir si se prueba 3.22.4 en carpeta temporal.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend con `node server.js` y datos temporales, interfaz en el navegador del panel) · F5 interfaz de perfiles (pasó)
+- **Documento:** ninguno.
+- **Consulta:** inicio de sesión con el admin descartable de la carpeta temporal; Configuración → Modelos: pestañas Perfiles, Modelos descargados y Motores; modo Avanzado; nuevo perfil con gemma-2-9b-q4; Guardar; activar.
+- **Cambio aplicado antes:** `frontend/modules/modelProfiles.js` y `engineStatus.js` nuevos; `settings.html` (subpestañas, sección de hardware informativa), `settings.js`, `app.js`, `index.html` (chip de estado), `styles/settings.css`; `GET /model-profiles/options` y `modelId` en `/model-files/inspect`.
+- **Resultado:** pasó.
+- **Datos técnicos:** chip "Listo · Breeze" en el chat; Perfiles muestra equipo detectado (RTX 4050, 6,0 GiB) y los dos automáticos; el editor lee el GGUF (43 capas, contexto 8192) y rellena los valores como "sugerido"/"leído del GGUF"; la estimación marcó 177 % de la VRAM (rojo) y el diálogo pidió confirmación; al activar el perfil, el motor falló de verdad ("Not enough VRAM to fit the model with the specified settings"), Tempest volvió a Breeze, el estado quedó en Listo y la pantalla mostró el motivo. Motores: llama.cpp 3.18.1 instalado, Ollama detectado, LocalAI y Python "próximamente". Dos defectos propios hallados y corregidos en la prueba: texto "null" en el editor y casilla descuadrada. Consola: solo un 403 de `/debug/status` (Dev Mode, ya existía).
+- **Conclusión:** F5 cumple en la laptop. Esto cierra la parte pendiente de F4 (rollback ante fallo real de carga) y confirma que el semáforo rojo acertó. Sin probar: desktop (indomita), Electron, usuario no admin en la interfaz, función Código, restaurar automático desde la UI. El mensaje del motor llega en inglés. Siguiente paso: F6.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend con `node server.js`, datos temporales, cliente HTTP) · F4 API de perfiles y estado del motor (pasó)
+- **Documento:** ninguno.
+- **Consulta:** script HTTP con cuenta de admin descartable (creada por el backend en la carpeta temporal) y un usuario normal: permisos, inspección de GGUF, estimación de VRAM, CRUD de perfiles, activación, rollback, ráfaga de activaciones, borrado, restauración, modo y `/health`.
+- **Cambio aplicado antes:** `routes/modelProfiles.routes.js`, `routes/engine.routes.js`, `profiles/profile.activation.js` y `profiles/profile.estimate.js` nuevos; `inspectModel` y `estimate` en el motor y su interfaz; `defaultModelIdFor` y `setMode` en `profile.service.js`; rutas montadas en `server.js` (más `markLastGood` tras el arranque); `POST /hardware-profile` con `authMiddleware` + `adminMiddleware` en `chat.routes.js`.
+- **Resultado:** pasó.
+- **Datos técnicos:** 40 comprobaciones, 0 fallos. Usuario normal: lista perfiles (solo nombre y marcador) y lee un perfil; las 8 operaciones de administración devuelven 403; sin sesión, 401 (incluido `POST /hardware-profile`). Inspección: GGUF real (arquitectura qwen2, 37 capas, 32768 de contexto de entrenamiento, con plantilla) sin cargarlo; extensión incorrecta 400, inexistente 404, archivo falso con extensión .gguf 422. Estimación: 3B Q4 con contexto 4096 → verde (0,46 de 5,1 GiB disponibles); 9B Q4 con contexto 8192 → rojo (1,77); Visión por Ollama → `unknown`; función apagada → `off`; modelo no descargado → `unknown`. Activación: `202` al instante; A cargó Hermes Q8 y quedó como último que funcionó; B (modelo no descargado) falló y volvió a A con el estado `ready` y el motivo en `activationError`; con tres activaciones seguidas (Breeze, A, Breeze) el log muestra que A nunca cargó y quedó Breeze. Borrar el perfil activo o uno automático → 409; borrar uno no activo → 200 y el archivo del modelo sigue en disco.
+- **Conclusión:** F4 cumple. Sin probar: desktop (indomita), rollback ante un fallo real de carga (GGUF corrupto o falta de VRAM; necesita rutas libres de F6), precisión de la estimación frente a un `InsufficientMemoryError` real, `npm start` y la interfaz. Observación: el 9B da 1,77 de la VRAM disponible, valor alto que conviene contrastar con una carga real antes de fiarse de los umbrales. Siguiente paso: F5.
+
 ## v3.1.1
 
 ### 14/12/2026 · laptop (NEXUS) · dev (`npm start` reiniciado) · Signos y abreviaturas en la app (pasó)

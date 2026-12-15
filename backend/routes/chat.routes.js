@@ -27,7 +27,7 @@ const {
   setHardwareProfileEndpoint,
   saveMessage
 } = require('../controllers/chat.controller');
-const { authMiddleware } = require('../middleware/auth.middleware');
+const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const { UPLOADS_DIR } = require('../config/appPaths');
 
 const attachmentsDir = path.join(UPLOADS_DIR, 'attachments');
@@ -78,10 +78,7 @@ router.post('/project/export', authMiddleware, exportProject);
 router.post('/project/import', authMiddleware, importProject);
 router.post('/title/generate', authMiddleware, generateTitle);
 router.get('/hardware-profile', getHardwareProfile);
-// Sin authMiddleware, igual que el GET de arriba — es config local de la
-// máquina, no datos de usuario. La UI de Preferencias y el futuro instalador
-// la usan sin depender de que haya sesión iniciada todavía.
-router.post('/hardware-profile', setHardwareProfileEndpoint);
+router.post('/hardware-profile', authMiddleware, adminMiddleware, setHardwareProfileEndpoint);
 
 // NOTA: los endpoints /settings/log-question-text y /settings/log-response-text
 // (switch global) se eliminaron — el consentimiento de log ahora es por

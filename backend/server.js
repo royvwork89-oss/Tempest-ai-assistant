@@ -51,8 +51,12 @@ const gpuRoutes = require('./routes/gpu.routes');
 const metricsRoutes = require('./routes/metrics.routes');
 const searchRoutes  = require('./routes/search.routes');
 const modelsRoutes  = require('./routes/models.routes');
+const modelProfilesRoutes = require('./routes/modelProfiles.routes');
+const engineRoutes = require('./routes/engine.routes');
+const transcriptionProviderRoutes = require('./routes/transcriptionProvider.routes');
 const { initDefaultAdmin } = require('./services/auth.service');
 const llamaProvider = require('./services/localai/llama.provider');
+const modelLifecycle = require('./services/engine/model.lifecycle');
 const { resolveModelPath } = require('./services/localai.service');
 const { checkModelsInventory } = require('./services/localai/models.inventory');
 const { getAvailableModelIds } = require('./services/model.router/capability.matrix');
@@ -67,7 +71,9 @@ const { resolve: resolveCapability } = require('./services/model.router/capabili
 // sin importar la máquina, lo cual hacía que una laptop con 6GB de VRAM
 // bajara y tratara de cargar un modelo de 8B pensado para desktop. Ver
 // DECISIONS.md → "Perfil de hardware: laptop no debe bajar hermes-q4".
-const HARDWARE_PROFILE = getHardwareProfile();
+const profileService = require('./services/profiles/profile.service');
+profileService.init();
+let HARDWARE_PROFILE = getHardwareProfile();
 console.log(`[server] Perfil de hardware activo: ${HARDWARE_PROFILE}`);
 
 let _modelsInventory = null; // cache — se calcula una vez al arrancar, /health lo reutiliza
@@ -145,6 +151,9 @@ app.use('/', gpuRoutes);
 app.use('/', metricsRoutes);
 app.use('/', searchRoutes);
 app.use('/', modelsRoutes);
+app.use('/', modelProfilesRoutes);
+app.use('/', engineRoutes);
+app.use('/', transcriptionProviderRoutes);
 app.get('/health', (req, res) => {
   const ai = llamaProvider.getStatus();
 
@@ -171,6 +180,7 @@ app.get('/health', (req, res) => {
     ai: ai.status,
     aiError: ai.error || undefined,
     aiProgress: ai.progress ?? 0,
+    engine: modelLifecycle.getState(),
     modelsInventory: _modelsInventory,
     modelsDownload
   });
@@ -195,6 +205,17 @@ initDefaultAdmin().then(async () => {
   app.listen(PORT, () => {
     console.log(`Tempest activo en http://localhost:${PORT}`);
   });
+
+  try {
+    await profileService.refreshDetection();
+    const detectedClass = getHardwareProfile();
+    if (detectedClass !== HARDWARE_PROFILE) {
+      console.log(`[server] Perfil de hardware ajustado por detección: ${HARDWARE_PROFILE} → ${detectedClass}`);
+      HARDWARE_PROFILE = detectedClass;
+    }
+  } catch (err) {
+    console.error('[profiles] Detección falló, se ignora y se continúa:', err.message);
+  }
 
   // Chequeo de inventario — solo verifica que los .gguf/.bin existan en
   // disco, no carga ninguno. Envuelto en try/catch: si esto falla, NO debe
@@ -278,5 +299,20 @@ initDefaultAdmin().then(async () => {
   // laptop — así nunca diverge de lo que el router elegiría en modo 'auto'.
   const defaultChatModelId = resolveCapability('general-fast', HARDWARE_PROFILE).modelId;
   console.log(`[server] Cargando modelo de chat por defecto: ${defaultChatModelId} (perfil ${HARDWARE_PROFILE})`);
-  llamaProvider.init(resolveModelPath(defaultChatModelId), 99);
+  Promise.resolve().then(() => modelLifecycle.ensureModel(resolveModelPath(defaultChatModelId), { gpuLayers: require('./services/profiles/profile.params').getEffectiveGpuLayers(defaultChatModelId) })).catch((err) => {
+    console.error('[engine] No se pudo cargar el modelo por defecto:', err.message);
+  }).then(async () => {
+    if (modelLifecycle.getState().state === 'ready') {
+      const activeProfile = profileService.getActiveProfile();
+      if (activeProfile) profileService.markLastGood(activeProfile.id);
+    }
+    try {
+      const engine = require('./services/engine/nodeLlamaCpp.engine');
+      const hw = await engine.detectHardware();
+      const gib = (b) => (b == null ? 'n/d' : (b / 1024 ** 3).toFixed(1) + ' GiB');
+      console.log(`[engine] ${engine.describe().id} · gpu=${hw.backend || 'ninguna'} · ${hw.deviceNames.join(', ') || 'sin GPU'} · VRAM total ${gib(hw.vramTotal)} / libre ${gib(hw.vramFree)}`);
+    } catch (err) {
+      console.warn('[engine] No se pudo leer el hardware:', err.message);
+    }
+  });
 });

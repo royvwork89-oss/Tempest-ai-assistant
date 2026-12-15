@@ -14,8 +14,10 @@ import {
   renderLocalModels,
   refreshLocalActiveState,
   updateMenuTriggerLabel,
+  setActiveProfileName,
   initHardwareProfile
 } from './modules/models.js';
+import { BASE_URL } from './config.js';
 
 import {
   loadSidebar,
@@ -40,8 +42,9 @@ import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessag
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
 import { initSettings } from './modules/settings.js';
+import { startEngineStatus, onEngineStatus, refreshEngineStatusNow } from './modules/engineStatus.js';
 import { initWebSearch } from './modules/webSearch.js';
-import { initLogin, getToken, getUser, logout } from './modules/login.js';
+import { initLogin, getToken, getUser, logout, fetchWithAuth } from './modules/login.js';
 import { makeUniqueChatTitle } from './modules/autoRename.js';
 
 const chatBox = document.getElementById('chatBox');
@@ -149,12 +152,17 @@ document.querySelectorAll('[data-back]').forEach(btn => {
 // await), siempre usa el valor default ('desktop') de models.js sin importar
 // cuál sea el perfil real — bug encontrado en vivo, ver DECISIONS.md →
 // "Menú de modelos locales mostraba siempre la lista de desktop".
-function onLocalModelSelect(model) {
-  if (model === 'back') { showMenuView('root'); return; }
-  primaryModel = model;
-  updateMenuTriggerLabel(menuTrigger, primaryModel, assistantsState);
-  refreshLocalActiveState(menuViewLocal, primaryModel);
+async function onLocalModelSelect(profileId) {
+  if (profileId === 'back') { showMenuView('root'); return; }
   smartMenuPanel.classList.add('hidden');
+  primaryModel = 'auto';
+  try {
+    await fetchWithAuth(`${BASE_URL}/model-profiles/${encodeURIComponent(profileId)}/activate`, { method: 'POST' });
+  } catch (err) {
+    console.error('[app] no se pudo activar el perfil:', err.message);
+  }
+  refreshEngineStatusNow();
+  refreshLocalModelsMenu();
 }
 
 updateMenuTriggerLabel(menuTrigger, primaryModel, assistantsState);
@@ -308,12 +316,33 @@ await initHardwareProfile();
 // importar el perfil real. `refreshLocalModelsMenu` queda expuesta también
 // para volver a armar el menú si el usuario cambia el perfil en vivo desde
 // Configuración → Preferencias, sin tener que reiniciar la app.
-function refreshLocalModelsMenu() {
-  renderLocalModels(menuViewLocal, onLocalModelSelect);
-  refreshLocalActiveState(menuViewLocal, primaryModel);
+async function refreshLocalModelsMenu() {
+  let items = [];
+  let note = '';
+  try {
+    const res = await fetchWithAuth(`${BASE_URL}/model-profiles`);
+    const data = await res.json();
+    const canChange = Boolean(isAdminUser);
+    items = (data.profiles || []).map(p => ({ id: p.id, label: p.name, active: p.active, disabled: !canChange && !p.active }));
+    if (!canChange) note = 'Solo un administrador puede cambiar el perfil.';
+  } catch (err) {
+    console.warn('[app] no se pudo leer la lista de perfiles:', err.message);
+  }
+  renderLocalModels(menuViewLocal, onLocalModelSelect, items, note);
+  refreshLocalActiveState(menuViewLocal);
 }
+let isAdminUser = false;
 refreshLocalModelsMenu();
 window.addEventListener('hardwareprofile-changed', refreshLocalModelsMenu);
+let lastProfileSignature = null;
+onEngineStatus((status) => {
+  setActiveProfileName(status.activeProfileName);
+  updateMenuTriggerLabel(menuTrigger, primaryModel, assistantsState);
+  const signature = `${status.activeProfileId}|${status.pendingProfileId}`;
+  if (signature === lastProfileSignature) return;
+  lastProfileSignature = signature;
+  refreshLocalModelsMenu();
+});
 
 renderWelcomeScreen();
 
@@ -363,6 +392,8 @@ initModals({
 });
 
 const isAdmin = await initDevPanel();
+isAdminUser = isAdmin;
 await initSettings(isAdmin);
+startEngineStatus();
 await initWebSearch();
 loadSidebar(sidebarDeps);

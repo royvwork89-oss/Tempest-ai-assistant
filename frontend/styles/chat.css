@@ -662,3 +662,14 @@
 .chat-doc-btn:hover {
   color: #e2e8f0;
 }
+
+.menu-note {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

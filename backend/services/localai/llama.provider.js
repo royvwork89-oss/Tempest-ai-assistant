@@ -41,6 +41,17 @@ function getChatWrapperName(modelPath) {
   return 'chatml';
 }
 
+// Un archivo fuera del catálogo no tiene familia conocida por el nombre: se deja
+// que node-llama-cpp elija el wrapper con la plantilla del propio GGUF.
+function isCatalogModelFile(modelPath) {
+  try {
+    const base = require('path').basename(modelPath || '').toLowerCase();
+    return require('../localai.service').getKnownModelFiles().includes(base);
+  } catch {
+    return true;
+  }
+}
+
 // ─── INICIALIZACIÓN ───────────────────────────────────────────────────────────
 async function init(modelPath, gpuLayers = 99) {
   _progress = 0;
@@ -54,7 +65,7 @@ async function init(modelPath, gpuLayers = 99) {
     // en vez de degradar. 'auto' deja que elija el mejor disponible (CUDA si
     // funciona, CPU si no) — mismo comportamiento en la máquina donde CUDA sí
     // anda bien, y evita el crash total en la que no.
-    _llama = await getLlama({
+    _llama = _llama || await getLlama({
       gpu: 'auto',
       logLevel: LlamaLogLevel.warn
     });
@@ -187,11 +198,10 @@ async function _createSession(messages, contextSize = 4096, maxHistoryTokens = n
   const WrapperClass = wrapperMap[wrapperName] || ChatMLChatWrapper;
 
   const systemPrompt = messages.find(m => m.role === 'system')?.content || '';
-  const session = new LlamaChatSession({
-    contextSequence: sequence,
-    systemPrompt,
-    chatWrapper: new WrapperClass()
-  });
+  const sessionOptions = { contextSequence: sequence, systemPrompt };
+  if (isCatalogModelFile(_activeModelPath)) sessionOptions.chatWrapper = new WrapperClass();
+  else console.log(`[llama] Modelo fuera del catálogo: wrapper automático por la plantilla del GGUF (${_activeModelPath})`);
+  const session = new LlamaChatSession(sessionOptions);
 
   const history  = messages.filter(m => m.role !== 'system');
   const lastUser = history.findLast(m => m.role === 'user')?.content || '';
@@ -373,4 +383,30 @@ async function* stream(messages, options = {}) {
   }
 }
 
-module.exports = { init, switchModel, generate, stream, getStatus, getActiveModel, countTokens };
+// ─── DESCARGA, INSTANCIA Y DATOS DEL MODELO CARGADO ───────────────────────────
+function getLlama() { return _llama; }
+
+async function ensureLlama() {
+  if (_llama) return _llama;
+  const { getLlama: createLlama, LlamaLogLevel } = await import('node-llama-cpp');
+  _llama = await createLlama({ gpu: 'auto', logLevel: LlamaLogLevel.warn });
+  return _llama;
+}
+
+function getLoadedModelInfo() {
+  if (!_model || _model.disposed || _status !== 'ready') return null;
+  return { path: _activeModelPath, sizeBytes: _model.size, gpuLayers: _model.gpuLayers };
+}
+
+async function unload() {
+  if (_model) {
+    try { await _model.dispose(); } catch (err) { console.error('[llama] Error liberando el modelo:', err.message); }
+  }
+  _model = null;
+  _activeModelPath = null;
+  _progress = 0;
+  _status = 'error';
+  _error = 'Sin modelo cargado';
+}
+
+module.exports = { init, switchModel, unload, generate, stream, getStatus, getActiveModel, getLlama, ensureLlama, getLoadedModelInfo, countTokens };

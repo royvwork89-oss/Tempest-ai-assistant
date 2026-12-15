@@ -1,0 +1,163 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { DATA_DIR } = require('../../config/appPaths');
+const { validateModelFile } = require('../localai/model.paths');
+
+const STORE_PATH = path.join(DATA_DIR, 'model-profiles.json');
+const SETTINGS_PATH = path.join(DATA_DIR, 'app-settings.json');
+const SETTINGS_BACKUP_PATH = path.join(DATA_DIR, 'app-settings.pre-v4.json');
+const SCHEMA_VERSION = 1;
+const HARDWARE_CLASSES = ['laptop', 'desktop'];
+
+let _cache = null;
+let _cacheKey = null;
+
+function _statKey() {
+  try {
+    const st = fs.statSync(STORE_PATH);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return null;
+  }
+}
+
+function exists() {
+  return fs.existsSync(STORE_PATH);
+}
+
+// Devuelve el contenido del archivo o null si no existe o está corrupto.
+function read() {
+  const key = _statKey();
+  if (key === null) { _cache = null; _cacheKey = null; return null; }
+  if (_cache && key === _cacheKey) return _cache;
+  try {
+    _cache = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+    _cacheKey = key;
+    return _cache;
+  } catch (err) {
+    console.error('[profiles] model-profiles.json ilegible, se ignora:', err.message);
+    _cache = null;
+    _cacheKey = null;
+    return null;
+  }
+}
+
+function write(data) {
+  fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+  const tmp = `${STORE_PATH}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.renameSync(tmp, STORE_PATH);
+  _cache = null;
+  _cacheKey = null;
+  return data;
+}
+
+function mutate(fn) {
+  const current = read();
+  if (!current) throw new Error('[profiles] No hay archivo de perfiles para modificar');
+  const copy = JSON.parse(JSON.stringify(current));
+  return write(fn(copy) || copy);
+}
+
+// Copia de app-settings.json antes de la primera migración; nunca pisa una copia existente.
+function backupLegacySettings() {
+  try {
+    if (fs.existsSync(SETTINGS_PATH) && !fs.existsSync(SETTINGS_BACKUP_PATH)) {
+      fs.copyFileSync(SETTINGS_PATH, SETTINGS_BACKUP_PATH);
+      return true;
+    }
+  } catch (err) {
+    console.error('[profiles] No se pudo respaldar app-settings.json:', err.message);
+  }
+  return false;
+}
+
+// Clase de hardware del perfil activo, o null si no hay archivo de perfiles.
+function peekActiveHardwareClass() {
+  const data = read();
+  if (!data || !Array.isArray(data.profiles)) return null;
+  const active = data.profiles.find((p) => p.id === data.activeProfileId);
+  return active && HARDWARE_CLASSES.includes(active.hardwareClass) ? active.hardwareClass : null;
+}
+
+const PARAM_RULES = {
+  gpuLayers:     { min: 0,   max: 999,    integer: true },
+  contextSize:   { min: 512, max: 131072, integer: true },
+  temperature:   { min: 0,   max: 2,      integer: false },
+  repeatPenalty: { min: 0.5, max: 2,      integer: false }
+};
+const FUNCTION_KEYS = ['general', 'code', 'vision'];
+const ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
+
+function _validateFunction(key, fn, knownModelIds, errors) {
+  if (!fn || typeof fn !== 'object') { errors.push(`${key}: falta la configuración`); return; }
+  if (typeof fn.enabled !== 'boolean') errors.push(`${key}: "enabled" debe ser verdadero o falso`);
+  if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
+
+  const model = fn.model || {};
+  const hasId = typeof model.modelId === 'string' && model.modelId.length > 0;
+  const hasPath = typeof model.path === 'string' && model.path.length > 0;
+  if (fn.enabled && !hasId && !hasPath) errors.push(`${key}: falta el modelo`);
+  if (hasId && knownModelIds && !knownModelIds.includes(model.modelId)) {
+    errors.push(`${key}: modelo desconocido "${model.modelId}"`);
+  }
+  if (hasPath) {
+    const reason = validateModelFile(model.path);
+    if (reason) errors.push(`${key}: ${reason}`);
+  }
+  if (fn.mmprojPath != null && !/\.gguf$/i.test(String(fn.mmprojPath))) errors.push(`${key}: la ruta del mmproj debe terminar en .gguf`);
+
+  for (const [name, param] of Object.entries(fn.params || {})) {
+    const rule = PARAM_RULES[name];
+    if (!rule) { errors.push(`${key}: parámetro desconocido "${name}"`); continue; }
+    const value = param && param.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
+      errors.push(`${key}.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''})`);
+    }
+    if (param && !['read', 'suggested', 'edited'].includes(param.origin)) {
+      errors.push(`${key}.${name}: origen inválido "${param.origin}"`);
+    }
+  }
+}
+
+// Valida un perfil; no toca disco. Devuelve la lista de errores en español.
+function validateProfile(profile, { otherProfiles = [], knownModelIds = null } = {}) {
+  const errors = [];
+  if (!profile || typeof profile !== 'object') return ['El perfil no es un objeto'];
+
+  const name = typeof profile.name === 'string' ? profile.name.trim() : '';
+  if (!name) errors.push('El nombre es obligatorio');
+  else if (name.length > 60) errors.push('El nombre no puede pasar de 60 caracteres');
+  else if (otherProfiles.some((p) => p.id !== profile.id && String(p.name).trim().toLowerCase() === name.toLowerCase())) {
+    errors.push(`Ya existe un perfil llamado "${name}"`);
+  }
+
+  if (!['auto', 'user'].includes(profile.origin)) errors.push('Origen de perfil inválido');
+  if (!HARDWARE_CLASSES.includes(profile.hardwareClass)) errors.push('Clase de hardware inválida');
+
+  const fns = profile.functions || {};
+  for (const key of Object.keys(fns)) {
+    if (!FUNCTION_KEYS.includes(key)) errors.push(`Función desconocida "${key}"`);
+  }
+  if (!fns.general || fns.general.enabled !== true) errors.push('La función General es obligatoria y debe estar activa');
+  for (const key of FUNCTION_KEYS) {
+    if (fns[key]) _validateFunction(key, fns[key], knownModelIds, errors);
+  }
+  return errors;
+}
+
+module.exports = {
+  STORE_PATH,
+  SCHEMA_VERSION,
+  HARDWARE_CLASSES,
+  FUNCTION_KEYS,
+  exists,
+  read,
+  write,
+  mutate,
+  backupLegacySettings,
+  peekActiveHardwareClass,
+  validateProfile
+};
