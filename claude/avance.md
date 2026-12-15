@@ -47,6 +47,9 @@ uno en DECISIONS.md → "v3.1.0" y ROADMAP.md → "🩹 v3.2.1 — Pendientes de
 8. Bug: `contextFileTypes` no llega a `detect()` (`model.router/index.js`).
 9. Bug de Patch Mode: el router decide con una regex en vez de `findItemNamedInMessage()`
    (`mode.router.js:235`).
+10. **Instalador (03/12, desktop):** la pantalla "Análisis de imágenes con IA Opcional" (NSIS) ofrece
+    descargar Ollama pero no menciona CUDA. Sin CUDA, Ollama puede correr visión en CPU sin que quede
+    claro por qué es lento. Evaluar agregar una sugerencia de instalar CUDA junto al enlace.
 
 **Hallazgo sin asignar a versión** (07/12, laptop, lo decide el usuario): el detector de la hora
 (`getCurrentTimeAnswer`, `memory.answers.js`) busca "que hora" dentro de cualquier palabra

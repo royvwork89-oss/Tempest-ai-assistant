@@ -126,6 +126,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Datos técnicos (consola):** `[CHAT DOCS] sin coincidencia: lee, analisalo` → `cortocircuito: no_match`; turno 2 igual con `analisa` (`mode=general`, sin adjunto en el turno). Causa en el código: `GLOBAL_QUESTION_RE` (`chat-docs.retriever.js:31`) solo reconoce `analiza (ese|este|el) (documento|texto|archivo)` escrito así; "analisalo", "analisa" (con s) y "lee" no la activan, y como no están en `STOPWORDS` cuentan como palabras de contenido. `looksLikeDocQuestion` sí da verdadero ("documento"), así que `checkNoMatchGate` (`chat-docs.service.js:231`) dispara porque ninguna de esas palabras está en el texto.
 - **Conclusión y siguiente paso:** es el mismo hueco del pendiente 6 (plural "estos documentos"), con más formas: faltas de ortografía (s/z), pronombre pegado ("analízalo") y otros verbos de instrucción ("lee", "revisa"). Propuesta al usuario antes de editar; falta la captura del "antes". Aviso: aunque se arregle, una pregunta general manda el principio y el final, y en esta transcripción esas partes son saludos y despedidas, así que el análisis del 3B probablemente saldrá pobre (limitación conocida, la "ficha" de la Etapa 2 sigue pendiente).
 
+### 09/12/2026 · desktop (INDOMITA) · Node 24.20.0 · Tests de chatdocs con frases propias (pasó, 4 de 4)
+- **Documento:** las cuatro frases propias del test (GPS, Newton, muones, tiempo cerca de una masa grande).
+- **Consulta:** `npm test` en `backend/` (dev, `work` en `cdc6810`). **Cambio aplicado antes:** ninguno (mismo test que pasó en laptop el 09/12).
+- **Resultado:** pasó. tests 4, pass 4, fail 0, 454 ms. Hostname INDOMITA confirmado con `hostname`.
+- **Datos técnicos:** Node 24.20.0 (la laptop usó 24.15.0); `node --test` sin argumentos encontró solo `tests/chat-docs.test.js`.
+- **Conclusión y siguiente paso:** los tests pasan igual en desktop y laptop. Queda decidir con qué pendiente de v3.1.1 se sigue.
+
 ### 09/12/2026 · laptop (NEXUS) · build `--dir` 3.1.0 (work, sin commit) · Carpetas del instalador con las 5 exclusiones (pasó)
 - **Documento:** ninguno; inspección de `dist/win-unpacked/resources/app` recién generado (13:57).
 - **Consulta:** `npx electron-builder --dir` y comprobar las mismas carpetas que en el "antes".
@@ -206,6 +213,21 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Datos técnicos:** `%APPDATA%\tempest\data\app-settings.json` contiene `"hardwareProfile": "desktop"`. `getHardwareProfile()` toma primero ese archivo, así que la laptop usa los modelos del desktop. Ese archivo lo escribe el instalador (página de perfil) o el selector de Configuración.
 - **Conclusión y siguiente paso:** es configuración, no código. Cambiar a laptop en Configuración → Preferencias → Rendimiento de esta máquina y repetir la consulta. **Causa aclarada por el usuario:** al actualizar, el instalador preguntó el perfil y el usuario eligió Storm por error. No es falla de la app ni del instalador; no hay pendiente de UI.
 - **Confirmado después por el log (22:51 UTC):** appVersion 3.1.0, model llama-3.1-8b-q5, ok:false, ENOENT del .gguf del 8B; la app intentó recuperar el modelo anterior (Hermes 8B Q4) y la generación de título falló con "A context size of 512 is too large for the available VRAM". La línea del fallo no trae hardwareProfile ni tokens: con solo ese log no se vería que la causa era el perfil.
+
+### 03/12/2026 · desktop (INDOMITA) · Verificación de la build instalable (v3.1.0): 4 consultas (pasó)
+
+- **Fecha:** 03/12/2026.
+- **Equipo:** desktop (RTX 4070), hostname INDOMITA confirmado por el usuario.
+- **Documento:** build instalada desde `dist/Tempest-IA-Setup-3.1.0.exe` (no la versión de desarrollo). Chat con dos documentos adjuntos: el extracto de relatividad y el de premios Dirac/Breakthrough, usados ya en pruebas anteriores.
+- **Consultas:** (1) "¿cuánto tiempo pasa para la gemela viajera?"; (2) "¿qué dice sobre las Islas Belcher?" (sin re-adjuntar); (3) "¿quién es Jocelyn Bell?" (sin re-adjuntar); (4) "¿tienes algún documento?" (sin re-adjuntar).
+- **Cambio aplicado antes:** ninguno (primera verificación de la lectura de documentos en la versión instalable; hasta ahora solo se había probado en desarrollo).
+- **Resultado:** pasó.
+  - Consulta 1: correcta, citó el documento de relatividad, 5 años vs. 10 años.
+  - Consulta 2: respondió con contenido real del documento (rocas de las Islas Belcher), pero dijo "ubicadas en la Antártida"; en pruebas previas del mismo documento el modelo había dicho "subártico de Canadá". Error puntual de atribución/ubicación del modelo, ya documentado como no atribuible a bug de código.
+  - Consulta 3: respondió de forma breve y coherente ("gran descubridora y candidata al premio Nobel"), sin la contradicción interna vista en pruebas anteriores de esta misma pregunta.
+  - Consulta 4: listó correctamente los dos documentos activos, sin inventar.
+- **Datos técnicos (logs en `%APPDATA%\tempest\logs\`):** `requests-2026-12-03.jsonl` y `errors-2026-12-03.jsonl` se escriben igual que en desarrollo, mismo formato de `debugPayload` (`chatDocs` con `activeCount`, `budgetTokens`, `used` por fragmentos, alias `llama-3.1-8b-q5`, `hardwareProfile: "desktop"`). Único warning del día para `appVersion: "3.1.0"`: `PrefetchVirtualMemory` de node-llama-cpp, sin relación con documentos.
+- **Conclusión y siguiente paso:** la lectura de documentos y el sistema de logs funcionan igual en la build instalada que en desarrollo. El error de ubicación de las Islas Belcher es una inconsistencia puntual del modelo, no un bug de la build. Sin pendientes nuevos de este intento más allá de los ya registrados en `claude/avance.md`.
 
 ## v3.1.0
 
