@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Servidor/Cliente, entrega 2 (modo servidor, `/version`, orígenes) (15/12, laptop dev y Electron): pasó en un equipo; sin probar desde otro equipo, firewall, desktop ni instalado.
+
 - Servidor/Cliente, entrega 1 (cerrar accesos sin sesión) (15/12, laptop dev): pasó por API y navegador; sin probar Electron, desktop ni instalado. Plan de 7 entregas aprobado.
 
 - Permisos de perfiles de modelo por usuario / perfil de usuario (15/12, laptop dev): pasó por API y en pantalla; sin probar Electron, desktop ni instalado.

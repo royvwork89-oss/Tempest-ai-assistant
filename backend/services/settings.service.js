@@ -214,7 +214,17 @@ function setLocalAiPort(port) {
 // DECISIONS.md → "Trace de ejecución por request — consentimiento de log por
 // usuario".
 
+function getServerMode() {
+  return _readSettings().serverMode === true;
+}
+
+function setServerMode(enabled) {
+  _writeSettings({ serverMode: enabled === true });
+}
+
 module.exports = {
+  getServerMode,
+  setServerMode,
   VALID_PROFILES,
   applyInstallChoice,
   shouldDownloadDefaultModel,

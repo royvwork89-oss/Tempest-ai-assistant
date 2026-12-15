@@ -710,6 +710,44 @@ function _updateProfileButtons(activeProfile) {
   desktopBtn.classList.toggle('active', activeProfile === 'desktop');
 }
 
+async function _bindServerMode() {
+  const section = document.getElementById('settingsServerModeSection');
+  const toggle = document.getElementById('settingsServerModeToggle');
+  const statusText = document.getElementById('settingsServerModeStatus');
+  if (!section || !toggle) return;
+
+  const show = (data) => {
+    toggle.checked = data.enabled;
+    const lines = [];
+    if (data.restartNeeded) lines.push('Reinicia Tempest para aplicar el cambio.');
+    if (data.active && data.addresses.length) lines.push(`Direcciones de este equipo: ${data.addresses.join(', ')}`);
+    if (data.defaultPassword) lines.push('Para activarlo, primero cambia la contraseña "admin".');
+    statusText.textContent = lines.join(' ');
+    statusText.classList.toggle('hidden', !lines.length);
+  };
+
+  const load = async () => {
+    const data = await (await fetchWithAuth(`${BASE_URL}/server-mode`)).json();
+    if (data.ok) show(data);
+  };
+
+  toggle.onchange = async () => {
+    const res = await fetchWithAuth(`${BASE_URL}/server-mode`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: toggle.checked })
+    });
+    const data = await res.json();
+    if (data.ok) return show(data);
+    await load();
+    statusText.textContent = data.error;
+    statusText.classList.remove('hidden');
+  };
+
+  section.classList.remove('hidden');
+  try { await load(); } catch (err) { console.warn('[settings] modo servidor:', err.message); }
+}
+
 async function _bindHardwareProfileToggle() {
   const laptopBtn = document.getElementById('settingsProfileLaptopBtn');
   const desktopBtn = document.getElementById('settingsProfileDesktopBtn');
@@ -1751,6 +1789,7 @@ export async function initSettings(isAdmin) {
   // Igual que la sección: solo bindear el chequeo de updates para admin —
   // defensa en profundidad además de ocultar la sección, no solo cosmético.
   if (_isAdmin) _bindUpdateCheck();
+  if (_isAdmin) await _bindServerMode();
   await _bindHardwareProfileToggle();
   initModelProfiles({ isAdmin: _isAdmin, onDownloadsVisible: _setDownloadsPolling });
 

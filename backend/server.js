@@ -135,10 +135,12 @@ async function ensureRequiredModels(missingRequired) {
 const app  = express();
 const PORT = 3005;
 
-app.use(cors({
-  origin: (origin, callback) => callback(null, true),
+const network = require('./services/network.service');
+
+app.use(cors((req, callback) => callback(null, {
+  origin: network.isAllowedOrigin(req.headers.origin, req.headers.host),
   credentials: true
-}));
+})));
 // limit: el default de express.json() es 1mb y se queda corto para los
 // endpoints de importación, que mandan el archivo entero como string en el
 // body — /chat/import el .md de un chat, /project/import el .tempestproj con
@@ -148,6 +150,7 @@ app.use(cors({
 // frontend, no hay riesgo de abuso.
 app.use(express.json({ limit: '100mb' }));
 
+app.use(require('./routes/server.routes'));
 app.use('/outputs', require('./middleware/fileAccess.middleware').fileAccess, express.static(OUTPUTS_DIR));
 app.use(express.static(path.join(__dirname, '../frontend')));
 
@@ -222,8 +225,15 @@ setInterval(cleanupJob, 6 * 60 * 60 * 1000);
 cleanupJob();
 
 initDefaultAdmin().then(async () => {
-  app.listen(PORT, () => {
-    console.log(`Tempest activo en http://localhost:${PORT}`);
+  const { getServerMode } = require('./services/settings.service');
+  const { hasDefaultAdminPassword } = require('./services/auth.service');
+  let serverMode = getServerMode();
+  if (serverMode && await hasDefaultAdminPassword()) {
+    console.warn('[server] Modo servidor desactivado en este arranque: hay un administrador con la contraseña "admin"');
+    serverMode = false;
+  }
+  network.listen(app, PORT, serverMode, () => {
+    console.log(`Tempest activo en http://localhost:${PORT}${serverMode ? ` · abierto a la red (${network.lanAddresses().join(', ')})` : ''}`);
   });
 
   try {

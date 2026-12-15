@@ -6,6 +6,16 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Modo servidor (Servidor/Cliente, entrega 2)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, carpetas temporales.
+- **Documento:** ninguno.
+- **Consulta:** ninguna; llamadas a la API, puertos con `netstat` y Electron.
+- **Cambio aplicado antes:** escucha en el propio equipo por defecto, interruptor en Preferencias, `/version` y orígenes restringidos.
+- **Resultado:** pasó. Por defecto 127.0.0.1 y ::1; con admin/admin rechaza activarlo (409); tras cambiarla y reiniciar escucha en 0.0.0.0 y responde por la IP de red desde el mismo equipo. En Electron (origen `file:`) inicia sesión y el interruptor muestra el aviso.
+- **Datos técnicos:** 56/56 pruebas.
+- **Conclusión y siguiente paso:** sin probar desde un segundo equipo, con el firewall de Windows, en desktop ni instalado.
+
+
 ### Accesos sin sesión (Servidor/Cliente, entrega 1)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, servidor temporal.
 - **Documento:** dos archivos de prueba creados para esto.

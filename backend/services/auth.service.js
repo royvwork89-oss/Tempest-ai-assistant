@@ -137,6 +137,14 @@ function deleteUser(username) {
   saveUsers(filtered);
 }
 
+// Con la contraseña de fábrica no se permite abrir Tempest a la red.
+async function hasDefaultAdminPassword() {
+  for (const user of loadUsers()) {
+    if (user.role === 'admin' && await bcrypt.compare('admin', user.passwordHash)) return true;
+  }
+  return false;
+}
+
 function findUser(username) {
   return loadUsers().find(u => u.username === username) || null;
 }
@@ -260,5 +268,5 @@ module.exports = {
   initDefaultAdmin, login, verifyToken, renewToken, createUser, deleteUser, listUsers,
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
   setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,
-  findUser, setUserModelProfiles, createFileTicket, verifyFileTicket
+  findUser, setUserModelProfiles, hasDefaultAdminPassword, createFileTicket, verifyFileTicket
 };

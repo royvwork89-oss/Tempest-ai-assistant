@@ -1,5 +1,12 @@
 # Contratos internos críticos
 
+## MODO SERVIDOR (v4.0, Servidor/Cliente entrega 2)
+
+- `app-settings.json` → `serverMode` (ausente = false). Desactivado, el backend escucha solo en `127.0.0.1` y `::1`; activado, en todas las interfaces. El cambio aplica al reiniciar.
+- No se activa (409 `DEFAULT_PASSWORD`, y se ignora al arrancar) mientras algún admin tenga la contraseña `admin`.
+- CORS: solo sin origen, `file://`/`null`, el mismo equipo o la página servida por el propio servidor (`network.service.js`).
+- `GET /version` (público) → `{ app, api }`. `API_VERSION` (`server.routes.js`) se sube cuando cambia el contrato entre interfaz y servidor. `GET|PUT /server-mode` solo admin.
+
 ## ACCESO SIN SESIÓN (v4.0, Servidor/Cliente entrega 1)
 
 - La clave de sesión es `DATA_DIR/jwt-secret`, creada una vez por instalación (`JWT_SECRET` del entorno manda). No se comparte ni se empaqueta.

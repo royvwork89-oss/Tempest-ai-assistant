@@ -218,6 +218,19 @@
           </p>
         </div>
 
+        <div id="settingsServerModeSection" class="settings-section hidden">
+          <div class="settings-section-title">Modo servidor</div>
+          <div class="settings-row">
+            <span class="settings-label">Permitir conexiones desde otros equipos de tu red</span>
+            <label class="settings-toggle">
+              <input type="checkbox" id="settingsServerModeToggle">
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+          <p class="settings-hint">Desactivado, Tempest solo responde en este equipo. La conexión no va cifrada: actívalo solo en una red de confianza.</p>
+          <p id="settingsServerModeStatus" class="settings-hint hidden"></p>
+        </div>
+
         <div id="settingsSearchProviderSection" class="settings-section hidden">
           <div class="settings-section-title">Motor de búsqueda</div>
           <div class="settings-row">
