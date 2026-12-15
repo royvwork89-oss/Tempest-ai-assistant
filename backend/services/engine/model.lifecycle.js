@@ -16,6 +16,43 @@ let _pendingPath = null;
 let _loadedGpuLayers = null;
 let _drainWaiters = [];
 let _switchWaiters = [];
+let _turnBusy = false;
+let _turnQueue = [];
+
+function _makeEndTurn() {
+  let ended = false;
+  return () => {
+    if (ended) return;
+    ended = true;
+    const next = _turnQueue.shift();
+    if (next) next();
+    else _turnBusy = false;
+  };
+}
+
+// Las respuestas (llamadas con modelPath) se generan de una en una, en orden de
+// llegada. Devuelve null si la señal cancela la petición mientras espera.
+function _takeTurn(modelPath, signal, onQueued) {
+  if (signal?.aborted) return Promise.resolve(null);
+  if (!modelPath) return Promise.resolve(() => {});
+  if (!_turnBusy) {
+    _turnBusy = true;
+    return Promise.resolve(_makeEndTurn());
+  }
+  return new Promise((resolve) => {
+    if (onQueued) onQueued();
+    const onAbort = () => {
+      _turnQueue = _turnQueue.filter((fn) => fn !== grant);
+      resolve(null);
+    };
+    const grant = () => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve(_makeEndTurn());
+    };
+    _turnQueue.push(grant);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 function _activePath() {
   const info = engine.getLoadedModelInfo();
@@ -151,21 +188,36 @@ async function ensureModel(modelPath, opts) {
 
 async function generate(messages, options = {}) {
   const { modelPath, gpuLayers, engineId, ...engineOptions } = options;
-  const release = await acquire(modelPath, { gpuLayers, engineId });
+  const endTurn = await _takeTurn(modelPath, engineOptions.signal);
+  if (!endTurn) return '';
   try {
-    return await engine.generate(messages, engineOptions);
+    const release = await acquire(modelPath, { gpuLayers, engineId });
+    try {
+      if (engineOptions.signal?.aborted) return '';
+      return await engine.generate(messages, engineOptions);
+    } finally {
+      release();
+    }
   } finally {
-    release();
+    endTurn();
   }
 }
 
 async function* stream(messages, options = {}) {
-  const { modelPath, gpuLayers, engineId, ...engineOptions } = options;
-  const release = await acquire(modelPath, { gpuLayers, engineId });
+  const { modelPath, gpuLayers, engineId, onQueued, onTurn, ...engineOptions } = options;
+  const endTurn = await _takeTurn(modelPath, engineOptions.signal, onQueued);
+  if (!endTurn) return;
   try {
-    yield* engine.stream(messages, engineOptions);
+    if (onTurn) onTurn();
+    const release = await acquire(modelPath, { gpuLayers, engineId });
+    try {
+      if (engineOptions.signal?.aborted) return;
+      yield* engine.stream(messages, engineOptions);
+    } finally {
+      release();
+    }
   } finally {
-    release();
+    endTurn();
   }
 }
 

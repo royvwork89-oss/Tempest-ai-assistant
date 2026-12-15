@@ -1,5 +1,13 @@
 # Contratos internos críticos
 
+## TURNOS DE GENERACIÓN (v4.0, Servidor/Cliente entrega 6)
+
+- `lifecycle.generate`/`stream` con `modelPath` van por turnos en orden de llegada; sin `modelPath` (títulos, reescritor) no esperan.
+- Nunca llamar a una con `modelPath` desde dentro de otra: se bloquea.
+- Cancelar en espera (`signal`) saca la petición sin generar ni cambiar de modelo.
+- El SSE de `/chat` emite `[QUEUED]` y `[TURN]`; `debugPayload.queueWaitMs` mide la espera.
+- La descripción de imágenes (Ollama) no pasa por los turnos.
+
 ## MODO CLIENTE (v4.0, Servidor/Cliente entrega 4)
 
 - Es cliente toda app cuya dirección configurada no sea `http://localhost:3005`. No carga `backend/server.js` ni modelo; `setupEnvironment()` sí corre (logs propios). Si el servidor no responde: Reintentar / Usar este equipo (borra `client.json`) / Salir.

@@ -495,6 +495,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   let fullReply = '';
   let stopped = false;
   let started = false;
+  let queuedAt = null;
 
   try {
     const isPatchMode = options.mode === 'coder' && options.variant === 'patch';
@@ -508,16 +509,27 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     console.log(`[DIAGNOSTICO maxTokens] options.maxTokens=${options.maxTokens} | maxTokens final=${maxTokens} | promptTokens estimado=${meta.promptTokens}`);
 
     const modelPath = resolveModelPath(options.primaryModel || 'hermes-q4');
-    if (modelPath !== lifecycle.getActiveModel() && options.onSwitchingModel) {
-      options.onSwitchingModel();
-    }
+    const onQueued = () => {
+      queuedAt = Date.now();
+      if (options.onQueued) options.onQueued();
+    };
+    const onTurn = () => {
+      if (queuedAt !== null) {
+        meta.queueWaitMs = Date.now() - queuedAt;
+        queuedAt = null;
+        if (options.onTurn) options.onTurn();
+      }
+      if (modelPath !== lifecycle.getActiveModel() && options.onSwitchingModel) {
+        options.onSwitchingModel();
+      }
+    };
 
     // contextSizeOverride: usado por chat.controller.js para reintentar con un
     // contextSize más chico tras un InsufficientMemoryError (ver salvaguarda ahí).
     const contextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
     meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal })) {
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn })) {
 
       if (stopped) break;
 
@@ -574,6 +586,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     }
 
   } finally {
+    if (queuedAt !== null) meta.queueWaitMs = Date.now() - queuedAt;
     // Metadata estimada — node-llama-cpp no expone usage como LocalAI
     meta.promptTokens = countTokens(messages.map(m => m.content || '').join(' '));
     meta.completionTokens = countTokens(fullReply);

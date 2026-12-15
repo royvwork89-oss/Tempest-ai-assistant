@@ -32,7 +32,7 @@ function handleUnauthorized(response) {
  * onToken(token: string) → se llama con cada fragmento de texto
  * Retorna { ok, attachments } cuando termina el stream.
  */
-export async function sendChatMessage(message, config = {}, files = [], onToken = null, onModel = null, onDebug = null, onSwitching = null) {
+export async function sendChatMessage(message, config = {}, files = [], onToken = null, onModel = null, onDebug = null, onSwitching = null, onQueue = null) {
   const state = getChatState();
   const hasFiles = Array.isArray(files) && files.length > 0;
 
@@ -135,6 +135,11 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
       if (!trimmed.startsWith('data:')) continue;
 
       const payload = trimmed.slice(5).trim();
+
+      if (payload === '[QUEUED]' || payload === '[TURN]') {
+        if (onQueue) onQueue(payload === '[QUEUED]');
+        continue;
+      }
 
       if (payload.startsWith('[SWITCHING_MODEL]')) {
         try {

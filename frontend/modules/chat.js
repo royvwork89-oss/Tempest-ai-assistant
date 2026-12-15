@@ -283,6 +283,11 @@ async function sendMessage() {
         },
         (switchingModel) => {
           typing.textContent = `Cambiando a ${switchingModel || 'nuevo modelo'}...`;
+        },
+        (waiting) => {
+          typing.textContent = waiting
+            ? 'Tempest está ocupado con otra respuesta. Tu mensaje está en cola...'
+            : 'Tempest está pensando...';
         }
       );
 

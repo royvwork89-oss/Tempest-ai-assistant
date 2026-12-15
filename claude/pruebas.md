@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Turnos de respuesta y aviso de cola (Servidor/Cliente, entrega 6)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, motor simulado.
+- **Documento:** ninguno.
+- **Consulta:** ninguna; pruebas automáticas.
+- **Cambio aplicado antes:** cola de turnos en `model.lifecycle.js`, eventos `[QUEUED]`/`[TURN]` y aviso en el chat.
+- **Resultado:** pasó con motor simulado.
+- **Conclusión y siguiente paso:** sin probar con modelo real, en la app, con dos usuarios, en desktop ni instalado.
+
+
 ### Modo cliente sin backend local (Servidor/Cliente, entrega 4)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, servidor y app cliente en el mismo equipo.
 - **Documento:** ninguno.

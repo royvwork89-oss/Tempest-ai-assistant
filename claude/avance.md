@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Servidor/Cliente, entrega 6 (turnos y aviso de cola; hecha por un agente y revisada) (15/12, laptop, motor simulado): sin probar con modelo real, en la app ni con dos usuarios.
+
 - Servidor/Cliente, entrega 4 (modo cliente) (15/12, laptop, dos procesos en un equipo): pasó el arranque e inicio de sesión; sin probar el diálogo sin servidor, chat, segundo equipo ni desktop. Limitación: exportar deja el archivo en el servidor.
 
 - Servidor/Cliente, entrega 3 (dirección de servidor configurable) (15/12, laptop Electron): pasó contra un puente local; sin probar chat por esa vía, segundo equipo ni desktop. El arranque sin backend local queda en la entrega 4.

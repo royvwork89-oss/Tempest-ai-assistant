@@ -920,6 +920,12 @@ async function chat(req, res) {
       maxTokens: webSearchContext ? 650 : null,
       dynamicMaxChars,
       signal: abortController.signal,
+      onQueued: () => {
+        res.write('data: [QUEUED]\n\n');
+      },
+      onTurn: () => {
+        res.write('data: [TURN]\n\n');
+      },
       onSwitchingModel: () => {
         res.write(`data: [SWITCHING_MODEL] ${JSON.stringify({ model: selectedModel })}\n\n`);
       }
@@ -1225,7 +1231,8 @@ async function chat(req, res) {
       // historial (ver streamToLocalAI en localai.service.js).
       currentMessageTokens: streamMeta.currentMessageTokens ?? null,
       historyTrimmedForMessage: streamMeta.historyTrimmedForMessage ?? null,
-      appliedParams: streamMeta.appliedParams ?? null
+      appliedParams: streamMeta.appliedParams ?? null,
+      queueWaitMs: streamMeta.queueWaitMs ?? null
     };
     // Mismo criterio que en el retorno temprano de visión — el trace
     // completo va a disco, el payload de SSE (debugPayload) no cambia.
