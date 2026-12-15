@@ -8,6 +8,10 @@ function _privateUrl(href) {
   let url;
   try { url = new URL(href, BASE_URL || window.location.origin); } catch { return null; }
   const server = new URL(BASE_URL || window.location.origin);
+  // Los enlaces guardados en los chats apuntan a la dirección local del servidor.
+  if (['localhost', '127.0.0.1'].includes(url.hostname) && url.port === '3005' && PRIVATE_PATH.test(url.pathname)) {
+    url = new URL(url.pathname + url.search, server);
+  }
   const sameHost = url.hostname === server.hostname || (url.hostname === 'localhost' && server.hostname === '127.0.0.1') || (url.hostname === '127.0.0.1' && server.hostname === 'localhost');
   if (url.protocol !== server.protocol || url.port !== server.port || !sameHost) return null;
   return PRIVATE_PATH.test(url.pathname) ? url : null;

@@ -19,6 +19,7 @@ const { registerTranscriptionDelivery } = require('./transcription.delivery');
 // errores centralizado".
 
 const BACKEND_PORT = 3005;
+const { resolveServerUrl } = require('./serverUrl');
 
 let mainWindow   = null;
 let splashWindow = null;
@@ -157,6 +158,7 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: [`--tempest-server=${resolveServerUrl(app.getPath('userData'))}`],
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true

@@ -6,6 +6,16 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Dirección de servidor configurable (Servidor/Cliente, entrega 3)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, carpeta temporal.
+- **Documento:** un archivo de prueba creado para esto.
+- **Consulta:** ninguna; inicio de sesión y apertura de un enlace.
+- **Cambio aplicado antes:** dirección por variable o `client.json`, sesión ligada al servidor y redirección de enlaces guardados.
+- **Resultado:** pasó. Con la app apuntando a un puente en 127.0.0.1:3006, inicio de sesión, listas y ajustes pasaron por él; un enlace guardado con `localhost:3005` se abrió por 3006.
+- **Datos técnicos:** 57/57 pruebas.
+- **Conclusión y siguiente paso:** sin probar un chat ni adjuntos por esa vía, un segundo equipo, `client.json` real, desktop ni instalado.
+
+
 ### Modo servidor (Servidor/Cliente, entrega 2)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, carpetas temporales.
 - **Documento:** ninguno.

@@ -1,5 +1,12 @@
 # Contratos internos críticos
 
+## DIRECCIÓN DEL SERVIDOR (v4.0, Servidor/Cliente entrega 3)
+
+- `shell/serverUrl.js`: `TEMPEST_SERVER_URL` → `userData/client.json` (`serverUrl`) → `http://localhost:3005`. `main.js` la pasa al renderer con `--tempest-server=` y `preload.js` la expone como `electronAPI.serverUrl`; `config.js` la usa como `BASE_URL`.
+- La sesión guardada se borra si cambia la dirección (`login.js`, clave `tempest_server`).
+- Los chats guardan enlaces con `http://localhost:3005`; `fileLinks.js` los redirige al servidor actual. Ningún enlace nuevo debe abrirse sin pasar por él.
+- Pendiente de la entrega 4: el arranque (`main.js`, `splash.html`) sigue levantando y esperando el backend local.
+
 ## MODO SERVIDOR (v4.0, Servidor/Cliente entrega 2)
 
 - `app-settings.json` → `serverMode` (ausente = false). Desactivado, el backend escucha solo en `127.0.0.1` y `::1`; activado, en todas las interfaces. El cambio aplica al reiniciar.

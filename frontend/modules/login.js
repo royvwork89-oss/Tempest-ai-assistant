@@ -2,6 +2,16 @@ import { BASE_URL } from '../config.js';
 
 const TOKEN_KEY = 'tempest_token';
 const USER_KEY = 'tempest_user';
+const SERVER_KEY = 'tempest_server';
+
+// Una sesión nunca se envía a un servidor distinto del que la entregó.
+const _server = BASE_URL || window.location.origin;
+const _sessionServer = localStorage.getItem(SERVER_KEY) || (window.location.protocol === 'file:' ? 'http://localhost:3005' : _server);
+if (_sessionServer !== _server) {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+localStorage.setItem(SERVER_KEY, _server);
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);

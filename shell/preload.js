@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,
+  serverUrl: (process.argv.find((arg) => arg.startsWith('--tempest-server=')) || '').split('=').slice(1).join('=') || null,
   selectFolder: (defaultPath) => ipcRenderer.invoke('select-folder', defaultPath),
   selectModelFile: (defaultPath) => ipcRenderer.invoke('select-model-file', defaultPath),
   chooseTranscriptionDestination: (data) => ipcRenderer.invoke('transcription:choose-destination', data),
