@@ -7,7 +7,10 @@ const DEFAULT_URL = 'http://localhost:3005';
 
 function normalize(value) {
   try {
-    const url = new URL(String(value).trim());
+    let text = String(value).trim();
+    if (!text.includes('://')) text = `http://${text}`;
+    const url = new URL(text);
+    if (!/:\/\/[^/]*:\d+/.test(text)) url.port = '3005';
     return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
   } catch {
     return null;

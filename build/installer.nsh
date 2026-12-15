@@ -71,6 +71,9 @@
 !ifndef TEMPEST_DATA_DIR
   !define TEMPEST_DATA_DIR "$APPDATA\tempest\data"
 !endif
+!ifndef TEMPEST_USER_DIR
+  !define TEMPEST_USER_DIR "$APPDATA\tempest"
+!endif
 
 Var TempestDialog
 Var TempestProfileList
@@ -81,6 +84,13 @@ Var TempestOpenOllama
 Var TempestModelCheck
 Var TempestDownloadModel
 Var TempestAsked
+Var TempestMode
+Var TempestLocalRadio
+Var TempestClientRadio
+Var TempestServerField
+Var TempestServerUrl
+Var TempestFirewallCheck
+Var TempestFirewall
 
 ; ─── Botón "Cancelar" funcional durante toda la instalación ─────────────────
 ; Pedido explícito del usuario: probó el instalador y, después de apretar
@@ -121,6 +131,7 @@ Function InstFilesEnableCancel
 FunctionEnd
 
 !macro customPageAfterChangeDir
+  Page custom TempestModePageCreate TempestModePageLeave
   Page custom TempestEnginePageCreate TempestEnginePageLeave
   Page custom TempestModelPageCreate TempestModelPageLeave
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW InstFilesEnableCancel
@@ -164,8 +175,94 @@ Function TempestDetectVram
   ${EndIf}
 FunctionEnd
 
+Function TempestModePageCreate
+  !insertmacro TempestSkipOnUpdate
+  !insertmacro TempestHeader "Cómo usará este equipo" "Puedes usar los modelos aquí o conectarte a otro equipo con Tempest."
+
+  nsDialogs::Create 1018
+  Pop $TempestDialog
+  ${If} $TempestDialog == error
+    Abort
+  ${EndIf}
+
+  ${NSD_CreateRadioButton} 0 0 100% 12u "Usar los modelos en este equipo"
+  Pop $TempestLocalRadio
+  ${NSD_AddStyle} $TempestLocalRadio ${WS_GROUP}
+  ${NSD_OnClick} $TempestLocalRadio TempestModeChanged
+
+  ${NSD_CreateCheckbox} 12u 15u 95% 12u "Permitir conexiones de mi red privada (pide permiso de administrador)"
+  Pop $TempestFirewallCheck
+
+  ${NSD_CreateRadioButton} 0 36u 100% 12u "Conectarme a un servidor de mi red (no descarga modelos)"
+  Pop $TempestClientRadio
+  ${NSD_OnClick} $TempestClientRadio TempestModeChanged
+
+  ${NSD_CreateLabel} 12u 51u 95% 12u "Dirección del servidor, por ejemplo 192.168.1.10"
+  Pop $0
+  ${NSD_CreateText} 12u 64u 70% 12u "$TempestServerUrl"
+  Pop $TempestServerField
+
+  ${NSD_CreateLabel} 0 84u 100% 24u "El modo servidor se activa después, en Configuración, Preferencias, con una contraseña distinta de la inicial."
+  Pop $0
+
+  ${If} $TempestFirewall == "1"
+    ${NSD_Check} $TempestFirewallCheck
+  ${EndIf}
+  ${If} $TempestMode == "client"
+    ${NSD_Check} $TempestClientRadio
+  ${Else}
+    ${NSD_Check} $TempestLocalRadio
+  ${EndIf}
+  Call TempestModeRefresh
+
+  nsDialogs::Show
+FunctionEnd
+
+Function TempestModeChanged
+  Pop $0
+  Call TempestModeRefresh
+FunctionEnd
+
+Function TempestModeRefresh
+  ${NSD_GetState} $TempestClientRadio $0
+  ${If} $0 == ${BST_CHECKED}
+    EnableWindow $TempestServerField 1
+    EnableWindow $TempestFirewallCheck 0
+  ${Else}
+    EnableWindow $TempestServerField 0
+    EnableWindow $TempestFirewallCheck 1
+  ${EndIf}
+FunctionEnd
+
+Function TempestModePageLeave
+  ${NSD_GetState} $TempestClientRadio $0
+  StrCpy $TempestFirewall "0"
+  ${If} $0 != ${BST_CHECKED}
+    StrCpy $TempestMode "local"
+    ${NSD_GetState} $TempestFirewallCheck $0
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $TempestFirewall "1"
+    ${EndIf}
+    Return
+  ${EndIf}
+
+  StrCpy $TempestMode "client"
+  ${NSD_GetText} $TempestServerField $TempestServerUrl
+  ; Sin comillas, barras invertidas ni espacios: el valor va dentro de un JSON.
+  ${WordReplace} "$TempestServerUrl" " " "" "+" $TempestServerUrl
+  ${WordReplace} "$TempestServerUrl" '"' "" "+" $TempestServerUrl
+  ${WordReplace} "$TempestServerUrl" "\" "" "+" $TempestServerUrl
+  ${If} $TempestServerUrl == ""
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Escribe la dirección del servidor."
+    Abort
+  ${EndIf}
+FunctionEnd
+
 Function TempestEnginePageCreate
   !insertmacro TempestSkipOnUpdate
+  ${If} $TempestMode == "client"
+    Abort
+  ${EndIf}
   !insertmacro TempestHeader "Tu equipo y los motores" "Tempest recomienda un perfil según tu tarjeta gráfica. Podrás cambiarlo después."
   Call TempestDetectVram
 
@@ -234,6 +331,9 @@ FunctionEnd
 
 Function TempestModelPageCreate
   !insertmacro TempestSkipOnUpdate
+  ${If} $TempestMode == "client"
+    Abort
+  ${EndIf}
   !insertmacro TempestHeader "Modelo recomendado" "Para chatear, Tempest necesita al menos un modelo."
 
   nsDialogs::Create 1018
@@ -271,7 +371,20 @@ FunctionEnd
 
 ; Se escribe al instalar y no al salir de la página: cancelar no deja nada.
 !macro customInstall
+  ${If} $TempestMode == "client"
+    CreateDirectory "${TEMPEST_USER_DIR}"
+    FileOpen $R5 "${TEMPEST_USER_DIR}\client.json" w
+    FileWrite $R5 '{$\r$\n  "serverUrl": "$TempestServerUrl"$\r$\n}$\r$\n'
+    FileClose $R5
+  ${ElseIf} $TempestMode == "local"
+    Delete "${TEMPEST_USER_DIR}\client.json"
+    ; El instalador es por usuario: solo la regla del firewall pide elevación.
+    ${If} $TempestFirewall == "1"
+      ExecShell "runas" "$SYSDIR\cmd.exe" '/c netsh advfirewall firewall delete rule name="Tempest IA" & netsh advfirewall firewall add rule name="Tempest IA" dir=in action=allow protocol=TCP localport=3005 profile=private program="$INSTDIR\${APP_EXECUTABLE_FILENAME}"' SW_HIDE
+    ${EndIf}
+  ${EndIf}
   ${If} $TempestAsked == "1"
+  ${AndIf} $TempestMode != "client"
     CreateDirectory "${TEMPEST_DATA_DIR}"
     FileOpen $R5 "${TEMPEST_DATA_DIR}\install-choice.json" w
     FileWrite $R5 '{$\r$\n  "hardwareProfile": "$TempestProfile",$\r$\n  "downloadDefaultModel": $TempestDownloadModel$\r$\n}$\r$\n'

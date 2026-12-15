@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Instalador con opción de cliente (Servidor/Cliente, entrega 7)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), vista previa del instalador (no instala nada).
+- **Documento:** ninguno.
+- **Consulta:** ninguna; recorrido de los dos caminos.
+- **Cambio aplicado antes:** página «Cómo usará este equipo», `client.json` y regla de firewall opcional.
+- **Resultado:** pasó. Compila con avisos como error; en silencio no escribe nada; cliente escribe `client.json` y salta las páginas de equipo y modelo; «este equipo» sigue igual que antes. Dirección vacía muestra aviso.
+- **Conclusión y siguiente paso:** sin probar la regla de firewall (pide UAC), el build real, la instalación, la actualización ni el desktop.
+
+
 ### Versión cliente/servidor (Servidor/Cliente, entrega 5) y caída al arrancar como cliente
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, servidor simulado.
 - **Documento:** ninguno.

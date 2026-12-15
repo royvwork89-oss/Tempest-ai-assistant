@@ -1,5 +1,11 @@
 # Contratos internos críticos
 
+## INSTALADOR CLIENTE/SERVIDOR (v4.0, Servidor/Cliente entrega 7)
+
+- Instalación nueva: la primera página elige «este equipo» o «cliente». Cliente escribe `%APPDATA%\tempest\client.json` (`serverUrl`) y salta equipo y modelo; «este equipo» borra ese archivo.
+- `serverUrl.js` completa lo que falte: sin esquema usa `http://` y sin puerto usa 3005.
+- La casilla de firewall (desmarcada) agrega con UAC la regla «Tempest IA» (TCP 3005, perfil privado, solo el ejecutable). No activa el modo servidor y la desinstalación no la quita.
+
 ## VERSIÓN CLIENTE/SERVIDOR (v4.0, Servidor/Cliente entrega 5)
 
 - `backend/config/apiVersion.js` es la única fuente; la usan `GET /version` y `shell/versionCheck.js`. Se sube cuando un cliente anterior dejaría de funcionar (ruta, respuesta o evento SSE nuevo que no tolere).
