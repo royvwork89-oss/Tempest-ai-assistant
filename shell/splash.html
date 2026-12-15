@@ -74,9 +74,19 @@
     fillEl.classList.add('indeterminate');
   }
 
+  const params = new URLSearchParams(window.location.search);
+  const server = params.get('server') || 'http://localhost:3005';
+  const isClient = params.get('client') === '1';
+
   async function poll() {
+    if (isClient) {
+      statusEl.textContent = 'Conectando al servidor…';
+      setIndeterminate();
+      return;
+    }
+
     try {
-      const res  = await fetch('http://localhost:3005/health');
+      const res  = await fetch(`${server}/health`);
       const data = await res.json();
       const dl   = data.modelsDownload;
 

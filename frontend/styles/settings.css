@@ -623,3 +623,6 @@
 .mp-card.active { border-color: #3b82f6; }
 .mp-card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .mp-tag-recommended { color: #93c5fd; }
+.client-mode .context-snapshot-controls:has(#contextProjectFolderInput),
+.client-mode .context-subsource-row:has(#contextLinkedFolderToggle),
+.client-mode .patch-apply-btn { display: none; }

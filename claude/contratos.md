@@ -1,5 +1,12 @@
 # Contratos internos críticos
 
+## MODO CLIENTE (v4.0, Servidor/Cliente entrega 4)
+
+- Es cliente toda app cuya dirección configurada no sea `http://localhost:3005`. No carga `backend/server.js` ni modelo; `setupEnvironment()` sí corre (logs propios). Si el servidor no responde: Reintentar / Usar este equipo (borra `client.json`) / Salir.
+- `preload.js` no expone en cliente las funciones de disco (`LOCAL_DISK`); toda función nueva que toque archivos del equipo debe añadirse a esa lista o manejar su ausencia.
+- `html.client-mode` oculta carpeta del proyecto, carpeta vinculada y «Aplicar» de parches; los modelos propios se agregan en el servidor. Es solo de interfaz: el servidor no distingue clientes.
+- Exportar chat o proyecto deja el archivo en el servidor.
+
 ## DIRECCIÓN DEL SERVIDOR (v4.0, Servidor/Cliente entrega 3)
 
 - `shell/serverUrl.js`: `TEMPEST_SERVER_URL` → `userData/client.json` (`serverUrl`) → `http://localhost:3005`. `main.js` la pasa al renderer con `--tempest-server=` y `preload.js` la expone como `electronAPI.serverUrl`; `config.js` la usa como `BASE_URL`.

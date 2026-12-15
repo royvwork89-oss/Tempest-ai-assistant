@@ -127,7 +127,12 @@ export async function renderModelLibrary(options = {}) {
   const list = _el('div', 'mp-list');
   list.append(...models.map(_row));
 
-  const children = [_el('div', 'settings-section-title', 'Mis modelos'), _button('+ Agregar modelo', add.open, true), add.form];
+  const children = [_el('div', 'settings-section-title', 'Mis modelos')];
+  if (window.electronAPI?.isClient) {
+    children.push(_el('p', 'settings-hint', 'Los modelos propios se agregan en el equipo servidor.'));
+  } else {
+    children.push(_button('+ Agregar modelo', add.open, true), add.form);
+  }
   if (_notice) {
     children.push(_el('div', `mp-warning ${_notice.error ? 'mp-error' : 'mp-ok'}`, _notice.text));
     _notice = null;

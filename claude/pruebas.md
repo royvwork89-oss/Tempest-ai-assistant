@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Modo cliente sin backend local (Servidor/Cliente, entrega 4)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, servidor y app cliente en el mismo equipo.
+- **Documento:** ninguno.
+- **Consulta:** ninguna; inicio de sesión y pantalla de Modelos.
+- **Cambio aplicado antes:** modo cliente en `main.js`, funciones de disco fuera de `preload.js`, ocultamientos y splash con dirección.
+- **Resultado:** pasó. Un solo proceso escuchando en 3005 (el servidor); el cliente no creó datos ni levantó backend; inició sesión y mostró los perfiles del servidor.
+- **Conclusión y siguiente paso:** sin probar el diálogo de servidor sin respuesta, un chat desde el cliente, transcripción o parches en cliente, segundo equipo, desktop ni instalado.
+
+
 ### Dirección de servidor configurable (Servidor/Cliente, entrega 3)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, carpeta temporal.
 - **Documento:** un archivo de prueba creado para esto.

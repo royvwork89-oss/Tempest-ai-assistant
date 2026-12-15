@@ -19,13 +19,15 @@ const { registerTranscriptionDelivery } = require('./transcription.delivery');
 // errores centralizado".
 
 const BACKEND_PORT = 3005;
-const { resolveServerUrl } = require('./serverUrl');
+const { resolveServerUrl, DEFAULT_URL } = require('./serverUrl');
+const SERVER_URL = resolveServerUrl(app.getPath('userData'));
+const IS_CLIENT = SERVER_URL !== DEFAULT_URL;
 
 let mainWindow   = null;
 let splashWindow = null;
 
 // ─── Lanzar backend Express en el mismo proceso ──────────────────────────────
-function startBackend() {
+function setupEnvironment() {
   // Cargar .env ANTES de cualquier fallback: dotenv no sobreescribe variables
   // ya seteadas, así que si el fallback de MODELS_DIR corriera primero, el
   // valor del .env quedaría ignorado para siempre (bug ya visto en 2 sesiones)
@@ -58,7 +60,49 @@ function startBackend() {
       : path.join(__dirname, '..', 'modelos');          // desarrollo
   }
 
+}
+
+function startBackend() {
   require('../backend/server.js');
+}
+
+// ─── Modo cliente: comprobar que el servidor de la red responde ─────────────
+function pingServer() {
+  const client = SERVER_URL.startsWith('https:') ? require('https') : http;
+  return new Promise((resolve) => {
+    const request = client.get(`${SERVER_URL}/health`, (res) => {
+      res.resume();
+      resolve(res.statusCode === 200);
+    });
+    request.setTimeout(3000, () => request.destroy());
+    request.on('error', () => resolve(false));
+  });
+}
+
+// Devuelve false si el usuario decide no seguir como cliente.
+async function connectToServer() {
+  for (;;) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (await pingServer()) return true;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      title: 'Tempest',
+      message: `No hay respuesta del servidor ${SERVER_URL}`,
+      detail: 'Comprueba que el equipo servidor esté encendido, con Tempest abierto y el modo servidor activado.',
+      buttons: ['Reintentar', 'Usar este equipo', 'Salir'],
+      defaultId: 0,
+      cancelId: 2
+    });
+    if (response === 0) continue;
+    if (response === 1) {
+      fs.rmSync(path.join(app.getPath('userData'), 'client.json'), { force: true });
+      delete process.env.TEMPEST_SERVER_URL;
+      app.relaunch();
+    }
+    return false;
+  }
 }
 
 // ─── Esperar a que Express esté listo ───────────────────────────────────────
@@ -142,7 +186,9 @@ function createSplashWindow() {
     }
   });
 
-  splashWindow.loadFile(path.join(__dirname, 'splash.html'));
+  splashWindow.loadFile(path.join(__dirname, 'splash.html'), {
+    query: { server: SERVER_URL, client: IS_CLIENT ? '1' : '' }
+  });
   splashWindow.once('ready-to-show', () => splashWindow.show());
   splashWindow.on('closed', () => { splashWindow = null; });
 }
@@ -158,7 +204,7 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: [`--tempest-server=${resolveServerUrl(app.getPath('userData'))}`],
+      additionalArguments: [`--tempest-server=${SERVER_URL}`, ...(IS_CLIENT ? ['--tempest-client'] : [])],
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true
@@ -308,9 +354,14 @@ app.whenReady().then(async () => {
   createSplashWindow();
 
   try {
-    startBackend();
-    await waitForBackend();     // Express respondiendo
-    await waitForModelReady();  // modelo cargado en VRAM (splash muestra el progreso)
+    setupEnvironment();
+    if (IS_CLIENT) {
+      if (!await connectToServer()) return app.quit();
+    } else {
+      startBackend();
+      await waitForBackend();     // Express respondiendo
+      await waitForModelReady();  // modelo cargado en VRAM (splash muestra el progreso)
+    }
     createWindow();
   } catch (err) {
     console.error('[shell] Error arrancando backend:', err.message);

@@ -1,7 +1,16 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('electronAPI', {
+const isClient = process.argv.includes('--tempest-client');
+
+// En modo cliente los archivos viven en el servidor: no se ofrecen funciones de disco.
+const LOCAL_DISK = [
+  'selectFolder', 'selectModelFile', 'chooseTranscriptionDestination', 'saveTranscription',
+  'showTranscriptionInFolder', 'openDocumentsFolder', 'openModelsFolder', 'openChatFolder', 'openProjectFolder'
+];
+
+const api = {
   isElectron: true,
+  isClient,
   serverUrl: (process.argv.find((arg) => arg.startsWith('--tempest-server=')) || '').split('=').slice(1).join('=') || null,
   selectFolder: (defaultPath) => ipcRenderer.invoke('select-folder', defaultPath),
   selectModelFile: (defaultPath) => ipcRenderer.invoke('select-model-file', defaultPath),
@@ -31,4 +40,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('update-download-progress', listener);
     return () => ipcRenderer.removeListener('update-download-progress', listener);
   }
-});
+};
+
+if (isClient) LOCAL_DISK.forEach((name) => delete api[name]);
+
+contextBridge.exposeInMainWorld('electronAPI', api);
