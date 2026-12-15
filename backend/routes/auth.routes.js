@@ -2,11 +2,13 @@
 
 const express = require('express');
 const router = express.Router();
-const { login, createUser, deleteUser, listUsers } = require('../services/auth.service');
+const { login, createUser, deleteUser, listUsers, createFileTicket } = require('../services/auth.service');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
+const { normalizeFilePath } = require('../middleware/fileAccess.middleware');
+const { loginLimit } = require('../middleware/loginLimit.middleware');
 
 // Login
-router.post('/auth/login', async (req, res) => {
+router.post('/auth/login', loginLimit, async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) {
@@ -25,6 +27,14 @@ router.post('/auth/login', async (req, res) => {
 // Logout (el frontend elimina el token)
 router.post('/auth/logout', authMiddleware, (req, res) => {
   res.json({ ok: true });
+});
+
+router.post('/auth/file-ticket', authMiddleware, (req, res) => {
+  const filePath = normalizeFilePath(req.body?.path || '');
+  if (!filePath || !/^\/(documents|outputs)\//.test(filePath)) {
+    return res.status(400).json({ ok: false, error: 'Ruta no válida' });
+  }
+  res.json({ ok: true, ticket: createFileTicket(filePath) });
 });
 
 // Listar usuarios (solo admin)

@@ -11,6 +11,9 @@ const {
   cleanupOldDocuments
 } = require('../services/document.service');
 
+const { authMiddleware } = require('../middleware/auth.middleware');
+const { fileAccess } = require('../middleware/fileAccess.middleware');
+
 cleanupOldDocuments();
 
 setInterval(() => {
@@ -21,8 +24,8 @@ setInterval(() => {
   }
 }, 60 * 60 * 1000); // cada hora
 
-router.post('/document/generate', generateDocument);
-router.get('/documents/:filename', viewDocument);
-router.get('/documents/download/:filename', downloadDocument);
+router.post('/document/generate', authMiddleware, generateDocument);
+router.get('/documents/:filename', fileAccess, viewDocument);
+router.get('/documents/download/:filename', fileAccess, downloadDocument);
 
 module.exports = router;

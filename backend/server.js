@@ -148,7 +148,7 @@ app.use(cors({
 // frontend, no hay riesgo de abuso.
 app.use(express.json({ limit: '100mb' }));
 
-app.use('/outputs', express.static(OUTPUTS_DIR));
+app.use('/outputs', require('./middleware/fileAccess.middleware').fileAccess, express.static(OUTPUTS_DIR));
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 app.get('/', (req, res) => {

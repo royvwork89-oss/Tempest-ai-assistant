@@ -1,5 +1,6 @@
 import { transcribeAudio, getVocabulary, saveVocabulary, deleteVocabulary } from '../api.js';
 import { showErrorToast } from '../ui.js';
+import { openFile } from './fileLinks.js';
 
 export function initTranscription(deps) {
   const {
@@ -307,7 +308,7 @@ export function initTranscription(deps) {
 
   openBtn.addEventListener('click', async () => {
     if (!electron) {
-      window.open(current.fileUrl, '_blank');
+      openFile(current.fileUrl);
       return;
     }
 

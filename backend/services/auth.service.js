@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
@@ -7,8 +8,35 @@ const jwt = require('jsonwebtoken');
 const { DATA_DIR } = require('../config/appPaths');
 
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
-const JWT_SECRET = process.env.JWT_SECRET || 'tempest_secret_key';
+const SECRET_FILE = path.join(DATA_DIR, 'jwt-secret');
 const TOKEN_EXPIRY = '2h';
+const FILE_TICKET_EXPIRY = '1m';
+
+// Clave propia de cada instalación: se crea una sola vez y vive junto a los datos.
+function loadSecret() {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    fs.writeFileSync(SECRET_FILE, crypto.randomBytes(48).toString('hex'), { flag: 'wx', mode: 0o600 });
+  } catch (err) {
+    if (err.code !== 'EEXIST') throw err;
+  }
+  const secret = fs.readFileSync(SECRET_FILE, 'utf8').trim();
+  if (secret.length < 32) throw new Error(`Clave de sesión no válida: borra ${SECRET_FILE} y reinicia`);
+  return secret;
+}
+
+const JWT_SECRET = loadSecret();
+
+// Permiso de un minuto para abrir un solo archivo desde un enlace, que no puede enviar cabeceras.
+function createFileTicket(filePath) {
+  return jwt.sign({ purpose: 'file', path: filePath }, JWT_SECRET, { expiresIn: FILE_TICKET_EXPIRY });
+}
+
+function verifyFileTicket(ticket, filePath) {
+  const payload = verifyToken(ticket);
+  return Boolean(payload) && payload.purpose === 'file' && payload.path === filePath;
+}
 
 const revokedTokens = new Set();
 
@@ -232,5 +260,5 @@ module.exports = {
   initDefaultAdmin, login, verifyToken, renewToken, createUser, deleteUser, listUsers,
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
   setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,
-  findUser, setUserModelProfiles
+  findUser, setUserModelProfiles, createFileTicket, verifyFileTicket
 };

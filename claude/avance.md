@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Servidor/Cliente, entrega 1 (cerrar accesos sin sesión) (15/12, laptop dev): pasó por API y navegador; sin probar Electron, desktop ni instalado. Plan de 7 entregas aprobado.
+
 - Permisos de perfiles de modelo por usuario / perfil de usuario (15/12, laptop dev): pasó por API y en pantalla; sin probar Electron, desktop ni instalado.
 
 
@@ -192,6 +194,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Modo Servidor/Cliente (v4.0)
+- **Arquitectura elegida:** cliente delgado con su propia interfaz; datos y modelo solo en el servidor.
+- **Descartadas:** cargar la interfaz del servidor (una página remota tendría acceso a IPC); backend local que reenvía la inferencia (duplica datos y usuarios).
+- **Decisiones del usuario:** carpeta vinculada, modelos propios y parches solo en el servidor; bloquear versiones incompatibles; TLS después; el servidor se usa también como equipo normal; cola actual y medir.
+- **Entrega 1, errores y solución:** clave de sesión fija en el código, documentos sin sesión, carpetas visibles a cualquier usuario y sin límite de intentos. Los enlaces no envían cabeceras → permiso de un minuto por archivo.
+
 
 ### Permisos de perfiles de modelo por usuario (v4.0)
 - **Opciones:** autorizar por perfil de modelo, por usuario / perfil de usuario, o con un rol nuevo.

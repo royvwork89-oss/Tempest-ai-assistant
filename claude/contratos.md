@@ -1,5 +1,11 @@
 # Contratos internos críticos
 
+## ACCESO SIN SESIÓN (v4.0, Servidor/Cliente entrega 1)
+
+- La clave de sesión es `DATA_DIR/jwt-secret`, creada una vez por instalación (`JWT_SECRET` del entorno manda). No se comparte ni se empaqueta.
+- `/documents/*` y `/outputs/*` exigen sesión o `?t=` con un permiso de 1 minuto de un solo archivo (`POST /auth/file-ticket`). Todo enlace nuevo a esos archivos debe abrirse con `frontend/modules/fileLinks.js` (intercepta los `<a>`; para `window.open` usar `openFile`).
+- `POST /document/generate` exige sesión; `GET /fs/browse` exige admin; `POST /auth/login` bloquea 15 min tras 10 fallos por equipo y usuario (en memoria).
+
 Contratos implícitos entre módulos. Antes de tocar un módulo listado aquí, leer su contrato (ver `CLAUDE.md` → "Cambios no triviales").
 
 Cada punto se verificó contra el código el 24/11/2026. Las líneas citadas son de esa fecha y pueden moverse. Marcas:

@@ -6,7 +6,7 @@ const ctrl    = require('../controllers/context.controller');
 const { UPLOADS_DIR } = require('../config/appPaths');
 
 const router = express.Router();
-const { authMiddleware } = require('../middleware/auth.middleware');
+const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 
 const upload = multer({
   dest: path.join(UPLOADS_DIR, 'context-tmp/'),
@@ -26,6 +26,6 @@ router.get('/project/:projectId/patch/applied',            authMiddleware, ctrl.
 router.post('/project/:projectId/context/snapshot/toggle', authMiddleware, ctrl.toggleSnapshot);
 router.post('/project/:projectId/context/linked-folder/refresh', authMiddleware, ctrl.refreshLinkedFolder);
 router.post('/project/:projectId/context/linked-folder/toggle',  authMiddleware, ctrl.toggleLinkedFolder);
-router.get('/fs/browse', authMiddleware, ctrl.browsePath);
+router.get('/fs/browse', authMiddleware, adminMiddleware, ctrl.browsePath);
 
 module.exports = router;

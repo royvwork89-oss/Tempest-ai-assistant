@@ -6,6 +6,16 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Accesos sin sesión (Servidor/Cliente, entrega 1)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, servidor temporal.
+- **Documento:** dos archivos de prueba creados para esto.
+- **Consulta:** ninguna; llamadas a la API y un clic en un enlace en el navegador.
+- **Cambio aplicado antes:** clave por instalación, permiso por archivo, sesión en documentos, carpetas solo admin y límite de intentos.
+- **Resultado:** pasó. Sin sesión 401; con sesión 200; el permiso no sirve para otro archivo ni como sesión; carpetas 403 sin admin; el intento 11 responde 429.
+- **Datos técnicos:** 55/55 pruebas. El enlace abierto desde la pantalla descargó el archivo con `?t=`.
+- **Conclusión y siguiente paso:** sin probar en Electron (el enlace se abre en el navegador del sistema), «Ver documento»/«Descargar» de un documento generado de verdad, la transcripción, desktop ni instalado.
+
+
 ### Permisos de perfiles de modelo por usuario
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, app temporal.
 - **Documento:** ninguno.

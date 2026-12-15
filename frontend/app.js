@@ -47,6 +47,7 @@ import { startEngineStatus, onEngineStatus, refreshEngineStatusNow } from './mod
 import { initWebSearch } from './modules/webSearch.js';
 import { initLogin, getToken, getUser, logout, fetchWithAuth } from './modules/login.js';
 import { makeUniqueChatTitle } from './modules/autoRename.js';
+import { initFileLinks } from './modules/fileLinks.js';
 
 const chatBox = document.getElementById('chatBox');
 const userInput = document.getElementById('userInput');
@@ -315,6 +316,7 @@ async function loadChatHistory() {
 }
 
 await initLogin();
+initFileLinks();
 await initHardwareProfile();
 
 // Recién acá HARDWARE_PROFILE tiene el valor real (persistido en
