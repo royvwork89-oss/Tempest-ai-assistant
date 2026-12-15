@@ -1,6 +1,6 @@
 {
   "name": "tempest",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Tempest es un asistente local de IA construido con Node.js, Express, LocalAI y frontend web. Permite conversar con modelos locales, organizar chats por proyectos, mantener memoria persistente, transcribir audio a texto y analizar archivos adjuntos.",
   "main": "shell/main.js",
   "scripts": {
@@ -50,6 +50,7 @@
       "!backend/data/**/*",
       "!backend/tests/**/*",
       "!backend/logs/**/*",
+      "!backend/outputs/**/*",
       "!linkedin/**/*",
       "!claude/**/*",
       "!.claude/**/*",

@@ -11487,3 +11487,89 @@ los que fallaron o se revirtieron) y `claude/contratos.md` para el contrato del 
 probar: versión instalable.
 
 ---
+
+### v3.2.0 — Transcriptor: destino, avance y vocabulario
+
+**Contexto:** la salida tenía un nombre interno, se publicaba en el chat, no mostraba avance y los
+nombres propios salían mal. Se trabajó en tres fases, validando cada una.
+
+**Versión**
+- Opciones: publicarlo como v3.1.1 o como v3.2.0.
+- Elegida: v3.2.0, por ser una función completa con interfaz. Los pendientes de Documentos
+  persistentes pasan sin cambios a v3.2.1.
+
+**Destino y nombre del archivo**
+- Elegida: `<audio>-transcript.<ext>`, sufijo en `transcription.config.js`, con `-2`, `-3` si ya
+  existe. El archivo se genera en la carpeta interna y Electron lo copia al destino elegido en
+  "Guardar como", que se pide antes de transcribir.
+- Descartado: que el backend reciba por HTTP la ruta de destino (permitiría escribir en cualquier
+  parte del disco).
+- La transcripción ya no se publica en el chat y se quitó el botón de Preferencias que abría la
+  carpeta. Las tarjetas antiguas se siguen leyendo.
+- Si no se llega a guardar, la copia interna se conserva. Descartado el borrado automático de esa
+  carpeta: tiene transcripciones antiguas que chats viejos todavía enlazan.
+
+**Avance y cancelación**
+- Elegida: eventos SSE sobre la misma respuesta de `POST /transcribe`; el avance combina la duración
+  de cada fragmento con el `--print-progress` de whisper. Cerrar la conexión cancela.
+- Interfaz: una sola barra y el tiempo restante en números (el usuario descartó la segunda barra).
+
+**Vocabulario**
+- Elegida: un archivo por usuario en `DATA_DIR/vocabulary/`, con `[vocabulario]` (va a
+  `--prompt` con `--carry-initial-prompt`, tope estimado de 180 tokens) y `[reemplazos]`
+  (se aplican al texto, por palabra completa y sin distinguir mayúsculas).
+- En una prueba de 94 s, con y sin `--carry-initial-prompt` dio lo mismo; se dejó para que llegue a
+  todas las ventanas.
+
+**Limpieza del texto**
+- Elegida: `text.cleanup.js`; no parte decimales ni "d. C." y solo separa párrafo si sigue
+  mayúscula o número.
+- Descartado: una lista larga de abreviaturas.
+
+**Primeros tests automáticos**
+- Opciones: `node --test tests/`, `node --test` o un patrón de archivos. Elegida: `node --test`;
+  `node --test tests/` falla en Node 24.15 con MODULE_NOT_FOUND. Las frases de prueba son propias,
+  para no publicar texto de terceros.
+- Limitación: sin argumentos ejecutaría cualquier `*.test.js` o `test-*.js` bajo `backend/`.
+
+**Exclusiones del instalador**
+- Opciones: excluir solo tests y `linkedin/`, o también `backend/logs/`, `claude/` y `.claude/`.
+  Elegida: las cinco, y después `backend/outputs/` (14/12): en desarrollo guarda transcripciones de
+  prueba; instalada, la app usa `OUTPUTS_DIR` en `%APPDATA%`.
+- Error encontrado: el build 3.0.11 llevaba logs de desarrollo.
+- No cubre: los instaladores ya publicados; `test-patch/` sigue entrando.
+
+**Material de LinkedIn fuera del repo**
+- Elegida: `/linkedin/` en `.gitignore` y el método en `.claude/skills/linkedin/`.
+- Error: sin la barra inicial también se ignoraba la skill.
+
+**Nombres de los perfiles de hardware**
+- Opciones: mostrar "laptop/desktop" junto a Breeze y Storm, o solo estos. Elegida: solo Breeze y
+  Storm (decisión del usuario). Surgió porque el build 3.1.0 quedó en Storm en la laptop.
+  Esta decisión no cambió código en la v3.2.0.
+
+**Errores encontrados y cómo se resolvieron**
+- El nombre del audio llegaba con los acentos rotos (multer en latin1): se decodifica.
+- `--prompt` llegaba a whisper en CP1252: se detecta la codificación y se recodifica. Descartado:
+  modificar el manifiesto del .exe.
+- La cancelación se perdía en dos `catch`: ahora se propaga.
+- Revisión posterior, seis puntos: archivo huérfano al cancelar mientras se escribe; chat y
+  transcripción pisándose; un 401 al reabrir el recuadro; una línea entre corchetes cortaba el
+  vocabulario; nombres de subida repetibles; una comprobación de codificación fallida quedaba
+  guardada.
+- La limpieza metía un espacio tras "¿" y partía "d. C.". La primera corrección aún partía "d. C.";
+  lo detectó su test.
+
+**Qué no funciona o no cubre**
+- El vocabulario es una pista: whisper puede seguir escribiendo mal un término. Los reemplazos solo
+  corrigen las grafías que estén en la lista.
+- Los términos que superan el tope no se envían; la interfaz dice cuántos se usaron.
+- Borrar un usuario no borra su vocabulario.
+- El idioma sigue fijo en español.
+
+**Verificación:** laptop (RTX 4050, versión de desarrollo): 28 tests; en la app, nombre de salida,
+avance, vocabulario y signos. Sin probar: cancelar y abrir ubicación en la app, desktop (RTX 4070)
+y versión instalable. Ver `claude/pruebas.md`, sección `## v3.1.1` (nombre que tenía la versión
+mientras se hacía).
+
+---

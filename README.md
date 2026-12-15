@@ -101,9 +101,11 @@ Cada capa se puede modificar de forma independiente sin tocar el código. Ver `A
 
 ### 🎙️ Transcripción de audio
 
-- Procesamiento con ffmpeg + Whisper vía LocalAI.
-- División automática en fragmentos.
-- Exportación a TXT, PDF y DOCX.
+- Procesamiento con ffmpeg + whisper.cpp (`whisper-cli`), con división automática en fragmentos.
+- Exportación a TXT, PDF y DOCX, como `<audio>-transcript.<ext>`, en la ubicación que elijas antes de empezar.
+- Barra de avance con tiempo restante, botones para cancelar y minimizar.
+- Vocabulario propio por usuario (`[vocabulario]` y `[reemplazos]`) para nombres y términos.
+- La transcripción no se publica en el chat.
 
 ### 📁 Context files por proyecto
 
@@ -210,7 +212,12 @@ backend/
 │   │   ├── grounding.window.js    ← NUEVO v3.0.5 — en archivos grandes elige la función a la que apunta el pedido y le pasa al modelo solo esa parte
 │   │   └── intent.resolver.js     ← NUEVO v2.19.0 — gate semántico "modo Proyecto" antes de detectMode()
 │   ├── transcription/
-│   │   └── vad.detector.js        ← VAD real con ffmpeg silencedetect, interfaz reemplazable (v2.15.0)
+│   │   ├── vad.detector.js        ← VAD real con ffmpeg silencedetect, interfaz reemplazable (v2.15.0)
+│   │   ├── output.naming.js       ← NUEVO v3.2.0 — nombre del archivo de salida
+│   │   ├── progress.js            ← NUEVO v3.2.0 — avance y tiempo restante
+│   │   ├── text.cleanup.js        ← NUEVO v3.2.0 — limpieza del texto
+│   │   ├── vocabulary.provider.js ← NUEVO v3.2.0 — vocabulario del usuario
+│   │   └── whisper.argument.js    ← NUEVO v3.2.0 — acentos en los argumentos de whisper
 │   ├── auth.service.js
 │   ├── devMode.service.js
 │   ├── localai.service.js         ← MODEL_FILES (mapeo modelId→archivo) + resolveModelPath, reutilizado por models.inventory.js
@@ -310,7 +317,10 @@ POST /project/rename
 POST /project/export      # respalda el proyecto entero: .tempestproj + un .md legible por chat
 POST /project/import      # restaura un proyecto desde un .tempestproj (body JSON: { data })
 POST /title/generate
-POST /transcribe
+POST /transcribe          # responde con avance por SSE
+GET    /transcribe/vocabulary
+PUT    /transcribe/vocabulary
+DELETE /transcribe/vocabulary
 GET    /project/:projectId/context/items
 POST   /project/:projectId/context/upload
 PATCH  /project/:projectId/context/item/:id
@@ -405,10 +415,14 @@ Leer `MODELS.md` primero. Contiene los problemas conocidos con Hermes-3 Q4 y lo 
 
 ## 🧠 Estado del proyecto
 
-Versión actual: **v3.1.0**
+Versión actual: **v3.2.0**
 
 Tempest cuenta con:
 
+- ✅ **Transcriptor con destino, avance y vocabulario (v3.2.0)** — eliges dónde guardar antes de
+  empezar, ves el avance y el tiempo restante, puedes cancelar y cargar tu propio vocabulario. El
+  nombre propuesto no pisa archivos anteriores. Probado en laptop, versión de desarrollo. Sin
+  probar: cancelar y abrir ubicación en la app, desktop y versión instalada. Ver DECISIONS.md
 - ✅ **Documentos persistentes por chat (v3.1.0)** — un documento adjuntado a un chat (TXT por
   ahora) queda guardado y se reenvía en cada turno mientras esté activo, distinto del adjunto por
   mensaje (temporal) y del context file (por proyecto). Barra de chips para ver, quitar y

@@ -36,7 +36,7 @@ import { openProjectConfigModal } from './modules/projectConfig.js';
 import { initModals } from './modules/modals.js';
 import { initTranscription } from './modules/transcription.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
-import { initChat, ensureGeneralChatExists, autoResizeUserInput } from './modules/chat.js';
+import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage } from './modules/chat.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
 import { initSettings } from './modules/settings.js';
@@ -336,16 +336,10 @@ initTranscription({
   cancelTranscriptionBtn,
   processTranscriptionBtn,
   toolMenuPanel,
-  chatBox,
   typing,
   sendBtn,
   userInput,
-  loadSidebar,
-  getSidebarDeps: () => sidebarDeps,
-  ensureGeneralChatExists,
-  makeUniqueChatTitle,
-  getPendingAutoRename: () => pendingAutoRename,
-  setPendingAutoRename: (val) => { pendingAutoRename = val; }
+  isChatBusy: isSendingMessage
 });
 
 initModals({

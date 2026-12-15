@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const { autoUpdater, CancellationToken } = require('electron-updater');
+const { registerTranscriptionDelivery } = require('./transcription.delivery');
 
 // NOTA: backend/utils/logger.js (y backend/config/appPaths.js, del que
 // depende) NO se requieren acá arriba a propósito. appPaths.js calcula
@@ -342,20 +343,12 @@ ipcMain.handle('select-folder', async (event, defaultPath) => {
   return result.filePaths[0];
 });
 
-// ─── IPC: abrir carpeta de transcripciones en el explorador nativo ──────────
-ipcMain.handle('open-transcriptions-folder', async () => {
-  const transcriptionsDir = path.join(__dirname, '..', 'backend', 'outputs', 'transcriptions');
-  const error = await shell.openPath(transcriptionsDir);
-  return { ok: !error, error: error || null };
-});
+registerTranscriptionDelivery({ ipcMain, app, dialog, shell, getWindow: () => mainWindow });
 
 // ─── IPC: abrir carpeta de documentos generados (chat + transcripción) ──────
-// A diferencia de open-transcriptions-folder (arriba), acá SÍ se usa
-// OUTPUTS_DIR de appPaths.js en vez de una ruta relativa a __dirname — mismo
-// criterio ya aplicado en open-logs-folder/open-chat-folder/
-// open-project-folder (ver DECISIONS.md, nota sobre el bug latente de
-// open-transcriptions-folder en la app empaquetada: __dirname apunta adentro
-// del bundle/asar, no a APP_DATA_DIR). Se crea la carpeta si todavía no
+// Se usa OUTPUTS_DIR de appPaths.js y no una ruta relativa a __dirname, que en
+// la app empaquetada apunta adentro de la instalación y no a APP_DATA_DIR (ver
+// DECISIONS.md). Se crea la carpeta si todavía no
 // existe (por ejemplo, si el usuario nunca generó un documento) para que
 // "Abrir carpeta" nunca falle con ENOENT.
 ipcMain.handle('open-documents-folder', async () => {

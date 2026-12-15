@@ -6,7 +6,7 @@
  * sin tocar transcription.service.js
  *
  * Contrato de salida:
- *   detectSilencePoints(audioPath, duration) → Promise<number[]>
+ *   detectSilencePoints(audioPath, duration, signal) → Promise<number[]>
  *   Lista de timestamps (en segundos) donde conviene cortar.
  *   Si devuelve [] → el caller usa fallback por tiempo fijo.
  */
@@ -40,7 +40,7 @@ const MAX_CHUNK_SECONDS = 90;
  * @param {number} duration  duración total del audio en segundos
  * @returns {Promise<number[]>} timestamps donde cortar (vacío = fallback)
  */
-async function detectSilencePoints(audioPath, duration) {
+async function detectSilencePoints(audioPath, duration, signal) {
   let stderr;
 
   try {
@@ -50,10 +50,12 @@ async function detectSilencePoints(audioPath, duration) {
       '-af', `silencedetect=noise=${SILENCE_THRESHOLD}dB:d=${SILENCE_DURATION}`,
       '-f', 'null',
       '-'
-    ], { maxBuffer: 10 * 1024 * 1024 });
+    ], { maxBuffer: 10 * 1024 * 1024, signal });
 
     stderr = result.stderr;
   } catch (err) {
+    if (signal?.aborted) throw err;
+
     // ffmpeg siempre lanza error cuando el output es /dev/null
     // el resultado real está en err.stderr
     stderr = err.stderr || '';

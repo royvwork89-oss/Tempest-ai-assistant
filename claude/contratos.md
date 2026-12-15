@@ -34,12 +34,17 @@ Cada punto se verificó contra el código el 24/11/2026. Las líneas citadas son
 - Los embeddings los genera backend/scripts/generate-embeddings.js en un proceso hijo (detached) cada vez que se crea o regenera el snapshot; se guardan en context/embeddings.json del proyecto. Sin ese archivo con datos, el gate semántico de Patch Mode (paso 1c) no actúa y el log dice "sin embeddings generados todavía" (el proceso hijo se lanza en `context.controller.js:424-428` con `detached: true`, tras guardar el índice del escaneo. `ROADMAP.md:1952` indica que hoy ocurre solo al pulsar "Escanear carpeta". El archivo es `context/embeddings.json` (`generate-embeddings.js:136`, `vector.store.js:10`). El gate es el paso 1c de `mode.router.js:210`, y el log `[PATCH INTENT] sin embeddings generados todavía — se omite el gate semántico` está en `patch/intent.resolver.js:59`)
 - Bug abierto (v3.0.8): el proceso hijo no deja salida en la terminal y embeddings.json queda vacío; los embeddings ya generados se pierden — ver ROADMAP.md → "🧠 Embeddings" (desactualizado: resuelto en v3.0.9, según `ROADMAP.md:1182-1207`. La causa raíz era que el modelo de embeddings no estaba en `MODELS_DIR`. Ahora `generate-embeddings.js` no borra antes de tener lo nuevo y reintenta la carga, y `context.controller.js` reenvía la salida del proceso hijo al log (`stdio: 'pipe'`, `context.controller.js:426-445`). No verificado en ejecución en esta revisión. Los pendientes que quedan están en `ROADMAP.md:1933-1954`, por ejemplo probar v3.0.9 en laptop y que el proceso usa el `node` del sistema)
 
-## TRANSCRIPCIÓN (v2.15.0 / v2.16.0 / v3.0.1)
+## TRANSCRIPCIÓN (v2.15.0 / v2.16.0 / v3.0.1 / v3.2.0)
 
 - Antes de tocar el audio se verifica que whisper-large-v3, whisper-cli.exe, ffmpeg.exe y ffprobe.exe existan en disco — si falta alguno, corta con code: 'MODEL_NOT_DOWNLOADED' en vez de morir con ENOENT crudo. ffmpeg-bin/ se descarga bajo demanda igual que whisper-cli.exe (models.catalog.js, tipo zip-bundle) (`transcription.service.js:281-290` comprueba `whisper-cli`, `whisper-large-v3` (`ggml-large-v3.bin`, línea 13) y `ffmpeg-bin` (ffmpeg.exe y ffprobe.exe juntos); lo hace antes de `createChunks` (línea 298). `models.catalog.js:137` (whisper-cli) y `models.catalog.js:159` (ffmpeg-bin) son `type: 'zip-bundle'`)
 - Pipeline: audio → VAD (ffmpeg silencedetect) → chunks WAV {path, startTime} → whisper-cli.exe → merge (`vad.detector.js:50` silencedetect; `transcription.service.js:50, 90, 106` chunks `{ path, startTime }`; `118-126` whisper-cli; `155-171` y `340` merge)
 - Fallback a corte por tiempo fijo si no hay silencios detectables (`transcription.service.js:71`, `vad.detector.js:11`)
 - transcribeChunk usa execFile a whisper-cli.exe, lee el .txt (`transcription.service.js:118-138`; también borra el .txt temporal al terminar)
+- `POST /transcribe` responde SSE: `{type:'progress', stage, percent, elapsedSeconds, remainingSeconds}`, `{type:'done', transcription}` o `{type:'error', error}`. Los errores anteriores al primer evento van como JSON normal; con el stream abierto nunca se responde JSON.
+- Cerrar la conexión cancela: la señal llega a ffmpeg y whisper, y los `catch` deben propagarla.
+- La copia al destino la hace Electron; el backend nunca recibe la ruta de destino.
+- `GET/PUT/DELETE /transcribe/vocabulary`: un archivo por usuario en `DATA_DIR/vocabulary/`.
+- Todo texto con acentos que se pase a whisper-cli por argumento debe ir por `toWhisperArgument`.
 
 ## PATCH MODE — DETECCIÓN, APLICACIÓN Y RECONCILIACIÓN (v3.0.3 → v3.0.8)
 

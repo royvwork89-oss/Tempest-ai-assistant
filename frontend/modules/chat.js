@@ -39,6 +39,10 @@ const ICON_SEND = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20
 const ICON_STOP = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
 
 
+export function isSendingMessage() {
+  return _sending;
+}
+
 export function initChat(deps) {
   _deps = deps;
 

@@ -369,10 +369,66 @@ export async function transcribeAudio(audioFile, options = {}) {
   const response = await fetch(`${BASE_URL}/transcribe`, {
     method: 'POST',
     headers: authHeaders(),
-    body: formData
+    body: formData,
+    signal: options.signal
   });
 
-  return response.json();
+  if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+    return response.json();
+  }
+
+  return readTranscriptionStream(response, options.onProgress);
+}
+
+async function vocabularyRequest(options = {}) {
+  const response = await fetch(`${BASE_URL}/transcribe/vocabulary`, {
+    ...options,
+    headers: authHeaders(options.headers)
+  });
+
+  return handleUnauthorized(response).json();
+}
+
+export function getVocabulary() {
+  return vocabularyRequest();
+}
+
+export function saveVocabulary(text) {
+  return vocabularyRequest({
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+}
+
+export function deleteVocabulary() {
+  return vocabularyRequest({ method: 'DELETE' });
+}
+
+async function readTranscriptionStream(response, onProgress) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const messages = buffer.split('\n\n');
+    buffer = messages.pop();
+
+    for (const message of messages) {
+      if (!message.startsWith('data: ')) continue;
+
+      const event = JSON.parse(message.slice(6));
+      if (event.type === 'progress') onProgress?.(event);
+      if (event.type === 'done') return { ok: true, transcription: event.transcription };
+      if (event.type === 'error') return { ok: false, error: event.error };
+    }
+  }
+
+  throw new Error('La transcripción se interrumpió');
 }
 
 export async function generateTitle(text, type = 'chat', model = null) {

@@ -6,6 +6,10 @@ const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 const { detectSilencePoints } = require('./transcription/vad.detector');
 const { UPLOADS_DIR, OUTPUTS_DIR } = require('../config/appPaths');
+const { reserveOutputPath } = require('./transcription/output.naming');
+const { createProgressTracker, createPercentReader } = require('./transcription/progress');
+const { toWhisperArgument } = require('./transcription/whisper.argument');
+const { cleanTranscriptText } = require('./transcription/text.cleanup');
 
 // Rutas del motor whisper.cpp standalone — binario estático que viene con la
 // instalación, no dato escribible, así que sigue relativo a __dirname.
@@ -33,13 +37,13 @@ const outputsDir = path.join(OUTPUTS_DIR, 'transcriptions');
 const PDFDocument = require('pdfkit');
 const { Document, Packer, Paragraph, TextRun } = require('docx');
 
-async function getAudioDuration(audioPath) {
+async function getAudioDuration(audioPath, signal) {
   const { stdout } = await execFileAsync(FFPROBE_BIN, [
     '-v', 'error',
     '-show_entries', 'format=duration',
     '-of', 'default=noprint_wrappers=1:nokey=1',
     audioPath
-  ]);
+  ], { signal });
 
   return Number(stdout.trim());
 }
@@ -49,13 +53,13 @@ async function getAudioDuration(audioPath) {
  * Fallback automático a corte por tiempo fijo si VAD no detecta silencios.
  * Devuelve array de { path, startTime } para timestamps precisos.
  */
-async function createChunks(audioPath, sessionDir) {
+async function createChunks(audioPath, sessionDir, signal) {
   await fsp.mkdir(sessionDir, { recursive: true });
 
-  const duration = await getAudioDuration(audioPath);
+  const duration = await getAudioDuration(audioPath, signal);
 
   // Intentar corte por silencio real
-  const silencePoints = await detectSilencePoints(audioPath, duration);
+  const silencePoints = await detectSilencePoints(audioPath, duration, signal);
 
   // Construir segmentos: lista de { start, end }
   let segments;
@@ -84,6 +88,7 @@ async function createChunks(audioPath, sessionDir) {
     const { start, end } = segments[i];
     const length = end - start;
     if (length <= 0) continue;
+    signal?.throwIfAborted();
 
     const outputPath = path.join(
       sessionDir,
@@ -100,10 +105,10 @@ async function createChunks(audioPath, sessionDir) {
       '-ar', '16000',
       '-c:a', 'pcm_s16le',
       outputPath
-    ]);
+    ], { signal });
 
     // Guardar startTime real para timestamps precisos
-    chunks.push({ path: outputPath, startTime: start });
+    chunks.push({ path: outputPath, startTime: start, duration: length });
   }
 
   return chunks;
@@ -115,21 +120,26 @@ async function createChunks(audioPath, sessionDir) {
  * @param {string|{path:string, startTime:number}} chunkPath
  * @returns {Promise<string>}
  */
-async function transcribeChunk(chunkPath) {
+async function transcribeChunk(chunkPath, { signal, onPercent, promptArgs = [] } = {}) {
   const filePath = typeof chunkPath === 'object' ? chunkPath.path : chunkPath;
 
   // whisper-cli genera un archivo .txt junto al WAV si usamos -otxt
   // Usamos -of para controlar el nombre exacto del output
   const outputBase = filePath.replace(/\.wav$/i, '');
 
-  await execFileAsync(WHISPER_BIN, [
+  const running = execFileAsync(WHISPER_BIN, [
     '-m', WHISPER_MODEL,
     '-f', filePath,
     '-l', WHISPER_LANG,
     '--no-prints',
+    '--print-progress',
+    ...promptArgs,
     '-otxt',
     '-of', outputBase
-  ], { maxBuffer: 10 * 1024 * 1024 });
+  ], { maxBuffer: 10 * 1024 * 1024, signal });
+
+  if (onPercent) running.child.stderr.on('data', createPercentReader(onPercent));
+  await running;
 
   // Leer el .txt generado por whisper
   const txtPath = outputBase + '.txt';
@@ -175,33 +185,6 @@ function mergeTranscriptionsPlain(parts) {
     .join(' ');
 
   return cleanTranscriptText(joinedText);
-}
-
-function cleanTranscriptText(text) {
-  return text
-    // Quita espacios al inicio de cada línea (artefacto de whisper)
-    .replace(/^ +/gm, '')
-
-    // Colapsa múltiples saltos de línea en uno solo
-    .replace(/\n{2,}/g, '\n')
-
-    // Convierte saltos de línea simples en espacio (une líneas del mismo fragmento)
-    .replace(/\n/g, ' ')
-
-    // Limpia espacios múltiples
-    .replace(/\s+/g, ' ')
-
-    // Agrega espacio después de punto, coma, pregunta, exclamación si falta
-    .replace(/([.,!?¿¡])(?=\S)/g, '$1 ')
-
-    // Quita espacios antes de signos
-    .replace(/\s+([.,!?;:])/g, '$1')
-
-    // Separa párrafos después de cierre de oración
-    .replace(/([.!?])\s+/g, '$1\n\n')
-
-    // Limpieza final
-    .trim();
 }
 
 async function createPdfFile(outputPath, text) {
@@ -264,11 +247,16 @@ async function createWordFile(outputPath, text) {
 async function processAudioTranscription(audioPath, options = {}) {
   const mode = options.mode || 'plain';
   const format = options.format || 'txt';
+  const { signal, vocabulary, onProgress = () => {} } = options;
 
   const sessionName = `session-${Date.now()}`;
   const sessionDir = path.join(chunksBaseDir, sessionName);
 
   try {
+    if (!['txt', 'pdf', 'docx'].includes(format)) {
+      throw new Error(`Formato no soportado: ${format}`);
+    }
+
     // Whisper (binario + modelo) son "requeridos" — el instalador los baja
     // solos en el primer arranque, así que en el caso normal esto nunca
     // dispara. Pero si esa descarga falló, el error de antes era un ENOENT
@@ -294,18 +282,32 @@ async function processAudioTranscription(audioPath, options = {}) {
 
     await fsp.mkdir(outputsDir, { recursive: true });
 
+    signal?.throwIfAborted();
+    onProgress({ stage: 'preparing', percent: 0, elapsedSeconds: 0, remainingSeconds: null });
+
     console.log('Dividiendo audio en fragmentos...');
-    const chunks = await createChunks(audioPath, sessionDir);
+    const chunks = await createChunks(audioPath, sessionDir, signal);
+    const tracker = createProgressTracker(chunks.map(chunk => chunk.duration));
+
+    const promptArgs = vocabulary?.prompt
+      ? ['--prompt', await toWhisperArgument(WHISPER_BIN, vocabulary.prompt), '--carry-initial-prompt']
+      : [];
 
     const transcriptions = [];
     let lastChunkError = null;
 
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
+      signal?.throwIfAborted();
+      onProgress(tracker.startChunk(chunk.duration));
       console.log(`Transcribiendo fragmento ${i + 1} de ${chunks.length}...`);
 
       try {
-        const text = await transcribeChunk(chunk);
+        const text = await transcribeChunk(chunk, {
+          signal,
+          promptArgs,
+          onPercent: percent => onProgress(tracker.update(percent))
+        });
 
         const cleanText = Buffer
           .from(text, 'utf8')
@@ -314,6 +316,8 @@ async function processAudioTranscription(audioPath, options = {}) {
 
         transcriptions.push({ text: cleanText, startTime: chunk.startTime });
       } catch (err) {
+        if (signal?.aborted) throw err;
+
         // Antes: se atrapaba, se logueaba solo en consola, y se seguía con
         // texto vacío para ese fragmento — sin ninguna señal más allá del
         // log. Si TODOS los fragmentos fallaban (ej. whisper-cli.exe
@@ -329,6 +333,8 @@ async function processAudioTranscription(audioPath, options = {}) {
         lastChunkError = err;
         transcriptions.push({ text: '', startTime: chunk.startTime });
       }
+
+      onProgress(tracker.finishChunk());
     }
 
     const hasAnyText = transcriptions.some(t => t.text);
@@ -340,66 +346,48 @@ async function processAudioTranscription(audioPath, options = {}) {
     const finalTextWithTimestamps = mergeTranscriptionsWithTimestamps(transcriptions);
     const finalTextPlain = mergeTranscriptionsPlain(transcriptions.map(p => p.text));
 
-    const selectedText =
+    const mergedText =
       mode === 'timestamps'
         ? finalTextWithTimestamps
         : finalTextPlain;
+    const selectedText = vocabulary ? vocabulary.apply(mergedText) : mergedText;
 
-    const timestamp = Date.now();
-    let outputPath;
+    signal?.throwIfAborted();
 
-    if (format === 'txt') {
-      outputPath = path.join(
-        outputsDir,
-        `transcription-${timestamp}-${mode}.txt`
-      );
+    const outputPath = await reserveOutputPath(outputsDir, options.originalName, format);
 
-      await fsp.writeFile(outputPath, selectedText, 'utf8');
+    try {
+      if (format === 'txt') await fsp.writeFile(outputPath, selectedText, 'utf8');
+      if (format === 'pdf') await createPdfFile(outputPath, selectedText);
+      if (format === 'docx') await createWordFile(outputPath, selectedText);
+    } catch (error) {
+      await fsp.rm(outputPath, { force: true }).catch(() => { });
+      throw error;
     }
 
-    if (format === 'pdf') {
-      outputPath = path.join(
-        outputsDir,
-        `transcription-${timestamp}-${mode}.pdf`
-      );
-
-      await createPdfFile(outputPath, selectedText);
-    }
-
-    if (format === 'docx') {
-      outputPath = path.join(
-        outputsDir,
-        `transcription-${timestamp}-${mode}.docx`
-      );
-
-      await createWordFile(outputPath, selectedText);
-    }
-
-    if (!outputPath) {
-      throw new Error(`Formato no soportado: ${format}`);
-    }
-
-    function toPublicUrl(filePath) {
-      const relative = filePath.split('outputs')[1].replace(/\\/g, '/');
-      return `http://localhost:3005/outputs${relative}`;
-    }
+    const filename = path.basename(outputPath);
+    const urlName = encodeURIComponent(filename)
+      .replace(/[()']/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
     console.log('Archivo de transcripción generado:', outputPath);
 
     return {
-      fileUrl: toPublicUrl(outputPath),
+      fileUrl: `http://localhost:3005/outputs/transcriptions/${urlName}`,
       filePath: outputPath,
+      filename,
       mode,
       format,
+      vocabulary: vocabulary?.stats ?? null,
       message: 'Transcripción finalizada correctamente.'
     };
 
   } catch (error) {
-    console.error('Error en processAudioTranscription:', error.response?.data || error);
+    if (signal?.aborted) console.log('Transcripción cancelada');
+    else console.error('Error en processAudioTranscription:', error.response?.data || error);
     throw error;
   } finally {
     await fsp.rm(audioPath, { force: true }).catch(() => { });
-    await fsp.rm(sessionDir, { recursive: true, force: true }).catch(() => { });
+    await fsp.rm(sessionDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => { });
   }
 }
 

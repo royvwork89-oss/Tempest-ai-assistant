@@ -3,7 +3,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,
   selectFolder: (defaultPath) => ipcRenderer.invoke('select-folder', defaultPath),
-  openTranscriptionsFolder: () => ipcRenderer.invoke('open-transcriptions-folder'),
+  chooseTranscriptionDestination: (data) => ipcRenderer.invoke('transcription:choose-destination', data),
+  saveTranscription: (data) => ipcRenderer.invoke('transcription:save', data),
+  showTranscriptionInFolder: (data) => ipcRenderer.invoke('transcription:show-in-folder', data),
   openDocumentsFolder: () => ipcRenderer.invoke('open-documents-folder'),
   openModelsFolder: () => ipcRenderer.invoke('open-models-folder'),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),

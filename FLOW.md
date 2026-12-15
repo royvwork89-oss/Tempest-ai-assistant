@@ -404,12 +404,14 @@ system prompt con chunks semánticos más relevantes
 
 ---
 
-## 🎙️ Flujo de transcripción de audio (v2.15.0)
+## 🎙️ Flujo de transcripción de audio (v2.15.0 / v3.2.0)
 
 1. Usuario abre menú de herramientas (+).
-2. Selecciona `Transcripción`.
-3. Selecciona audio, modo (`plain`/`timestamps`) y formato (`txt`/`pdf`/`docx`).
-4. Frontend envía `POST /transcribe` con FormData (audio + mode + format).
+2. Selecciona `Transcripción`; el recuadro muestra el vocabulario cargado (opcional).
+3. Selecciona audio, modo (`plain`/`timestamps`) y formato (`txt`/`pdf`/`docx`). No se puede empezar
+   mientras el chat está respondiendo.
+4. "Guardar como" pide el destino (nombre propuesto `<audio>-transcript.<ext>`); luego el frontend
+   envía `POST /transcribe` con FormData y recibe el avance por SSE.
 5. Backend guarda audio temporal en `backend/uploads/audio/`.
 6. **VAD — corte por silencio real:**
    - `vad.detector.js` invoca ffmpeg con filtro `silencedetect=noise=-35dB:d=0.8`
@@ -420,13 +422,16 @@ system prompt con chunks semánticos más relevantes
    - `execFileAsync('whisper-bin/whisper-cli.exe', ['-m', ggml-large-v3.bin, '-f', chunk.wav, '-l', 'es', '-otxt', '-of', outputBase])`
    - Whisper genera un `.txt` temporal junto al WAV, backend lo lee y lo borra
    - Motor CUDA (RTX 4070) — ~1s por chunk de 60s
+   - Con vocabulario, se añade `--prompt` + `--carry-initial-prompt`, y `--print-progress` da el avance
 9. Backend une resultados:
-   - Modo `plain` → `mergeTranscriptionsPlain` + `cleanTranscriptText` (limpia espacios de inicio de línea, colapsa saltos, agrega puntuación)
+   - Modo `plain` → `mergeTranscriptionsPlain` + `cleanTranscriptText` (limpia espacios de inicio de línea, colapsa saltos, agrega puntuación; en `text.cleanup.js`)
    - Modo `timestamps` → `mergeTranscriptionsWithTimestamps` usando `startTime` real de cada chunk (no `index * CHUNK_SECONDS`)
-10. Se genera archivo TXT/PDF/DOCX en `backend/outputs/transcriptions/`.
-11. `toPublicUrl` devuelve URL **absoluta** `http://localhost:3005/outputs/...` (v2.15.0 — antes devolvía ruta relativa que no funcionaba en Electron con `loadFile`).
-12. Frontend muestra card con opciones Ver documento / Descargar.
-13. Cleanup en `finally`: borra `sessionDir` y audio temporal original.
+   - Al final se aplican los `[reemplazos]` del vocabulario
+10. Se genera TXT/PDF/DOCX en `OUTPUTS_DIR/transcriptions/`, sin pisar (`-2`, `-3`).
+11. El evento `done` devuelve el nombre del archivo y Electron lo copia al destino elegido.
+12. El recuadro ofrece "Abrir ubicación". No se publica nada en el chat.
+13. Cleanup en `finally`: borra `sessionDir` y el audio temporal. Cancelar cierra la conexión,
+    detiene whisper y no deja archivo de salida.
 
 **Verificación previa de modelos (v3.0.1):** antes de tocar el audio, `transcription.service.js`
 valida que `whisper-large-v3`, `whisper-cli.exe`, `ffmpeg.exe` y `ffprobe.exe` existan en disco;
@@ -436,7 +441,8 @@ explicación. Antes de v3.0.1 esta guarda ya existía para Whisper pero no para 
 instalación sin `ffmpeg-bin/` moría con ese `ENOENT` antes de llegar siquiera al VAD. Ver
 DECISIONS.md.
 
-**Persistencia en chatHistory (v2.16.0):** el mensaje inicial (🎙️ Estoy transcribiendo...) y el mensaje final con la card de resultado se guardan explícitamente vía `POST /chat/message/save` — antes de este fix ambos mensajes solo vivían en el DOM y desaparecían al cambiar de chat y volver. El chat destino (`targetChat`) se captura al **inicio** del flujo, antes de que el usuario pueda navegar, para evitar que el mensaje final se guarde en un chat distinto si la transcripción termina mientras el usuario ve otra conversación. Al recargar el historial, `loadChatHistory` (`app.js`) detecta el patrón de texto vía `parseDocumentCardMessage` y reconstruye la card visual con botones Ver/Descargar en lugar de mostrar texto plano.
+**Tarjetas antiguas:** desde v3.2.0 la transcripción no escribe en `chatHistory`. `loadChatHistory`
+sigue reconstruyendo las tarjetas guardadas por versiones anteriores.
 
 **Motores del pipeline:**
 - `vad.detector.js` — ffmpeg silencedetect (reemplazable por Silero VAD)

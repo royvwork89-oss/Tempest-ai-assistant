@@ -6,6 +6,126 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v3.1.1
 
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start` reiniciado) · Signos y abreviaturas en la app (pasó)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcribir en TXT con vocabulario.
+- **Cambio aplicado antes:** `text.cleanup.js`, app reiniciada.
+- **Resultado:** pasó. `-transcript-6` ya no tiene espacio tras "¿" y "d.C." queda en la misma línea. Los nombres siguen como en `-5` porque se volvió a cargar el vocabulario anterior (2 reemplazos).
+- **Datos técnicos:** capturas del "después" pendientes.
+- **Conclusión y siguiente paso:** cargar el vocabulario de 9 reemplazos; faltan "Cancelar" y "Abrir ubicación".
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Signos y vocabulario ampliado (no válida: app sin reiniciar)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcribir en TXT después del arreglo de signos.
+- **Cambio aplicado antes:** `text.cleanup.js`, sin reiniciar la app.
+- **Resultado:** falló en apariencia: `-transcript-5` sale igual que `-4`. La app corría desde las 16:13 y el código cambió a las 16:33; el vocabulario nuevo tampoco se cargó.
+- **Datos técnicos:** aplicando el código y el vocabulario nuevos sobre ese texto, fuera de la app, desaparecen los errores buscados.
+- **Conclusión y siguiente paso:** cerrar Tempest, `npm start`, cargar el vocabulario y repetir.
+
+### 14/12/2026 · laptop (NEXUS) · repo, `npm test` · Signos y abreviaturas en la limpieza del texto (pasó)
+- **Documento:** ninguno; frases inventadas.
+- **Consulta:** `npm test`.
+- **Cambio aplicado antes:** `text.cleanup.js` (nuevo, sustituye a `cleanTranscriptText` del servicio).
+- **Resultado:** pasó, 28 de 28. El primer intento falló 1 (seguía partiendo "d. C.") y se corrigió la expresión.
+- **Datos técnicos:** el "antes" está en la captura del `.txt` del usuario (espacio tras "¿") y en el archivo `-transcript-4.txt` ("d. C." partido).
+- **Conclusión y siguiente paso:** probar en la app con el mismo audio y comparar.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Vocabulario en la app (pasó, con errores restantes fuera de la lista)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcribir en TXT con un vocabulario de 11 términos y 2 reemplazos.
+- **Cambio aplicado antes:** Fase 3 y correcciones de la revisión, sin commit.
+- **Resultado:** pasó. Salen bien tres nombres que antes fallaban; quedan otras grafías que no estaban en la lista. El archivo llevó el sufijo `-4`, así que no sobrescribe.
+- **Datos técnicos:** resultado enviado por el usuario. La limpieza del texto sigue metiendo un espacio tras "¿" y parte las abreviaturas con punto.
+- **Conclusión y siguiente paso:** ampliar el vocabulario. Falta probar "Cancelar" y "Abrir ubicación".
+
+### 14/12/2026 · laptop (NEXUS) · repo, sin la app · Correcciones de la revisión (pasó, simulado)
+- **Documento:** ninguno.
+- **Consulta:** `npm test` y simulación del recuadro.
+- **Cambio aplicado antes:** los seis puntos de la revisión, sin commit.
+- **Resultado:** pasó, 24 de 24 y el recuadro simulado. El borrado al cancelar durante la escritura, el 401 y la sonda fallida no tienen prueba propia.
+- **Datos técnicos:** ninguno.
+- **Conclusión y siguiente paso:** probar en la app.
+
+### 14/12/2026 · laptop (NEXUS) · repo, controladores reales y whisper large-v3, sin la app · Vocabulario, Fase 3 (parcial)
+- **Documento:** voz sintética con nombres inventados (8 s y 94 s).
+- **Consulta:** transcribir con y sin `--prompt`, con y sin `--carry-initial-prompt`, y guardar, leer y quitar el vocabulario por HTTP.
+- **Cambio aplicado antes:** Fase 3, sin commit.
+- **Resultado:** parcial. El reemplazo funciona siempre; el prompt solo orienta (escribió bien "Quiñónez" 13 de 13 veces en el audio largo y nunca "Sarémy"; en el corto, al revés en un caso). `npm test` 23/23; recuadro simulado en Node.
+- **Datos técnicos:** whisper-cli recibe los argumentos en CP1252, no en UTF-8 (ñ llegaba como byte F1); se recodifica según lo que detecta. Con y sin carry dio lo mismo en 94 s.
+- **Conclusión y siguiente paso:** probar en la app con un vocabulario real.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Validación de la Fase 2 (pasó, según el usuario)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcripción con la barra de avance y el aviso minimizado.
+- **Cambio aplicado antes:** ajuste de una sola barra y "Minimizar".
+- **Resultado:** pasó; el usuario lo da por bueno. Sin capturas del "después" en la conversación.
+- **Datos técnicos:** ninguno.
+- **Conclusión y siguiente paso:** Fase 3.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Barras y minimizado en la app (parcial)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcribir en TXT, ver el avance y pulsar "Ocultar".
+- **Cambio aplicado antes:** Fase 2, sin commit.
+- **Resultado:** parcial. La barra de avance está bien. La barra de tiempo restante sobra (basta el número) y al ocultar no se ve dónde quedó la transcripción.
+- **Datos técnicos:** captura del usuario con 0 % y "Calculando…".
+- **Conclusión y siguiente paso:** se quita la segunda barra, el tiempo cuenta hacia atrás cada segundo y "Minimizar" deja un aviso arriba a la derecha. Simulado en Node; sin probar en la app.
+
+### 14/12/2026 · laptop (NEXUS) · repo, controlador real y whisper large-v3, sin la app · Progreso y cancelación, Fase 2 (pasó)
+- **Documento:** voz sintética de Windows con frases inventadas, 4 min 36 s.
+- **Consulta:** transcribir completo por el endpoint y después otra vez cancelando a mitad.
+- **Cambio aplicado antes:** Fase 2 (SSE, progreso, cancelación y barras), sin commit.
+- **Resultado:** pasó. 64 s; avance de 0 a 99 % y tiempo restante desde el segundo 10 (predijo 48 s y faltaron 54). Al cancelar no quedaron `whisper-cli`, fragmentos, audio subido ni archivo nuevo. `npm test` 16/16; recuadro simulado en Node.
+- **Datos técnicos:** `--print-progress` funciona junto a `--no-prints`; whisper avisa por ventanas de 30 s.
+- **Conclusión y siguiente paso:** probar las barras y "Cancelar" en la app.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Primera prueba de la Fase 1 en la app (parcial: pasó lo mostrado)
+- **Documento:** el mismo audio de unos 12 min.
+- **Consulta:** transcribir en TXT.
+- **Cambio aplicado antes:** Fase 1 completa, sin commit.
+- **Resultado:** pasó lo que muestra la captura del usuario: el recuadro informa `Mitología mexica (prueba)-transcript.txt` en la carpeta elegida y el chat no recibe mensajes. Sin comprobar: "Abrir ubicación", "Ocultar" y reabrir, y el `-2`.
+- **Datos técnicos:** captura del recuadro al terminar.
+- **Conclusión y siguiente paso:** el usuario pide ver avance y tiempo restante; se implementa la Fase 2.
+
+### 14/12/2026 · laptop (NEXUS) · repo, Node sin abrir la app · Recuadro de transcripción y backend, Fase 1 (pasó, simulado)
+- **Documento:** ninguno; nombres y respuestas inventados.
+- **Consulta:** `npm test` en `backend/` y un script temporal que simula el recuadro.
+- **Cambio aplicado antes:** Fase 1 completa (backend, Electron y recuadro), sin commit.
+- **Resultado:** pasó. 13 de 13 tests; éxito, cancelar "Guardar como", error del backend y fallo al copiar.
+- **Datos técnicos:** el DOM, Electron y el backend estaban simulados.
+- **Conclusión y siguiente paso:** probar en la app con `npm start`. Ahí sigue sin probar.
+
+### 14/12/2026 · laptop (NEXUS) · repo, `npm test` en `backend/` · Módulo de nombres del transcriptor (pasó)
+- **Documento:** ninguno; tests con nombres inventados.
+- **Consulta:** `npm test`.
+- **Cambio aplicado antes:** `transcription.config.js`, `output.naming.js` y `transcription-naming.test.js` (nuevos; la app todavía no los usa).
+- **Resultado:** pasó, 9 de 9 (5 nuevos y 4 que ya existían).
+- **Datos técnicos:** CRLF en los tres archivos.
+- **Conclusión y siguiente paso:** conectar el módulo en el backend. En la app sigue sin probar.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Capturas del "antes" al terminar la transcripción (falló: nombre genérico)
+- **Documento:** el mismo audio de unos 12 min.
+- **Consulta:** la misma transcripción, TXT y "Texto corrido"; después "Descargar" en la tarjeta.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** transcribe, pero el archivo se llama `transcription-1797279565633-plain.txt`, sin relación con el audio. Capturas del usuario: tarjeta final, "Guardar como" con ese nombre, carpeta de descargas y el `.txt` abierto.
+- **Datos técnicos:** 13,115 caracteres, UTF-8, 13 KB. En el texto se ve un espacio de más después de "¿": lo mete `cleanTranscriptText` (`transcription.service.js:195`), que por la misma regla también separaría decimales. No publicar la captura del texto (contenido de terceros); recortar la de descargas y las del nombre de la cuenta.
+- **Conclusión y siguiente paso:** con esto quedan las capturas de `npm start`. Falta la carpeta que abre Preferencias en el instalado.
+
+### 14/12/2026 · laptop (NEXUS) · dev (`npm start`) · Capturas del "antes" del transcriptor (parcial)
+- **Documento:** audio `.m4a` de unos 12 min, de terceros (solo prueba privada), con espacios, acento y paréntesis en el nombre.
+- **Consulta:** transcribir ese audio en TXT y "Texto corrido".
+- **Cambio aplicado antes:** ninguno en el código.
+- **Resultado:** parcial. 3 capturas del usuario: selector de archivo, modal de transcripción y chat con el mensaje "Estoy transcribiendo el audio" publicado mientras trabaja, sin porcentaje ni tiempo restante. Faltan la tarjeta final con el nombre `transcription-<número>-plain.txt` y la carpeta que abre Preferencias en el instalado.
+- **Datos técnicos:** la captura del selector muestra el nombre de la cuenta de OneDrive; recortarlo antes de publicar.
+- **Conclusión y siguiente paso:** tomar la captura de la tarjeta final antes de aplicar la Fase 1.
+
+### 13/12/2026 · laptop (NEXUS) · dev 3.1.0 (work, `npm start`) · Pedir un análisis general con verbos que la app no reconoce (falló: la compuerta responde "no encontré" sin consultar al modelo)
+- **Documento:** transcripción automática de un directo largo (~34,000 caracteres, cuenta como largo en Breeze). No publicable: contenido de terceros con nombres del chat.
+- **Consulta:** turno 1 "lee el documento y analisalo" (adjuntando); turno 2 "analisa el documento que te di" (mismo chat, sin adjuntar).
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** falló en los dos turnos. Respuesta fija: «No encontré "lee" ni "analisalo"…» y «No encontré "analisa"…». El modelo nunca vio el documento.
+- **Datos técnicos (consola):** `[CHAT DOCS] sin coincidencia: lee, analisalo` → `cortocircuito: no_match`; turno 2 igual con `analisa` (`mode=general`, sin adjunto en el turno). Causa en el código: `GLOBAL_QUESTION_RE` (`chat-docs.retriever.js:31`) solo reconoce `analiza (ese|este|el) (documento|texto|archivo)` escrito así; "analisalo", "analisa" (con s) y "lee" no la activan, y como no están en `STOPWORDS` cuentan como palabras de contenido. `looksLikeDocQuestion` sí da verdadero ("documento"), así que `checkNoMatchGate` (`chat-docs.service.js:231`) dispara porque ninguna de esas palabras está en el texto.
+- **Conclusión y siguiente paso:** es el mismo hueco del pendiente 6 (plural "estos documentos"), con más formas: faltas de ortografía (s/z), pronombre pegado ("analízalo") y otros verbos de instrucción ("lee", "revisa"). Propuesta al usuario antes de editar; falta la captura del "antes". Aviso: aunque se arregle, una pregunta general manda el principio y el final, y en esta transcripción esas partes son saludos y despedidas, así que el análisis del 3B probablemente saldrá pobre (limitación conocida, la "ficha" de la Etapa 2 sigue pendiente).
+
 ### 09/12/2026 · laptop (NEXUS) · build `--dir` 3.1.0 (work, sin commit) · Carpetas del instalador con las 5 exclusiones (pasó)
 - **Documento:** ninguno; inspección de `dist/win-unpacked/resources/app` recién generado (13:57).
 - **Consulta:** `npx electron-builder --dir` y comprobar las mismas carpetas que en el "antes".

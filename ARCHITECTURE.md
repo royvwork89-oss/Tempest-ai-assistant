@@ -89,6 +89,10 @@ El motor original usaba LocalAI corriendo en Docker con imagen `localai/localai:
 - **Cambio dinámico de modelos** — cuando el router elige un modelo diferente al activo, `switchModel()` lo carga antes del stream; el frontend recibe evento SSE `[SWITCHING_MODEL]` y muestra "Cambiando a {modelo}..."
 - `resolveModelPath(modelName)` — mapea alias de modelo a ruta GGUF; usa `process.env.MODELS_DIR` para soportar instalaciones fuera del directorio del proyecto
 - **Motor Whisper (v2.15.0)** — transcripción de audio migrada de LocalAI+Docker a `whisper.cpp` standalone via `execFile`. Binario: `whisper-bin/whisper-cli.exe` (CUDA 12.4, RTX 4070). Modelo activo: `ggml-large-v3.bin` (3 GB VRAM). VAD con ffmpeg `silencedetect` en `vad.detector.js` (interfaz reemplazable). Mismo patrón arquitectónico que ffmpeg — binario externo, sin dependencias npm. Chunks son `{ path, startTime }` para timestamps precisos.
+- **Transcriptor (v3.2.0)** — `output.naming.js`, `progress.js`, `text.cleanup.js`,
+  `vocabulary.provider.js` (interfaz reemplazable) y `whisper.argument.js` en
+  `services/transcription/`; `vocabulary.controller.js`; `shell/transcription.delivery.js`
+  ("Guardar como", copia y abrir ubicación). El avance viaja por SSE.
 - **Visión multimodal (temporal)** — `vision.service.js` apunta a Ollama (`http://localhost:11434/v1`) en lugar de LocalAI; contrato `describeImage()` sin cambios; pendiente migrar a `llamaProvider` cuando node-llama-cpp soporte multimodal
 
 ### Tokenización real (v2.12.0)
@@ -670,8 +674,10 @@ build/
 - `GET /health` en `server.js` → `200 {status:'ok'}` — señal de arranque; sin él la ventana nunca abre.
 - `IS_ELECTRON=true` inyectado al proceso hijo via `env` del `fork`.
 - IPC `select-folder` (v2.8.1): `electronAPI.selectFolder()` → `ipcRenderer.invoke` → `ipcMain.handle` → `dialog.showOpenDialog` → ruta normalizada a forward slashes. Consumido por el botón 📁 de Context Snapshot con fallback a `/fs/browse` en navegador.
-- IPC `open-transcriptions-folder` (v2.16.0): `electronAPI.openTranscriptionsFolder()` → `ipcRenderer.invoke` → `ipcMain.handle` → `shell.openPath()` sobre `backend/outputs/transcriptions/`. Consumido por el botón "Abrir carpeta" en Preferencias, deshabilitado fuera de Electron.
-- IPC `open-documents-folder` (v3.0.0): `electronAPI.openDocumentsFolder()` → `ipcRenderer.invoke` → `ipcMain.handle` → `shell.openPath()` sobre `OUTPUTS_DIR/documents/` (vía `appPaths.js`, no una ruta relativa a `__dirname` — a diferencia de `open-transcriptions-folder`, ver DECISIONS.md). Consumido por el botón "Abrir carpeta" en Preferencias → Archivos, arriba del de transcripciones.
+- IPC de transcripción (v3.2.0): `transcription:choose-destination`, `transcription:save` y
+  `transcription:show-in-folder` (`shell/transcription.delivery.js`). Sustituyen a
+  `open-transcriptions-folder` (v2.16.0) y su botón en Preferencias, que se quitaron.
+- IPC `open-documents-folder` (v3.0.0): `electronAPI.openDocumentsFolder()` → `ipcRenderer.invoke` → `ipcMain.handle` → `shell.openPath()` sobre `OUTPUTS_DIR/documents/` (vía `appPaths.js`, no una ruta relativa a `__dirname` — a diferencia de `open-transcriptions-folder`, ver DECISIONS.md). Consumido por el botón "Abrir carpeta" en Preferencias → Archivos.
 - Links externos → `setWindowOpenHandler` + `shell.openExternal` (se abren en el navegador del sistema, no en Electron).
 - Al cerrar la ventana, `backendProcess.kill()` termina Express.
 
@@ -685,6 +691,7 @@ build/
 Tempest/
 ├── backend/
 │   ├── config/
+│   │   ├── transcription.config.js       ← NUEVO v3.2.0
 │   │   ├── buildSystemPrompt.js          ← orquestador del sistema de prompts
 │   │   ├── appPaths.js                   ← NUEVO v2.18.0 — única fuente de verdad de DATA_DIR/UPLOADS_DIR/OUTPUTS_DIR/LOGS_DIR, derivados de APP_DATA_DIR (env var en empaquetado, backend/ tal cual en dev)
 │   │   └── prompts/
@@ -703,7 +710,8 @@ Tempest/
 │   ├── controllers/
 │   │   ├── chat.controller.js
 │   │   ├── context.controller.js         
-│   │   └── transcription.controller.js
+│   │   ├── transcription.controller.js
+│   │   └── vocabulary.controller.js      ← NUEVO v3.2.0
 │   ├── data/
 │   │   └── users/
 │   │       └── local-user/
@@ -783,7 +791,12 @@ Tempest/
 │   │   │   └── providers/                ← searxng.provider.js, tavily.provider.js, brave.provider.js (stub)
 │   │   ├── transcription.service.js       ← reescrito v2.15.0 — whisper.cpp standalone via execFile (elimina axios/LocalAI HTTP)
 │   │   └── transcription/
-│   │       └── vad.detector.js            ← NUEVO v2.15.0 — VAD ffmpeg silencedetect, interfaz reemplazable
+│   │       ├── vad.detector.js            ← NUEVO v2.15.0 — VAD ffmpeg silencedetect, interfaz reemplazable
+│   │       ├── output.naming.js           ← NUEVO v3.2.0
+│   │       ├── progress.js                ← NUEVO v3.2.0
+│   │       ├── text.cleanup.js            ← NUEVO v3.2.0
+│   │       ├── vocabulary.provider.js     ← NUEVO v3.2.0
+│   │       └── whisper.argument.js        ← NUEVO v3.2.0
 │   ├── scripts/
 │   │   ├── migrate-projects.js
 │   │   └── generate-embeddings.js        ← NUEVO v2.14.0 — generación embeddings standalone; node-llama-cpp desde v3.0.0; v3.0.9: verificación del modelo, reintentos, reemplazo seguro, embeddings-status.json
@@ -823,7 +836,8 @@ frontend/
 ├── shell/                  ← Electron (v2.8.0 → v2.17.0)
 │   ├── main.js             ← require() directo del backend (v2.11.0), createSplashWindow +
 │   │                          waitForModelReady + BrowserWindow principal (v2.17.0)
-│   ├── preload.js          ← contextBridge: isElectron, selectFolder, openTranscriptionsFolder, openModelsFolder, getAppVersion, checkForUpdates, downloadUpdate (v2.18.0)
+│   ├── preload.js          ← contextBridge: isElectron, selectFolder, chooseTranscriptionDestination, saveTranscription, showTranscriptionInFolder, openModelsFolder, getAppVersion, checkForUpdates, downloadUpdate (v2.18.0)
+│   ├── transcription.delivery.js ← NUEVO v3.2.0 — "Guardar como", copia y abrir ubicación
 │   └── splash.html         ← NUEVO v2.17.0 — ventana de carga con progreso, sin preload/IPC; v2.18.0 agrega label de descarga de modelos requeridos (reusa la misma barra)
 │
 │   main.js también agrega en v2.18.0: electron-updater contra GitHub Releases (repo público,
@@ -918,6 +932,9 @@ POST /project/export      # respalda el proyecto entero: .tempestproj + un .md l
 POST /project/import      # restaura un proyecto desde un .tempestproj (body JSON: { data })
 POST /title/generate
 POST /transcribe
+GET    /transcribe/vocabulary
+PUT    /transcribe/vocabulary
+DELETE /transcribe/vocabulary
 POST /chat/message/save
 GET    /project/:projectId/context/items
 POST   /project/:projectId/context/upload

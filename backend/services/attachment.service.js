@@ -438,6 +438,7 @@ module.exports = {
   isImageFile,
   isAllowedFile,
   extractText,
+  decodeFileName,
   buildAttachmentContext,
   getAttachmentNames,
   cleanupFiles,

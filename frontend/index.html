@@ -152,6 +152,7 @@
     <div class="modal-box">
       <h2>Transcripción</h2>
 
+      <div id="transcriptionForm">
       <label>Audio</label>
       <input type="file" id="transcriptionAudioInput" accept="audio/*" />
 
@@ -168,12 +169,49 @@
         <option value="docx">DOCX</option>
       </select>
 
+      <label>Vocabulario (opcional)</label>
+      <p id="transcriptionVocabularyStatus" class="transcription-status-text"></p>
+      <input type="file" id="transcriptionVocabularyInput" accept=".txt" class="hidden" />
+      <div class="modal-actions transcription-vocabulary-actions">
+        <button id="loadVocabularyBtn">Cargar</button>
+        <button id="downloadVocabularyBtn">Descargar</button>
+        <button id="removeVocabularyBtn">Quitar</button>
+      </div>
+
       <div class="modal-actions">
         <button id="cancelTranscriptionBtn">Cancelar</button>
         <button id="processTranscriptionBtn">Crear archivo</button>
       </div>
+      </div>
+
+      <div id="transcriptionStatus" class="hidden">
+        <p id="transcriptionStatusText" class="transcription-status-text"></p>
+
+        <div id="transcriptionProgress" class="transcription-progress hidden">
+          <div class="transcription-progress-row">
+            <span>Avance</span>
+            <span id="transcriptionPercent"></span>
+          </div>
+          <progress id="transcriptionPercentBar" max="100" value="0"></progress>
+
+          <div class="transcription-progress-row">
+            <span>Tiempo restante</span>
+            <span id="transcriptionRemaining"></span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="abortTranscriptionBtn">Cancelar</button>
+          <button id="hideTranscriptionBtn">Minimizar</button>
+          <button id="retrySaveTranscriptionBtn">Guardar en otro lugar</button>
+          <button id="openTranscriptionBtn">Abrir ubicación</button>
+          <button id="closeTranscriptionBtn">Cerrar</button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <button id="transcriptionChip" class="transcription-chip hidden" title="Ver transcripción"></button>
 
   <div id="deleteConfirmModal" class="modal-overlay hidden">
     <div class="modal-box">

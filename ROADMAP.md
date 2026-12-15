@@ -2,10 +2,14 @@
 
 ## 🚧 Estado actual
 
-Versión actual: **v3.1.0**
+Versión actual: **v3.2.0**
 
 Sistema funcional con:
 
+- **Transcriptor con destino, avance y vocabulario (v3.2.0)** — antes de empezar se elige dónde
+  guardar `<audio>-transcript.<ext>`; hay barra de avance, tiempo restante, cancelar y minimizar, y
+  un vocabulario propio por usuario. No publica en el chat. Probado en laptop, versión de
+  desarrollo. Ver DECISIONS.md
 - **Documentos persistentes por chat (v3.1.0)** — un documento adjuntado a un chat (TXT) queda
   guardado y se reenvía en cada turno mientras esté activo, separado de los adjuntos por mensaje
   (temporales) y de los context files (por proyecto). Documentos largos se leen por fragmentos
@@ -1337,7 +1341,21 @@ un caso real de ~165,000 y ~11,000 caracteres). Ver DECISIONS.md.
 
 ---
 
-## 🩹 v3.1.1 — Pendientes de Documentos persistentes por chat
+## 🎙️ v3.2.0 — Transcriptor: destino, avance y vocabulario ✅
+
+- [x] El archivo se llama como el audio más `-transcript`, sin pisar los anteriores (`-2`, `-3`)
+- [x] "Guardar como" antes de transcribir; la transcripción ya no se publica en el chat y se quitó
+      el botón de Preferencias que abría la carpeta
+- [x] Barra de avance, tiempo restante en cuenta atrás, cancelar y minimizar
+- [x] Vocabulario por usuario: términos para Whisper y reemplazos fijos, con cargar, descargar y quitar
+- [x] La limpieza del texto ya no mete espacio tras "¿" o "¡" ni parte decimales o "d. C."
+- [x] Primeros tests con `node:test` y carpetas de desarrollo excluidas del instalador
+
+Sin probar: cancelar y abrir ubicación en la app, desktop y versión instalada. Ver DECISIONS.md → "v3.2.0".
+
+---
+
+## 🩹 v3.2.1 — Pendientes de Documentos persistentes por chat
 
 Encontrados durante las pruebas de v3.1.0, sin resolver todavía; ninguno bloqueó el cierre de
 esa versión. Detalle completo en DECISIONS.md → "v3.1.0" y `claude/pruebas.md` → `## v3.1.0`.
@@ -2439,6 +2457,7 @@ ejecutable.
 - [ ] Pruebas de humo de LocalAI después de cambios en YAML (ver MODELS.md)
 
 ### ⚙️ Transcripción
+- [ ] Borrar un usuario no borra su vocabulario (`DATA_DIR/vocabulary/`)
 - [ ] `deleteProject` no limpia archivos generados de los chats que contiene (huérfanos si se borra un proyecto completo) — mismo fix que `deleteChat` v2.16.0, pendiente extender
 - [ ] Elegir idioma del audio — hoy está fijo en español: `const WHISPER_LANG = 'es'` en `transcription.service.js` se pasa a `whisper-cli.exe` como `-l es`. Con audio en otro idioma, Whisper intenta oír español y alucina (prueba real 15/10/2026: una canción en otro idioma salió como "¡Suscríbete y activa la campanita!" y "CC por Antarctica Films Argentina"). Evaluar `-l auto` (detección automática) o un selector de idioma en la interfaz
 - [ ] Filtrar alucinaciones típicas de Whisper — frases de subtítulos de YouTube que aparecen solas cuando el audio es música o silencio ("Suscríbete…", "Gracias por ver", "Subtítulos por…", "CC por…"): descartarlas o avisar que el fragmento no parece tener voz

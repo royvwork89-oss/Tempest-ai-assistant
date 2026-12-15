@@ -64,6 +64,59 @@
   color: white;
 }
 
+.transcription-status-text {
+  color: #cbd5e1;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.transcription-progress-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.transcription-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.transcription-progress progress::-webkit-progress-bar {
+  background: #020617;
+}
+
+.transcription-progress progress::-webkit-progress-value {
+  background: #3b82f6;
+}
+
+.transcription-chip {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 90;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.modal-actions.transcription-vocabulary-actions {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
 /* ── Error de renombrado ── */
 .rename-modal-error {
   color: #e05c5c;

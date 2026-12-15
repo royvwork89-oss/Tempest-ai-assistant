@@ -39,10 +39,12 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 
 ## Cómo mostrar los cambios
 - Para toda tarea que modifique algo (código, archivos, configuración), primero presentar un plan y esperar mi aprobación antes de ejecutar. No hace falta que te lo recuerde en cada sesión.
-- Pedir permiso antes de editar código. Al pedirlo, mostrar solo el código nuevo con la ruta y las líneas; el código anterior solo si lo pido.
+- Al pedir permiso para una implementación, explicarla bien y mostrar solo el código nuevo con la ruta y las líneas; el código anterior solo si lo pido.
+- Una vez explicado y aprobado, implementar sin volver a pedir permiso, también lo que no estaba previsto pero forma parte de lo planeado: en ese caso, implementarlo y redactarme solo lo nuevo.
+- Detenerme y preguntar solo si aparece una bifurcación o una segunda opción que yo deba elegir, o algo importante que se salga de lo planeado (cambiar el alcance, borrar contenido válido, riesgo de perder datos).
 - Después de escribir, releer el archivo y reportar: archivo, líneas cambiadas y sintaxis válida. Nunca decir "ya lo apliqué" sin comprobarlo.
 - Avisar qué hace falta para ver el cambio: reiniciar npm start (backend) o recargar la ventana (frontend).
-- Cambios chicos (1 a 3 por archivo): puedes proponer varios archivos a la vez. Cambios grandes: un archivo a la vez y esperar mi confirmación antes del siguiente.
+- Al proponer: los cambios chicos (1 a 3 por archivo) pueden ir varios archivos a la vez; los grandes, un archivo a la vez.
 - Después de editar, recordarme recargar en VS Code las pestañas de esos archivos, para que un buffer sin guardar no pise lo escrito.
 - No tocar archivos fuera del repo sin pedirlo antes.
 
@@ -103,10 +105,11 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 - El alcance de cada versión lo decide el usuario. Nunca mover un pendiente a otra versión ni marcarlo como pospuesto sin que yo lo indique; si crees que conviene, propónlo y espera mi decisión.
 
 ## Análisis
-- Diseño y decisiones: usar /analisis (Opus). El resto del trabajo, con el modelo de la sesión.
-- El modelo se elige solo con opusplan: Opus al planear, Sonnet al ejecutar. /analisis queda para análisis sueltos fuera de una tarea.
-- No pedir permiso para activar /analisis cuando el pedido encaje con su descripción: se activa sola. La línea "Análisis con [modelo]" con la que empieza es el aviso de qué modelo se usó. Sigue pudiéndose activar a mano con /analisis en cualquier momento.
-- Extraer datos puntuales de un log o consola ya pegado, sin juzgar si una prueba pasó o falló: usar /extraccion (Haiku), también sola cuando aplique.
+- Diseño y decisiones (decidir entre opciones, planear una versión, evaluar arquitectura, bug sin causa clara): antes de proponer el plan, lanzar un subagente con la herramienta Agent y model "opus", sin pedir permiso. El encargo lleva el contexto necesario y le pide no editar archivos. Su informe empieza con "Análisis con [nombre exacto del modelo]" y esa línea se me muestra.
+- Lectura mecánica y voluminosa que todavía no esté en la conversación (extraer campos de un log indicado, listar apariciones en muchos archivos, resumir la salida larga de un comando): lanzar un subagente con model "haiku", sin pedir permiso, y avisarme en una línea. Se le pasan las reglas de "Logs" y de datos privados que apliquen. Comprobar una muestra del resultado antes de usarlo.
+- Nunca usar Haiku para editar código o documentos, juzgar si una prueba pasó o falló, diagnosticar ni decidir. Lo corto y lo ya pegado en el chat se resuelve con el modelo de la sesión.
+- Si el subagente no se puede lanzar o no corre con el modelo pedido, avisarme antes de seguir. El resto del trabajo, con el modelo de la sesión.
+- No confiar en opusplan ni en que una skill cambie el modelo al activarse sola. /analisis y /extraccion quedan para cuando yo las escriba.
 
 ## Skills
 - Las skills del proyecto viven en .claude/skills/<nombre>/SKILL.md.
