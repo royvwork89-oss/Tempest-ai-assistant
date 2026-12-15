@@ -39,7 +39,7 @@ function _dataDir() {
   return dir;
 }
 
-function _stageModel(modelPath, contextSize) {
+async function _stageModel(modelPath, contextSize) {
   const dir = path.join(_dataDir(), 'models');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.basename(modelPath);
@@ -50,7 +50,13 @@ function _stageModel(modelPath, contextSize) {
   try { current = fs.statSync(dest); } catch { /* aún no existe */ }
   if (!current || current.size !== source.size) {
     try { fs.rmSync(dest, { force: true }); } catch { /* se reemplaza abajo */ }
-    try { fs.linkSync(modelPath, dest); } catch { fs.copyFileSync(modelPath, dest); }
+    try {
+      fs.linkSync(modelPath, dest);
+    } catch {
+      // Entre discos no hay enlace duro: copia sin bloquear el servidor.
+      await fs.promises.copyFile(modelPath, `${dest}.part`);
+      fs.renameSync(`${dest}.part`, dest);
+    }
   }
   const lines = [
     `name: ${JSON.stringify(name)}`,
@@ -331,7 +337,7 @@ async function load(modelPath, opts = {}) {
     try {
       if (!modelPath || !fs.existsSync(modelPath)) throw new Error('El archivo del modelo no existe');
       const contextSize = Number(opts.contextSize) > 0 ? Math.floor(Number(opts.contextSize)) : undefined;
-      const staged = _stageModel(modelPath, contextSize);
+      const staged = await _stageModel(modelPath, contextSize);
       await _ensureProcess(staged.dir, contextSize, staged.name);
 
       const listing = await _fetchJson(`${_baseUrl()}/v1/models`, { headers: _authHeaders(), signal: AbortSignal.timeout(10000) });
@@ -505,5 +511,6 @@ module.exports = assertEngine({
   stream,
   countTokens,
   inspectInstall,
-  getProcessInfo
+  getProcessInfo,
+  _stageModel
 });

@@ -25,6 +25,7 @@ const LEVEL_TEXT = {
   off: 'Desactivada'
 };
 const FN_LABELS = { general: 'General', code: 'Código', vision: 'Visión' };
+const isOn = (fn) => Boolean(fn) && fn.enabled !== false;
 
 let _isAdmin = false;
 let _onDownloadsVisible = () => {};
@@ -505,9 +506,11 @@ function renderEditor() {
   const nameInput = h('input', { type: 'text', class: 'settings-input mp-name', value: _draft.name, maxLength: 60, placeholder: 'Nombre del perfil', disabled: readOnly() });
   nameInput.addEventListener('input', () => { _draft.name = nameInput.value; });
 
-  const codeToggle = h('input', { type: 'checkbox', checked: Boolean(_draft.code), disabled: readOnly() });
+  const codeToggle = h('input', { type: 'checkbox', checked: isOn(_draft.code), disabled: readOnly() });
   codeToggle.addEventListener('change', () => {
-    _draft.code = codeToggle.checked ? { ...emptyFunction(), engine: _draft.general.engine } : null;
+    _draft.code = codeToggle.checked
+      ? { ...(_draft.code || emptyFunction()), enabled: true, engine: _draft.general.engine }
+      : null;
     renderEditor();
     scheduleEstimate();
   });
@@ -527,7 +530,7 @@ function renderEditor() {
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     functionSection('general'),
     h('label', { class: 'mp-checkrow' }, codeToggle, ' Usar un modelo distinto para código'),
-    _draft.code ? functionSection('code') : null,
+    isOn(_draft.code) ? functionSection('code') : null,
     visionSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -568,7 +571,7 @@ function draftFunctions() {
   for (const key of ['general', 'code']) {
     const fn = _draft[key];
     if (!fn) continue;
-    fns[key] = { enabled: true, engine: fn.engine, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
+    fns[key] = { enabled: key === 'general' || isOn(fn), engine: fn.engine, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
   }
   return fns;
 }
@@ -635,7 +638,7 @@ async function saveDraft() {
   const box = document.getElementById('mpEditorError');
   if (box) box.classList.add('hidden');
   if (!_draft.name.trim()) return showEditorError('Escribe un nombre para el perfil.');
-  const missing = ['general', 'code'].filter((key) => _draft[key] && !hasModel(_draft[key]));
+  const missing = ['general', 'code'].filter((key) => (key === 'general' || isOn(_draft[key])) && !hasModel(_draft[key]));
   for (const key of ['general', 'code']) document.getElementById(`mpModel-${key}`)?.classList.toggle('mp-invalid', missing.includes(key));
   if (missing.includes('general')) return showEditorError('Elige el modelo de la función General.');
   if (missing.includes('code')) return showEditorError('Elige el modelo de Código o desactívalo.');

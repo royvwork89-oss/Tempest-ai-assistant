@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: patrones de build.files; cargar y liberar con ollama.engine en un puerto propio; en Electron, guardar un perfil con Código apagado y «Usar el recomendado» con el modelo propio borrado · cambio antes: correcciones 1 a 5 · resultado: pasó (datos privados excluidos; servidor vivo tras liberar; code.enabled sigue false; setupModelId qwen2.5-3b-q4 y desbloquea; 52/52) · datos: registro de Ollama de la prueba borrado · conclusión: falta un build real y la imagen desde el chat.
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: "cuanto es 7 por 8? responde solo el numero" en la ventana de Electron (dev, datos temporales) · cambio antes: ninguno · resultado: pasó (splash, login, respuesta 56, tarjetas de perfiles, pestaña Modelos con botón Examinar) · datos: RTX 4050 6 GB, perfil Breeze, qwen2.5-3b-q4 · conclusión: sin probar el diálogo Examinar, el bloqueo en Electron e imágenes desde el chat.
+
 - 15/12/2026 · NEXUS · documento: ninguno · consulta: renombrar la carpeta de modelos y arrancar el backend; pruebas de migración en carpetas temporales · cambio antes: migrateModelsDir y referencias · resultado: pasó (23/23; /health ok con modelo en `modelos`; sin descargas) · conclusión: falta probar la app instalada y el desktop.
 
 - 15/12/2026 · NEXUS · documento: imagen generada (cuadro rojo sobre azul) · consulta: perfil con llava + mmproj como modelo propio, guardar sin mmproj, registrar en Ollama y describeImage · cambio antes: vision.service + editor · resultado: pasó (pide el mmproj; registra; describe fondo azul y figura roja en 15 s) · datos: tempest-vision-c531901c, borrado al terminar; llava-1.6 intacto; la descripción en español es pobre, propia de llava · conclusión: falta probar adjuntando desde el chat.

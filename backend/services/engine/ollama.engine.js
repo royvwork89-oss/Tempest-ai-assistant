@@ -348,7 +348,8 @@ async function unload() {
         if (await _ping()) await _releaseModel(name);
       } catch (err) { failure = err; }
     }
-    await _stopSpawned();
+    // El servidor sigue vivo: Visión lo usa justo después de liberar el modelo de chat.
+    if (failure) await _stopSpawned();
     _state = 'idle';
     _error = null;
     _modelPath = null;

@@ -330,7 +330,8 @@ initDefaultAdmin().then(async () => {
     console.warn(`[server] ${err.message}`);
   }
   const defaultChatName = path.basename(defaultChatModelId);
-  const setupTarget = { modelId: defaultChatModelId, profileId: profileService.AUTO_IDS[HARDWARE_PROFILE] };
+  const autoId = profileService.AUTO_IDS[HARDWARE_PROFILE];
+  const setupTarget = { modelId: profileService.defaultModelIdFor(profileService.getProfile(autoId)), profileId: autoId };
   if (!defaultChatModelPath || !fs.existsSync(defaultChatModelPath)) {
     _setup = { state: 'needs-model', error: `No se encontró el modelo ${defaultChatName}`, ...setupTarget };
     console.warn(`[server] Sin modelo General (${defaultChatName}): se abre sin cargar modelo`);

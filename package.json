@@ -45,7 +45,10 @@
     "files": [
       "**/*",
       "!**/.git/**/*",
-      "!.env",
+      "!**/.env",
+      "!backend/localai/**/*",
+      "!backend/backend/**/*",
+      "!localai-bin/**/*",
       "!backend/uploads/**/*",
       "!backend/data/**/*",
       "!backend/tests/**/*",
