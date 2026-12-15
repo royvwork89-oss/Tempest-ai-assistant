@@ -6,6 +6,16 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Permisos de perfiles de modelo por usuario
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), desarrollo, app temporal.
+- **Documento:** ninguno.
+- **Consulta:** ninguna; llamadas a la API y recorrido de la pantalla con un admin y usuarios sin admin de prueba.
+- **Cambio aplicado antes:** `modelAccess.service.js`, rutas `/model-access`, activación por permiso, lectura del rol en cada petición y casillas en Servicios.
+- **Resultado:** pasó. Sin permiso → 403; con permiso → 202; admin degradado → 403 con el mismo token; usuario borrado → 401. En pantalla el usuario sin admin vio solo su perfil autorizado.
+- **Datos técnicos:** 53/53 pruebas. En el primer intento, repetir el inicio de sesión del admin tras cambiar un rol daba 401: `changeRole` anulaba el token del admin. Se quitó.
+- **Conclusión y siguiente paso:** sin probar en Electron, desktop ni instalado; tampoco el rechazo por modelo ocupado (409), el cambio de perfil desde la pantalla por un usuario sin admin ni la pantalla de bloqueo sin admin.
+
+
 - 15/12/2026 · NEXUS · documento: ninguno · consulta: patrones de build.files; cargar y liberar con ollama.engine en un puerto propio; en Electron, guardar un perfil con Código apagado y «Usar el recomendado» con el modelo propio borrado · cambio antes: correcciones 1 a 5 · resultado: pasó (datos privados excluidos; servidor vivo tras liberar; code.enabled sigue false; setupModelId qwen2.5-3b-q4 y desbloquea; 52/52) · datos: registro de Ollama de la prueba borrado · conclusión: falta un build real y la imagen desde el chat.
 
 - 15/12/2026 · NEXUS · documento: ninguno · consulta: "cuanto es 7 por 8? responde solo el numero" en la ventana de Electron (dev, datos temporales) · cambio antes: ninguno · resultado: pasó (splash, login, respuesta 56, tarjetas de perfiles, pestaña Modelos con botón Examinar) · datos: RTX 4050 6 GB, perfil Breeze, qwen2.5-3b-q4 · conclusión: sin probar el diálogo Examinar, el bloqueo en Electron e imágenes desde el chat.

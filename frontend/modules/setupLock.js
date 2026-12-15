@@ -100,7 +100,7 @@ function _buildBanner(isAdmin) {
   _message.className = 'mp-warning';
   _message.textContent = isAdmin
     ? 'Necesitas al menos un perfil activo para usar Tempest. Crea un perfil y elige un modelo en General, o usa el recomendado.'
-    : 'Falta un modelo para usar Tempest. Pide al administrador que configure uno.';
+    : 'Falta el modelo del perfil activo. Elige otro de tus perfiles o pide al administrador que configure uno.';
   _detail = document.createElement('div');
   _detail.className = 'mp-warning hidden';
   _banner.append(_message);

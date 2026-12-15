@@ -109,6 +109,18 @@ function deleteUser(username) {
   saveUsers(filtered);
 }
 
+function findUser(username) {
+  return loadUsers().find(u => u.username === username) || null;
+}
+
+function setUserModelProfiles(username, ids) {
+  const users = loadUsers();
+  const user = users.find(u => u.username === username);
+  if (!user) throw new Error('Usuario no encontrado');
+  user.modelProfiles = ids;
+  saveUsers(users);
+}
+
 function listUsers() {
   return loadUsers().map(u => ({
     id: u.id,
@@ -131,7 +143,7 @@ async function changePassword(username, newPassword) {
   saveUsers(users);
 }
 
-function changeRole(username, newRole, currentToken = null) {
+function changeRole(username, newRole) {
   if (!['admin', 'user'].includes(newRole)) throw new Error('Rol inválido');
   const users = loadUsers();
   const user = users.find(u => u.username === username);
@@ -139,7 +151,6 @@ function changeRole(username, newRole, currentToken = null) {
   if (username === 'admin') throw new Error('No puedes cambiar el rol del admin principal');
   user.role = newRole;
   saveUsers(users);
-  if (currentToken) revokeToken(currentToken);
 }
 
 const VALID_SEARCH_PROVIDERS = ['searxng', 'brave', 'tavily'];
@@ -220,5 +231,6 @@ function getUserLogConsent(username) {
 module.exports = {
   initDefaultAdmin, login, verifyToken, renewToken, createUser, deleteUser, listUsers,
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
-  setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent
+  setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,
+  findUser, setUserModelProfiles
 };

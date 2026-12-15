@@ -71,8 +71,7 @@ router.patch('/auth/users/:username/role', authMiddleware, adminMiddleware, asyn
     const { role } = req.body;
     if (!role) return res.status(400).json({ ok: false, error: 'Rol requerido' });
     const { changeRole } = require('../services/auth.service');
-    const token = req.headers['authorization'].split(' ')[1];
-    await changeRole(req.params.username, role, token);
+    await changeRole(req.params.username, role);
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });

@@ -62,7 +62,7 @@
 
         <!-- ── Perfiles y permisos de búsqueda ── -->
         <div class="settings-section">
-          <div class="settings-section-title">Perfiles de búsqueda</div>
+          <div class="settings-section-title">Perfiles de usuario</div>
           <div class="settings-user-selector" style="display:flex; gap:8px; align-items:center;">
             <select id="settingsUserSelect" class="settings-input" style="flex:1"></select>
             <button id="settingsUserSelectMe" class="btn-secondary" style="padding:6px 10px; font-size:12px; white-space:nowrap;">Yo</button>
@@ -82,6 +82,11 @@
             </select>
           </div>
           <p id="settingsUserAssignedHint" class="settings-hint hidden"></p>
+          <div id="settingsModelAccess" class="hidden" style="margin-top:8px; margin-bottom:12px;">
+            <span class="settings-label">Perfiles de modelos que puede usar</span>
+            <div id="settingsModelAccessList" style="display:flex; flex-direction:column; gap:4px; margin-top:4px;"></div>
+            <p id="settingsModelAccessHint" class="settings-hint hidden"></p>
+          </div>
           <p id="settingsUserPermHint" class="settings-hint hidden"></p>
 
           <!-- Movido arriba de "Búsqueda web" a pedido del usuario — sigue atado al

@@ -172,6 +172,13 @@ function deleteProfile(profileId) {
   }
 }
 
+function setProfileModelProfiles(profileId, ids) {
+  const cfg = loadFullConfig();
+  if (!cfg.profiles[profileId]) throw new Error('Perfil no encontrado');
+  cfg.profiles[profileId].modelProfiles = ids;
+  saveFullConfig(cfg);
+}
+
 function saveRecord({ type, id, name, globalEnabled, providers }) {
   if (!['profile', 'user'].includes(type)) throw new Error('type debe ser "profile" o "user"');
   if (!id) throw new Error('Falta id');
@@ -183,7 +190,8 @@ function saveRecord({ type, id, name, globalEnabled, providers }) {
   const merged = {
     ...(type === 'profile' ? { name: name ?? existing.name ?? id } : {}),
     globalEnabled: typeof globalEnabled === 'boolean' ? globalEnabled : existing.globalEnabled,
-    providers: { ...existing.providers }
+    providers: { ...existing.providers },
+    ...(existing.modelProfiles ? { modelProfiles: existing.modelProfiles } : {})
   };
 
   if (providers && typeof providers === 'object') {
@@ -474,6 +482,7 @@ function formatResultsAsContext(results, query, { hardwareProfile } = {}) {
 }
 
 module.exports = {
+  setProfileModelProfiles,
   search,
   formatResultsAsContext,
   buildContextualQuery,

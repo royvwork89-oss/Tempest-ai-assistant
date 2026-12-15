@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Permisos de perfiles de modelo por usuario / perfil de usuario (15/12, laptop dev): pasó por API y en pantalla; sin probar Electron, desktop ni instalado.
+
 
 Nada todavía en esta versión.
 
@@ -190,5 +192,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Permisos de perfiles de modelo por usuario (v4.0)
+- **Opciones:** autorizar por perfil de modelo, por usuario / perfil de usuario, o con un rol nuevo.
+- **Elegida:** perfil de usuario (los de búsqueda) o, si no tiene, la lista propia del usuario; el admin usa todos. Aprovecha los perfiles que ya existen.
+- **Descartadas:** lista de usuarios dentro del perfil de modelo (al exportar filtraría nombres); rol nuevo (no permite elegir perfiles).
+- **Decisiones del usuario:** Breeze y Storm se autorizan como los demás; cambio rechazado si hay una respuesta en curso; cada quien ve solo sus perfiles.
+- **Errores y solución:** un usuario degradado o borrado conservaba el acceso → `authMiddleware` lee `users.json`. `changeRole` anulaba la sesión del admin que hacía el cambio → se quitó.
+
 
 Nada todavía en esta versión.

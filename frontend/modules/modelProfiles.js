@@ -184,15 +184,15 @@ async function renderList() {
     children.push(h('button', { class: 'btn-secondary mp-add', text: '+ Agregar perfil de modelo', onClick: () => openEditor(null) }));
     children.push(h('button', { class: 'btn-secondary mp-import', text: 'Importar perfil', onClick: importProfileFile }));
   }
-  if (!_isAdmin) {
-    children.push(h('p', { class: 'settings-hint', text: 'Solo un administrador puede cambiar el perfil activo.' }));
+  if (!_isAdmin && !_list.profiles.length) {
+    children.push(h('p', { class: 'settings-hint', text: 'No tienes perfiles de modelo autorizados. Pide acceso al administrador.' }));
   }
 
   const list = h('div', { class: 'mp-list' });
   for (const p of _list.profiles.filter((x) => advanced || x.origin !== 'auto')) {
     const pending = status && status.pendingProfileId === p.id;
-    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${_isAdmin && (!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id } },
-      h('div', { class: 'mp-row-main', onClick: () => { if (_isAdmin && (!p.active || setupLocked()) && !busy) activate(p.id); } },
+    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${(!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id } },
+      h('div', { class: 'mp-row-main', onClick: () => { if ((!p.active || setupLocked()) && !busy) activate(p.id); } },
         h('span', { class: 'mp-row-name', text: p.name }),
         p.origin === 'auto' ? h('span', { class: 'mp-tag', text: 'Automático' }) : null,
         p.active ? h('span', { class: 'mp-badge', text: 'Activo' }) : null,

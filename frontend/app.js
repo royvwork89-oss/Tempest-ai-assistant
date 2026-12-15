@@ -157,13 +157,19 @@ async function onLocalModelSelect(profileId) {
   if (profileId === 'back') { showMenuView('root'); return; }
   smartMenuPanel.classList.add('hidden');
   primaryModel = 'auto';
+  let failure = '';
   try {
-    await fetchWithAuth(`${BASE_URL}/model-profiles/${encodeURIComponent(profileId)}/activate`, { method: 'POST' });
+    const res = await fetchWithAuth(`${BASE_URL}/model-profiles/${encodeURIComponent(profileId)}/activate`, { method: 'POST' });
+    if (!res.ok) failure = (await res.json()).error || 'No se pudo cambiar de perfil';
   } catch (err) {
     console.error('[app] no se pudo activar el perfil:', err.message);
   }
   refreshEngineStatusNow();
-  refreshLocalModelsMenu();
+  await refreshLocalModelsMenu(failure);
+  if (failure) {
+    smartMenuPanel.classList.remove('hidden');
+    showMenuView('local');
+  }
 }
 
 updateMenuTriggerLabel(menuTrigger, primaryModel, assistantsState);
@@ -317,22 +323,20 @@ await initHardwareProfile();
 // importar el perfil real. `refreshLocalModelsMenu` queda expuesta también
 // para volver a armar el menú si el usuario cambia el perfil en vivo desde
 // Configuración → Preferencias, sin tener que reiniciar la app.
-async function refreshLocalModelsMenu() {
+async function refreshLocalModelsMenu(failure) {
   let items = [];
-  let note = '';
+  let note = typeof failure === 'string' ? failure : '';
   try {
     const res = await fetchWithAuth(`${BASE_URL}/model-profiles`);
     const data = await res.json();
-    const canChange = Boolean(isAdminUser);
-    items = (data.profiles || []).map(p => ({ id: p.id, label: p.name, active: p.active, disabled: !canChange && !p.active }));
-    if (!canChange) note = 'Solo un administrador puede cambiar el perfil.';
+    items = (data.profiles || []).map(p => ({ id: p.id, label: p.name, active: p.active }));
+    if (!items.length) note = 'No tienes perfiles de modelo autorizados.';
   } catch (err) {
     console.warn('[app] no se pudo leer la lista de perfiles:', err.message);
   }
   renderLocalModels(menuViewLocal, onLocalModelSelect, items, note);
   refreshLocalActiveState(menuViewLocal);
 }
-let isAdminUser = false;
 refreshLocalModelsMenu();
 window.addEventListener('hardwareprofile-changed', refreshLocalModelsMenu);
 let lastProfileSignature = null;
@@ -393,7 +397,6 @@ initModals({
 });
 
 const isAdmin = await initDevPanel();
-isAdminUser = isAdmin;
 await initSettings(isAdmin);
 startEngineStatus();
 initSetupLock(isAdmin);

@@ -6,6 +6,8 @@ const router = express.Router();
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const profiles = require('../services/profiles/profile.service');
 const activation = require('../services/profiles/profile.activation');
+const access = require('../services/modelAccess.service');
+const lifecycle = require('../services/engine/model.lifecycle');
 const { estimateFunctions } = require('../services/profiles/profile.estimate');
 const engine = require('../services/engine/nodeLlamaCpp.engine');
 const { validateModelFile } = require('../services/localai/model.paths');
@@ -17,7 +19,9 @@ const STATUS_BY_CODE = {
   NO_GENERAL_MODEL: 409,
   ACTIVE_PROFILE: 409,
   AUTO_PROFILE: 409,
-  NOT_AUTO: 409
+  NOT_AUTO: 409,
+  NOT_ALLOWED: 403,
+  MODEL_BUSY: 409
 };
 
 function fail(res, err) {
@@ -26,7 +30,7 @@ function fail(res, err) {
   res.status(status).json({ ok: false, error: err.message, code: err.code, details: err.details });
 }
 
-function summary(state) {
+function summary(state, user) {
   return {
     ok: true,
     mode: state.mode,
@@ -34,7 +38,7 @@ function summary(state) {
     lastGoodProfileId: state.lastGoodProfileId,
     hardwareChoice: state.hardwareChoice,
     detected: state.detected,
-    profiles: state.profiles.map((p) => ({
+    profiles: state.profiles.filter((p) => access.canUse(user, p.id)).map((p) => ({
       id: p.id,
       name: p.name,
       origin: p.origin,
@@ -44,7 +48,7 @@ function summary(state) {
 }
 
 router.get('/model-profiles', authMiddleware, (req, res) => {
-  try { res.json(summary(profiles.getState())); } catch (err) { fail(res, err); }
+  try { res.json(summary(profiles.getState(), req.user)); } catch (err) { fail(res, err); }
 });
 
 // Modelos de chat que un perfil puede usar: los del catálogo con su archivo en disco o sin él.
@@ -79,7 +83,7 @@ router.get('/model-profiles/recommended', authMiddleware, (req, res) => {
     const { checkModelsInventory } = require('../services/localai/models.inventory');
     const state = profiles.getState();
     const detected = state.detected || {};
-    const cards = state.profiles.filter((p) => p.origin === 'auto').map((p) => {
+    const cards = state.profiles.filter((p) => p.origin === 'auto' && access.canUse(req.user, p.id)).map((p) => {
       const modelId = profiles.defaultModelIdFor(p);
       const entry = getCatalog(p.hardwareClass).find((m) => m.modelId === modelId);
       const exists = checkModelsInventory(p.hardwareClass).checked.some((m) => m.modelId === modelId && m.exists);
@@ -110,7 +114,7 @@ router.post('/model-profiles/detect', authMiddleware, adminMiddleware, async (re
 router.put('/model-profiles/mode', authMiddleware, adminMiddleware, (req, res) => {
   try {
     profiles.setMode(req.body && req.body.mode);
-    res.json(summary(profiles.getState()));
+    res.json(summary(profiles.getState(), req.user));
   } catch (err) { fail(res, err); }
 });
 
@@ -148,7 +152,20 @@ router.get('/model-profiles/:id/export', authMiddleware, adminMiddleware, (req, 
   } catch (err) { fail(res, err); }
 });
 
-router.get('/model-profiles/:id', authMiddleware, (req, res) => {
+router.get('/model-access/:type/:id', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    res.json({ ok: true, modelProfiles: access.getAccess(req.params.type, req.params.id) });
+  } catch (err) { fail(res, err); }
+});
+
+router.put('/model-access/:type/:id', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    const modelProfiles = access.setAccess(req.params.type, req.params.id, req.body && req.body.modelProfiles);
+    res.json({ ok: true, modelProfiles });
+  } catch (err) { fail(res, err); }
+});
+
+router.get('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) => {
   const profile = profiles.getProfile(req.params.id);
   if (!profile) return res.status(404).json({ ok: false, error: `No existe el perfil "${req.params.id}"`, code: 'NOT_FOUND' });
   res.json({ ok: true, profile, active: profiles.getState().activeProfileId === profile.id });
@@ -191,8 +208,14 @@ router.post('/model-profiles/:id/restore', authMiddleware, adminMiddleware, (req
   } catch (err) { fail(res, err); }
 });
 
-router.post('/model-profiles/:id/activate', authMiddleware, adminMiddleware, (req, res) => {
+router.post('/model-profiles/:id/activate', authMiddleware, (req, res) => {
   try {
+    if (!access.canUse(req.user, req.params.id)) {
+      return res.status(403).json({ ok: false, error: 'No tienes permiso para usar este perfil', code: 'NOT_ALLOWED' });
+    }
+    if (req.user.role !== 'admin' && (lifecycle.getState().activeLeases > 0 || activation.getActivationState().pendingProfileId)) {
+      return res.status(409).json({ ok: false, error: 'El modelo está ocupado. Intenta de nuevo cuando termine la respuesta en curso.', code: 'MODEL_BUSY' });
+    }
     res.status(202).json({ ok: true, ...activation.requestActivation(req.params.id) });
   } catch (err) { fail(res, err); }
 });

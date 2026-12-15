@@ -1393,6 +1393,9 @@ export async function initSettings(isAdmin) {
       // todos los demás campos de esa sección. Ver DECISIONS.md → "Trace de
       // ejecución por request — consentimiento de log por usuario".
       const logConsentRow  = document.getElementById('settingsUserLogConsentRow');
+      const modelAccessBox  = document.getElementById('settingsModelAccess');
+      const modelAccessList = document.getElementById('settingsModelAccessList');
+      const modelAccessHint = document.getElementById('settingsModelAccessHint');
       const logConsentHint = document.getElementById('settingsUserLogConsentHint');
       const logConsentToggle = document.getElementById('settingsUserLogConsentToggle');
 
@@ -1469,11 +1472,56 @@ export async function initSettings(isAdmin) {
           profileSel.value = currentProfileId;
         }
 
+        async function loadModelAccess(type, id) {
+          const target = `${type}:${id}`;
+          try {
+            const [catalog, access] = await Promise.all([
+              fetchWithAuth(`${BASE_URL}/model-profiles`).then(r => r.json()),
+              fetchWithAuth(`${BASE_URL}/model-access/${type}/${encodeURIComponent(id)}`).then(r => r.json())
+            ]);
+            if (_selectedTarget !== target || !catalog.ok || !access.ok) return;
+            const selected = new Set(access.modelProfiles);
+            const warn = () => {
+              const none = !modelAccessList.querySelector('input:checked');
+              modelAccessHint.textContent = 'Sin perfiles marcados: no podrán cambiar de modelo.';
+              modelAccessHint.classList.toggle('hidden', !none);
+            };
+            modelAccessList.replaceChildren(...catalog.profiles.map(p => {
+              const label = document.createElement('label');
+              const box = document.createElement('input');
+              box.type = 'checkbox';
+              label.style.cssText = 'display:flex; align-items:center; gap:8px;';
+              box.style.cssText = 'width:auto; margin:0;';
+              box.value = p.id;
+              box.checked = selected.has(p.id);
+              box.addEventListener('change', async () => {
+                const modelProfiles = [...modelAccessList.querySelectorAll('input:checked')].map(i => i.value);
+                const res = await fetchWithAuth(`${BASE_URL}/model-access/${type}/${encodeURIComponent(id)}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ modelProfiles })
+                });
+                if (res.ok) return warn();
+                box.checked = !box.checked;
+                modelAccessHint.textContent = 'No se pudo guardar. Intenta de nuevo.';
+                modelAccessHint.classList.remove('hidden');
+              });
+              label.append(box, p.name);
+              return label;
+            }));
+            warn();
+            modelAccessBox.classList.remove('hidden');
+          } catch (err) {
+            console.error('[settings] error cargando perfiles de modelos', err);
+          }
+        }
+
         // ── Función: cargar el registro del target seleccionado ──────
         async function loadSelectedPerms(target) {
           const { type, id } = _parseTarget(target);
           globalRow.classList.add('hidden');
           assignedHint.classList.add('hidden');
+          modelAccessBox.classList.add('hidden');
           permHint.classList.add('hidden');
           deleteProfileBtn.classList.add('hidden');
           profileActionMsg.classList.add('hidden');
@@ -1502,6 +1550,7 @@ export async function initSettings(isAdmin) {
           }
 
           if (type === 'profile') {
+            loadModelAccess('profile', id);
             deleteProfileBtn.classList.toggle('hidden', id === 'global');
             searchSection?.classList.remove('hidden');
             try {
@@ -1537,6 +1586,7 @@ export async function initSettings(isAdmin) {
             const profileId = user.profileId ?? 'none';
             _rebuildProfileAssignSelect(profileId);
             const hasProfile = profileId !== 'none';
+            if (!hasProfile && user.role !== 'admin') loadModelAccess('user', id);
 
             if (hasProfile) {
               // Con perfil asignado — solo referencia de solo lectura, no se

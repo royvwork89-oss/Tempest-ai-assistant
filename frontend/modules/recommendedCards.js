@@ -77,6 +77,10 @@ function _card(card, data, deps, show) {
     }
     actions.append(_button('Personalizar', () => deps.customize(card.id)));
     box.append(actions);
+  } else if (card.model.exists && (!card.active || deps.locked)) {
+    const actions = _el('div', 'mp-editor-actions');
+    actions.append(_button('Usar', () => deps.activate(card.id), card.recommended));
+    box.append(actions);
   }
   return box;
 }
