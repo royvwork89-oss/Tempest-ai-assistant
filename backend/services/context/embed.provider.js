@@ -27,7 +27,7 @@ const EMBED_MODEL_FILENAME = 'nomic-embed-text-v1.5.Q4_K_M.gguf';
 function _resolveEmbedModelPath() {
   const modelsDir = process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../../models-localai');
+    : path.join(__dirname, '../../../modelos');
   return path.join(modelsDir, EMBED_MODEL_FILENAME);
 }
 

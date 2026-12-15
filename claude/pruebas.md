@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: renombrar la carpeta de modelos y arrancar el backend; pruebas de migración en carpetas temporales · cambio antes: migrateModelsDir y referencias · resultado: pasó (23/23; /health ok con modelo en `modelos`; sin descargas) · conclusión: falta probar la app instalada y el desktop.
+
 - 15/12/2026 · NEXUS · documento: imagen generada (cuadro rojo sobre azul) · consulta: perfil con llava + mmproj como modelo propio, guardar sin mmproj, registrar en Ollama y describeImage · cambio antes: vision.service + editor · resultado: pasó (pide el mmproj; registra; describe fondo azul y figura roja en 15 s) · datos: tempest-vision-c531901c, borrado al terminar; llava-1.6 intacto; la descripción en español es pobre, propia de llava · conclusión: falta probar adjuntando desde el chat.
 
 - 15/12/2026 · NEXUS · documento: ninguno · consulta: compilar installer.nsh en un instalador mínimo de vista previa, ejecutarlo con /S y medir la detección de VRAM · cambio antes: páginas nuevas · resultado: parcial (compila sin avisos; /S no escribe; VRAM 6141 MiB) · conclusión: falta ver las páginas y compilar el instalador real (sin probar).

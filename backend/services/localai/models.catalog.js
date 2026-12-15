@@ -29,7 +29,7 @@ const { resolve: resolveCapability, getAvailableModelIds } = require('../model.r
 function getModelsDir() {
   return process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../../models-localai');
+    : path.join(__dirname, '../../../modelos');
 }
 
 const EXTRA_MODELS = {
@@ -39,7 +39,7 @@ const EXTRA_MODELS = {
   // ─── whisper-cli: NO es un modelo de datos, es el ejecutable que corre el
   // modelo de arriba (whisper.cpp compilado con soporte CUDA). Va en
   // whisper-bin/ (hermano de ffmpeg-bin/, en la raíz del proyecto), no dentro
-  // de models-localai/ — no es contenido descargable "de usuario", es parte
+  // de modelos/ — no es contenido descargable "de usuario", es parte
   // del propio programa. Se agrega al catálogo porque hasta v3.0.0 este
   // binario se copiaba a mano y nunca tuvo mecanismo de distribución (ver
   // ROADMAP.md → "whisper-bin/whisper-cli.exe no existe" y DECISIONS.md).
@@ -48,7 +48,7 @@ const EXTRA_MODELS = {
   },
   // ─── ffmpeg/ffprobe: mismo caso que whisper-cli — ejecutables del programa,
   // no contenido de usuario, así que viven en ffmpeg-bin/ en la raíz y no en
-  // models-localai/. v3.0.0 dejó de invocarlos por PATH y pasó a rutas propias
+  // modelos/. v3.0.0 dejó de invocarlos por PATH y pasó a rutas propias
   // (ver transcription.service.js), pero la carpeta nunca tuvo mecanismo de
   // distribución: está en .gitignore, no viajó por git, y la máquina que
   // compiló el instalador tampoco la tenía. electron-builder no falla por una

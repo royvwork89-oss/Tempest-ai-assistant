@@ -1,4 +1,4 @@
-FROM ../models-localai/deepseek-coder-6.7b-instruct.Q6_K.gguf
+FROM ../modelos/deepseek-coder-6.7b-instruct.Q6_K.gguf
 
 PARAMETER temperature 0.35
 PARAMETER top_p 0.9

@@ -21,6 +21,11 @@ process.on('unhandledRejection', (reason) => {
   console.error('[unhandledRejection]', reason);
 });
 
+const { migrateModelsDir } = require('./utils/migrateModelsDir');
+process.env.MODELS_DIR = migrateModelsDir({
+  modelsDir: process.env.MODELS_DIR || require('path').join(__dirname, '../modelos'),
+  dataDir: require('./config/appPaths').DATA_DIR
+});
 console.log('[env] MODELS_DIR:', process.env.MODELS_DIR);
 
 // Asegurar que el PATH del sistema esté disponible (necesario para Poppler en Windows)

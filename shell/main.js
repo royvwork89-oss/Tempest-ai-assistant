@@ -53,8 +53,8 @@ function startBackend() {
   // Ahora, empaquetado, vive junto a APP_DATA_DIR (misma carpeta de usuario).
   if (!process.env.MODELS_DIR) {
     process.env.MODELS_DIR = app.isPackaged
-      ? path.join(app.getPath('userData'), 'models-localai')  // carpeta de usuario, siempre escribible
-      : path.join(__dirname, '..', 'models-localai');          // desarrollo
+      ? path.join(app.getPath('userData'), 'modelos')  // carpeta de usuario, siempre escribible
+      : path.join(__dirname, '..', 'modelos');          // desarrollo
   }
 
   require('../backend/server.js');

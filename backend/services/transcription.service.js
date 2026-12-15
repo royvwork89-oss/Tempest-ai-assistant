@@ -21,7 +21,7 @@ const { cleanTranscriptText } = require('./transcription/text.cleanup');
 // mismo patrón que WHISPER_BIN — binarios propios en `ffmpeg-bin/`,
 // empaquetados automáticamente con el resto de la app (no están en la lista
 // de exclusiones de `files` en package.json, a diferencia de
-// `models-localai/`). Ver DECISIONS.md.
+// `modelos/`). Ver DECISIONS.md.
 const FFMPEG_BIN = path.join(__dirname, '../../ffmpeg-bin/ffmpeg.exe');
 const FFPROBE_BIN = path.join(__dirname, '../../ffmpeg-bin/ffprobe.exe');
 const TRANSCRIPTION_LANGUAGE = 'es';

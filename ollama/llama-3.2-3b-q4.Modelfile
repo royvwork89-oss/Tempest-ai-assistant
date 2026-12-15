@@ -1,4 +1,4 @@
-FROM ../models-localai/Hermes-3-Llama-3.2-3B-Q4_K_M.gguf
+FROM ../modelos/Hermes-3-Llama-3.2-3B-Q4_K_M.gguf
 
 PARAMETER temperature 0.35
 PARAMETER top_p 0.9

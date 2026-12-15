@@ -55,7 +55,7 @@
       "!claude/**/*",
       "!.claude/**/*",
       "!dist/**/*",
-      "!models-localai/**/*",
+      "!modelos/**/*",
       "!ollama/**/*",
       "ollama/llava.Modelfile",
       "ollama/qwen2.5-vl-7b-q4.Modelfile",
@@ -82,8 +82,8 @@
     },
     "extraResources": [
       {
-        "from": "models-localai/",
-        "to": "models-localai/",
+        "from": "modelos/",
+        "to": "modelos/",
         "filter": [
           "**/*.yaml"
         ]

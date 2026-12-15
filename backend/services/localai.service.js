@@ -66,7 +66,7 @@ function resolveModelPath(modelName) {
 
   const modelsDir = process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../models-localai');
+    : path.join(__dirname, '../../modelos');
 
   const filename = MODEL_FILES[modelName];
   if (!filename) {

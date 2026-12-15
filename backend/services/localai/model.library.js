@@ -19,7 +19,7 @@ function _fail(code, message) {
 function _modelsDir() {
   return process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../../models-localai');
+    : path.join(__dirname, '../../../modelos');
 }
 
 function _read() {

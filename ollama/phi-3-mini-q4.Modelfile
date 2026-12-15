@@ -1,4 +1,4 @@
-FROM ../models-localai/Phi-3-mini-4k-instruct-Q4_K_M.gguf
+FROM ../modelos/Phi-3-mini-4k-instruct-Q4_K_M.gguf
 
 PARAMETER temperature 0.4
 PARAMETER top_p 0.9

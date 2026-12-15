@@ -7,7 +7,7 @@
  * Notas de migración:
  * - En Electron: reemplazar implementación sin cambiar el contrato.
  * - Para API externa (OpenAI Vision, Google Vision): mismo contrato, distinto transporte.
- * - VISION_MODEL debe coincidir con el name: de llava.yaml en models-localai/.
+ * - VISION_MODEL debe coincidir con el name: de llava.yaml en modelos/.
  */
 
 const fs = require('fs');
@@ -76,16 +76,16 @@ function getVisionModel() {
 // `ollama create <nombre> -f <Modelfile>` (visto en ollama/setup.ps1, hasta
 // ahora un paso manual por PowerShell). Este mapeo conecta cada modelo de
 // `getVisionModel()` con su Modelfile y los .gguf de los que depende
-// (`models-localai/`, los mismos que baja el panel de Modelos — ver
+// (`modelos/`, los mismos que baja el panel de Modelos — ver
 // models.catalog.js, ambos marcados `required: false`: son opcionales, no
 // se bajan solos al arrancar la app).
 const PROJECT_ROOT = path.join(__dirname, '..', '..', '..');
 
 // BUG REAL (v3.0.0, encontrado probando la app INSTALADA): los .gguf NO viven
-// en `<raíz del proyecto>/models-localai/` cuando la app está empaquetada.
+// en `<raíz del proyecto>/modelos/` cuando la app está empaquetada.
 // Ahí esa carpeta ni siquiera existe (está excluida del build) — los modelos
 // se descargan a la carpeta de usuario escribible (`MODELS_DIR`, seteada por
-// shell/main.js a `app.getPath('userData')/models-localai`). Todo el resto del
+// shell/main.js a `app.getPath('userData')/modelos`). Todo el resto del
 // código ya resolvía esto igual (localai.service.js, models.catalog.js,
 // embed.provider.js, transcription.service.js); este archivo era el único que
 // asumía la ruta del repo, así que en la app instalada el chequeo de .gguf
@@ -94,7 +94,7 @@ const PROJECT_ROOT = path.join(__dirname, '..', '..', '..');
 function getModelsDir() {
   return process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(PROJECT_ROOT, 'models-localai');
+    : path.join(PROJECT_ROOT, 'modelos');
 }
 
 // Se resuelve por llamada (no una vez al cargar el módulo) porque MODELS_DIR
@@ -254,7 +254,7 @@ async function _ensureVisionModelRegistered() {
   let tmpModelfile = null;
   try {
     // El Modelfile del repo apunta a los .gguf con rutas RELATIVAS
-    // (`FROM ../models-localai/...`), que solo resuelven bien corriendo desde
+    // (`FROM ../modelos/...`), que solo resuelven bien corriendo desde
     // el repo. En la app instalada el Modelfile queda en
     // `resources/app/ollama/` y los .gguf en la carpeta de usuario — no hay
     // ninguna ruta relativa que conecte las dos. En vez de tocar el Modelfile

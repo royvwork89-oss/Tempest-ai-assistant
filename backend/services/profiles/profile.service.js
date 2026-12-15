@@ -324,7 +324,7 @@ const EXPORT_VERSION = 1;
 function _modelsDir() {
   return process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../../models-localai');
+    : path.join(__dirname, '../../../modelos');
 }
 
 // Sin rutas absolutas: solo el nombre del archivo, para no filtrar carpetas del equipo.

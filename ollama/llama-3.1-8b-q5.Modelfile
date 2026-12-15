@@ -1,4 +1,4 @@
-FROM ../models-localai/Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf
+FROM ../modelos/Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf
 
 PARAMETER temperature 0.35
 PARAMETER top_p 0.9

@@ -1305,7 +1305,7 @@ async function chat(req, res) {
     // ese modelo, `switchModel()` tira ENOENT y sin este mensaje específico
     // caía en el genérico "Error interno del servidor", sin ninguna pista de
     // qué hacer. Encontrado en pruebas de v3.0.0 (ver DECISIONS.md).
-    const isMissingModelError = error.code === 'ENOENT' && error.path?.includes('models-localai');
+    const isMissingModelError = error.code === 'ENOENT' && error.path?.includes('modelos');
 
     const userFacingError = isContextShiftError
       ? 'El contexto del proyecto es demasiado grande para este mensaje. Desactiva algunos archivos del Context Snapshot o reduce el número de archivos indexados.'
