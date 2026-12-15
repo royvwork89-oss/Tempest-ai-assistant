@@ -104,9 +104,15 @@ async function inspectInstall() {
   return { ...base, installed: true, status: 'verified', version, checksumFile: expected.file, note: 'sha256 verificado' };
 }
 
+function _authHeaders() {
+  return _spawned && _spawned.apiKey ? { Authorization: `Bearer ${_spawned.apiKey}` } : {};
+}
+
 function _recordOutput(chunk) {
+  const key = _spawned && _spawned.apiKey;
   for (const line of String(chunk).split(/\r?\n/)) {
-    if (line.trim()) _outputTail.push(line.trim());
+    const clean = key ? line.split(key).join('***') : line;
+    if (clean.trim()) _outputTail.push(clean.trim());
   }
   if (_outputTail.length > OUTPUT_TAIL_LINES) _outputTail = _outputTail.slice(-OUTPUT_TAIL_LINES);
 }
@@ -208,7 +214,7 @@ async function _fetchJson(url, options = {}) {
   return body;
 }
 
-async function _waitReady(port, proc) {
+async function _waitReady(port, proc, headers) {
   const deadline = Date.now() + START_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (proc.spawnError) throw new Error(`No se pudo iniciar LocalAI: ${proc.spawnError.message}`);
@@ -216,7 +222,7 @@ async function _waitReady(port, proc) {
       throw new Error(`LocalAI se cerró al arrancar (código ${proc.exitCode ?? proc.signalCode}). ${_tailText()}`.trim());
     }
     try {
-      const res = await fetch(`${_baseUrl(port)}/v1/models`, { signal: AbortSignal.timeout(2000) });
+      const res = await fetch(`${_baseUrl(port)}/v1/models`, { headers, signal: AbortSignal.timeout(2000) });
       if (res.ok) return;
     } catch { /* aún no escucha */ }
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
@@ -224,14 +230,14 @@ async function _waitReady(port, proc) {
   throw new Error(`LocalAI no respondió en ${Math.round(START_TIMEOUT_MS / 1000)} s. ${_tailText()}`.trim());
 }
 
-async function _ensureProcess(modelsDir) {
+async function _ensureProcess(modelsDir, contextSize) {
   const install = await inspectInstall();
   if (install.status === 'missing') throw new Error(`LocalAI no está disponible: ${install.note}`);
   if (install.status === 'mismatch') throw new Error('LocalAI no se inicia: el sha256 del ejecutable no coincide con su archivo de checksums');
   if (install.status === 'unverified') throw new Error('LocalAI no se inicia: falta el archivo de checksums junto al ejecutable para verificarlo');
 
   const alive = _proc && _proc.exitCode === null && _proc.signalCode === null;
-  if (alive && _spawned.exePath === install.exePath && _spawned.port === install.port && _spawned.modelsDir === modelsDir) return;
+  if (alive && _spawned.exePath === install.exePath && _spawned.port === install.port && _spawned.modelsDir === modelsDir && _spawned.contextSize === contextSize) return;
   await _stopProcess();
   await _reapOrphan();
 
@@ -243,16 +249,18 @@ async function _ensureProcess(modelsDir) {
   }
 
   _outputTail = [];
-  const args = ['run', '--address', `${HOST}:${install.port}`, '--models-path', modelsDir];
+  const apiKey = crypto.randomBytes(32).toString('hex');
+  const args = ['run', '--address', `${HOST}:${install.port}`, '--models-path', modelsDir, '--disable-webui'];
+  if (contextSize) args.push('--context-size', String(contextSize));
   const dataDir = _dataDir();
   const proc = childProcess.spawn(install.exePath, args, {
     cwd: dataDir,
-    env: { ...process.env, LOCALAI_BACKENDS_PATH: path.join(dataDir, 'backends') },
+    env: { ...process.env, LOCALAI_BACKENDS_PATH: path.join(dataDir, 'backends'), LOCALAI_API_KEY: apiKey },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   });
   _proc = proc;
-  _spawned = { exePath: install.exePath, port: install.port, modelsDir };
+  _spawned = { exePath: install.exePath, port: install.port, modelsDir, apiKey, contextSize };
   if (proc.pid) fs.writeFileSync(_pidFile(), JSON.stringify({ pid: proc.pid, image: path.basename(install.exePath) }));
   _installHooks();
   proc.stdout.on('data', _recordOutput);
@@ -274,7 +282,7 @@ async function _ensureProcess(modelsDir) {
   });
 
   try {
-    await _waitReady(install.port, proc);
+    await _waitReady(install.port, proc, { Authorization: `Bearer ${apiKey}` });
   } catch (err) {
     await _stopProcess();
     throw err;
@@ -287,16 +295,16 @@ function _serialize(task) {
   return run;
 }
 
-async function load(modelPath) {
+async function load(modelPath, opts = {}) {
   return _serialize(async () => {
     _state = 'loading';
     _error = null;
     try {
       if (!modelPath || !fs.existsSync(modelPath)) throw new Error('El archivo del modelo no existe');
       const modelsDir = path.dirname(modelPath);
-      await _ensureProcess(modelsDir);
+      await _ensureProcess(modelsDir, Number(opts.contextSize) > 0 ? Math.floor(Number(opts.contextSize)) : undefined);
 
-      const listing = await _fetchJson(`${_baseUrl()}/v1/models`, { signal: AbortSignal.timeout(10000) });
+      const listing = await _fetchJson(`${_baseUrl()}/v1/models`, { headers: _authHeaders(), signal: AbortSignal.timeout(10000) });
       const ids = Array.isArray(listing && listing.data) ? listing.data.map((m) => m.id) : [];
       const file = path.basename(modelPath);
       const name = ids.find((id) => id === file) || ids.find((id) => id === file.replace(/\.gguf$/i, ''));
@@ -406,7 +414,7 @@ async function generate(messages, options = {}) {
   _assertReady();
   const res = await fetch(`${_baseUrl()}/v1/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ..._authHeaders() },
     body: JSON.stringify(_buildBody(messages, options, false)),
     signal: options.signal
   });
@@ -423,7 +431,7 @@ async function* stream(messages, options = {}) {
   try {
     res = await fetch(`${_baseUrl()}/v1/chat/completions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ..._authHeaders() },
       body: JSON.stringify(_buildBody(messages, options, true)),
       signal: options.signal
     });

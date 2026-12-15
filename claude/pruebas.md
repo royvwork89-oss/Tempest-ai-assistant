@@ -38,6 +38,14 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Datos técnicos:** Electron arrancó con ventana "Tempest" (2,3 GB), el backend respondió `/health` con `ai: ready` y `engine.state: ready` (node-llama-cpp 3.18.1, gpu cuda, 6,0 GiB); se creó `model-profiles.json` con migración (activo Breeze); modelo qwen2.5-3b cargado sin errores. El frontend cargado desde ese backend mostró "perfil: Breeze" y "Listo · Breeze", sin errores nuevos en consola (solo el 403 de `/debug/status` ya existente). Cierre por PID: 0 procesos Electron, puerto libre, GPU en 0 MiB. La captura de la ventana salió negra (pantalla sin sesión visible) y el permiso de control de pantalla no llegó a aprobarse, por lo que no se hizo clic dentro de la ventana de Electron.
 - **Conclusión:** el arranque empaquetado por Electron y la espera de `/health.ai` funcionan con el cambio. Sin probar: clics en la ventana de Electron, chat dentro de Electron, build instalable, desktop `indomita`.
 
+### 15/12/2026 · laptop (NEXUS) · dev (script con servidor y exe simulados) · LocalAI: `--disable-webui`, clave de API y `--context-size` (pasó con simulación)
+- **Documento:** ninguno.
+- **Consulta:** script del adaptador con servidor simulado que exige `Authorization: Bearer` cuando recibe `LOCALAI_API_KEY`.
+- **Cambio aplicado antes:** `localai.engine.js`: argumento `--disable-webui`; clave aleatoria de 32 bytes por arranque, pasada por variable de entorno (no por argumentos), enviada en todas las peticiones y ocultada en la salida guardada; `load(modelPath, { contextSize })` agrega `--context-size` y reinicia solo si cambia. Flags confirmados leyendo `core/cli/run.go` v5.2.0 en GitHub (solo lectura, sin ejecutar el exe).
+- **Resultado:** pasó (solo simulado).
+- **Datos técnicos:** 24/24 en el script (se añadió la prueba de contextSize y se actualizó la de argumentos); 28/28 en `backend/tests`; sintaxis válida.
+- **Conclusión:** sin probar el binario real: si LocalAI exige o no la clave en `/v1/models`, y que los flags se comporten como en el código. El gestor de ciclo de vida todavía no pasa `contextSize` al motor.
+
 ### 15/12/2026 · laptop (NEXUS) · dev (backend completo temporal + script con servidor y exe simulados) · LocalAI como segundo motor de chat (pasó con simulación)
 - **Documento:** ninguno.
 - **Consulta:** script de 23 casos con un servidor HTTP y un ejecutable simulados; `node --test backend/tests/*.test.js`; regresión: arranque de `server.js`, `GET /engine/list` y un mensaje de chat real ("Dime tres colores primarios en una frase.").
