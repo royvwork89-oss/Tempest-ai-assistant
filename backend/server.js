@@ -37,6 +37,7 @@ if (process.platform === 'win32') {
 
 const express = require('express');
 const cors    = require('cors');
+const fs = require('fs');
 const path    = require('path');
 const { UPLOADS_DIR, OUTPUTS_DIR } = require('./config/appPaths');
 
@@ -59,9 +60,10 @@ const llamaProvider = require('./services/localai/llama.provider');
 const modelLifecycle = require('./services/engine/model.lifecycle');
 const { resolveModelPath } = require('./services/localai.service');
 const { checkModelsInventory } = require('./services/localai/models.inventory');
+const { getCatalog } = require('./services/localai/models.catalog');
 const { getAvailableModelIds } = require('./services/model.router/capability.matrix');
 const { downloadModel, getDownloadState, markQueued } = require('./services/localai/model.downloader.service');
-const { getHardwareProfile } = require('./services/settings.service');
+const { getHardwareProfile, shouldDownloadDefaultModel } = require('./services/settings.service');
 const { resolve: resolveCapability } = require('./services/model.router/capability.matrix');
 
 // Perfil de hardware activo — se lee una sola vez al arrancar (viene de
@@ -83,6 +85,13 @@ let _modelsInventory = null; // cache — se calcula una vez al arrancar, /healt
 // vive en model.downloader.service (_state) — acá solo se trackea qué
 // modelo toca y cuántos van, /health mezcla ambos.
 let _requiredDownload = { inProgress: false, current: null, index: 0, total: 0, error: null };
+
+let _setup = { state: 'starting', error: null };
+
+function _currentSetup() {
+  if (modelLifecycle.getState().state === 'ready') _setup = { state: 'ok', error: null };
+  return _setup;
+}
 
 // ─── Descarga secuencial de los modelos requeridos que falten. Se llama una
 // sola vez al arrancar, antes de intentar cargar el modelo de chat en VRAM
@@ -175,11 +184,17 @@ app.get('/health', (req, res) => {
     };
   }
 
+  const setup = _currentSetup();
+
   res.status(200).json({
     status: 'ok',
     ai: ai.status,
     aiError: ai.error || undefined,
     aiProgress: ai.progress ?? 0,
+    setup: setup.state,
+    setupError: setup.error || undefined,
+    setupModelId: setup.modelId,
+    setupProfileId: setup.profileId,
     engine: modelLifecycle.getState(),
     modelsInventory: _modelsInventory,
     modelsDownload
@@ -280,9 +295,15 @@ initDefaultAdmin().then(async () => {
   // antes de seguir — sin esto, llamaProvider.init() fallaría de entrada
   // porque el .gguf no existe. Los modelos opcionales (missing pero no
   // required) no bloquean nada acá: quedan para el panel de descarga manual.
+  const defaultChatModelId = resolveCapability('general-fast', HARDWARE_PROFILE).modelId;
+
   try {
     if (_modelsInventory && !_modelsInventory.okRequired) {
-      await ensureRequiredModels(_modelsInventory.missingRequired);
+      const chatIds = new Set(getCatalog(HARDWARE_PROFILE).filter((m) => m.group === 'general').map((m) => m.modelId));
+      const toDownload = _modelsInventory.missingRequired.filter(
+        (m) => !chatIds.has(m.modelId) || (m.modelId === defaultChatModelId && shouldDownloadDefaultModel())
+      );
+      await ensureRequiredModels(toDownload);
       _modelsInventory = checkModelsInventory(HARDWARE_PROFILE); // refrescar tras descargar
     }
   } catch (err) {
@@ -297,11 +318,29 @@ initDefaultAdmin().then(async () => {
   // usa el mismo alias 'general-fast' que ya resuelve capability.matrix.js
   // para el resto del router — hermes-q4 en desktop, qwen2.5-3b-q4 en
   // laptop — así nunca diverge de lo que el router elegiría en modo 'auto'.
-  const defaultChatModelId = resolveCapability('general-fast', HARDWARE_PROFILE).modelId;
+  let defaultChatModelPath = null;
+  try {
+    defaultChatModelPath = resolveModelPath(defaultChatModelId);
+  } catch (err) {
+    console.warn(`[server] ${err.message}`);
+  }
+  const defaultChatName = path.basename(defaultChatModelId);
+  const setupTarget = { modelId: defaultChatModelId, profileId: profileService.AUTO_IDS[HARDWARE_PROFILE] };
+  if (!defaultChatModelPath || !fs.existsSync(defaultChatModelPath)) {
+    _setup = { state: 'needs-model', error: `No se encontró el modelo ${defaultChatName}`, ...setupTarget };
+    console.warn(`[server] Sin modelo General (${defaultChatName}): se abre sin cargar modelo`);
+    return;
+  }
   console.log(`[server] Cargando modelo de chat por defecto: ${defaultChatModelId} (perfil ${HARDWARE_PROFILE})`);
-  Promise.resolve().then(() => modelLifecycle.ensureModel(resolveModelPath(defaultChatModelId), { gpuLayers: require('./services/profiles/profile.params').getEffectiveGpuLayers(defaultChatModelId) })).catch((err) => {
+  Promise.resolve().then(() => modelLifecycle.ensureModel(defaultChatModelPath, { gpuLayers: require('./services/profiles/profile.params').getEffectiveGpuLayers(defaultChatModelId) })).catch((err) => {
     console.error('[engine] No se pudo cargar el modelo por defecto:', err.message);
+    _setup = { state: 'needs-model', error: err.message, ...setupTarget };
   }).then(async () => {
+    const lifecycle = modelLifecycle.getState();
+    if (lifecycle.state !== 'ready' && _setup.state === 'starting') {
+      _setup = { state: 'needs-model', error: llamaProvider.getStatus().error || 'El modelo no quedó cargado', ...setupTarget };
+    }
+    await require('./services/engine/gpu.residency').evaluateParallel(profileService.getActiveProfile());
     if (modelLifecycle.getState().state === 'ready') {
       const activeProfile = profileService.getActiveProfile();
       if (activeProfile) profileService.markLastGood(activeProfile.id);

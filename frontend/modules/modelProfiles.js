@@ -1,5 +1,7 @@
 import { BASE_URL } from '../config.js';
 import { fetchWithAuth } from './login.js';
+import { buildRecommendedCards } from './recommendedCards.js';
+import { fetchLibrary, renderModelLibrary } from './modelLibrary.js';
 import { onEngineStatus, getEngineStatus, describeState, refreshEngineStatusNow } from './engineStatus.js';
 
 // ─────────────────────────────────────────────
@@ -31,6 +33,8 @@ let _subtab = 'perfiles';
 let _view = 'list';
 let _list = null;
 let _options = [];
+let _library = [];
+let _libraryCatalog = [];
 let _engines = [];
 let _draft = null;
 let _estimateTimer = null;
@@ -112,6 +116,9 @@ function renderStatusBar(status) {
   if (status && status.state === 'error') {
     bar.append(h('div', { class: 'mp-warning mp-error', text: status.error || 'El modelo no se pudo cargar' }));
   }
+  if (status && status.parallelDegraded) {
+    bar.append(h('div', { class: 'mp-warning', text: `Modo paralelo desactivado en esta sesión: ${status.parallelDegradedReason || 'no cabe en la VRAM'}. Se usa en serie.` }));
+  }
   if (status && status.rolledBackFrom && status.activationError) {
     const active = status.activeProfileName || 'el perfil anterior';
     bar.append(h('div', { class: 'mp-warning', text: `El perfil elegido no se pudo cargar (${status.activationError}). Se volvió a «${active}».` }));
@@ -132,6 +139,7 @@ function onStatus(status) {
 
 async function loadAndRenderList() {
   const { ok, json } = await api('GET', '/model-profiles');
+  if (_view !== 'list') return;
   if (!ok || !json.ok) {
     root().replaceChildren(h('p', { class: 'settings-hint', text: 'No se pudo cargar la lista de perfiles.' }));
     return;
@@ -140,7 +148,7 @@ async function loadAndRenderList() {
   renderList();
 }
 
-function renderList() {
+async function renderList() {
   const container = root();
   if (!container || !_list) return;
   const status = getEngineStatus();
@@ -165,34 +173,32 @@ function renderList() {
   ));
 
   if (!advanced) {
-    const det = _list.detected;
-    const machine = det
-      ? `${det.gpuName || 'Sin GPU'}${det.vramTotalBytes ? ` · ${gib(det.vramTotalBytes)}` : ''}`
-      : 'Equipo sin detectar todavía';
-    children.push(h('div', { class: 'mp-detected' },
-      h('div', { class: 'settings-label', text: 'Equipo detectado' }),
-      h('div', { text: machine }),
-      h('p', { class: 'settings-hint', text: 'Tempest elige el perfil según tu equipo. Cambia a modo Avanzado para crear o editar perfiles.' })
-    ));
+    children.push(await buildRecommendedCards({
+      api, isAdmin: _isAdmin, locked: setupLocked(), confirm: askConfirm, activate, customize, reload: loadAndRenderList
+    }));
+    if (_view !== 'list') return;
   }
 
   if (canEdit) {
     children.push(h('button', { class: 'btn-secondary mp-add', text: '+ Agregar perfil de modelo', onClick: () => openEditor(null) }));
+    children.push(h('button', { class: 'btn-secondary mp-import', text: 'Importar perfil', onClick: importProfileFile }));
   }
   if (!_isAdmin) {
     children.push(h('p', { class: 'settings-hint', text: 'Solo un administrador puede cambiar el perfil activo.' }));
   }
 
   const list = h('div', { class: 'mp-list' });
-  for (const p of _list.profiles) {
+  for (const p of _list.profiles.filter((x) => advanced || x.origin !== 'auto')) {
     const pending = status && status.pendingProfileId === p.id;
-    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${_isAdmin && !p.active && !busy ? ' clickable' : ''}`, dataset: { id: p.id } },
-      h('div', { class: 'mp-row-main', onClick: () => { if (_isAdmin && !p.active && !busy) activate(p.id); } },
+    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${_isAdmin && (!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id } },
+      h('div', { class: 'mp-row-main', onClick: () => { if (_isAdmin && (!p.active || setupLocked()) && !busy) activate(p.id); } },
         h('span', { class: 'mp-row-name', text: p.name }),
         p.origin === 'auto' ? h('span', { class: 'mp-tag', text: 'Automático' }) : null,
         p.active ? h('span', { class: 'mp-badge', text: 'Activo' }) : null,
         pending ? h('span', { class: 'mp-badge mp-badge-loading', text: 'Cargando…' }) : null
       ),
+      canEdit ? h('button', { class: 'btn-secondary mp-export', text: 'Exportar', onClick: () => exportProfileFile(p) }) : null,
+      _isAdmin && p.origin === 'auto' ? h('button', { class: 'btn-secondary mp-edit', text: 'Personalizar', onClick: () => customize(p.id) }) : null,
       canEdit ? h('button', { class: 'btn-secondary mp-edit', text: p.origin === 'auto' ? 'Ver' : 'Editar', onClick: () => openEditor(p.id) }) : null
     );
     list.append(row);
@@ -207,6 +213,54 @@ async function setMode(mode) {
   const { ok, json } = await api('PUT', '/model-profiles/mode', { mode });
   if (!ok) { _notice = json.error || 'No se pudo cambiar el modo'; }
   await loadAndRenderList();
+}
+
+async function exportProfileFile(p) {
+  const { ok, json } = await api('GET', `/model-profiles/${encodeURIComponent(p.id)}/export`);
+  if (!ok || !json.ok) {
+    _notice = json.error || 'No se pudo exportar el perfil';
+    renderList();
+    return;
+  }
+  const safeName = String(p.name).replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40) || 'perfil';
+  const url = URL.createObjectURL(new Blob([JSON.stringify(json.profile, null, 2)], { type: 'application/json' }));
+  const link = h('a', { href: url });
+  link.download = `${safeName}.tempest-profile.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importProfileFile() {
+  const input = h('input', { type: 'file', accept: '.json,application/json' });
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { data = null; }
+    if (!data) {
+      _notice = 'El archivo no es un JSON válido';
+      renderList();
+      return;
+    }
+    const { ok, json } = await api('POST', '/model-profiles/import', data);
+    _notice = ok ? `Perfil importado: ${json.profile.name}` : (json.error || 'No se pudo importar el perfil');
+    await loadAndRenderList();
+  });
+  input.click();
+}
+
+async function customize(id) {
+  const res = await api('POST', `/model-profiles/${encodeURIComponent(id)}/duplicate`);
+  if (!res.ok) {
+    _notice = res.json.error || 'No se pudo personalizar el perfil';
+    return loadAndRenderList();
+  }
+  await api('PUT', '/model-profiles/mode', { mode: 'advanced' });
+  const list = await api('GET', '/model-profiles');
+  if (list.ok && list.json.ok) _list = list.json;
+  await openEditor(res.json.profile.id);
 }
 
 async function activate(id) {
@@ -227,6 +281,9 @@ async function openEditor(id) {
     const opt = await api('GET', '/model-profiles/options');
     _options = opt.json.models || [];
   }
+  const library = _isAdmin ? await fetchLibrary() : [];
+  _library = library.filter((m) => !m.catalogId);
+  _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
   const engineList = await api('GET', '/engine/list');
   _engines = engineList.ok ? (engineList.json.engines || []) : [];
   if (id) {
@@ -234,26 +291,27 @@ async function openEditor(id) {
     if (!ok) { _notice = json.error || 'No se pudo abrir el perfil'; return loadAndRenderList(); }
     const p = json.profile;
     _draft = {
-      id: p.id, origin: p.origin, name: p.name, active: json.active,
+      id: p.id, origin: p.origin, name: p.name, active: json.active, parallel: p.parallel === true,
       general: structuredClone(p.functions.general),
       code: p.functions.code ? structuredClone(p.functions.code) : null,
       vision: p.functions.vision ? structuredClone(p.functions.vision) : null,
+      recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, general: emptyFunction(), code: null, vision: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, general: emptyFunction(), code: null, vision: null, recommendedVision: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
   renderEditor();
-  for (const key of ['general', 'code']) if (_draft[key] && _draft[key].model.modelId) loadInfo(key, false);
+  for (const key of ['general', 'code']) if (hasModel(_draft[key])) loadInfo(key, false);
   scheduleEstimate();
 }
 
 async function loadInfo(fnKey, applySuggested) {
   const fn = _draft[fnKey];
-  if (!fn || !fn.model.modelId) return;
-  const { ok, json } = await api('POST', '/model-files/inspect', { modelId: fn.model.modelId });
+  if (!fn || !hasModel(fn)) return;
+  const { ok, json } = await api('POST', '/model-files/inspect', fn.model.path ? { path: fn.model.path } : { modelId: fn.model.modelId });
   if (!ok || !json.info) { _draft.info[fnKey] = null; refreshFunctionInfo(fnKey); return; }
   _draft.info[fnKey] = json.info;
   if (applySuggested) {
@@ -283,17 +341,48 @@ function refreshFunctionInfo(fnKey) {
 
 function readOnly() { return _draft && _draft.origin === 'auto'; }
 
+function setupLocked() {
+  return Boolean(document.getElementById('settingsModal')?.dataset.locked);
+}
+
+export function openModelLibrary() {
+  showSubtab('descargados');
+}
+
+export async function openNewProfile() {
+  if (_subtab !== 'perfiles') showSubtab('perfiles');
+  await api('PUT', '/model-profiles/mode', { mode: 'advanced' });
+  const { ok, json } = await api('GET', '/model-profiles');
+  if (ok && json.ok) _list = json;
+  await openEditor(null);
+  const names = new Set((_list?.profiles || []).map((p) => p.name));
+  let name = 'Mi perfil';
+  for (let n = 2; names.has(name); n++) name = `Mi perfil ${n}`;
+  _draft.name = name;
+  renderEditor();
+}
+
+function hasModel(fn) {
+  return Boolean(fn && fn.model && (fn.model.modelId || fn.model.path));
+}
+
 function modelSelect(fnKey) {
   const fn = _draft[fnKey];
-  const current = fn.model.modelId;
-  const known = _options.some((o) => o.modelId === current);
-  const select = h('select', { class: 'settings-select', disabled: readOnly() },
+  const currentPath = fn.model.path || null;
+  const current = currentPath ? `path:${currentPath}` : fn.model.modelId;
+  const own = _library.filter((m) => m.type === 'chat').map((m) => ({ value: `path:${m.path}`, text: `${m.name}${m.exists ? '' : ' (no encontrado)'}` }));
+  if (currentPath && !own.some((o) => o.value === current)) own.push({ value: current, text: currentPath.split(/[\\/]/).pop() });
+  const known = Boolean(currentPath) || _options.some((o) => o.modelId === current);
+  const select = h('select', { id: `mpModel-${fnKey}`, class: 'settings-select', disabled: readOnly() },
     h('option', { value: '', text: '— elige un modelo —', selected: !current }),
     !known && current ? h('option', { value: current, text: `${current} (fuera de la lista)`, selected: true }) : null,
-    _options.map((o) => h('option', { value: o.modelId, selected: o.modelId === current, text: `${o.label}${o.exists ? '' : ' (sin descargar)'}` }))
+    own.length ? h('optgroup', { label: 'Mis modelos' }, own.map((o) => h('option', { value: o.value, selected: o.value === current, text: o.text }))) : null,
+    h('optgroup', { label: 'Recomendados' }, _options.map((o) => h('option', { value: o.modelId, selected: o.modelId === current, text: `${o.label}${o.exists ? '' : ' (sin descargar)'}` })))
   );
   select.addEventListener('change', () => {
-    fn.model = { modelId: select.value || null, path: null };
+    fn.model = select.value.startsWith('path:')
+      ? { modelId: null, path: select.value.slice(5) }
+      : { modelId: select.value || null, path: null };
     _draft.info[fnKey] = null;
     if (select.value) loadInfo(fnKey, true);
     else { renderEditor(); scheduleEstimate(); }
@@ -309,7 +398,7 @@ function engineLabel(id) {
 function engineSelect(fnKey) {
   const fn = _draft[fnKey];
   const followsGeneral = fnKey === 'code';
-  const usable = _engines.filter((e) => e.usable);
+  const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : true));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
   const select = h('select', { class: 'settings-select', disabled: readOnly() || followsGeneral },
     usable.map((e) => h('option', { value: e.id, selected: e.id === fn.engine, text: e.label })),
@@ -329,7 +418,7 @@ function paramRow(fnKey, def) {
   const p = fn.params[def.key];
   const input = h('input', {
     type: 'number', class: 'mp-number', min: def.min, max: def.max, step: def.step,
-    value: p ? p.value : '', disabled: readOnly() || !fn.model.modelId, placeholder: p ? '' : '—'
+    value: p ? p.value : '', disabled: readOnly() || !hasModel(fn), placeholder: p ? '' : '—'
   });
   input.addEventListener('input', () => {
     const value = Number(input.value);
@@ -370,6 +459,45 @@ function functionSection(fnKey) {
   );
 }
 
+function visionSection() {
+  const vision = _draft.vision;
+  const ownPath = vision?.model?.path || null;
+  const recommended = _draft.recommendedVision?.model?.modelId || null;
+  const models = _library.concat(_libraryCatalog).filter((m) => m.type !== 'mmproj' && m.exists);
+  const projectors = _libraryCatalog.concat(_library).filter((m) => m.type === 'mmproj' && m.exists);
+  if (!ownPath && !recommended && (readOnly() || !projectors.length)) return null;
+
+  const options = (items, current) => {
+    const list = items.map((m) => h('option', { value: m.path, selected: m.path === current, text: m.name }));
+    if (current && !items.some((m) => m.path === current)) list.push(h('option', { value: current, selected: true, text: current.split(/[\\/]/).pop() }));
+    return list;
+  };
+  const modelField = h('select', { id: 'mpModel-vision', class: 'settings-select', disabled: readOnly() },
+    h('option', { value: '', selected: !ownPath, text: recommended ? `Del perfil (${recommended})` : 'Recomendado para tu equipo' }),
+    options(models, ownPath));
+  modelField.addEventListener('change', () => {
+    _draft.vision = modelField.value
+      ? { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value }, mmprojPath: vision?.mmprojPath || null, params: {} }
+      : _draft.recommendedVision;
+    renderEditor();
+  });
+
+  let projectorRow = null;
+  if (ownPath) {
+    const projector = h('select', { id: 'mpMmproj', class: 'settings-select', disabled: readOnly() },
+      h('option', { value: '', selected: !vision.mmprojPath, text: '— elige el mmproj —' }),
+      options(projectors, vision.mmprojPath));
+    projector.addEventListener('change', () => { vision.mmprojPath = projector.value || null; });
+    projectorRow = h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'mmproj' }), projector);
+  }
+
+  return h('div', { class: 'mp-function' },
+    h('div', { class: 'mp-function-title', text: 'Imagen' }),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelField),
+    projectorRow,
+    h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Con un modelo propio, activa el perfil y regístralo en la pestaña Modelos. El modelo y su mmproj tienen que ser pareja.' }));
+}
+
 function renderEditor() {
   const container = root();
   if (!container || !_draft) return;
@@ -384,26 +512,31 @@ function renderEditor() {
     scheduleEstimate();
   });
 
+  const parallelToggle = h('input', { type: 'checkbox', checked: _draft.parallel === true });
+  parallelToggle.addEventListener('change', () => {
+    _draft.parallel = parallelToggle.checked;
+    scheduleEstimate();
+  });
+
   const children = [
     h('button', { class: 'btn-secondary mp-back', text: '← Volver a la lista', onClick: closeEditor }),
     h('div', { class: 'settings-section-title', text: isNew ? 'Nuevo perfil de modelo' : (readOnly() ? `Perfil automático: ${_draft.name}` : 'Editar perfil') }),
     readOnly()
-      ? h('p', { class: 'settings-hint', text: 'Los modelos de un perfil automático los elige Tempest según tu equipo; hoy no se pueden cambiar aquí. Crea un perfil propio para elegirlos tú.' })
+      ? h('p', { class: 'settings-hint', text: 'Los perfiles automáticos son de solo lectura. Usa «Personalizar» en la lista para crear tu copia y cambiar sus modelos.' })
       : h('p', { class: 'settings-hint', text: 'Los modelos y la selección por función se aplican al activar el perfil. Los valores de capas, contexto y temperatura se guardan, pero por ahora Tempest sigue calculándolos por modelo.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     functionSection('general'),
     h('label', { class: 'mp-checkrow' }, codeToggle, ' Usar un modelo distinto para código'),
     _draft.code ? functionSection('code') : null,
-    _draft.vision
-      ? h('div', { class: 'mp-function' },
-          h('div', { class: 'mp-function-title', text: 'Visión' }),
-          h('p', { class: 'settings-hint', text: `Se ejecuta con Ollama (modelo ${_draft.vision.model.modelId || 'configurado en Modelos descargados'}). Esta función no se edita aquí.` }))
-      : null,
+    visionSection(),
+    readOnly() ? null : h('div', { class: 'mp-function' },
+      h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
+      h('p', { class: 'settings-hint', text: 'Apagado: el modelo de chat se descarga de la GPU mientras se analiza una imagen y se vuelve a cargar después. Encendido: el chat y la visión conviven en la GPU (puede no caber en 6 GB).' })),
     h('div', { id: 'mpEstimate', class: 'mp-estimate' }),
     h('div', { id: 'mpEditorError', class: 'mp-warning mp-error hidden' }),
     h('div', { class: 'mp-editor-actions' },
       h('button', { class: 'btn-secondary', text: readOnly() ? 'Cerrar' : 'Cancelar', onClick: closeEditor }),
-      readOnly() ? null : h('button', { class: 'btn-secondary mp-primary', text: 'Guardar', onClick: saveDraft })
+      readOnly() ? null : h('button', { class: 'btn-secondary mp-primary', text: setupLocked() ? 'Guardar y activar' : 'Guardar', onClick: saveDraft })
     )
   ];
 
@@ -446,9 +579,11 @@ function scheduleEstimate() {
 }
 
 async function runEstimate() {
-  if (!_draft || !_draft.general.model.modelId) { _lastEstimate = null; renderEstimate(null); return null; }
+  if (!_draft || !hasModel(_draft.general)) { _lastEstimate = null; renderEstimate(null); return null; }
   const seq = ++_estimateSeq;
-  const { ok, json } = await api('POST', '/model-profiles/estimate', { functions: draftFunctions() });
+  const functions = draftFunctions();
+  if (_draft.parallel && _draft.vision) functions.vision = _draft.vision;
+  const { ok, json } = await api('POST', '/model-profiles/estimate', { functions, parallel: _draft.parallel === true });
   if (seq !== _estimateSeq) return null;
   _lastEstimate = ok && json.ok ? json : null;
   renderEstimate(_lastEstimate);
@@ -460,17 +595,27 @@ function renderEstimate(est) {
   if (!el) return;
   el.replaceChildren();
   if (!est) {
-    el.append(h('p', { class: 'settings-hint', text: _draft && _draft.general.model.modelId ? 'Calculando uso de VRAM…' : 'Elige un modelo para estimar el uso de VRAM.' }));
+    el.append(h('p', { class: 'settings-hint', text: _draft && hasModel(_draft.general) ? 'Calculando uso de VRAM…' : 'Elige un modelo para estimar el uso de VRAM.' }));
     return;
   }
   el.append(h('div', { class: 'settings-label', text: 'Uso estimado de VRAM' }));
   for (const f of est.perFunction) {
-    const pct = typeof f.ratio === 'number' ? ` · ${Math.round(f.ratio * 100)} % de la VRAM disponible` : '';
+    const pct = typeof f.ratio === 'number' ? ` · ${Math.round(f.ratio * 100)} % de la VRAM ${est.parallel ? 'total' : 'disponible'}${f.confidence === 'approx' ? ' (aproximado)' : ''}` : '';
     el.append(h('div', { class: 'mp-estimate-row' },
       h('span', { class: `mp-level mp-level-${f.level}`, text: '●' }),
       h('span', { text: `${FN_LABELS[f.fn] || f.fn}: ${LEVEL_TEXT[f.level] || f.level}${pct}` }),
       f.reason ? h('span', { class: 'settings-hint mp-inline', text: f.reason }) : null
     ));
+  }
+  if (est.parallel && est.parallelSum) {
+    const sum = est.parallelSum;
+    el.append(h('div', { class: 'mp-estimate-row' },
+      h('span', { class: `mp-level mp-level-${sum.level}`, text: '●' }),
+      h('span', { text: typeof sum.ratio === 'number'
+        ? `General + Visión + embeddings juntos: ${Math.round(sum.ratio * 100)} % de la VRAM total (${gib(sum.bytes)} de ${gib(sum.totalVramBytes)}) · ${LEVEL_TEXT[sum.level]}${est.confidence === 'approx' ? ' (aproximado)' : ''}`
+        : `Suma en paralelo: ${LEVEL_TEXT.unknown}` })
+    ));
+    if (sum.level === 'red') el.append(h('div', { class: 'mp-warning', text: 'La suma no cabe: al activar este perfil funcionará en serie, como con el modo paralelo apagado.' }));
   }
   el.append(h('p', { class: 'settings-hint', text: est.availableVramBytes
     ? `VRAM disponible para el modelo: ${gib(est.availableVramBytes)}. Es una estimación, no bloquea el guardado.`
@@ -490,15 +635,24 @@ async function saveDraft() {
   const box = document.getElementById('mpEditorError');
   if (box) box.classList.add('hidden');
   if (!_draft.name.trim()) return showEditorError('Escribe un nombre para el perfil.');
-  if (!_draft.general.model.modelId) return showEditorError('Elige el modelo de la función General.');
-  if (_draft.code && !_draft.code.model.modelId) return showEditorError('Elige el modelo de Código o desactívalo.');
+  const missing = ['general', 'code'].filter((key) => _draft[key] && !hasModel(_draft[key]));
+  for (const key of ['general', 'code']) document.getElementById(`mpModel-${key}`)?.classList.toggle('mp-invalid', missing.includes(key));
+  if (missing.includes('general')) return showEditorError('Elige el modelo de la función General.');
+  if (missing.includes('code')) return showEditorError('Elige el modelo de Código o desactívalo.');
+
+  if (_draft.vision?.model?.path && !_draft.vision.mmprojPath) {
+    document.getElementById('mpMmproj')?.classList.add('mp-invalid');
+    return showEditorError('Elige el mmproj de tu modelo de imagen.');
+  }
 
   const est = await runEstimate();
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
     const worst = est.perFunction.filter((f) => typeof f.ratio === 'number').sort((a, b) => b.ratio - a.ratio)[0];
+    const subject = est.parallel ? 'General y Visión juntas' : FN_LABELS[worst.fn];
+    const percent = Math.round((est.parallel ? est.parallelSum.ratio : worst.ratio) * 100);
     const accepted = await askConfirm({
       title: est.profileLevel === 'red' ? 'Probablemente no cabe en la VRAM' : 'Queda justo en la VRAM',
-      message: `${FN_LABELS[worst.fn]} usaría cerca del ${Math.round(worst.ratio * 100)} % de la VRAM disponible. Puede fallar al cargar; si falla, Tempest vuelve al último perfil que funcionó. ¿Guardar de todos modos?`,
+      message: `${subject} usaría cerca del ${percent} % de la VRAM ${est.parallel ? 'total' : 'disponible'}. Puede fallar al cargar; si falla, Tempest vuelve al último perfil que funcionó. ¿Guardar de todos modos?`,
       confirmText: 'Guardar de todos modos',
       danger: est.profileLevel === 'red'
     });
@@ -507,11 +661,18 @@ async function saveDraft() {
 
   const functions = draftFunctions();
   if (_draft.vision) functions.vision = _draft.vision;
-  const payload = { name: _draft.name.trim(), functions };
+  const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)
     : await api('POST', '/model-profiles', payload);
   if (!res.ok) return showEditorError(res.json.error || 'No se pudo guardar el perfil', res.json.details);
+
+  if (setupLocked()) {
+    _view = 'list';
+    _draft = null;
+    _lastSignature = null;
+    return activate(res.json.profile.id);
+  }
 
   _notice = _draft.id ? `Perfil «${payload.name}» guardado.` : `Perfil «${payload.name}» creado. Pulsa su nombre en la lista para activarlo.`;
   closeEditor();
@@ -551,9 +712,13 @@ async function renderEngines() {
   try { const r = await api('GET', '/transcription/provider'); if (r.ok) voice = r.json; } catch { /* sin dato */ }
   const nemoInstalled = Boolean(voice && voice.nemo.exeExists && voice.nemo.modelExists);
   let localai = null;
+  let ollamaChat = null;
   try {
     const r = await api('GET', '/engine/list');
-    if (r.ok) localai = (r.json.engines || []).find((e) => e.id === 'localai') || null;
+    if (r.ok) {
+      localai = (r.json.engines || []).find((e) => e.id === 'localai') || null;
+      ollamaChat = (r.json.engines || []).find((e) => e.id === 'ollama') || null;
+    }
   } catch { /* sin dato */ }
 
   el.replaceChildren(
@@ -566,8 +731,9 @@ async function renderEngines() {
     localai && _isAdmin ? localAiBlock(localai) : null,
     engineRow('Python', 'Para modelos que solo existen en Python.', h('span', { class: 'settings-hint', text: 'Próximamente' })),
     h('div', { class: 'settings-section-title', text: 'Configuración manual (expertos)' }),
-    engineRow('Ollama', 'Ejecuta el análisis de imágenes (Visión). Instalador propio.',
-      h('span', { class: ollama && ollama.ollamaInstalled ? 'mp-badge' : 'settings-hint', text: ollama ? (ollama.ollamaInstalled ? '✓ Detectado' : 'No detectado') : '—' })),
+    engineRow(`Ollama${ollamaChat && ollamaChat.version ? ` ${ollamaChat.version}` : ''}`, 'Motor de chat y de análisis de imágenes (Visión). Instalador propio.',
+      h('span', { class: ollama && ollama.ollamaInstalled ? 'mp-badge' : 'settings-hint', text: ollamaChat ? ollamaChat.note : (ollama ? (ollama.ollamaInstalled ? '✓ Detectado' : 'No detectado') : '—') })),
+    ollamaChat && ollamaChat.usable ? h('div', { class: 'mp-warning', text: `Para chatear con Ollama, Tempest registra una copia del archivo GGUF en el almacén de Ollama${ollamaChat.url ? ` (${ollamaChat.url})` : ''}; ocupa el mismo espacio en disco otra vez.` }) : null,
     engineRow('NVIDIA NeMo Speech (voz)', 'Motor alternativo de transcripción. Experimental.',
       h('span', { class: nemoInstalled ? 'mp-badge' : 'settings-hint', text: voice ? (nemoInstalled ? '✓ Instalado' : 'No instalado') : '—' })),
     voice && _isAdmin ? transcriptionProviderBlock(voice) : null
@@ -651,6 +817,7 @@ function showSubtab(name) {
   if (!_panelVisible) return;
   if (name === 'perfiles') { _lastSignature = null; _view === 'edit' ? renderEditor() : loadAndRenderList(); }
   if (name === 'motores') renderEngines();
+  if (name === 'descargados') renderModelLibrary({ isAdmin: _isAdmin });
 }
 
 export function setModelsPanelVisible(visible) {

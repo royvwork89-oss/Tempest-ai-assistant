@@ -33,9 +33,41 @@ const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 // usaba el resto del backend; este archivo era el único desalineado.
 const { getHardwareProfile } = require('../settings.service');
 
+// Modelo de Visión del perfil activo si es de usuario y tiene uno del catálogo.
+function _profileVisionModel() {
+  try {
+    const active = require('../profiles/profile.service').getActiveProfile();
+    const fn = active && active.origin === 'user' && active.functions && active.functions.vision;
+    const modelId = fn && fn.enabled && fn.model && fn.model.modelId;
+    return typeof modelId === 'string' && modelId ? `${modelId}:latest` : null;
+  } catch { return null; }
+}
+
+// Modelo de imagen propio (GGUF + mmproj) del perfil activo. El nombre en Ollama
+// sale de las rutas y tamaños, así que cambiar de archivo registra otro.
+function _customVision() {
+  try {
+    const active = require('../profiles/profile.service').getActiveProfile();
+    const fn = active && active.origin === 'user' && active.functions && active.functions.vision;
+    if (!fn || !fn.enabled || !fn.model || !fn.model.path || !fn.mmprojPath) return null;
+    const ggufFiles = [path.normalize(fn.model.path), path.normalize(fn.mmprojPath)];
+    const signature = ggufFiles
+      .map((file) => `${file}:${fs.existsSync(file) ? fs.statSync(file).size : 0}`)
+      .join('|');
+    const name = `tempest-vision-${crypto.createHash('sha1').update(signature).digest('hex').slice(0, 8)}`;
+    return { name, ggufFiles };
+  } catch { return null; }
+}
+
+function _customModelfile(ggufFiles) {
+  const froms = ggufFiles.map((file) => `FROM ${file.replace(/\\/g, '/')}`);
+  return [...froms, 'PARAMETER temperature 0.1', 'PARAMETER top_p 0.9', 'PARAMETER repeat_penalty 1.8', 'PARAMETER num_ctx 4096', ''].join('\n');
+}
+
 function getVisionModel() {
   const profile = getHardwareProfile();
-  return process.env.VISION_MODEL ||
+  const custom = _customVision();
+  return process.env.VISION_MODEL || (custom && `${custom.name}:latest`) || _profileVisionModel() ||
     (profile === 'laptop' ? 'llava-1.6:latest' : 'qwen2.5-vl-7b-q4:latest');
 }
 
@@ -86,6 +118,10 @@ function getOllamaVisionSetup(baseName) {
       ]
     }
   };
+  const custom = _customVision();
+  if (custom && custom.name === baseName) {
+    return { modelfileText: _customModelfile(custom.ggufFiles), ggufFiles: custom.ggufFiles };
+  }
   return setups[baseName] || null;
 }
 
@@ -227,8 +263,8 @@ async function _ensureVisionModelRegistered() {
     // ahí. Se matchea por nombre de archivo contra los .gguf ya resueltos y
     // verificados arriba, así el mapeo no depende de cómo esté escrita la
     // parte relativa de la ruta.
-    const original = fs.readFileSync(setup.modelfile, 'utf8');
-    const resolved = original.replace(/^(\s*FROM\s+)(.+)$/gim, (line, prefix, ref) => {
+    const original = setup.modelfileText || fs.readFileSync(setup.modelfile, 'utf8');
+    const resolved = setup.modelfileText ? original : original.replace(/^(\s*FROM\s+)(.+)$/gim, (line, prefix, ref) => {
       const wanted = path.basename(ref.trim().replace(/^["']|["']$/g, ''));
       const abs = setup.ggufFiles.find(f => path.basename(f) === wanted);
       return abs ? `${prefix}${abs}` : line;
@@ -565,5 +601,7 @@ module.exports = {
   ensureVisionModelRegistered,
   getVisionSetupStatus,
   getVisionRegistrationState,
-  getMissingVisionRequirement
+  getMissingVisionRequirement,
+  resolveOllamaBin,
+  OLLAMA_URL
 };

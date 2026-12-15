@@ -42,6 +42,7 @@ import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessag
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
 import { initSettings } from './modules/settings.js';
+import { initSetupLock } from './modules/setupLock.js';
 import { startEngineStatus, onEngineStatus, refreshEngineStatusNow } from './modules/engineStatus.js';
 import { initWebSearch } from './modules/webSearch.js';
 import { initLogin, getToken, getUser, logout, fetchWithAuth } from './modules/login.js';
@@ -395,5 +396,6 @@ const isAdmin = await initDevPanel();
 isAdminUser = isAdmin;
 await initSettings(isAdmin);
 startEngineStatus();
+initSetupLock(isAdmin);
 await initWebSearch();
 loadSidebar(sidebarDeps);

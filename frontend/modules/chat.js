@@ -17,6 +17,7 @@ import {
   addAttachmentScopeNotice,
   addChatDocumentsNotice,
   addOutputTruncatedNotice,
+  addResidencyNotice,
   showErrorToast,
   addErrorMessage
 } from '../ui.js';
@@ -330,6 +331,10 @@ async function sendMessage() {
 
       if (data.outputTruncated) {
         addOutputTruncatedNotice(chatBox);
+      }
+
+      if (data.residencyNotice) {
+        addResidencyNotice(chatBox, data.residencyNotice);
       }
 
       if (data.usedModel && primaryModel === 'auto') {

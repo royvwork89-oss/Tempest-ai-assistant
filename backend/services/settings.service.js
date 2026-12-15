@@ -19,6 +19,8 @@ const profileStore = require('./profiles/profile.store');
 // y de extender después.
 const SETTINGS_PATH = path.join(DATA_DIR, 'app-settings.json');
 
+const INSTALL_CHOICE_PATH = path.join(DATA_DIR, 'install-choice.json');
+
 const VALID_PROFILES = ['laptop', 'desktop'];
 
 function _readSettings() {
@@ -35,6 +37,31 @@ function _writeSettings(patch) {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(next, null, 2));
   return next;
 }
+
+function applyInstallChoice() {
+  if (!fs.existsSync(INSTALL_CHOICE_PATH)) return false;
+  let applied = false;
+  try {
+    const { hardwareProfile, downloadDefaultModel } = JSON.parse(fs.readFileSync(INSTALL_CHOICE_PATH, 'utf8'));
+    const patch = {};
+    if (VALID_PROFILES.includes(hardwareProfile)) patch.hardwareProfile = hardwareProfile;
+    if (typeof downloadDefaultModel === 'boolean') patch.downloadDefaultModel = downloadDefaultModel;
+    if (Object.keys(patch).length) {
+      _writeSettings(patch);
+      applied = true;
+    }
+  } catch (err) {
+    console.warn(`[settings] install-choice.json ilegible: ${err.message}`);
+  }
+  try {
+    fs.unlinkSync(INSTALL_CHOICE_PATH);
+  } catch (err) {
+    console.warn(`[settings] no se pudo borrar install-choice.json: ${err.message}`);
+  }
+  return applied;
+}
+
+applyInstallChoice();
 
 // ─── Orden de resolución del perfil activo:
 //   1. app-settings.json (lo que eligió el usuario en Configuración, o lo que
@@ -88,6 +115,10 @@ function setHardwareProfile(profile) {
   return profile;
 }
 
+function shouldDownloadDefaultModel() {
+  return _readSettings().downloadDefaultModel !== false;
+}
+
 const VALID_TRANSCRIPTION_PROVIDERS = ['whisper', 'nemo'];
 
 function getTranscriptionProviderId() {
@@ -139,9 +170,18 @@ function _isValidPort(value) {
   return Number.isInteger(value) && value >= 1024 && value <= 65535;
 }
 
+const LOCALAI_BIN_DIR = path.join(__dirname, '../../localai-bin');
+
+function _findBundledLocalAi() {
+  try {
+    const name = fs.readdirSync(LOCALAI_BIN_DIR).find((f) => /^local-ai.*\.exe$/i.test(f));
+    return name ? path.join(LOCALAI_BIN_DIR, name) : null;
+  } catch { return null; }
+}
+
 function getLocalAiExePath() {
   const saved = _readSettings().localAiExePath;
-  return _hasExtension(saved, '.exe') ? saved.trim() : null;
+  return _hasExtension(saved, '.exe') ? saved.trim() : _findBundledLocalAi();
 }
 
 function setLocalAiExePath(exePath) {
@@ -176,6 +216,8 @@ function setLocalAiPort(port) {
 
 module.exports = {
   VALID_PROFILES,
+  applyInstallChoice,
+  shouldDownloadDefaultModel,
   getHardwareProfile,
   getLegacyHardwareProfile,
   getHardwareProfileSource,

@@ -4,7 +4,8 @@ const DEFAULT_ENGINE_ID = 'node-llama-cpp';
 
 const CHAT_ENGINES = {
   'node-llama-cpp': { label: 'llama.cpp (incluido)', load: () => require('./nodeLlamaCpp.engine') },
-  localai: { label: 'LocalAI', load: () => require('./localai.engine') }
+  localai: { label: 'LocalAI', load: () => require('./localai.engine') },
+  ollama: { label: 'Ollama', load: () => require('./ollama.engine') }
 };
 
 function hasEngine(id) {
@@ -16,7 +17,7 @@ function getEngine(id = DEFAULT_ENGINE_ID) {
   return CHAT_ENGINES[id].load();
 }
 
-// Un motor que no ejecuta chat (por ejemplo ollama, que es solo de Visión) cae en el motor por defecto.
+// Un id sin adaptador de chat cae en el motor por defecto.
 function resolveChatEngineId(id) {
   return hasEngine(id) ? id : DEFAULT_ENGINE_ID;
 }
@@ -24,7 +25,9 @@ function resolveChatEngineId(id) {
 async function listEngines() {
   const base = getEngine('node-llama-cpp');
   const localai = getEngine('localai');
+  const ollama = getEngine('ollama');
   const install = await localai.inspectInstall();
+  const ollamaInstall = await ollama.inspectInstall();
   const statusText = { missing: 'No instalado', unverified: 'Sin verificar', mismatch: 'El sha256 no coincide', verified: 'Instalado y verificado' };
   return [
     {
@@ -47,6 +50,17 @@ async function listEngines() {
       checksumFile: install.checksumFile,
       port: install.port,
       exePath: install.exePath
+    },
+    {
+      id: 'ollama',
+      label: CHAT_ENGINES.ollama.label,
+      installed: ollamaInstall.installed,
+      usable: ollamaInstall.usable,
+      serving: ollamaInstall.serving,
+      version: ollamaInstall.version,
+      note: ollamaInstall.note,
+      url: ollamaInstall.url,
+      exePath: ollamaInstall.exePath
     }
   ];
 }

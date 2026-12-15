@@ -100,8 +100,9 @@ function waitForModelReady(retries = 600, interval = 500) {
         res.on('end', () => {
           try {
             const data = JSON.parse(body);
-            if (data.ai === 'ready') return resolve(data);
-            if (data.ai === 'error') return reject(new Error(data.aiError || 'Error cargando el modelo'));
+            if (data.ai === 'ready' || data.setup === 'needs-model') return resolve(data);
+            if (data.modelsDownload?.inProgress) attempts = 0;
+            if (data.ai === 'error' && !data.setup) return reject(new Error(data.aiError || 'Error cargando el modelo'));
           } catch {
             // respuesta no parseable todavía, se reintenta
           }
@@ -333,6 +334,17 @@ app.on('activate', () => {
 // comparte un solo historial de navegación), así que el diálogo siempre abría
 // donde quedó la última vez sin importar qué proyecto lo llamó. Bug reportado:
 // "los 3 proyectos comparten la misma ruta" — ver DECISIONS.md.
+ipcMain.handle('select-model-file', async (event, defaultPath) => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    title: 'Seleccionar modelo GGUF',
+    filters: [{ name: 'Modelos GGUF', extensions: ['gguf'] }],
+    ...(defaultPath ? { defaultPath } : {})
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+});
+
 ipcMain.handle('select-folder', async (event, defaultPath) => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory'],

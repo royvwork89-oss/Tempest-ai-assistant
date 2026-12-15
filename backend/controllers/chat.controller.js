@@ -299,7 +299,7 @@ async function chat(req, res) {
   // antes de que algo fallara más abajo. Hoisteadas acá para que el catch
   // pueda loguear modo/modelo/proyecto reales y el log sea diagnosticable.
   // Ver DECISIONS.md → "Logger de errores centralizado".
-  let memoryOptions, mode, variant, reason, selectedModel, fullReply = '';
+  let memoryOptions, mode, variant, reason, selectedModel, selectedEngine, fullReply = '';
 
   // Cancelación real del botón "Detener respuesta" — antes `abortCurrentStream()`
   // (frontend/api.js) solo cortaba el fetch() del lado del cliente; acá nunca
@@ -835,6 +835,7 @@ async function chat(req, res) {
         hasChatDocs: (chatDocsPrepared?.selection?.included?.length || 0) > 0,
       });
       selectedModel = routerDecision.model;
+      selectedEngine = routerDecision.engine;
       if (needsLargeContext) {
         if (routerDecision.alias === 'large-context' && routerDecision.model === largeContextConfig.model) {
           largeContextSize = largeContextConfig.contextSize;
@@ -911,6 +912,7 @@ async function chat(req, res) {
     const streamOptions = {
       ...memoryOptions,
       primaryModel: selectedModel,
+      engineId: selectedEngine,
       hardwareProfile: hardwareProfile,
       mode: effectiveMode,
       variant,
@@ -930,7 +932,9 @@ async function chat(req, res) {
       // desktop). Se corrige usando el mismo alias 'general-standard' que ya
       // resuelve capability.matrix.js para el resto del router: qwen2.5-7b-q5
       // en desktop (mismo modelo de antes, sin cambio), qwen2.5-3b-q5 en laptop.
-      streamOptions.primaryModel = resolveCapability('general-standard', hardwareProfile).modelId;
+      const secondPass = resolveCapability('general-standard', hardwareProfile);
+      streamOptions.primaryModel = secondPass.modelId;
+      streamOptions.engineId = secondPass.engine;
       streamOptions.skipContextFiles = false;
       streamOptions.maxTokens = 450;
       console.log(`[VISUAL+SEARCH] segundo pase — modelo: ${streamOptions.primaryModel}`);
@@ -1232,7 +1236,7 @@ async function chat(req, res) {
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, outputTruncated: streamMeta.finishReason === 'length', documents: chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null })}\n\n`);
+    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, outputTruncated: streamMeta.finishReason === 'length', documents: chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
     res.end();
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta

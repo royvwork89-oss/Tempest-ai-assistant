@@ -284,6 +284,12 @@ export function addOutputTruncatedNotice(chatBox) {
   chatBox.appendChild(row);
 }
 
+export function addResidencyNotice(chatBox, text) {
+  const row = buildNoticeRow('warn');
+  appendNoticeLine(row, text, 'system-notice-foot');
+  chatBox.appendChild(row);
+}
+
 export function addDocumentCard(chatBox, documentData) {
   const row = document.createElement('div');
   row.className = 'message-row bot';

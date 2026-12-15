@@ -508,7 +508,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     console.log(`[DIAGNOSTICO maxTokens] options.maxTokens=${options.maxTokens} | maxTokens final=${maxTokens} | promptTokens estimado=${meta.promptTokens}`);
 
     const modelPath = resolveModelPath(options.primaryModel || 'hermes-q4');
-    if (modelPath !== llamaProvider.getActiveModel() && options.onSwitchingModel) {
+    if (modelPath !== lifecycle.getActiveModel() && options.onSwitchingModel) {
       options.onSwitchingModel();
     }
 
@@ -517,7 +517,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     const contextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
     meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal })) {
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal })) {
 
       if (stopped) break;
 

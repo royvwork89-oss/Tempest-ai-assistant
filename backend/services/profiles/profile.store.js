@@ -107,7 +107,11 @@ function _validateFunction(key, fn, knownModelIds, errors) {
     const reason = validateModelFile(model.path);
     if (reason) errors.push(`${key}: ${reason}`);
   }
-  if (fn.mmprojPath != null && !/\.gguf$/i.test(String(fn.mmprojPath))) errors.push(`${key}: la ruta del mmproj debe terminar en .gguf`);
+  if (fn.mmprojPath != null) {
+    const reason = validateModelFile(String(fn.mmprojPath));
+    if (reason) errors.push(`${key}: mmproj: ${reason}`);
+  }
+  if (key === 'vision' && fn.enabled && hasPath && !fn.mmprojPath) errors.push(`${key}: falta el archivo mmproj`);
 
   for (const [name, param] of Object.entries(fn.params || {})) {
     const rule = PARAM_RULES[name];
@@ -134,6 +138,7 @@ function validateProfile(profile, { otherProfiles = [], knownModelIds = null } =
     errors.push(`Ya existe un perfil llamado "${name}"`);
   }
 
+  if (profile.parallel !== undefined && typeof profile.parallel !== 'boolean') errors.push('"parallel" debe ser verdadero o falso');
   if (!['auto', 'user'].includes(profile.origin)) errors.push('Origen de perfil inválido');
   if (!HARDWARE_CLASSES.includes(profile.hardwareClass)) errors.push('Clase de hardware inválida');
 

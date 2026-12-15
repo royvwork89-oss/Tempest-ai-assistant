@@ -5,6 +5,7 @@ const profiles = require('./profile.service');
 const lifecycle = require('../engine/model.lifecycle');
 const registry = require('../engine/engine.registry');
 const { DEFAULT_GPU_LAYERS } = require('./profile.params');
+const residency = require('../engine/gpu.residency');
 
 let _running = false;
 let _queuedId = null;
@@ -30,6 +31,7 @@ function _gpuLayersFor(profile) {
 }
 
 async function _tryProfile(profile) {
+  await residency.evaluateParallel(profile);
   const modelPath = _modelPathFor(profile);
   if (!fs.existsSync(modelPath)) {
     const err = new Error(`El modelo del perfil "${profile.name}" no está descargado`);

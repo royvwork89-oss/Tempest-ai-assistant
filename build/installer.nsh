@@ -34,34 +34,16 @@
 !include "WordFunc.nsh"
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
-!include "WinMessages.nsh"  ; ${BST_CHECKED} — usado en HardwareProfilePageLeave
+!include "WinMessages.nsh"
 
-; ─── Página custom: perfil de hardware (Breeze/laptop vs Storm/desktop) ─────
-; Pedido explícito del usuario (ver DECISIONS.md): la app se distribuye a
-; mucha gente con hardware distinto, y el perfil determina qué modelos de IA
-; se descargan/cargan (backend/services/settings.service.js). Se muestra
-; SIEMPRE — instalación nueva Y cada actualización — no es un paso de "primera
-; vez únicamente".
+; ─── Páginas custom: equipo y motores, y modelo recomendado ─────────────────
+; Solo se muestran en una instalación nueva: al actualizar (hay
+; DisplayVersion en el registro) se saltan y en modo silencioso no existen.
 ;
-; customPageAfterChangeDir es un hook público de electron-builder (ver
-; templates/nsis/assistedInstaller.nsh: "after change installation directory
-; and before install start, you can show custom page here"). Se ejecuta
-; después de elegir carpeta de instalación y antes de copiar archivos.
-;
-; La elección se escribe directamente en el mismo archivo que ya lee
-; settings.service.js en tiempo de ejecución (getHardwareProfile() —
-; prioridad #1: app-settings.json). Ruta confirmada real en la máquina del
-; usuario: $APPDATA\tempest\data\app-settings.json — "tempest" en minúscula,
-; viene de "name" en package.json (NO de productName "Tempest IA", que solo
-; se usa para la carpeta de instalación vía NSIS, no para userData de
-; Electron). Confirmado con `dir $APPDATA | findstr tempest` antes de escribir
-; esto — no asumido.
-;
-; LIMITACIÓN CONOCIDA: este script SOBREESCRIBE el archivo completo, no hace
-; merge de JSON (NSIS no tiene parser JSON real). Hoy es seguro porque
-; hardwareProfile es la única clave que existe en app-settings.json. Si en el
-; futuro se agregan más claves a ese archivo, este bloque las va a borrar en
-; cada instalación/actualización — hay que revisar esto si eso pasa.
+; El instalador no descarga nada: guarda la elección en
+; install-choice.json ("tempest" viene de "name" en package.json, no de
+; productName) y la app descarga al primer arranque. settings.service.js la
+; fusiona en app-settings.json y borra el archivo.
 
 ; TODO EL BLOQUE va envuelto en !ifndef BUILD_UNINSTALLER: electron-builder
 ; compila el instalador en DOS pasadas separadas que comparten este mismo
@@ -69,11 +51,11 @@
 ; embebido (con BUILD_UNINSTALLER definido) y otra para el instalador final.
 ; En la pasada del uninstaller, assistedInstaller.nsh salta por completo la
 ; rama que contiene el chequeo de customPageAfterChangeDir (esa rama es
-; !ifndef BUILD_UNINSTALLER), así que "Page custom HardwareProfilePageCreate"
+; !ifndef BUILD_UNINSTALLER), así que "Page custom TempestEnginePageCreate"
 ; nunca se emite ahí — pero como las Function de abajo NO estaban protegidas,
 ; SÍ se compilaban igual en esa pasada, quedando huérfanas (nadie las
 ; referencia) → NSIS tira "warning 6010: install function
-; HardwareProfilePageCreate not referenced", y con warnings-as-errors eso
+; TempestEnginePageCreate not referenced", y con warnings-as-errors eso
 ; rompe el build ANTES de llegar siquiera a compilar el instalador real.
 ; Se descubrió comparando install/installer.nsi (línea ~40: !include
 ; assistedInstaller.nsh, sin guard) contra assistedInstaller.nsh (línea 42:
@@ -86,10 +68,19 @@
 ; que pueda quedar sin referenciar.
 !ifndef BUILD_UNINSTALLER
 
-Var HWProfileDialog
-Var HWProfileRadioBreeze
-Var HWProfileRadioStorm
-Var HWProfileSelected
+!ifndef TEMPEST_DATA_DIR
+  !define TEMPEST_DATA_DIR "$APPDATA\tempest\data"
+!endif
+
+Var TempestDialog
+Var TempestProfileList
+Var TempestProfile
+Var TempestVramMiB
+Var TempestOllamaCheck
+Var TempestOpenOllama
+Var TempestModelCheck
+Var TempestDownloadModel
+Var TempestAsked
 
 ; ─── Botón "Cancelar" funcional durante toda la instalación ─────────────────
 ; Pedido explícito del usuario: probó el instalador y, después de apretar
@@ -130,133 +121,166 @@ Function InstFilesEnableCancel
 FunctionEnd
 
 !macro customPageAfterChangeDir
-  Page custom HardwareProfilePageCreate HardwareProfilePageLeave
-  Page custom OllamaPromptPageCreate OllamaPromptPageLeave
+  Page custom TempestEnginePageCreate TempestEnginePageLeave
+  Page custom TempestModelPageCreate TempestModelPageLeave
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW InstFilesEnableCancel
 !macroend
 
-Function HardwareProfilePageCreate
-  ; Header/subheader de la página (el banner de arriba, "Elegir lugar de
-  ; instalación" / "Elija la carpeta..." en la página anterior). NO se puede
-  ; usar "!insertmacro MUI_HEADER_TEXT" acá — causaba "macro named
-  ; MUI_HEADER_TEXT not found" al compilar: electron-builder incluye
-  ; build/installer.nsh ANTES de que MUI2.nsh (donde vive esa macro) esté
-  ; cargado en el script generado, así que el preprocesador todavía no la
-  ; conoce en ese punto. En vez de la macro, se setea a mano los mismos
-  ; controles que ella toca por dentro: 1037 = título del banner MUI, 1038 =
-  ; subtítulo — técnica estándar de NSIS, no depende de MUI2 estar cargado,
-  ; solo de WinMessages.nsh (ya incluido arriba) para ${WM_SETTEXT}.
+; El encabezado se escribe en los controles 1037/1038: electron-builder incluye
+; este archivo antes de MUI2.nsh y MUI_HEADER_TEXT todavía no existe.
+!macro TempestHeader TITLE SUBTITLE
   GetDlgItem $0 $HWNDPARENT 1037
-  SendMessage $0 ${WM_SETTEXT} 0 "STR:Seleccione el tipo de equipo donde instalará Tempest IA."
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:${TITLE}"
   GetDlgItem $0 $HWNDPARENT 1038
-  SendMessage $0 ${WM_SETTEXT} 0 "STR:Selecciona el tipo de equipo donde instalarás Tempest IA. Esto permite optimizar el rendimiento y elegir los modelos de IA más adecuados para tu computadora."
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:${SUBTITLE}"
+!macroend
 
-  ; Default fijo: Storm (desktop). Simplificación deliberada — no se intenta
-  ; leer/pre-marcar el perfil de una instalación anterior (requeriría parsear
-  ; el JSON existente dentro de NSIS, que no tiene parser real; el riesgo de
-  ; un error de compilación no vale el ahorro de un clic). Si el usuario tenía
-  ; Breeze antes, solo tiene que volver a marcarlo acá.
-  StrCpy $HWProfileSelected "desktop"
+!macro TempestSkipOnUpdate
+  ReadRegStr $0 HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+  ${If} $0 == ""
+    ReadRegStr $0 HKLM "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+  ${EndIf}
+  ${If} $0 != ""
+    Abort
+  ${EndIf}
+!macroend
+
+; Sin nvidia-smi la VRAM queda en 0 (desconocida). El instalador es de 32 bits,
+; por eso se prueba primero Sysnative.
+Function TempestDetectVram
+  StrCpy $TempestVramMiB 0
+  StrCpy $1 "$WINDIR\Sysnative\nvidia-smi.exe"
+  ${IfNot} ${FileExists} "$1"
+    StrCpy $1 "$SYSDIR\nvidia-smi.exe"
+  ${EndIf}
+  ${IfNot} ${FileExists} "$1"
+    Return
+  ${EndIf}
+  nsExec::ExecToStack '"$1" --query-gpu=memory.total --format=csv,noheader,nounits'
+  Pop $0
+  Pop $2
+  ${If} $0 == 0
+    IntOp $TempestVramMiB $2 + 0
+  ${EndIf}
+FunctionEnd
+
+Function TempestEnginePageCreate
+  !insertmacro TempestSkipOnUpdate
+  !insertmacro TempestHeader "Tu equipo y los motores" "Tempest recomienda un perfil según tu tarjeta gráfica. Podrás cambiarlo después."
+  Call TempestDetectVram
 
   nsDialogs::Create 1018
-  Pop $HWProfileDialog
-  ${If} $HWProfileDialog == error
+  Pop $TempestDialog
+  ${If} $TempestDialog == error
     Abort
   ${EndIf}
 
-  ${NSD_CreateRadioButton} 10 10u 100% 13u "Breeze 🌬️  —  laptop, equipos con menos VRAM (modelos livianos)"
-  Pop $HWProfileRadioBreeze
-  ${NSD_CreateRadioButton} 10 28u 100% 13u "Storm ⛈️  —  desktop, GPU potente (modelos grandes)"
-  Pop $HWProfileRadioStorm
-
-  ${If} $HWProfileSelected == "laptop"
-    ${NSD_Check} $HWProfileRadioBreeze
+  ; Mismo corte que la app: 9 GB o más es Storm.
+  ${If} $TempestVramMiB >= 9216
+    StrCpy $3 "Storm - GPU de 12 GB o más"
   ${Else}
-    ${NSD_Check} $HWProfileRadioStorm
+    StrCpy $3 "Breeze - GPU de 6 a 8 GB"
   ${EndIf}
-
-  nsDialogs::Show
-FunctionEnd
-
-Function HardwareProfilePageLeave
-  ${NSD_GetState} $HWProfileRadioBreeze $0
-  ${If} $0 == ${BST_CHECKED}
-    StrCpy $HWProfileSelected "laptop"
+  ${If} $TempestVramMiB > 0
+    IntOp $4 $TempestVramMiB + 512
+    IntOp $4 $4 / 1024
+    ${NSD_CreateLabel} 0 0 100% 12u "VRAM detectada: $4 GB. Recomendado: $3"
   ${Else}
-    StrCpy $HWProfileSelected "desktop"
+    ${NSD_CreateLabel} 0 0 100% 12u "No se pudo detectar la VRAM. Recomendado: $3"
   ${EndIf}
-
-  CreateDirectory "$APPDATA\tempest\data"
-  FileOpen $R5 "$APPDATA\tempest\data\app-settings.json" w
-  FileWrite $R5 '{$\r$\n  "hardwareProfile": "$HWProfileSelected"$\r$\n}$\r$\n'
-  FileClose $R5
-FunctionEnd
-
-; ─── Página custom: recomendación de instalar Ollama (análisis de imágenes) ─
-; Pedido explícito del usuario: Tempest usa Ollama como componente externo
-; opcional, solo para describir el contenido de imágenes adjuntas (visión —
-; ver vision.service.js). Es una decisión de producto ya tomada (ver
-; DECISIONS.md) NO depender de Ollama para el motor principal — por eso esta
-; página es puramente informativa, sin bloquear ni forzar nada: el usuario
-; puede seguir sin instalarlo y la app funciona igual, salvo esa función
-; puntual. Mismo patrón de página custom que HardwareProfilePageCreate
-; (GetDlgItem 1037/1038 para el banner, nsDialogs para el cuerpo), agregada
-; como segunda página dentro del mismo macro customPageAfterChangeDir — se
-; muestra justo después de elegir el perfil de hardware.
-;
-; ${NSD_CreateLink} (de nsDialogs.nsh, ya incluido arriba) crea un control
-; SysLink real — texto azul subrayado, cursor de mano, sin aspecto de botón —
-; que abre la página de descarga en el navegador del usuario vía ExecShell,
-; sin que el instalador intente descargar ni instalar Ollama por su cuenta.
-
-Var OllamaDialog
-Var OllamaLinkCtrl
-Var OllamaLinkFont
-
-Function OllamaPromptPageCreate
-  GetDlgItem $0 $HWNDPARENT 1037
-  SendMessage $0 ${WM_SETTEXT} 0 "STR:Análisis de imágenes con IA Opcional"
-  GetDlgItem $0 $HWNDPARENT 1038
-  SendMessage $0 ${WM_SETTEXT} 0 "STR:Un componente externo, gratuito, que le suma a Tempest la capacidad de describir imágenes."
-
-  nsDialogs::Create 1018
-  Pop $OllamaDialog
-  ${If} $OllamaDialog == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 60u "Tempest puede analizar imágenes mediante Ollama.$\r$\nOllama no es necesario para utilizar el resto de Tempest.$\r$\nSi no lo instalas, el análisis de imágenes permanecerá desactivado hasta que Ollama esté disponible.$\r$\nPuedes instalarlo ahora o hacerlo posteriormente. Tempest lo detectará automáticamente."
   Pop $0
 
-  ; Reemplaza el intento anterior con NSD_CreateLink (control SysLink): ese
-  ; control necesita que el instalador tenga declarado el manifest de
-  ; ComCtl32 v6 para interpretar el <a href>, y sin eso muestra el markup
-  ; crudo en pantalla tal cual (confirmado por el usuario con una captura).
-  ; En vez de depender de ese manifest, se usa una etiqueta común
-  ; (NSD_CreateLabel, el mismo control ya usado arriba, sin ningún requisito
-  ; especial) con color azul + fuente subrayada aplicados a mano — se ve
-  ; igual que un hipervínculo, pero el texto que renderiza es literalmente
-  ; "Descargar Ollama" y nada más, sin URL ni tags visibles.
-  ${NSD_CreateLabel} 0 66u 100% 12u "Descargar Ollama"
-  Pop $OllamaLinkCtrl
-  CreateFont $OllamaLinkFont "MS Shell Dlg" "8" "400" /UNDERLINE
-  SendMessage $OllamaLinkCtrl ${WM_SETFONT} $OllamaLinkFont 1
-  SetCtlColors $OllamaLinkCtrl 0x0000FF transparent
-  ${NSD_OnClick} $OllamaLinkCtrl OllamaLinkClick
+  ${NSD_CreateDropList} 0 14u 100% 60u ""
+  Pop $TempestProfileList
+  ${NSD_CB_AddString} $TempestProfileList "Breeze - GPU de 6 a 8 GB"
+  ${NSD_CB_AddString} $TempestProfileList "Storm - GPU de 12 GB o más"
+  ${NSD_CB_SelectString} $TempestProfileList $3
+
+  ${NSD_CreateLabel} 0 34u 100% 12u "llama.cpp: incluido en Tempest."
+  Pop $0
+
+  StrCpy $TempestOllamaCheck ""
+  ${If} ${FileExists} "$LOCALAPPDATA\Programs\Ollama\ollama.exe"
+    ${NSD_CreateLabel} 0 50u 100% 12u "Ollama (análisis de imágenes): ya está instalado."
+    Pop $0
+  ${Else}
+    ${NSD_CreateCheckbox} 0 49u 100% 12u "Abrir la descarga de Ollama (análisis de imágenes, gratuito)"
+    Pop $TempestOllamaCheck
+    ${NSD_Check} $TempestOllamaCheck
+  ${EndIf}
+
+  ${NSD_CreateLabel} 0 68u 100% 24u "LocalAI (avanzado) se configura después, en Configuración, Modelos, Motores."
+  Pop $0
 
   nsDialogs::Show
 FunctionEnd
 
-Function OllamaLinkClick
-  ExecShell "open" "https://ollama.com/download"
+Function TempestEnginePageLeave
+  ${NSD_GetText} $TempestProfileList $0
+  StrCpy $1 $0 5
+  ${If} $1 == "Storm"
+    StrCpy $TempestProfile "desktop"
+  ${Else}
+    StrCpy $TempestProfile "laptop"
+  ${EndIf}
+  StrCpy $TempestOpenOllama "0"
+  ${If} $TempestOllamaCheck != ""
+    ${NSD_GetState} $TempestOllamaCheck $0
+    ${If} $0 == ${BST_CHECKED}
+      StrCpy $TempestOpenOllama "1"
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
-Function OllamaPromptPageLeave
-  ; Página puramente informativa — no hay ninguna elección que guardar, a
-  ; diferencia de HardwareProfilePageLeave. Existe para que NSIS tenga una
-  ; función "Leave" que referenciar (Page custom la exige), aunque no haga
-  ; nada.
+Function TempestModelPageCreate
+  !insertmacro TempestSkipOnUpdate
+  !insertmacro TempestHeader "Modelo recomendado" "Para chatear, Tempest necesita al menos un modelo."
+
+  nsDialogs::Create 1018
+  Pop $TempestDialog
+  ${If} $TempestDialog == error
+    Abort
+  ${EndIf}
+
+  ${If} $TempestProfile == "desktop"
+    StrCpy $3 "4.6 GB"
+  ${Else}
+    StrCpy $3 "2 GB"
+  ${EndIf}
+  ${NSD_CreateCheckbox} 0 0 100% 12u "Descargar el modelo recomendado (unos $3)"
+  Pop $TempestModelCheck
+  ${NSD_Check} $TempestModelCheck
+
+  ${NSD_CreateLabel} 0 20u 100% 36u "Se descarga al abrir Tempest por primera vez, mostrando el avance. Si prefieres usar tu propio modelo, desmarca la casilla y agrégalo desde Tempest."
+  Pop $0
+  ${NSD_CreateLabel} 0 62u 100% 24u "El modelo de voz (Whisper) y los componentes básicos se descargan igual."
+  Pop $0
+
+  nsDialogs::Show
 FunctionEnd
+
+Function TempestModelPageLeave
+  ${NSD_GetState} $TempestModelCheck $0
+  ${If} $0 == ${BST_CHECKED}
+    StrCpy $TempestDownloadModel "true"
+  ${Else}
+    StrCpy $TempestDownloadModel "false"
+  ${EndIf}
+  StrCpy $TempestAsked "1"
+FunctionEnd
+
+; Se escribe al instalar y no al salir de la página: cancelar no deja nada.
+!macro customInstall
+  ${If} $TempestAsked == "1"
+    CreateDirectory "${TEMPEST_DATA_DIR}"
+    FileOpen $R5 "${TEMPEST_DATA_DIR}\install-choice.json" w
+    FileWrite $R5 '{$\r$\n  "hardwareProfile": "$TempestProfile",$\r$\n  "downloadDefaultModel": $TempestDownloadModel$\r$\n}$\r$\n'
+    FileClose $R5
+    ${If} $TempestOpenOllama == "1"
+      ExecShell "open" "https://ollama.com/download"
+    ${EndIf}
+  ${EndIf}
+!macroend
 
 !endif ; BUILD_UNINSTALLER
 

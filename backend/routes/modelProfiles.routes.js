@@ -13,6 +13,8 @@ const { validateModelFile } = require('../services/localai/model.paths');
 const STATUS_BY_CODE = {
   VALIDATION: 400,
   NOT_FOUND: 404,
+  MODEL_MISSING: 422,
+  NO_GENERAL_MODEL: 409,
   ACTIVE_PROFILE: 409,
   AUTO_PROFILE: 409,
   NOT_AUTO: 409
@@ -63,7 +65,45 @@ router.get('/model-profiles/options', authMiddleware, (req, res) => {
         sizeBytes: m.sizeBytes || null,
         exists: exists.get(m.modelId) ?? false
       }));
-    res.json({ ok: true, models });
+    const autoGeneralId = profiles.autoGeneralModelId();
+    res.json({ ok: true, models, autoGeneralReady: exists.get(autoGeneralId) ?? false });
+  } catch (err) { fail(res, err); }
+});
+
+// VRAM para la que está pensado cada automático.
+const AUTO_VRAM_GB = { laptop: 6, desktop: 12 };
+
+router.get('/model-profiles/recommended', authMiddleware, (req, res) => {
+  try {
+    const { getCatalog } = require('../services/localai/models.catalog');
+    const { checkModelsInventory } = require('../services/localai/models.inventory');
+    const state = profiles.getState();
+    const detected = state.detected || {};
+    const cards = state.profiles.filter((p) => p.origin === 'auto').map((p) => {
+      const modelId = profiles.defaultModelIdFor(p);
+      const entry = getCatalog(p.hardwareClass).find((m) => m.modelId === modelId);
+      const exists = checkModelsInventory(p.hardwareClass).checked.some((m) => m.modelId === modelId && m.exists);
+      const minVramGb = AUTO_VRAM_GB[p.hardwareClass];
+      return {
+        id: p.id,
+        name: p.name,
+        active: p.id === state.activeProfileId,
+        recommended: p.hardwareClass === detected.hardwareClass,
+        minVramGb,
+        // Margen de 0.5 GiB: las tarjetas informan algo menos de su tamaño nominal.
+        minVramBytes: (minVramGb - 0.5) * 1024 ** 3,
+        model: { modelId, label: entry ? entry.label : modelId, sizeBytes: (entry && entry.sizeBytes) || null, exists }
+      };
+    });
+    res.json({ ok: true, gpuName: detected.gpuName || null, vramTotalBytes: detected.vramTotalBytes || null, cards });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/model-profiles/detect', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const result = await profiles.refreshDetection();
+    if (!result) return res.status(500).json({ ok: false, error: 'No se pudo detectar el equipo' });
+    res.json({ ok: true, ...result });
   } catch (err) { fail(res, err); }
 });
 
@@ -80,8 +120,31 @@ router.post('/model-profiles/estimate', authMiddleware, adminMiddleware, async (
     if (!functions || typeof functions !== 'object') {
       return res.status(400).json({ ok: false, error: 'Falta "functions"' });
     }
-    const result = await estimateFunctions(functions, { engine });
+    const result = await estimateFunctions(functions, { engine, parallel: req.body.parallel === true });
     res.json({ ok: true, ...result });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/model-profiles/auto', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    const { checkModelsInventory } = require('../services/localai/models.inventory');
+    const { getHardwareProfile } = require('../services/settings.service');
+    const exists = new Map(checkModelsInventory(getHardwareProfile()).checked.map((m) => [m.modelId, m.exists]));
+    const profile = profiles.createAutoFromDownloads(exists);
+    res.status(201).json({ ok: true, profile });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/model-profiles/import', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    const profile = profiles.importProfile(req.body);
+    res.status(201).json({ ok: true, profile });
+  } catch (err) { fail(res, err); }
+});
+
+router.get('/model-profiles/:id/export', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    res.json({ ok: true, profile: profiles.exportProfile(req.params.id) });
   } catch (err) { fail(res, err); }
 });
 
@@ -109,6 +172,16 @@ router.delete('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res)
   try {
     profiles.deleteProfile(req.params.id);
     res.json({ ok: true });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/model-profiles/:id/duplicate', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    const { checkModelsInventory } = require('../services/localai/models.inventory');
+    const source = profiles.getProfile(req.params.id);
+    const hardwareClass = source ? source.hardwareClass : 'desktop';
+    const exists = new Map(checkModelsInventory(hardwareClass).checked.map((m) => [m.modelId, m.exists]));
+    res.status(201).json({ ok: true, profile: profiles.duplicateProfile(req.params.id, exists) });
   } catch (err) { fail(res, err); }
 });
 

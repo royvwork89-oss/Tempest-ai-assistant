@@ -1556,6 +1556,26 @@ usuarios que prefieran inglés por trabajo, no solo un experimento de prompt.
 
 ---
 
+## 🎯 v4.1 — Rerank de documentos del chat + sidecar FastAPI opcional
+
+Alcance definido por el usuario el 15/12/2026; se trabaja después de cerrar la v4.0. El rerank
+solo reordena los fragmentos que BM25 ya encontró: no resuelve sinónimos. Plan completo y
+riesgos en `claude/avance.md` → "v4.1". Cualquier fallo del rerank vuelve al orden BM25 actual.
+
+- [ ] Fase 1: `rerankOrder` en `pickFragments` y selector de proveedor (`none` por defecto),
+      sin cambiar el comportamiento actual
+- [ ] Fase 2: proveedor de rerank en Node (`createRankingContext` de node-llama-cpp) con
+      `llama-nemotron-rerank-1b-v2` y un puesto auxiliar en el gestor de ciclo de vida
+- [ ] Fase 3: microservicio opcional Python + FastAPI, solo CPU, con contrato HTTP versionado
+      en 127.0.0.1 con token, ciclo de vida propio (arranque al primer uso, cierre del árbol de
+      procesos, PID guardado) y selector de proveedor en Configuración
+- [ ] Fase 4: evaluación en Python (recall@k y MRR de BM25 contra BM25 + rerank) sobre el
+      documento de prueba publicable; embeddings híbridos solo si la medición lo justifica
+- [ ] Documentar en `claude/contratos.md`: documentos del chat, perfiles y motor, sección
+      "Rerank / sidecar RAG" y la excepción del embedder nomic fuera del gestor
+
+---
+
 ## 🎯 v5.0 — Features avanzados (resto, sin dependencia de v4.0)
 
 Todo lo que antes vivía bajo "v4.0 — Features avanzados" y no forma parte de las 3
@@ -2123,11 +2143,35 @@ escribe de memoria, sin grounding de ningún tipo.
       `HARDWARE_TOKEN_PROFILES` y cae en `default`)
 - [ ] **Whisper inventa frases en los silencios** — en una transcripción real aparecieron 5
       frases que nadie dijo: "Gracias por ver el video" (×4) y "¡Suscríbete al canal!", típicas
-      de subtítulos de YouTube. Evaluar supresión de segmentos sin voz y/o filtrado por lista
+      de subtítulos de YouTube. Evaluar supresión de segmentos sin voz y/o filtrado por lista.
+      Otro caso (13/12, laptop): "Gracias." repetido al inicio y "CC por Antarctica Films
+      Argentina" (×2) en la transcripción de un directo
 - [ ] **`HARDWARE_PROFILE` arranca fijo en `'desktop'` en el frontend** —
       `frontend/modules/models.js:3`, y el `catch` de `initHardwareProfile()` cae al mismo valor.
       Por eso el log muestra `[CONFIG] hardwareProfile: 'desktop'` mientras el router usa
       `laptop`. No rompe nada (el backend usa el suyo) pero ensucia el diagnóstico
+- [ ] **Muestreo repartido en preguntas globales** — hoy un documento que no cabe manda el
+      principio y el final; en una transcripción de un directo esas partes son saludos y
+      despedidas. Repartir el presupuesto en fragmentos espaciados por todo el documento y
+      descartar los de baja densidad (casi solo stopwords o saludos). Puro JS, sin modelo
+- [ ] **Reparto justo entre varios documentos** — en `packToBudget` (`chat-docs.selector.js`)
+      que entren primero completos los documentos cortos y el resto del presupuesto se reparta
+      entre los largos, con un mínimo útil por documento. Hoy el largo puede dejar fuera al
+      corto (prueba 4 del "después" de v3.1.0)
+- [ ] **"Ficha" precalculada por documento** — al subirlo, el modelo resume cada sección
+      (~5 K tokens, cabe en 8192) y luego el documento entero; se guarda con el hash del
+      contenido para no recalcular. En preguntas globales se manda la ficha. Riesgos: el modelo
+      puede inventar dentro de la ficha, compite por la GPU si el chat está generando y hay que
+      guardar el avance por sección. Cambio de arquitectura: plan previo y `claude/contratos.md`
+- [ ] **Búsqueda por significado (sinónimos)** — combinar BM25 con embeddings usando fusión por
+      rangos (RRF), no un peso fijo. Antes, medir nomic-embed en español con los prefijos
+      `search_query:`/`search_document:`; si no mejora, evaluar un modelo de embeddings
+      multilingüe (descarga nueva, decide el usuario). Con vectores, la compuerta de "sin
+      coincidencia" también debe exigir un coseno bajo. Medir la VRAM junto al 3B en Breeze
+- [ ] **Compuerta con respaldo** — si no es claro que la palabra ausente sea un tema (nombre,
+      número, sustantivo), llamar al modelo en vez de responder "No encontré…"
+- Origen de estas ideas: revisión del 14/12 de Locally Uncensored (AGPL-3.0) y Amuse AI
+  (Apache-2.0), sin copiar código. Lo descartado y por qué está en `claude/avance.md`
 
 ### 🧾 Logging y diagnóstico — pendientes
 - [x] **App congelada tras cualquier error de chat** — reportado en las pruebas de regresión de

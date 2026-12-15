@@ -8,13 +8,15 @@ const registry = require('../services/engine/engine.registry');
 const settings = require('../services/settings.service');
 const profiles = require('../services/profiles/profile.service');
 const activation = require('../services/profiles/profile.activation');
+const residency = require('../services/engine/gpu.residency');
 
 // Estado del modelo para la interfaz: no depende del motor que lo ejecute.
-router.get('/engine/status', authMiddleware, (req, res) => {
+router.get('/engine/status', authMiddleware, async (req, res) => {
   const model = lifecycle.getState();
   const profileState = profiles.getState();
   const activationState = activation.getActivationState();
   const active = profiles.getActiveProfile();
+  const residencyState = await residency.getResidencyState();
 
   res.json({
     ok: true,
@@ -34,7 +36,11 @@ router.get('/engine/status', authMiddleware, (req, res) => {
     activationError: activationState.lastError,
     mode: profileState.mode,
     hardwareClass: active ? active.hardwareClass : null,
-    detected: profileState.detected
+    detected: profileState.detected,
+    parallel: residencyState.parallel,
+    parallelDegraded: residencyState.parallelDegraded,
+    parallelDegradedReason: residencyState.parallelDegradedReason,
+    residents: residencyState.residents
   });
 });
 

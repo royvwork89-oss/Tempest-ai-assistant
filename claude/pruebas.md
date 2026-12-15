@@ -6,6 +6,89 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 15/12/2026 · NEXUS · documento: imagen generada (cuadro rojo sobre azul) · consulta: perfil con llava + mmproj como modelo propio, guardar sin mmproj, registrar en Ollama y describeImage · cambio antes: vision.service + editor · resultado: pasó (pide el mmproj; registra; describe fondo azul y figura roja en 15 s) · datos: tempest-vision-c531901c, borrado al terminar; llava-1.6 intacto; la descripción en español es pobre, propia de llava · conclusión: falta probar adjuntando desde el chat.
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: compilar installer.nsh en un instalador mínimo de vista previa, ejecutarlo con /S y medir la detección de VRAM · cambio antes: páginas nuevas · resultado: parcial (compila sin avisos; /S no escribe; VRAM 6141 MiB) · conclusión: falta ver las páginas y compilar el instalador real (sin probar).
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: tarjetas en modo básico, «Usar» Storm (cancelando el aviso), «Volver a detectar», «Personalizar» (datos temporales) · cambio antes: recommendedCards + 2 rutas · resultado: pasó · datos: RTX 4050 · 6.0 GB, Breeze recomendado; Storm avisa que pide 12 GB · conclusión: sin probar activar Storm ni descarga; falta desktop.
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: agregar GGUF falso, propio y repetido; perfil con el modelo propio; chat «cuanto es 7 por 8» · cambio antes: model.library + pestaña Modelos · resultado: pasó (rechaza falso y repetido; Listo; responde 56) · datos: enlace al qwen q4 con otro nombre, ruta pegada a mano.
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: mover el archivo propio, reiniciar, «Volver a buscar» y activar desde el bloqueo · cambio antes: ninguno · resultado: falló y luego pasó (el perfil conservaba la ruta vieja y no se podía activar la fila activa; corregido con replaceModelPath y clic permitido en el bloqueo) · conclusión: falta Electron (sin probar).
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: «Personalizar» Breeze, guardar y activar la copia; PUT sobre auto-breeze; duplicar auto-storm (datos temporales) · cambio antes: solo lectura + duplicate · resultado: pasó (copia con General q4 y Código, sin Visión por no estar llava; queda Listo; PUT 409) · datos: el primer arranque de prueba falló por no definir MODELS_DIR (error del procedimiento) · conclusión: falta Electron (sin probar).
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: bloqueo sin modelo en navegador (carpetas temporales): clic fuera, guardar sin General, guardar y activar con modelo ausente y presente · cambio antes: setupLock.js · resultado: pasó (no se cierra; marca General; muestra el error; desbloquea con Listo) · datos: hizo falta activar también al editar un perfil.
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: «Usar el recomendado» con el modelo ausente · cambio antes: ninguno · resultado: falló (error 404 por ruta /models; corregida a /models/catalog, y luego empezó a descargar qwen2.5-3b-q5, detenido a unos 10 MB) · datos: el automático Breeze declara q5 y la app carga q4.
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: «Usar el recomendado» tras usar setupModelId y mostrar el peso · cambio antes: /health suma setupModelId y setupProfileId · resultado: pasó (botón «Descargar el recomendado (2.0 GB)»; con el archivo presente activa Breeze sin descargar y desbloquea) · conclusión: falta probar en Electron, usuario no administrador y descarga completa (sin probar).
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: arrancar server.js con MODELS_DIR y APP_DATA_DIR temporales, (a) sin modelo General y descarga desmarcada, (b) archivo General dañado; leer /health · cambio antes: campo setup en /health y no descargar/cargar modelo ausente · resultado: pasó · datos: (a) ai=loading, setup=needs-model, sin descargas; (b) ai=error, setup=needs-model, error de cabecera GGUF · conclusión: falta ver que la ventana de Electron abra (sin probar) y el límite de 5 min con descarga real (sin probar).
+
+- 15/12/2026 · NEXUS · documento: ninguno · consulta: cargar settings.service.js con APP_DATA_DIR temporal e install-choice.json válido e inválido · cambio antes: el instalador escribe install-choice.json y settings.service lo fusiona · resultado: pasó (se conserva localAiPort, cambia hardwareProfile, se borra el archivo; inválido: aviso y ajustes intactos) · datos: node --check OK · conclusión: falta compilar e instalar para probar la página del instalador (sin probar).
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend real con APP_DATA_DIR temporal, Ollama 0.40.22 real, RTX 4050) · modo paralelo: intento de ocupar el chat con una generación larga mientras llega una imagen (parcial)
+- **Documento:** una imagen sintética PNG de 640x480 generada con `@napi-rs/canvas` en la carpeta temporal (formas de colores, sin texto); ningún documento del usuario.
+- **Consulta:** perfil de usuario con parallel false (General qwen2.5-3b-q4 + Visión llava-1.6 por Ollama); un chat de texto largo (pedido de unas 900 palabras) y, 3 s después, un chat con la imagen. Script `residency-busy.js` (scratchpad).
+- **Cambio aplicado antes:** el mismo de la entrada del modo paralelo.
+- **Resultado:** parcial.
+- **Datos técnicos:** la generación larga terminó a los 10,3 s, dentro de la espera de 10 s del gestor; la imagen esperó a que se liberara el préstamo, el chat se descargó (`[residency] Modelo de chat liberado`), llava se cargó y se descargó (`keep_alive` 0), el chat se recargó (`SWITCHING=true`) y la respuesta describió la imagen (29,6 s en total). `residencyNotice` quedó null. No se llegó al caso de tiempo vencido (MODEL_BUSY) con la app real.
+- **Conclusión:** la espera por una generación en curso funciona. El camino de tiempo vencido solo está probado con el gestor simulado (`gpu.residency.test.js`); sin probar con la app real (haría falta una generación de más de 10 s tras la llegada de la imagen).
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend real con APP_DATA_DIR temporal, MODELS_DIR=models-localai, puerto 3005, Ollama 0.40.22 real, RTX 4050 6 GB) · modo paralelo por perfil: serie y paralelo con degradación (pasó)
+- **Documento:** la misma imagen sintética (sin texto legible: OCR 63 %, 1 palabra, categoría "visual").
+- **Consulta:** usuario administrador de prueba creado con `auth.service.createUser` en el directorio temporal; perfil A con parallel false y perfil B con parallel true (General qwen2.5-3b-q4 + Visión llava-1.6 por Ollama); `POST /model-profiles/estimate` con parallel; activar; chat con la imagen adjunta; `GET /engine/status`, `/api/ps` de Ollama y `nvidia-smi` antes, durante y después. Script `residency-real.js` (scratchpad).
+- **Cambio aplicado antes:** `engine/gpu.residency.js` (nuevo) y su uso en `image.extractor.js`; campo `parallel` en `profile.store/service`; `getVisionModel()` lee el perfil; `profile.estimate.js` con suma en paralelo; `profile.activation.js` y `server.js` evalúan la degradación; `engine.routes.js` suma `parallel`, `parallelDegraded`, `residents`; `buildPool` con `engine`/`fn`; el router y el controlador pasan `engineId`; interfaz del editor.
+- **Resultado:** pasó.
+- **Datos técnicos:** `estimate` en paralelo: General 39 %, Visión 80 % (aproximado, GGUF 5,17 GiB) y suma con embeddings 8,03 GB sobre 6,44 GB totales = 125 % → rojo, `confidence: approx`. Serie: antes VRAM 1909 MiB y chat cargado; durante, el chat se descargó (VRAM 73 MiB), llava cargó (pico 5550 MiB, `ollama ps` con llava) y al terminar se descargó con `keep_alive` 0 (`ollama ps` vacío); el chat se recargó (VRAM 1929 MiB, `state` loading → ready) con `[SWITCHING_MODEL]`; primera vez 78,5 s en total (llava fría desde disco), con el archivo en caché 19,0 s. Perfil B (parallel true): al activarlo `parallel: true`, `parallelDegraded: true` y se comportó igual que en serie (chat descargado, llava, recarga) en 19,0 s. `/engine/status` mostró `residents` con solo General al final. Respuesta coherente con la imagen en los dos casos.
+- **Conclusión:** la política de serie y la degradación por suma en rojo funcionan en la laptop. Sin probar: modo paralelo realmente conviviendo (no cabe en 6 GB, hace falta el desktop), `residents` con Visión residente, `npm start` (Electron) y la interfaz del interruptor en el navegador.
+
+### 15/12/2026 · laptop (NEXUS) · dev (curl contra Ollama 0.40.22 real) · `keep_alive` en `/v1/chat/completions` (pasó)
+- **Documento:** ninguno (prompt de texto de una palabra a llava-1.6, `max_tokens` 1).
+- **Consulta:** `POST /v1/chat/completions` con `keep_alive: 0` y sin él (control), seguido de `GET /api/ps`; y `POST /api/generate {model, keep_alive: 0}`.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó.
+- **Datos técnicos:** con `keep_alive: 0` en la ruta compatible con OpenAI el modelo no quedó en `/api/ps`; sin él quedó cargado; `/api/generate` con `keep_alive: 0` devolvió `done_reason: unload` y `/api/ps` vacío.
+- **Conclusión:** esta versión de Ollama (0.40.22) respeta `keep_alive` en la ruta compatible, pero no se asume en versiones anteriores: `gpu.residency.js` descarga siempre con la API nativa.
+
+### 15/12/2026 · laptop (NEXUS) · dev (scripts de simulación en el scratchpad) · regresión de motores tras el modo paralelo (parcial)
+- **Documento:** ninguno.
+- **Consulta:** `ollama.test.js` y `localai.test.js`.
+- **Cambio aplicado antes:** el mismo de la entrada del modo paralelo (`buildPool`, router, `localai.service.js`, `model.lifecycle.js` sin cambios).
+- **Resultado:** parcial.
+- **Datos técnicos:** `ollama.test.js` 24/24. `localai.test.js` 23/24: falla `sin ruta: missing` (devuelve `verified`) porque `getLocalAiExePath()` encuentra el `local-ai-v5.2.0-windows-amd64.exe` real que ahora está en `localai-bin/` (descargado el 11/12, ignorado por git); la aserción supone que no hay ninguno. No se tocó `localai.engine.js` ni `settings.service.js`. Las otras 23 aserciones pasan. No se ejecutó el exe real.
+- **Conclusión:** sin regresión atribuible al cambio; la aserción depende del entorno. Siguiente paso: que la prueba use una carpeta `localai-bin` vacía o simulada.
+
+### 15/12/2026 · laptop (NEXUS) · dev (node:test, datos temporales, motores simulados) · pruebas nuevas `gpu.residency.test.js` (pasó tras corregir dos errores de la propia prueba)
+- **Documento:** ninguno.
+- **Consulta:** `node --test backend/tests/gpu.residency.test.js` y `node --test backend/tests/*.test.js`.
+- **Cambio aplicado antes:** el mismo de la entrada del modo paralelo; la prueba nueva usa `APP_DATA_DIR` y `MODELS_DIR` temporales.
+- **Resultado:** primer intento falló 2 de 20; segundo intento pasó.
+- **Datos técnicos:** primer intento: `createAutoFromDownloads` falló con NO_GENERAL_MODEL (el mapa de la prueba solo traía ids de una clase) y la prueba de degradación contaba el `fetch /api/ps` de `getResidencyState` como primer evento; los dos eran errores de la prueba, no del código. Segundo intento 20/20 (esquema: ausente = apagado, no booleano → VALIDATION; createProfile/updateProfile; automáticos false; export/import con y sin el campo y con valor inválido; `buildPool` con engine/fn; modo apagado descarga el chat antes y la visión después; perfil sin `parallel`; tarea que falla descarga la visión igual; MODEL_BUSY y unload colgado → solo OCR con aviso; nemotron_h no se descarga en node-llama-cpp pero sí en otro motor; sin modelo cargado; modo encendido sin descargas; dos imágenes simultáneas con un solo unload; semáforo en paralelo verde/amarillo/rojo con `approx`; semáforo en serie; degradación y recuperación; `getVisionModel` según el perfil). Suite completa 48/48 (28 anteriores + 20 nuevas).
+- **Conclusión:** la lógica queda cubierta con motores simulados. La prueba con el hardware real está en la entrada de arriba.
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con servidor Ollama y `ollama.exe` simulados) · Ollama como tercer motor de chat: adaptador, registro y gestor (pasó con simulación)
+- **Documento:** ninguno.
+- **Consulta:** script `ollama.test.js` (scratchpad) con servidor HTTP simulado (`/api/version`, `/api/tags`, `/api/ps`, `/api/generate`, `/api/chat` en NDJSON, errores `{error}`) y un `ollama.exe` simulado para `create` y `serve`; `localai.test.js` y `node --test backend/tests/*.test.js`.
+- **Cambio aplicado antes:** `engine/ollama.engine.js` (nuevo), `engine/history.trim.js` (nuevo, recorte de historial compartido), `localai.engine.js` (usa el helper), `engine.registry.js` (registro y `listEngines`), `vision.service.js` (exporta `resolveOllamaBin` y `OLLAMA_URL`) y `modelProfiles.js` (selector y fila de Ollama).
+- **Resultado:** pasó.
+- **Datos técnicos:** `ollama.test.js` 24/24: listado (con y sin binario, URL no loopback), nombre determinista, carga con servidor caído (inicia `serve` con `OLLAMA_HOST`, `ollama create` con `FROM` absoluto, precarga con `keep_alive` 30m y `num_ctx`/`num_gpu`), generate y stream con `options`, abort sin error, ventana de historial, errores `{error}` en generate, stream, a mitad del stream y en la precarga, `create` fallido, cambio de modelo (el anterior con `keep_alive` 0), no recrear, unload con `/api/ps` vacío y árbol del servidor propio cerrado, servidor ajeno reutilizado y no cerrado, servidor caído tras cargar, lifecycle con `engineId` 'ollama' y vuelta a node-llama-cpp, cierre del proceso Node sin huérfanos. `localai.test.js` 24/24 (dos aserciones ajustadas porque 'ollama' ya es un motor de chat real: el listado ahora tiene tres motores y el id sin adaptador de la prueba pasó a ser 'desconocido'). `node --test backend/tests/*.test.js` 28/28.
+- **Conclusión:** el adaptador cumple `assertEngine` y el contrato del gestor con un servidor simulado. Siguiente paso: la prueba con el Ollama real (entrada siguiente).
+
+### 15/12/2026 · laptop (NEXUS) · dev (script, Ollama 0.40.22 real ya en marcha, GPU RTX 4050) · Ollama como motor de chat con qwen2.5-3b-instruct-q4_k_m (pasó)
+- **Documento:** ninguno.
+- **Consulta:** `load` (gpuLayers 99, contextSize 2048), `generate` corto, `stream` corto, abort a los 600 ms, `unload`; datos de la aplicación en un directorio temporal. Sin usar la app ni los datos reales.
+- **Cambio aplicado antes:** ninguno (mismo código de la entrada anterior).
+- **Resultado:** pasó.
+- **Datos técnicos:** el modelo se registró como `tempest-qwen2.5-3b-instruct-q4_k_m-b5a791a3` (no existía antes; el prefijo es `tempest-`, no `tempest-test-`, porque el nombre determinista es parte del diseño); `load` tardó 46,4 s (incluye `ollama create`, que copia 2,1 GB, y la precarga). `/api/ps` mostró el modelo con 2,09 GB en VRAM y `context_length` 2048. `generate` devolvió "listo" (34,9 s, la primera inferencia; causa sin investigar), el stream devolvió "1, 2, 3, 4, 5", el abort cortó tras 37 fragmentos sin error. `unload`: `/api/ps` vacío; el servidor era ajeno y no se tocó (`spawned: false`). Se borró con `ollama rm` solo ese modelo; `/api/tags` quedó sin modelos `tempest-*` y el `llava-1.6` previo intacto.
+- **Conclusión:** el flujo real funciona con Ollama. Sin probar: servidor iniciado por el adaptador con el binario real, modelos de más de 6 GB, desktop `indomita`, chat desde la interfaz, el cambio de motor desde el selector.
+
+### 15/12/2026 · laptop (NEXUS) · dev (`node server.js` con `APP_DATA_DIR` temporal) · regresión: flujo por defecto con node-llama-cpp tras añadir Ollama (pasó)
+- **Documento:** ninguno.
+- **Consulta:** arranque del backend con datos temporales y `GET /health`; `listEngines()` con el Ollama real.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó.
+- **Datos técnicos:** `/health` con `ai: ready`, motor activo node-llama-cpp 3.18.1 y qwen2.5-3b cargado; sin errores en el log. `listEngines()` devolvió node-llama-cpp (usable), localai (no instalado) y ollama (instalado, sirviendo en http://localhost:11434). Se cerró el backend por su PID.
+- **Conclusión:** el flujo por defecto no cambió. Sin probar: selector de motor en la ventana, activación de un perfil con motor Ollama desde la app.
+
 ### 14/12/2026 · laptop (NEXUS) · dev (backend con `node server.js` + `MODELS_DIR`, sin Electron) · F1 motor y detección (pasó)
 - **Documento:** ninguno.
 - **Consulta:** arranque del backend (modelo por defecto del perfil laptop) y, aparte, un script que usa el adaptador: `load`, `getLoadedModelInfo`, `detectHardware`, `generate` corto, `load` repetido, `unload` y `generate` sin modelo.
@@ -37,6 +120,117 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Resultado:** parcial.
 - **Datos técnicos:** Electron arrancó con ventana "Tempest" (2,3 GB), el backend respondió `/health` con `ai: ready` y `engine.state: ready` (node-llama-cpp 3.18.1, gpu cuda, 6,0 GiB); se creó `model-profiles.json` con migración (activo Breeze); modelo qwen2.5-3b cargado sin errores. El frontend cargado desde ese backend mostró "perfil: Breeze" y "Listo · Breeze", sin errores nuevos en consola (solo el 403 de `/debug/status` ya existente). Cierre por PID: 0 procesos Electron, puerto libre, GPU en 0 MiB. La captura de la ventana salió negra (pantalla sin sesión visible) y el permiso de control de pantalla no llegó a aprobarse, por lo que no se hizo clic dentro de la ventana de Electron.
 - **Conclusión:** el arranque empaquetado por Electron y la espera de `/health.ai` funcionan con el cambio. Sin probar: clics en la ventana de Electron, chat dentro de Electron, build instalable, desktop `indomita`.
+
+### 15/12/2026 · laptop (NEXUS) · dev (backend temporal con datos aparte + `npm start` real en solo lectura) · descargas solo admin, exportar/importar perfiles, «Crear perfil automático», barra de descargas, pestaña Motores (pasó, con límites)
+- **Documento:** ninguno. **Consulta:** ninguna de chat (no se envió ningún mensaje).
+- **Cambio aplicado antes:** `models.routes.js` (descargas con `adminMiddleware`, `autoGeneralModelId` en el catálogo), `profile.service.js` y `modelProfiles.routes.js` (export/import/auto), `modelProfiles.js`, `settings.js` (barra de descargas, botón, ocultar descargas a no admin) y `settings.css`.
+- **Resultado:** pasó.
+- **Datos técnicos:** HTTP con admin y usuario normal: descargas 403/401, auto/export/import 403 para el normal y 201/200/201 para el admin, archivo inválido 400. Navegador del panel (agente): botón «Crear perfil automático» habilitado solo para admin y crea «Automático Breeze 2»; exportar genera `Breeze.tempest-profile.json` (2033 bytes); importar crea «Breeze 3» (con el selector de archivos simulado por JS); tres bloques de Motores sin desbordes; el usuario normal no ve Exportar, Importar ni Motores; sin errores nuevos en consola. `npm start` real: `/health` ready en ~30 s (RTX 4050, 6,0 GiB), `/engine/list` y descarga sin token dan 401, ventana «Tempest» presente; cerrado por PID, 0 Electron, puerto 3005 libre, GPU a 0.
+- **Conclusión:** sin probar: clics y chat dentro de Electron, el selector de archivos real del sistema, descargas reales, el build empaquetado y el desktop `indomita`. Tras la prueba se ocultaron «Descargar todos» y los botones de descarga a usuarios no admin (solo sintaxis).
+
+### 15/12/2026 · laptop (NEXUS) · dev (script de solo lectura, sin ejecutar el exe) · LocalAI: detección y verificación con el binario real (pasó)
+- **Documento:** ninguno.
+- **Consulta:** `inspectInstall()` del adaptador con la ruta del `.exe` real en `D:\Descargas` (sustituyendo solo en memoria la ruta de los ajustes; no se escribió ningún ajuste).
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó.
+- **Datos técnicos:** `status: verified`, versión 5.2.0, `LocalAI-v5.2.0-checksums.txt` reconocido, "sha256 verificado". El hash coincide también con `sha256sum`.
+- **Conclusión:** la detección y la verificación funcionan con los archivos reales. Sin probar: arranque del exe, listado de `.gguf`, clave de API, chat y cambio de motor con el binario real (lo ejecuta el usuario desde la app).
+
+### 15/12/2026 · laptop (NEXUS) · dev (script de solo lectura) · v4.1: cabeceras GGUF de los modelos Nemotron de rerank, embed y parse (parcial)
+- **Documento:** ninguno.
+- **Consulta:** `readGgufFileInfo` de node-llama-cpp 3.18.1 sobre los tres GGUF de `D:\Descargas`; no se cargó ningún modelo.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** parcial.
+- **Datos técnicos:** rerank: arquitectura `llama-embed`, `cls.output.weight` presente, pooling 4 (rank), 148 tensores. Embed: `mistral3`, pooling 1. Parse: `nemotron_parse`, 463 tensores.
+- **Conclusión:** el reranker sí trae cabeza de ranking. Siguiente paso: cargarlo con `createRankingContext` y puntuar pares de prueba; pendiente de empezar la v4.1.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Chat contesta "Soy Tempest." a preguntas que no son el nombre (antes del cambio de prompt)
+- **Documento:** ninguno. **Consulta:** "responde con una palabra", "la raíz cuadrada de pi", "háblame sobre Milán" (chat nuevo).
+- **Cambio aplicado antes:** ninguno (prompt global con la frase `"Soy Tempest."` entre comillas y la regla de no mencionar el nombre).
+- **Resultado:** falló, con LocalAI (qwen2.5-3b-q4) y con Breeze/node-llama-cpp (qwen2.5-3b-q5): ambos anteponen "Soy Tempest." (el de LocalAI también respondió solo eso a la raíz de pi).
+- **Datos técnicos:** `global.system.txt` líneas 2 y 6 se contradicen; ningún atajo de código produce la frase (solo existen atajos para "hola/buenas/hey" y la hora).
+- **Conclusión:** causa en el prompt con un modelo de 3B, no en el motor. Cambio aplicado: ver la entrada siguiente.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Vuelta de Ollama a Breeze (pasó)
+- **Documento:** ninguno. **Consulta:** "puerto de marfil donde se ubica ?" (mismo chat, ya con Breeze).
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó (el cambio). La respuesta fue incorrecta ("El puerto de Liberia se encuentra en Monrovia"): error de conocimiento del modelo de 3B, no del motor.
+- **Datos técnicos:** `[profiles] Perfil activo: Breeze`; node-llama-cpp recargó (`null → q4`, luego q5 al primer mensaje, `maxTokens` 600). Después: Ollama con 0 modelos cargados (`/api/ps` vacío), 0 procesos `local-ai`/`llama-cpp`, VRAM 2321 MiB (línea base). El modelo registrado en el almacén de Ollama sigue ahí (solo se descarga de memoria).
+- **Conclusión:** el cambio Ollama → Breeze libera la memoria de Ollama. Los tres motores (node-llama-cpp, LocalAI, Ollama) quedan probados ida y vuelta en esta laptop. Sin probar: streaming largo, desktop.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Ollama como motor de chat, repetición en chat fuera de proyecto (pasó)
+- **Documento:** ninguno. **Consulta:** "responde con una palabra", "la raíz cuadrada de pi", "háblame sobre Milán" (chat nuevo, `projectId: general`).
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó.
+- **Datos técnicos:** `Perfil activo: Ollama`; `promptTokens` 284 a 310 (sin contexto de proyecto), `maxTokens` 500, qwen2.5-3b-q4. Respuestas equivalentes a Breeze y LocalAI ("¡Ahí está!", raíz de pi 1.77245385090, párrafo sobre Milán). Ollama tiene `tempest-qwen2.5-3b-instruct-q4_k_m-…` (2,16 GB, todo en VRAM) y, aparte, un `tempest-hermes-3-llama-3.2-3b-q4_k_m-…` (2,02 GB) que quedó de una prueba anterior; no hay procesos `local-ai`.
+- **Conclusión:** Ollama funciona como motor de chat desde la app con la misma calidad que los otros dos. La falla de la prueba anterior era el contexto del proyecto "Prueba". Sin probar: streaming largo, volver de Ollama a Breeze (que descargue el modelo de Ollama), desktop. Disco: cada modelo registrado ocupa ~2 GB en el almacén de Ollama.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Ollama como motor de chat, perfil "Ollama" con qwen2.5-3b-q4 (parcial: el motor funciona, la comparación de calidad no es válida)
+- **Documento:** ninguno. **Consulta:** "responde con una palabra", "la raíz cuadrada de pi", "háblame sobre Milán" (chat dentro del proyecto "Prueba").
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** parcial.
+- **Datos técnicos:** `[profiles] Perfil activo: Ollama`; Ollama tiene cargado `tempest-qwen2.5-3b-instruct-q4_k_m-…` (2,16 GB, todo en VRAM). Respuestas: "Sin documentos", "√π" y una frase sobre Milán (peores que con Breeze y LocalAI). El chat estaba en el proyecto "Prueba": el log muestra `contextFiles` de 3820 a 5926 caracteres de archivos de código del proyecto y `promptTokens` de 1248 a 1765 (contra ~290 en los chats sin proyecto), además de cargar el modelo de embeddings.
+- **Conclusión:** la comparación no es válida porque el contexto del proyecto contaminó las respuestas; no se puede atribuir la calidad al motor. Siguiente paso: repetir las tres consultas en un chat fuera de proyecto.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Vuelta de LocalAI a Breeze (pasó)
+- **Documento:** ninguno. **Consulta:** "necesito la biografía del rey Carlos V" con LocalAI y de nuevo con Breeze.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó. Con LocalAI el router mostró qwen2.5-3b-q4, `maxTokens` 500; tras `[profiles] Perfil activo: Breeze` node-llama-cpp cargó de nuevo el modelo (`[llama] Cambiando modelo: null → q4`, luego q5 al primer mensaje), con `maxTokens` 600.
+- **Datos técnicos:** después de la vuelta ya no hay procesos `local-ai` ni `llama-cpp`, el puerto 8081 quedó libre y la VRAM bajó de 3242 a 2217 MiB. Una consulta mía intermedia mostró LocalAI aún vivo porque la comprobé antes de que se aplicara el cambio: el log lo explica (el chat de Carlos V todavía era del perfil LocalAI).
+- **Conclusión:** el ida y vuelta Breeze ↔ LocalAI funciona y cada motor libera sus recursos. Calidad: el modelo de 3B se equivoca en datos (Carlos V reinó hasta 1556, una respuesta dijo 1547 y otra 1500 como nacimiento): es el modelo, no el motor. Sin probar: streaming largo, backend con GPU, desktop.
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron) · Prompt global sin frase literal + cambio de Breeze a LocalAI en caliente (pasó)
+- **Documento:** ninguno. **Consulta:** "responde con una palabra", "la raíz cuadrada de pi", "háblame sobre Milán" y, solo en LocalAI, "¿cómo te llamas?".
+- **Cambio aplicado antes:** `global.system.txt` (nombre sin frase entre comillas).
+- **Resultado:** pasó. Ya no antepone "Soy Tempest."; a "¿cómo te llamas?" responde con su nombre (con LocalAI: "Sé Tempest, asistente técnico local.", con un error de redacción del modelo de 3B).
+- **Datos técnicos:** Breeze (node-llama-cpp) cargó qwen2.5-3b-q5 al primer mensaje, `maxTokens` 600. Tras activar "Prueba LocalAI" no hubo ninguna carga de node-llama-cpp, el router mostró qwen2.5-3b-q4 con `maxTokens` 500 (valores del perfil), y quedaron `local-ai-v5.2.0` en 127.0.0.1:8081 y `llama-cpp-cpu-all.exe` (~2,1 GB RAM). La VRAM usada se quedó en ~3,2 GiB (línea base de otros programas): el modelo de node-llama-cpp se descargó al cambiar.
+- **Conclusión:** el cambio de motor en caliente funciona y libera la GPU del motor anterior. Sin probar: volver de LocalAI a Breeze (que cierre `local-ai`), respuesta larga con streaming, desktop.
+
+### 15/12/2026 · laptop (NEXUS) · dev · Cambio de prompt global: nombre sin frase literal (sin probar)
+- **Cambio aplicado:** `backend/config/prompts/global.system.txt`: se elimina la línea 2 y la línea 6 pasa a "Tu nombre es Tempest; dilo únicamente si te preguntan cómo te llamas, y nunca lo uses para firmar." (5 líneas en total, LF).
+- **Resultado:** sin probar. Siguiente paso: abrir `npm start`, chat nuevo, repetir las tres consultas y tomar la captura del "después".
+
+### 15/12/2026 · laptop (NEXUS) · dev (npm start, ventana de Electron, usuario administrador) · LocalAI desde un perfil de la app (pasó, en CPU)
+- **Documento:** ninguno. **Consulta:** "responde con una palabra".
+- **Cambio aplicado antes:** backends de LocalAI en `localai-bin\backends` (`LOCALAI_BACKENDS_PATH` junto al .exe) y `.yaml` por modelo en la carpeta de datos.
+- **Resultado:** pasó.
+- **Datos técnicos:** perfil de usuario "Prueba LocalAI" (General: LocalAI, qwen2.5-3b-q4, 99 capas, contexto 8192, modo paralelo apagado). El router mostró `qwen2.5-3b-q4 (localai)` y el chat respondió "Soy Tempest." (dos palabras, no una: es el modelo de 3B). Procesos: `local-ai-v5.2.0` escuchando en 127.0.0.1:8081 y `llama-cpp-cpu-all.exe` (~2,1 GB RAM); la VRAM no subió (3,2 GiB de otros programas): corre en CPU. Con "Sin estimación" en el semáforo, como se esperaba.
+- **Conclusión:** el ciclo completo funciona desde la app con el binario real. Sin probar: streaming largo, `--context-size` 8192 verificado en la salida de LocalAI, cambio de perfil de LocalAI a otro motor, backend con GPU (CUDA), desktop.
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con el binario real de LocalAI, ejecutado por el usuario) · LocalAI real: quinto arranque con el backend llama-cpp (pasó, en CPU)
+- **Documento:** ninguno. **Consulta:** el mismo `prueba-localai.ps1`; el usuario instaló antes el backend con `backends install llama-cpp` (199 MB, `windows-llama-cpp`, instalado "sin verificación de firma").
+- **Cambio aplicado antes:** ninguno desde el intento anterior.
+- **Resultado:** pasó.
+- **Datos técnicos:** sha256 correcto; `/v1/models` lista el modelo con la clave y da 401 sin ella; el chat respondió "listo" en 24,8 s (carga + primera respuesta); cierre limpio, sin procesos `local-ai` ni `llama-cpp` restantes. El backend instalado es `llama-cpp-cpu-all.exe`: corre en CPU (~2,2 GB de RAM) y la GPU no se usó. LocalAI aplicó context=32768, parallel=2 por su ajuste automático.
+- **Conclusión:** el ciclo arranque, clave, modelo y chat funciona con el binario real. Sin probar: desde la app con un perfil, streaming, variante con GPU (CUDA), `contextSize` desde el perfil, y el adaptador contra el backend real (solo el script).
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con el binario real de LocalAI, ejecutado por el usuario) · LocalAI real: cuarto arranque (parcial: lista el modelo, falta el backend llama-cpp)
+- **Documento:** ninguno. **Consulta:** el mismo `prueba-localai.ps1` (ahora con `.yaml`).
+- **Cambio aplicado antes:** carpeta de modelos propia con enlace duro y `.yaml` por modelo.
+- **Resultado:** parcial.
+- **Datos técnicos:** `/v1/models` con clave lista `qwen2.5-3b-instruct-q4_k_m`; sin clave 401. El chat devolvió 500: `backend not found: llama-cpp`. LocalAI no trae backends incluidos y no los descargó solo (0 MB). Su ajuste automático propuso context=32768, parallel=2, n_gpu_layers=99999999.
+- **Conclusión:** el motor y la configuración del modelo funcionan; falta instalar el backend llama-cpp (descarga de cientos de MB y binarios de terceros sin firmar). Pendiente de decisión del usuario.
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con el binario real de LocalAI, ejecutado por el usuario) · LocalAI real: tercer arranque (parcial: arranca y responde, pero no lista el modelo)
+- **Documento:** ninguno. **Consulta:** el mismo `prueba-localai.ps1`.
+- **Cambio aplicado antes:** `LOCALAI_ADDONS_ENABLED=false`.
+- **Resultado:** parcial.
+- **Datos técnicos:** LocalAI arrancó (`LocalAI is started and running address=127.0.0.1:8099`); `/v1/models` respondió 200 con la clave y 401 sin ella; la lista de modelos salió vacía, así que LocalAI **no lista los .gguf sueltos** (supuesto del adaptador equivocado) y el script cortó antes del chat. 0 MB de backends descargados.
+- **Conclusión:** el adaptador ahora prepara una carpeta propia (`APP_DATA_DIR/localai/models`) con un enlace duro al .gguf (copia si no se puede) y un `.yaml` por modelo (`name`, `backend: llama-cpp`, `f16`, `context_size` si llega, `parameters.model`, `template.use_tokenizer_template`); al cambiar de modelo reinicia el proceso para que lea su configuración. Simulado 24/24 (fake que lista por yaml). Sin probar con el binario real: que el yaml sea aceptado, que el backend de llama.cpp se instale y que el chat responda. Siguiente paso: repetir el script (también actualizado).
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con el binario real de LocalAI, ejecutado por el usuario) · LocalAI real: segundo arranque (falló: error propio de LocalAI en Windows)
+- **Documento:** ninguno. **Consulta:** el mismo `prueba-localai.ps1`.
+- **Cambio aplicado antes:** `--disable-web-ui` (nombre corregido).
+- **Resultado:** falló.
+- **Datos técnicos:** el binario pasó los parámetros y arrancó (v5.2.0, 6 hilos, sin ffmpeg: aviso solo para audio); se cerró con `LocalAI failed to start: sync ...\\data\\addons\\policy: Acceso denegado`. Parece un fallo de LocalAI al sincronizar una carpeta de su sistema de complementos en Windows. 0 MB de backends descargados.
+- **Conclusión:** el adaptador y el script arrancan ahora con `LOCALAI_ADDONS_ENABLED=false` (variable documentada en su código fuente; Tempest no usa complementos). Siguiente paso: repetir el script; puede haber otro error detrás o que ese subsistema sea necesario para instalar backends.
+
+### 15/12/2026 · laptop (NEXUS) · dev (script con el binario real de LocalAI, ejecutado por el usuario) · LocalAI real: arranque (falló: parámetro mal escrito)
+- **Documento:** ninguno. **Consulta:** `prueba-localai.ps1` (sha256, carpeta con un modelo por enlace duro, arranque en 127.0.0.1:8099 con clave).
+- **Cambio aplicado antes:** ninguno (el adaptador llevaba `--disable-webui`).
+- **Resultado:** falló.
+- **Datos técnicos:** el sha256 coincide; el binario se cierra al arrancar con `error: unknown flag --disable-webui, did you mean "--disable-web-ui"?`; la ayuda del binario lista `--address`, `--models-path`, `--context-size`, `--api-keys`, `--backends-path` y `--disable-web-ui`. 0 MB de backends descargados. Causa: el nombre del parámetro lo deduje del campo del código fuente y no era el real.
+- **Conclusión:** corregido a `--disable-web-ui` en `localai.engine.js` (y contratos/avance); simulado 24/24. Siguiente paso: repetir el script; el binario solo informa del primer parámetro desconocido, así que puede haber otro error detrás.
 
 ### 15/12/2026 · laptop (NEXUS) · dev (script con servidor y exe simulados) · LocalAI: `--disable-webui`, clave de API y `--context-size` (pasó con simulación)
 - **Documento:** ninguno.
@@ -127,6 +321,14 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - **Conclusión:** F4 cumple. Sin probar: desktop (indomita), rollback ante un fallo real de carga (GGUF corrupto o falta de VRAM; necesita rutas libres de F6), precisión de la estimación frente a un `InsufficientMemoryError` real, `npm start` y la interfaz. Observación: el 9B da 1,77 de la VRAM disponible, valor alto que conviene contrastar con una carga real antes de fiarse de los umbrales. Siguiente paso: F5.
 
 ## v3.1.1
+
+### 15/12/2026 · laptop (NEXUS) · instalador 3.2.0 instalado · Transcripción de punta a punta (pasó, parcial)
+- **Documento:** el audio de unos 12 min.
+- **Consulta:** transcribir en TXT, texto corrido, con "Guardar como".
+- **Cambio aplicado antes:** ninguno; instalador generado con `npm run build` (14/12, 11:29 p. m.), `.exe`, `.blockmap` y `latest.yml` del mismo build.
+- **Resultado:** pasó en lo que se ve en las capturas: el panel muestra "Vocabulario (opcional)" con "Cargar"; el diálogo propone `<audio>-transcript.txt`; la barra avanza 0 % → 3 % (5 min 22 s) → 42 % (1 min 49 s) con "Tiempo restante"; termina con "Transcripción guardada en" la ruta elegida y los botones "Abrir ubicación" y "Cerrar".
+- **Datos técnicos:** capturas con "Sin vocabulario" cargado, así que el vocabulario de 9 reemplazos no se probó en el instalado. No se probó "Cancelar" ni se hizo clic en "Abrir ubicación". No se revisó el contenido final del `.txt` ni los logs de `%APPDATA%\tempest`.
+- **Conclusión y siguiente paso:** el instalador 3.2.0 transcribe en la laptop. Falta probar Cancelar, Abrir ubicación (clic), vocabulario cargado y revisar `%APPDATA%\tempest\logs` antes de marcar el release como Latest; desktop sin probar.
 
 ### 14/12/2026 · laptop (NEXUS) · dev (`npm start` reiniciado) · Signos y abreviaturas en la app (pasó)
 - **Documento:** el audio de unos 12 min.

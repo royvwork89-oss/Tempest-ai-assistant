@@ -57,6 +57,7 @@ function detectBestModel({
       model:      resolved.modelId,
       provider:   resolved.provider,
       alias:      resolved.alias,
+      engine:     resolved.engine,
       reason,
       confidence: task.isHeavyContext ? 'HIGH' : 'MEDIUM',
     };

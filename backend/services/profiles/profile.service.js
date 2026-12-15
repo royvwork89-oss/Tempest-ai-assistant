@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const store = require('./profile.store');
 const settings = require('../settings.service');
@@ -44,6 +45,7 @@ function buildAutoProfile(hardwareClass) {
     origin: 'auto',
     hardwareClass,
     routing: { source: 'matrix', matrixKey: hardwareClass },
+    parallel: false,
     functions: {
       general: fn('general-standard', 'node-llama-cpp'),
       code: fn('coder-fast', 'node-llama-cpp'),
@@ -63,18 +65,22 @@ function buildPool(profile) {
   if (!general) return null;
   const code = idOf(fns.code) || general;
   const vision = idOf(fns.vision, false) || general;
-  const entry = (modelId) => ({ modelId, provider: 'localai' });
+  const entry = (modelId, fn, key) => ({ modelId, provider: 'localai', engine: (fn && fn.engine) || 'node-llama-cpp', fn: key });
+  const g = fns.general;
+  const c = idOf(fns.code) ? fns.code : g;
+  const cKey = idOf(fns.code) ? 'code' : 'general';
+  const vKey = idOf(fns.vision, false) ? 'vision' : 'general';
   return {
-    'general-fast': entry(general),
-    'general-standard': entry(general),
-    'explain-deep': entry(general),
-    'doc-read': entry(general),
-    'large-context': entry(general),
-    'fallback': entry(general),
-    'coder-fast': entry(code),
-    'coder-heavy': entry(code),
-    'coder-patch': entry(code),
-    'visual': entry(vision)
+    'general-fast': entry(general, g, 'general'),
+    'general-standard': entry(general, g, 'general'),
+    'explain-deep': entry(general, g, 'general'),
+    'doc-read': entry(general, g, 'general'),
+    'large-context': entry(general, g, 'general'),
+    'fallback': entry(general, g, 'general'),
+    'coder-fast': entry(code, c, cKey),
+    'coder-heavy': entry(code, c, cKey),
+    'coder-patch': entry(code, c, cKey),
+    'visual': entry(vision, g, vKey)
   };
 }
 
@@ -214,15 +220,16 @@ function _validateOrThrow(profile, others) {
   }
 }
 
-function createProfile(input = {}) {
+function createProfile(input = {}, forcedClass = null) {
   const d = ensureStore();
-  const hardwareClass = (d.detected && d.detected.hardwareClass) || getActiveProfile().hardwareClass;
+  const hardwareClass = forcedClass || (d.detected && d.detected.hardwareClass) || getActiveProfile().hardwareClass;
   const profile = {
     id: `user-${crypto.randomBytes(4).toString('hex')}`,
     name: typeof input.name === 'string' ? input.name.trim() : '',
     origin: 'user',
     hardwareClass,
     routing: { source: 'functions' },
+    parallel: input.parallel === undefined ? false : input.parallel,
     functions: input.functions || {}
   };
   _validateOrThrow(profile, d.profiles);
@@ -234,10 +241,12 @@ function updateProfile(id, patch = {}) {
   const d = ensureStore();
   const current = d.profiles.find((p) => p.id === id);
   if (!current) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
+  if (current.origin === 'auto') throw _fail('AUTO_PROFILE', 'Los perfiles automáticos son de solo lectura; usa «Personalizar» para crear tu copia');
 
   const next = {
     ...current,
     name: patch.name !== undefined ? String(patch.name).trim() : current.name,
+    parallel: patch.parallel !== undefined ? patch.parallel : current.parallel,
     functions: patch.functions !== undefined ? patch.functions : current.functions
   };
   _validateOrThrow(next, d.profiles);
@@ -246,6 +255,42 @@ function updateProfile(id, patch = {}) {
     data.profiles[i] = next;
   });
   return next;
+}
+
+// Copia editable de un automático: General es el modelo que de verdad carga el router
+// y las demás funciones solo se copian si su modelo está descargado.
+function duplicateProfile(id, existsByModelId) {
+  const d = ensureStore();
+  const source = d.profiles.find((p) => p.id === id);
+  if (!source) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
+  if (source.origin !== 'auto') throw _fail('NOT_AUTO', 'Solo se personalizan los perfiles automáticos');
+
+  const generalId = defaultModelIdFor(source);
+  const functions = {
+    general: { ...source.functions.general, model: { modelId: generalId, path: null }, params: _defaultParams(generalId) }
+  };
+  for (const key of ['code', 'vision']) {
+    const fn = source.functions[key];
+    if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: true };
+  }
+  return createProfile(
+    { name: _uniqueName(`${source.name} (copia)`, d.profiles), parallel: false, functions },
+    source.hardwareClass
+  );
+}
+
+// Al reubicar un modelo, los perfiles que lo usaban pasan a la ruta nueva.
+function replaceModelPath(oldPath, newPath) {
+  ensureStore();
+  const key = (value) => path.normalize(value).toLowerCase();
+  store.mutate((data) => {
+    for (const profile of data.profiles) {
+      for (const fn of Object.values(profile.functions || {})) {
+        if (fn.model && fn.model.path && key(fn.model.path) === key(oldPath)) fn.model.path = newPath;
+        if (fn.mmprojPath && key(fn.mmprojPath) === key(oldPath)) fn.mmprojPath = newPath;
+      }
+    }
+  });
 }
 
 function deleteProfile(id) {
@@ -273,6 +318,110 @@ function restoreAutoProfile(id) {
 }
 
 // Solo cambia el dato; cargar el modelo del perfil lo hace el gestor del ciclo de vida.
+const EXPORT_FORMAT = 'tempest-profile';
+const EXPORT_VERSION = 1;
+
+function _modelsDir() {
+  return process.env.MODELS_DIR
+    ? path.resolve(process.env.MODELS_DIR)
+    : path.join(__dirname, '../../../models-localai');
+}
+
+// Sin rutas absolutas: solo el nombre del archivo, para no filtrar carpetas del equipo.
+function exportProfile(id) {
+  const profile = getProfile(id);
+  if (!profile) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
+  const functions = {};
+  for (const [key, fn] of Object.entries(profile.functions || {})) {
+    const { model = {}, mmprojPath, ...rest } = fn;
+    const out = { ...rest, model: {} };
+    if (model.modelId) out.model.modelId = model.modelId;
+    else if (model.path) out.model.fileName = path.basename(model.path);
+    if (mmprojPath) out.mmprojFileName = path.basename(mmprojPath);
+    functions[key] = out;
+  }
+  return { format: EXPORT_FORMAT, formatVersion: EXPORT_VERSION, name: profile.name, parallel: profile.parallel === true, functions };
+}
+
+function _findInModelsDir(fileName) {
+  const clean = path.basename(String(fileName || ''));
+  if (!clean || clean !== fileName || !/\.gguf$/i.test(clean)) return null;
+  const full = path.join(_modelsDir(), clean);
+  return fs.existsSync(full) ? full : null;
+}
+
+function _uniqueName(base, others) {
+  const taken = new Set(others.map((p) => String(p.name).trim().toLowerCase()));
+  const clean = String(base || '').trim().slice(0, 56) || 'Perfil importado';
+  if (!taken.has(clean.toLowerCase())) return clean;
+  for (let n = 2; n < 1000; n++) {
+    const candidate = `${clean} ${n}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return `${clean} ${Date.now()}`;
+}
+
+function importProfile(data) {
+  if (!data || typeof data !== 'object' || data.format !== EXPORT_FORMAT) {
+    throw _fail('VALIDATION', 'El archivo no es un perfil de Tempest');
+  }
+  if (data.formatVersion !== EXPORT_VERSION) {
+    throw _fail('VALIDATION', `Versión de formato no soportada: ${data.formatVersion}`);
+  }
+  if (!data.functions || typeof data.functions !== 'object') throw _fail('VALIDATION', 'El perfil no trae funciones');
+
+  const d = ensureStore();
+  const missing = [];
+  const functions = {};
+  for (const [key, fn] of Object.entries(data.functions)) {
+    if (!fn || typeof fn !== 'object') throw _fail('VALIDATION', `${key}: configuración inválida`);
+    const { model = {}, mmprojFileName, ...rest } = fn;
+    const out = { ...rest, model: {} };
+    if (typeof model.modelId === 'string' && model.modelId) out.model.modelId = model.modelId;
+    else if (typeof model.fileName === 'string' && model.fileName) {
+      const found = _findInModelsDir(model.fileName);
+      if (found) out.model.path = found;
+      else missing.push(`${key}: ${model.fileName}`);
+    }
+    if (typeof mmprojFileName === 'string' && mmprojFileName) {
+      const found = _findInModelsDir(mmprojFileName);
+      if (found) out.mmprojPath = found;
+      else missing.push(`${key}: ${mmprojFileName}`);
+    }
+    functions[key] = out;
+  }
+  if (missing.length > 0) {
+    const err = _fail('MODEL_MISSING', `Faltan archivos de modelo en la carpeta de modelos: ${missing.join(' · ')}`);
+    err.details = missing;
+    throw err;
+  }
+  return createProfile({ name: _uniqueName(data.name, d.profiles), parallel: data.parallel, functions });
+}
+
+function _detectedClass(d) {
+  return (d.detected && d.detected.hardwareClass) || getActiveProfile().hardwareClass;
+}
+
+function autoGeneralModelId() {
+  return buildAutoProfile(_detectedClass(ensureStore())).functions.general.model.modelId;
+}
+
+// Las funciones cuyo modelo no está descargado se crean desactivadas; General es obligatoria.
+function createAutoFromDownloads(existsByModelId) {
+  const d = ensureStore();
+  const hardwareClass = _detectedClass(d);
+  const base = buildAutoProfile(hardwareClass);
+  const generalId = base.functions.general.model.modelId;
+  if (!existsByModelId.get(generalId)) {
+    throw _fail('NO_GENERAL_MODEL', 'Descarga primero el modelo recomendado para General');
+  }
+  const functions = {};
+  for (const [key, fn] of Object.entries(base.functions)) {
+    functions[key] = existsByModelId.get(fn.model.modelId) ? fn : { ...fn, enabled: false };
+  }
+  return createProfile({ name: _uniqueName(`Automático ${AUTO_NAMES[hardwareClass]}`, d.profiles), parallel: false, functions });
+}
+
 function setActiveProfileId(id) {
   const d = ensureStore();
   if (!d.profiles.some((p) => p.id === id)) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
@@ -309,8 +458,14 @@ module.exports = {
   getActiveProfile,
   createProfile,
   updateProfile,
+  duplicateProfile,
+  replaceModelPath,
   deleteProfile,
   restoreAutoProfile,
+  exportProfile,
+  importProfile,
+  autoGeneralModelId,
+  createAutoFromDownloads,
   setActiveProfileId,
   markLastGood
 };

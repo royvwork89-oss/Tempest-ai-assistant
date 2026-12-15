@@ -106,3 +106,4 @@ ffmpeg-bin/
 
 # Material de publicaciones de LinkedIn — se genera fuera del flujo del código
 /linkedin/
+localai-bin/

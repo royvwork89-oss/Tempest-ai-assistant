@@ -401,7 +401,7 @@ async function _renderVisionSetup(slot) {
   hintEl.style.display = status.hint ? '' : 'none';
 
   const actionSlot = slot.querySelector('#settingsVisionAction');
-  if (!status.action) {
+  if (!status.action || !_isAdmin) {
     if (actionSlot.firstChild) actionSlot.textContent = '';
   } else {
     let btn = actionSlot.querySelector('button');
@@ -451,6 +451,69 @@ async function _renderVisionSetup(slot) {
 // cambia el conjunto de filas — que pasa al cambiar el perfil de hardware.
 let _modelsRowsSignature = null;
 
+let _autoProfileMsg = '';
+
+function _updateAutoProfileButton(slot, autoGeneralModelId, models) {
+  if (!slot) return;
+  if (!_isAdmin) { slot.classList.add('hidden'); return; }
+  slot.classList.remove('hidden');
+  const ready = Boolean(autoGeneralModelId) && models.some((m) => m.modelId === autoGeneralModelId && m.exists);
+  let btn = slot.querySelector('button');
+  let msg = slot.querySelector('.settings-hint');
+  if (!btn) {
+    msg = document.createElement('span');
+    msg.className = 'settings-hint';
+    msg.style.margin = '0';
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-secondary';
+    btn.textContent = 'Crear perfil automático';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const res = await fetchWithAuth(`${BASE_URL}/model-profiles/auto`, { method: 'POST' });
+        const json = await res.json().catch(() => ({}));
+        _autoProfileMsg = res.ok && json.profile ? `Perfil creado: ${json.profile.name}` : (json.error || 'No se pudo crear el perfil');
+      } catch {
+        _autoProfileMsg = 'No se pudo conectar con el servidor';
+      }
+      await _renderModelsList();
+    });
+    slot.append(msg, btn);
+  }
+  btn.disabled = !ready;
+  btn.title = ready ? '' : 'Descarga primero el modelo recomendado para General';
+  msg.textContent = _autoProfileMsg || (ready ? '' : 'Descarga el modelo recomendado para General para crear un perfil');
+}
+
+function _updateModelsSummary(slot, models) {
+  if (!slot) return;
+  const active = models.filter((m) => !m.exists && m.download
+    && (m.download.status === 'downloading' || m.download.status === 'verifying' || m.download.status === 'queued'));
+  if (active.length === 0) {
+    slot.classList.add('hidden');
+    slot.textContent = '';
+    return;
+  }
+  const total = active.reduce((sum, m) => sum + (m.download.totalBytes || m.sizeBytes || 0), 0);
+  const done = active.reduce((sum, m) => sum + (m.download.downloadedBytes || 0), 0);
+  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
+  const waiting = active.filter((m) => m.download.status === 'queued').length;
+  slot.classList.remove('hidden');
+  slot.textContent = '';
+  const text = document.createElement('div');
+  text.className = 'settings-hint';
+  text.style.cssText = 'margin:0 0 4px;';
+  text.textContent = `Descargando ${active.length - waiting} de ${active.length} modelos`
+    + `${waiting ? ` (${waiting} en cola)` : ''} — ${_formatBytes(done)} / ${_formatBytes(total)}${pct != null ? ` (${pct}%)` : ''}`;
+  const track = document.createElement('div');
+  track.style.cssText = 'height:6px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden;';
+  const fill = document.createElement('div');
+  fill.style.cssText = `height:100%; width:${pct ?? 0}%; background:#60a5fa; transition:width .4s linear;`;
+  track.appendChild(fill);
+  slot.append(text, track);
+}
+
 function _buildModelRow(m) {
   const row = document.createElement('div');
   row.className = 'settings-model-row';
@@ -490,7 +553,7 @@ function _applyModelRowState(row, m) {
   // Botón: se crea, se actualiza o se saca, sin recrear la fila entera.
   const actionSlot = row.querySelector('.settings-model-action');
   const btnLabel = status.action === 'retry' ? 'Reintentar' : 'Descargar';
-  if (!status.action) {
+  if (!status.action || !_isAdmin) {
     if (actionSlot.firstChild) actionSlot.textContent = '';
   } else {
     let btn = actionSlot.querySelector('button');
@@ -564,6 +627,7 @@ async function _renderModelsList() {
             100% { transform: translateX(330%); }
           }
         </style>
+        <div id="settingsModelsSummary" class="hidden" style="margin:0 0 10px;"></div>
         <div id="settingsModelsGeneral"></div>
         ${visionModels.length ? `
           <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
@@ -576,6 +640,7 @@ async function _renderModelsList() {
         ` : ''}
         <div id="settingsModelsVision"></div>
         <div id="settingsVisionBlock"></div>
+        <div id="settingsModelsAutoProfile" class="hidden" style="margin-top:14px; display:flex; justify-content:flex-end; align-items:center; gap:10px;"></div>
       `;
       const generalSlot = container.querySelector('#settingsModelsGeneral');
       const visionSlot = container.querySelector('#settingsModelsVision');
@@ -588,6 +653,8 @@ async function _renderModelsList() {
       const row = container.querySelector(`.settings-model-row[data-model-id="${m.modelId}"]`);
       if (row) _applyModelRowState(row, m);
     });
+    _updateModelsSummary(container.querySelector('#settingsModelsSummary'), ordered);
+    _updateAutoProfileButton(container.querySelector('#settingsModelsAutoProfile'), data.autoGeneralModelId, ordered);
 
     // En su propia consulta: el estado de visión depende de Ollama (proceso
     // externo), no del catálogo. Si falla, la lista de modelos se ve igual —
@@ -866,6 +933,7 @@ function _showUpdateModal(result) {
 
 function _bindDownloadAllButton() {
   const btn = document.getElementById('settingsModelsDownloadAllBtn');
+  if (btn && !_isAdmin) btn.classList.add('hidden');
   if (!btn || btn._downloadAllListenerAttached) return;
   btn._downloadAllListenerAttached = true;
 
@@ -1005,6 +1073,7 @@ export async function initSettings(isAdmin) {
 
   // Cerrar modal
   closeBtn.addEventListener('click', () => {
+    if (modal.dataset.locked) return;
     modal.classList.add('hidden');
     setModelsPanelVisible(false);
   });
@@ -1014,7 +1083,7 @@ export async function initSettings(isAdmin) {
     await logout();
   });
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
+    if (e.target === modal && !modal.dataset.locked) {
       modal.classList.add('hidden');
       setModelsPanelVisible(false);
     }

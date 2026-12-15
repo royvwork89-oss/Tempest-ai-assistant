@@ -8,6 +8,7 @@ const childProcess = require('child_process');
 const settings = require('../settings.service');
 const { APP_DATA_DIR } = require('../../config/appPaths');
 const { assertEngine } = require('./engine.interface');
+const { trimHistory } = require('./history.trim');
 
 const HOST = '127.0.0.1';
 const START_TIMEOUT_MS = 120000;
@@ -36,6 +37,34 @@ function _dataDir() {
   const dir = path.join(APP_DATA_DIR, 'localai');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
+}
+
+function _stageModel(modelPath, contextSize) {
+  const dir = path.join(_dataDir(), 'models');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.basename(modelPath);
+  const name = file.replace(/\.gguf$/i, '');
+  const dest = path.join(dir, file);
+  const source = fs.statSync(modelPath);
+  let current = null;
+  try { current = fs.statSync(dest); } catch { /* aún no existe */ }
+  if (!current || current.size !== source.size) {
+    try { fs.rmSync(dest, { force: true }); } catch { /* se reemplaza abajo */ }
+    try { fs.linkSync(modelPath, dest); } catch { fs.copyFileSync(modelPath, dest); }
+  }
+  const lines = [
+    `name: ${JSON.stringify(name)}`,
+    'backend: llama-cpp',
+    'f16: true'
+  ];
+  if (contextSize) lines.push(`context_size: ${contextSize}`);
+  lines.push('parameters:', `  model: ${JSON.stringify(file)}`, 'template:', '  use_tokenizer_template: true', '');
+  const yamlPath = path.join(dir, `${name}.yaml`);
+  const text = lines.join('\n');
+  let previous = null;
+  try { previous = fs.readFileSync(yamlPath, 'utf8'); } catch { /* aún no existe */ }
+  if (previous !== text) fs.writeFileSync(yamlPath, text);
+  return { dir, name };
 }
 
 function _versionFromName(name) {
@@ -230,14 +259,14 @@ async function _waitReady(port, proc, headers) {
   throw new Error(`LocalAI no respondió en ${Math.round(START_TIMEOUT_MS / 1000)} s. ${_tailText()}`.trim());
 }
 
-async function _ensureProcess(modelsDir, contextSize) {
+async function _ensureProcess(modelsDir, contextSize, modelKey) {
   const install = await inspectInstall();
   if (install.status === 'missing') throw new Error(`LocalAI no está disponible: ${install.note}`);
   if (install.status === 'mismatch') throw new Error('LocalAI no se inicia: el sha256 del ejecutable no coincide con su archivo de checksums');
   if (install.status === 'unverified') throw new Error('LocalAI no se inicia: falta el archivo de checksums junto al ejecutable para verificarlo');
 
   const alive = _proc && _proc.exitCode === null && _proc.signalCode === null;
-  if (alive && _spawned.exePath === install.exePath && _spawned.port === install.port && _spawned.modelsDir === modelsDir && _spawned.contextSize === contextSize) return;
+  if (alive && _spawned.exePath === install.exePath && _spawned.port === install.port && _spawned.modelsDir === modelsDir && _spawned.contextSize === contextSize && _spawned.modelKey === modelKey) return;
   await _stopProcess();
   await _reapOrphan();
 
@@ -250,17 +279,17 @@ async function _ensureProcess(modelsDir, contextSize) {
 
   _outputTail = [];
   const apiKey = crypto.randomBytes(32).toString('hex');
-  const args = ['run', '--address', `${HOST}:${install.port}`, '--models-path', modelsDir, '--disable-webui'];
+  const args = ['run', '--address', `${HOST}:${install.port}`, '--models-path', modelsDir, '--disable-web-ui'];
   if (contextSize) args.push('--context-size', String(contextSize));
   const dataDir = _dataDir();
   const proc = childProcess.spawn(install.exePath, args, {
     cwd: dataDir,
-    env: { ...process.env, LOCALAI_BACKENDS_PATH: path.join(dataDir, 'backends'), LOCALAI_API_KEY: apiKey },
+    env: { ...process.env, LOCALAI_BACKENDS_PATH: path.join(path.dirname(install.exePath), 'backends'), LOCALAI_API_KEY: apiKey, LOCALAI_ADDONS_ENABLED: 'false' },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   });
   _proc = proc;
-  _spawned = { exePath: install.exePath, port: install.port, modelsDir, apiKey, contextSize };
+  _spawned = { exePath: install.exePath, port: install.port, modelsDir, apiKey, contextSize, modelKey };
   if (proc.pid) fs.writeFileSync(_pidFile(), JSON.stringify({ pid: proc.pid, image: path.basename(install.exePath) }));
   _installHooks();
   proc.stdout.on('data', _recordOutput);
@@ -301,13 +330,14 @@ async function load(modelPath, opts = {}) {
     _error = null;
     try {
       if (!modelPath || !fs.existsSync(modelPath)) throw new Error('El archivo del modelo no existe');
-      const modelsDir = path.dirname(modelPath);
-      await _ensureProcess(modelsDir, Number(opts.contextSize) > 0 ? Math.floor(Number(opts.contextSize)) : undefined);
+      const contextSize = Number(opts.contextSize) > 0 ? Math.floor(Number(opts.contextSize)) : undefined;
+      const staged = _stageModel(modelPath, contextSize);
+      await _ensureProcess(staged.dir, contextSize, staged.name);
 
       const listing = await _fetchJson(`${_baseUrl()}/v1/models`, { headers: _authHeaders(), signal: AbortSignal.timeout(10000) });
       const ids = Array.isArray(listing && listing.data) ? listing.data.map((m) => m.id) : [];
       const file = path.basename(modelPath);
-      const name = ids.find((id) => id === file) || ids.find((id) => id === file.replace(/\.gguf$/i, ''));
+      const name = ids.find((id) => id === staged.name);
       if (!name) throw new Error(`LocalAI no lista el modelo "${file}" en su carpeta de modelos`);
 
       _modelPath = modelPath;
@@ -360,28 +390,7 @@ function countTokens(text) {
 }
 
 function _trimHistory(messages, maxHistoryTokens) {
-  if (!maxHistoryTokens) return messages;
-  const system = messages.filter((m) => m.role === 'system');
-  const history = messages.filter((m) => m.role !== 'system');
-  const lastIndex = history.map((m) => m.role).lastIndexOf('user');
-  if (lastIndex === -1) return messages;
-  const past = history.slice(0, lastIndex);
-  const pairs = [];
-  for (let i = 0; i < past.length; i++) {
-    if (past[i].role === 'user' && past[i + 1] && past[i + 1].role === 'assistant') {
-      pairs.push([past[i], past[i + 1]]);
-      i++;
-    }
-  }
-  const kept = [];
-  let used = 0;
-  for (let i = pairs.length - 1; i >= 0; i--) {
-    const cost = countTokens(pairs[i][0].content) + countTokens(pairs[i][1].content);
-    if (used + cost > maxHistoryTokens) break;
-    kept.unshift(...pairs[i]);
-    used += cost;
-  }
-  return [...system, ...kept, history[lastIndex]];
+  return trimHistory(messages, maxHistoryTokens, countTokens);
 }
 
 function _buildBody(messages, options, stream) {

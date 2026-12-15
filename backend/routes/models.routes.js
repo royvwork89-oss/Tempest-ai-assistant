@@ -2,7 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
-const { authMiddleware } = require('../middleware/auth.middleware');
+const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const { getCatalog, getCompanionModelIds } = require('../services/localai/models.catalog');
 const { checkModelsInventory } = require('../services/localai/models.inventory');
 const { getDownloadState, queueDownload } = require('../services/localai/model.downloader.service');
@@ -17,6 +17,41 @@ const { getVisionSetupStatus, ensureVisionModelRegistered } = require('../servic
 // activo) — el filtrado por perfil lo hace el frontend con el campo
 // `profile` de cada entrada, mismo patrón que ya usa MODEL_PROFILES en
 // frontend/modules/models.js para el selector de chat.
+const library = require('../services/localai/model.library');
+
+const LIBRARY_STATUS = { VALIDATION: 400, NOT_FOUND: 404, DUPLICATE: 409 };
+
+function libraryFail(res, err) {
+  const status = LIBRARY_STATUS[err.code] || 500;
+  if (status === 500) console.error('[model-library] Error:', err);
+  res.status(status).json({ ok: false, error: err.message, code: err.code });
+}
+
+router.get('/model-library', authMiddleware, adminMiddleware, (req, res) => {
+  try { res.json({ ok: true, models: library.listModels() }); } catch (err) { libraryFail(res, err); }
+});
+
+router.post('/model-library', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    res.status(201).json({ ok: true, model: await library.addModel(req.body || {}) });
+  } catch (err) { libraryFail(res, err); }
+});
+
+router.put('/model-library/:id', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { previousPath, ...model } = await library.relocateModel(req.params.id, req.body && req.body.path);
+    require('../services/profiles/profile.service').replaceModelPath(previousPath, model.path);
+    res.json({ ok: true, model });
+  } catch (err) { libraryFail(res, err); }
+});
+
+router.delete('/model-library/:id', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    library.removeModel(req.params.id);
+    res.json({ ok: true });
+  } catch (err) { libraryFail(res, err); }
+});
+
 router.get('/models/catalog', authMiddleware, (req, res) => {
   const profile = getHardwareProfile();
   const catalog = getCatalog(profile);
@@ -29,7 +64,10 @@ router.get('/models/catalog', authMiddleware, (req, res) => {
     download: getDownloadState(entry.modelId)
   }));
 
-  res.json({ ok: true, hardwareProfile: profile, models });
+  let autoGeneralModelId = null;
+  try { autoGeneralModelId = require('../services/profiles/profile.service').autoGeneralModelId(); } catch { /* sin perfiles todavía */ }
+
+  res.json({ ok: true, hardwareProfile: profile, autoGeneralModelId, models });
 });
 
 // ─── POST /models/:id/download — encola la descarga y responde de
@@ -42,7 +80,7 @@ router.get('/models/catalog', authMiddleware, (req, res) => {
 // Un modelo de visión son dos archivos (pesos + proyector mmproj) y no sirve
 // de nada con uno solo — así que su acompañante se encola junto, sin que el
 // usuario tenga que saber que existe. Ver COMPANION_MODELS en models.catalog.js.
-router.post('/models/:id/download', authMiddleware, (req, res) => {
+router.post('/models/:id/download', authMiddleware, adminMiddleware, (req, res) => {
   const modelId = req.params.id;
   queueDownload(modelId);
   const companions = getCompanionModelIds(modelId);
@@ -55,7 +93,7 @@ router.post('/models/:id/download', authMiddleware, (req, res) => {
 // descargados o no tienen url no se tocan. Igual que el click individual,
 // respeta el límite de 2 concurrentes — el resto queda en estado 'queued'
 // hasta que le toque turno.
-router.post('/models/download-all', authMiddleware, (req, res) => {
+router.post('/models/download-all', authMiddleware, adminMiddleware, (req, res) => {
   const profile = getHardwareProfile();
   const catalog = getCatalog(profile);
   const inventory = checkModelsInventory(profile);
@@ -106,7 +144,7 @@ router.get('/models/vision/setup', authMiddleware, async (req, res) => {
 // registro automático SIGUE existiendo como respaldo (cubre el caso de
 // instalar Ollama después de bajar el modelo); esto le da además una vía
 // visible y deliberada. Ver DECISIONS.md.
-router.post('/models/vision/register', authMiddleware, (req, res) => {
+router.post('/models/vision/register', authMiddleware, adminMiddleware, (req, res) => {
   ensureVisionModelRegistered().catch((err) => {
     console.error('[models.routes] registro de visión falló:', err.message);
   });

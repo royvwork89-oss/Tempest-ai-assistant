@@ -2,6 +2,7 @@ const { recognizeImage } = require('../ocr/ocr.service');
 const { describeImage, isVisionAvailable, getVisionModel, getMissingVisionRequirement } = require('../vision.service');
 const { computeBackgroundVariance, classifyImage } = require('../image.classifier');
 const { fuseImageAnalysis } = require('../image.fusion');
+const residency = require('../../engine/gpu.residency');
 // ─── Extractor de imágenes — orquestador del pipeline ────────────────────────
 
 /**
@@ -53,6 +54,9 @@ const VISION_SETUP_HINT =
 const VISION_FAILED_HINT =
   'El análisis de imágenes está habilitado pero esta vez no pudo completarse.';
 
+const VISION_DEFERRED_HINT =
+  'El análisis visual se omitió para no sacar de la GPU al modelo de chat en uso; solo se hizo OCR.';
+
 async function extractImage(file) {
   const { originalname, mimetype, size, path: filePath } = file;
   const sizeKB = (size / 1024).toFixed(1);
@@ -74,6 +78,7 @@ async function extractImage(file) {
     let vision = null;
     let visionAttempted = false;
     let visionMissing = null;
+    let residencyNotice = null;
 
     if (category === 'hybrid' || category === 'visual') {
       const visionAvailable = await isVisionAvailable();
@@ -81,8 +86,15 @@ async function extractImage(file) {
         visionAttempted = true;
         console.log(`[image.extractor] Categoría "${category}" — analizando con ${getVisionModel()}`);
         try {
-          vision = await describeImage(filePath);
-          if (!vision?.description) vision = null;
+          const slot = await residency.runVisionTask(() => describeImage(filePath));
+          if (slot.ran) {
+            vision = slot.result;
+            if (!vision?.description) vision = null;
+          } else {
+            visionAttempted = false;
+            residencyNotice = slot.notice;
+            console.warn(`[image.extractor] Visión omitida (${slot.skipped}) — ${originalname}`);
+          }
         } catch (vErr) {
           console.warn(`[image.extractor] Vision fallback falló: ${vErr.message}`);
           vision = null;
@@ -109,16 +121,16 @@ async function extractImage(file) {
         content:
           `[Imagen adjunta: ${originalname} | Tamaño: ${sizeKB} KB | Tipo: ${mimetype}]\n` +
           `[OCR procesado pero no se detectó texto legible con suficiente confianza (confianza: ${ocr.confidence}%). ` +
-          `${visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT} ` +
+          `${residencyNotice ? VISION_DEFERRED_HINT : (visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT)} ` +
           `Mientras tanto, si querés, describí la imagen con tus palabras y te ayudo con eso.]`,
         truncated: false,
         meta: {
           confidence: ocr.confidence, wordCount: ocr.wordCount, variance, category, cached: ocr.cached,
-          ocrAttempted: true, visionAttempted,
+          ocrAttempted: true, visionAttempted, residencyNotice,
           // La imagen NECESITABA visión y no la hubo. Distinto de "falló el
           // intento": acá el usuario puede hacer algo al respecto (instalar
           // Ollama, configurar el modelo), y el frontend le muestra cómo.
-          visionUnavailable: !visionAttempted, visionMissing
+          visionUnavailable: !visionAttempted && !residencyNotice, visionMissing
         }
       };
     }
@@ -172,11 +184,14 @@ async function extractImage(file) {
     // sola que nada.
     let vision = null;
     let visionAttempted = false;
+    let deferredNotice = null;
     try {
       if (await isVisionAvailable()) {
         visionAttempted = true;
         console.log(`[image.extractor] OCR falló — intentando visión como último recurso: ${originalname}`);
-        vision = await describeImage(filePath);
+        const slot = await residency.runVisionTask(() => describeImage(filePath));
+        if (slot.ran) vision = slot.result;
+        else { visionAttempted = false; deferredNotice = slot.notice; }
         if (!vision?.description) vision = null;
       }
     } catch (vErr) {
@@ -208,10 +223,10 @@ async function extractImage(file) {
       content:
         `[Imagen adjunta: ${originalname} | Tamaño: ${sizeKB} KB | Tipo: ${mimetype}]\n` +
         `[Error al procesar OCR: ${err.message}. ` +
-        `${visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT} ` +
+        `${deferredNotice ? VISION_DEFERRED_HINT : (visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT)} ` +
         `Mientras tanto, si querés, describí la imagen con tus palabras y te ayudo con eso.]`,
       truncated: false,
-      meta: { ocrAttempted: true, error: err.message, visionAttempted, visionUnavailable: !visionAttempted }
+      meta: { ocrAttempted: true, error: err.message, visionAttempted, residencyNotice: deferredNotice, visionUnavailable: !visionAttempted && !deferredNotice }
     };
   }
 }
