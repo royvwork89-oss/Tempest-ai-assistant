@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · usuario sin admin · pasó · 403 en rutas de admin y al activar un perfil no autorizado; con acceso dado activa el suyo. Chatea con el perfil activo aunque no tenga ninguno autorizado.
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · Ollama como motor de chat + imagen adjunta · pasó · respuesta en 1 s, imagen descrita, chat posterior correcto. Tras la imagen el indicador queda «Inactivo» hasta el siguiente mensaje.
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · modelo propio con «Examinar…» · pasó · agregado, asignado a un perfil y chat correcto.
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · cola con dos usuarios, modelo real · pasó · segundo recibe [QUEUED] y [TURN]; aviso visible en pantalla.
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · transcriptor · pasó · 9 reemplazos aplicados, abrir ubicación selecciona el archivo, cancelar al 5 % deja el chat libre.
+- 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · servidor y cliente en el mismo equipo · pasó · rechaza la clave inicial (409), responde por la IP de red, cliente inicia sesión y chatea. Sin probar: segundo equipo, firewall desde fuera, diálogo sin servidor, exportar desde cliente.
+
 - 2026-12-15 · NEXUS · instalado 3.2.0 · descarga real del modelo recomendado en datos limpios · cambio previo: ninguno · pasó · solo qwen2.5-3b-q4 (1/1), 2104932768 bytes, SHA256 idéntico a la copia anterior; avance visible en la pantalla de carga; chat correcto. La elección del instalador se escribió a mano (laptop, descarga activada); voz y embeddings ya presentes. Siguiente: Servidor/Cliente y desktop.
 
 - 2026-12-15 · NEXUS · instalador · actualizar 3.0.11 → 3.2.0 · cambio previo: bandera TempestIsUpdate · pasó · 3 pantallas (aviso, carpeta, final), sin modo/motores/modelo; carpeta de modelos migrada a «modelos»; usuarios, outputs y uploads sin faltantes. No se revisaron los chats dentro de la app (no se inició sesión con tus cuentas).
