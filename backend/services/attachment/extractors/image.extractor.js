@@ -69,7 +69,8 @@ async function extractImage(file, question = '', language = 'es') {
       computeBackgroundVariance(filePath)
     ]);
 
-    const category = classifyImage({ confidence: ocr.confidence, wordCount: ocr.wordCount, variance });
+    const classified = classifyImage({ confidence: ocr.confidence, wordCount: ocr.wordCount, variance });
+    const category = classified === 'hybrid' && !getVisionModel() ? 'document' : classified;
     console.log(
       `[image.extractor] OCR completo: ${originalname} | confianza: ${ocr.confidence}% | ` +
       `palabras: ${ocr.wordCount} | varianza: ${variance.toFixed(1)} | cached: ${ocr.cached} | categoría: ${category}`

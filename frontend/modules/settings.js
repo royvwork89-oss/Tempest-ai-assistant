@@ -305,6 +305,9 @@ function _renderProgressBar(bar) {
 let _visionPollTimer = null;
 
 function _visionStatusMeta(s) {
+  if (s.disabled) {
+    return { text: 'El perfil activo no tiene modelo de imagen: de las imágenes solo se lee el texto', color: '#9a9aa5', action: null };
+  }
   if (!s.supported) {
     return { text: 'Modelo de visión personalizado — registro manual', color: '#9a9aa5', action: null };
   }
@@ -394,7 +397,7 @@ async function _renderVisionSetup(slot) {
     slot.dataset.built = '1';
   }
 
-  _setIfChanged(slot.querySelector('#settingsVisionModel'), 'textContent', `Modelo: ${setup.visionModel}`);
+  _setIfChanged(slot.querySelector('#settingsVisionModel'), 'textContent', `Modelo: ${setup.visionModel || 'ninguno'}`);
 
   const statusEl = slot.querySelector('#settingsVisionStatus');
   _setIfChanged(statusEl, 'textContent', status.text);

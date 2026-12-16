@@ -64,11 +64,19 @@ function _customModelfile(ggufFiles) {
   return [...froms, 'PARAMETER temperature 0.1', 'PARAMETER top_p 0.9', 'PARAMETER repeat_penalty 1.8', 'PARAMETER num_ctx 4096', ''].join('\n');
 }
 
+function _isUserProfile() {
+  try {
+    return require('../profiles/profile.service').getActiveProfile()?.origin === 'user';
+  } catch { return false; }
+}
+
 function getVisionModel() {
   const profile = getHardwareProfile();
   const custom = _customVision();
-  return process.env.VISION_MODEL || (custom && `${custom.name}:latest`) || _profileVisionModel() ||
-    (profile === 'laptop' ? 'llava-1.6:latest' : 'qwen2.5-vl-7b-q4:latest');
+  const chosen = process.env.VISION_MODEL || (custom && `${custom.name}:latest`) || _profileVisionModel();
+  if (chosen) return chosen;
+  if (_isUserProfile()) return null;
+  return profile === 'laptop' ? 'llava-1.6:latest' : 'qwen2.5-vl-7b-q4:latest';
 }
 
 // ─── Auto-registro del modelo de visión en Ollama ─────────────────────────
@@ -226,7 +234,9 @@ async function ensureVisionModelRegistered() {
 }
 
 async function _ensureVisionModelRegistered() {
-  const baseName = getVisionModel().split(':')[0];
+  const visionModel = getVisionModel();
+  if (!visionModel) return false;
+  const baseName = visionModel.split(':')[0];
   const setup = getOllamaVisionSetup(baseName);
   if (!setup) return false; // VISION_MODEL custom fuera del mapeo conocido — no tocar nada
 
@@ -308,6 +318,13 @@ async function _ensureVisionModelRegistered() {
 // ocupar), en vez de un booleano suelto.
 async function getVisionSetupStatus() {
   const visionModel = getVisionModel();
+  if (!visionModel) {
+    return {
+      visionModel: null, baseName: null, disabled: true, supported: false, ollamaInstalled: false,
+      ggufReady: false, missingGGUF: [], registered: false, extraBytes: null,
+      registration: getVisionRegistrationState()
+    };
+  }
   const baseName = visionModel.split(':')[0];
   const setup = getOllamaVisionSetup(baseName);
 
@@ -347,6 +364,7 @@ async function getVisionSetupStatus() {
 // los tres casos, así que un "no disponible" genérico no alcanzaría.
 async function getMissingVisionRequirement() {
   const s = await getVisionSetupStatus();
+  if (s.disabled) return 'none';
   if (!s.supported) return null;      // modelo custom fuera del mapeo — no opinamos
   if (!s.ollamaInstalled) return 'ollama';
   if (!s.ggufReady) return 'files';
@@ -568,6 +586,7 @@ async function isVisionAvailable() {
     const data = await res.json();
     const models = data?.data?.map(m => m.id) || [];
     const visionModel = getVisionModel();
+    if (!visionModel) return false;
     const found = models.some(m => m === visionModel || m.startsWith(visionModel.replace(':latest', '')));
     if (!found) {
       // Caso raro pero posible: el registro se dio por bueno y aun así el

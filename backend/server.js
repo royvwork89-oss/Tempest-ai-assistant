@@ -298,7 +298,9 @@ initDefaultAdmin().then(async () => {
   try {
     const { getMissingVisionRequirement } = require('./services/attachment/vision.service');
     const missing = await getMissingVisionRequirement();
-    if (missing) {
+    if (missing === 'none') {
+      console.log('[vision] El perfil activo no tiene modelo de imagen: solo se lee el texto');
+    } else if (missing) {
       console.warn(`[vision] Análisis de imágenes no disponible todavía — falta: ${missing}`);
     } else {
       console.log('[vision] Análisis de imágenes listo ✅');

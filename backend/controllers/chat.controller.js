@@ -600,8 +600,8 @@ async function chat(req, res) {
     // ser más fuerte que el rendimiento.
     if (visionUnavailable) {
       const noticeText =
-        'El análisis de imágenes no está disponible. Para habilitarlo, Tempest necesita ' +
-        'Ollama y un modelo de visión configurado desde Configuración → Modelos.';
+        'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
+        'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
 
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache');

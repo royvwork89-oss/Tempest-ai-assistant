@@ -478,7 +478,7 @@ function visionSection() {
   const recommended = _draft.recommendedVision?.model?.modelId || null;
   const models = _library.concat(_libraryCatalog).filter((m) => m.type !== 'mmproj' && m.exists);
   const projectors = _libraryCatalog.concat(_library).filter((m) => m.type === 'mmproj' && m.exists);
-  if (!ownPath && !recommended && (readOnly() || !projectors.length)) return null;
+  if (!ownPath && !recommended && readOnly()) return null;
 
   const options = (items, current) => {
     const list = items.map((m) => h('option', { value: m.path, selected: m.path === current, text: m.name }));
@@ -486,12 +486,14 @@ function visionSection() {
     return list;
   };
   const modelField = h('select', { id: 'mpModel-vision', class: 'settings-select', disabled: readOnly() },
-    h('option', { value: '', selected: !ownPath, text: recommended ? `Del perfil (${recommended})` : 'Recomendado para tu equipo' }),
+    h('option', { value: '', selected: !vision, text: 'Sin modelo de imagen (solo leer el texto)' }),
+    recommended ? h('option', { value: '__profile', selected: !!vision && !ownPath, text: `Del perfil (${recommended})` }) : null,
     visionModelGroups(models, ownPath, options));
   modelField.addEventListener('change', () => {
-    _draft.vision = modelField.value
+    if (modelField.value === '__profile') _draft.vision = _draft.recommendedVision;
+    else _draft.vision = modelField.value
       ? { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value }, mmprojPath: vision?.mmprojPath || null, params: {} }
-      : _draft.recommendedVision;
+      : null;
     renderEditor();
   });
 
@@ -508,6 +510,9 @@ function visionSection() {
     h('div', { class: 'mp-function-title', text: 'Imagen' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelField),
     projectorRow,
+    ownPath && !projectors.length
+      ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en «Agregar mi modelo»: el modelo de imagen lo necesita.' })
+      : null,
     h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Con un modelo propio, activa el perfil y regístralo en la pestaña Modelos. El modelo y su mmproj tienen que ser pareja.' }));
 }
 
@@ -538,7 +543,7 @@ function renderEditor() {
     h('div', { class: 'settings-section-title', text: isNew ? 'Nuevo perfil de modelo' : (readOnly() ? `Perfil automático: ${_draft.name}` : 'Editar perfil') }),
     readOnly()
       ? h('p', { class: 'settings-hint', text: 'Los perfiles automáticos son de solo lectura. Usa «Personalizar» en la lista para crear tu copia y cambiar sus modelos.' })
-      : h('p', { class: 'settings-hint', text: 'Los modelos y la selección por función se aplican al activar el perfil. Los valores de capas, contexto y temperatura se guardan, pero por ahora Tempest sigue calculándolos por modelo.' }),
+      : h('p', { class: 'settings-hint', text: 'Los modelos y la selección por función se aplican al activar el perfil. En General y Código, las capas, el contexto y la temperatura que escribas se aplican; lo que dejes vacío lo calcula Tempest.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     functionSection('general'),
     h('label', { class: 'mp-checkrow' }, codeToggle, ' Usar un modelo distinto para código'),

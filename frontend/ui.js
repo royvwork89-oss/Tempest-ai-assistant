@@ -78,7 +78,7 @@ export function addVisionUnavailableCard(chatBox) {
     card.appendChild(p);
   };
 
-  addP('Para analizar imágenes, Tempest necesita Ollama y un modelo de visión configurado.');
+  addP('Para analizar imágenes, el perfil activo necesita un modelo de imagen (Configuración → Modelos) y Ollama instalado.');
   addP('Si Ollama no está instalado, puedes descargarlo aquí:');
 
   const link = document.createElement('a');

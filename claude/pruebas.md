@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · backend dev y navegador con datos temporales; imagen generada sin texto · entrega 1 de imagen · cambio previo: el de la entrega · pasó · perfil de usuario sin visión: setup disabled, lista con «Sin modelo de imagen», llava y el GGUF propio; al poner y quitar llava cambia bien; la imagen sin texto responde visionMissing=none. Pruebas automáticas 72/72. Siguiente: enviar una imagen desde el chat y probar en desktop.
+
 - 2026-12-15 · NEXUS · vista previa, backend dev y win-unpacked con datos temporales · opción «Ninguno» del instalador · cambio previo: el de la opción · pasó · guarda noProfile, abre sin cargar modelo, bloqueo con Crear perfil y Agregar mi modelo, sin tarjetas; con perfil propio carga y lo conserva al reiniciar. Siguiente: probar instalado y en desktop.
 
 - 2026-12-15 · NEXUS · instalado 3.2.0 · prueba del usuario: transcribir un audio .m4a de prueba, texto corrido TXT, vocabulario de 11 términos y 2 reemplazos · cambio previo: ninguno · pasó (según el usuario; las capturas muestran la ventana antes de crear el archivo).

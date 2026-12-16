@@ -119,6 +119,7 @@ async function _freeChat(d) {
 
 async function unloadVisionModel(d = _deps()) {
   const model = d.vision.getVisionModel();
+  if (!model) return false;
   try {
     const res = await d.fetch(`${d.vision.OLLAMA_URL}/api/generate`, {
       method: 'POST',
@@ -188,7 +189,7 @@ async function getResidencyState() {
   }
   const visionFn = profile && profile.functions && profile.functions.vision;
   if (visionFn && visionFn.enabled !== false) {
-    const wanted = d.vision.getVisionModel();
+    const wanted = d.vision.getVisionModel() || '';
     const base = wanted.replace(/:latest$/, '');
     const loaded = (await _visionLoaded(d)).find((n) => n === wanted || n.replace(/:latest$/, '') === base);
     if (loaded) residents.push({ fn: 'vision', engine: 'ollama', model: loaded });
