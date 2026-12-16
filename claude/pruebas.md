@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Errores pendientes: modelos que faltan, contexto del perfil, estado «Error» y descargas
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor y Electron en desarrollo, datos temporales, modelos reales.
+- **Documento:** imagen generada de dos figuras (solo para el estado «Error»).
+- **Consulta:** «Explica en una frase qué es un volcán»; «Hola, dame un consejo para estudiar mejor» (antes 5A, después 5D en `captura de pruebas/`).
+- **Cambio aplicado antes:** `installed.fallback.js`, `allowsLargeContext` y aviso de error del motor en el registro.
+- **Resultado:** modelos que faltan: pasó (las dos responden con qwen2.5-3b-q4, `modelFallback` en el log). Contexto: pasó en prueba automática, sin probar con documento real. «Error · Breeze»: no se reprodujo en 3 recorridos con imagen; sin arreglo, queda anotándose la causa. Descarga simulada hasta el final, archivo suelto y zip: pasó. Pruebas 72/72.
+- **Conclusión y siguiente paso:** sin probar desktop, app instalada ni descarga real.
+
+
 ### Instalador: pantalla de perfil acordada, ventana de Ollama y aviso de CUDA
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), vista previa compilada con makensis (con el logo), sin instalar.
 - **Cambio aplicado antes:** pantalla «Motor y perfil» según el boceto, con lista desplegable y emojis; vuelve la ventana original de Ollama (sale si se marca); aviso y enlace de CUDA Toolkit; casilla de LocalAI.

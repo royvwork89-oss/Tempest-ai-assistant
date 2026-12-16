@@ -16,6 +16,8 @@ const {
   normalizeFormat
 } = require('../services/document.service');
 
+const { pickInstalled } = require('../services/model.router/installed.fallback');
+
 function getFallbackDocumentModel(hardwareProfile = 'laptop') {
   if (hardwareProfile === 'desktop') return 'hermes-q5';
   return 'qwen2.5-3b-q4';
@@ -123,7 +125,7 @@ async function generateDocument(req, res) {
     const hasExplicitModel = config.primaryModel && config.primaryModel !== 'auto';
     const selectedModel = hasExplicitModel
       ? config.primaryModel
-      : getFallbackDocumentModel(readHardwareProfile());
+      : pickInstalled({ modelId: getFallbackDocumentModel(readHardwareProfile()), alias: 'general-standard' }, readHardwareProfile()).modelId;
 
     console.log('MODELO DOCUMENTO USADO:', selectedModel);
 

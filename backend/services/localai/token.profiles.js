@@ -62,6 +62,11 @@ function getLargeContextConfig(hardwareProfile) {
   return LARGE_CONTEXT_PROFILES[hardwareProfile] || null;
 }
 
+// La ventana ampliada no pisa a un perfil que bajó el contexto de ese modelo.
+function allowsLargeContext(config, profileContext) {
+  return !!config && !(profileContext && profileContext < getContextSize(config.model));
+}
+
 // Documentos del chat: por encima de estos tokens, un documento NO se envía
 // entero cuando la pregunta tiene palabras que buscar — se envían los mejores
 // fragmentos (chat-docs.retriever.js). 3000 sale de las pruebas de v3.1.0 en la
@@ -117,6 +122,7 @@ module.exports = {
   getEffectiveContextSize,
   LARGE_CONTEXT_PROFILES,
   getLargeContextConfig,
+  allowsLargeContext,
   DOC_FRAGMENT_TOKENS,
   getDocFragmentTokens,
 };

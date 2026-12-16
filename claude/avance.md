@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Errores (15/12): en automático, si falta el modelo se usa uno instalado; un perfil que baja el contexto ya no salta a la ventana ampliada. «Error · Breeze» sin reproducir (pendiente).
+
 - Instalador (15/12, vista previa): pantalla de perfil del boceto, ventana original de Ollama y aviso de CUDA. Decisión del usuario: lista desplegable con el perfil recomendado por VRAM preseleccionado. Sin probar el instalador completo.
 
 - Instalador sin documentos internos (15/12): pasó en el paquete.
@@ -228,6 +230,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Modelo faltante en perfiles automáticos
+- Opciones: usar uno instalado; descargar los tres modelos de Breeze (~5 GB más). Elegida la primera (sin descargas; el usuario pidió arreglarlo). No se sustituye el modelo elegido a mano ni el de visión; sin ninguno instalado se mantiene el aviso de descarga.
+
+### Ventana ampliada y contexto del perfil
+- Elegido: desactivarla solo si el perfil bajó el contexto de ese modelo. Descartado: desactivarla en todo perfil de usuario (los valores sugeridos guardan 8192 y perderían los 16384).
+
 
 ### Modo Servidor/Cliente (v4.0)
 - **Arquitectura elegida:** cliente delgado con su propia interfaz; datos y modelo solo en el servidor.

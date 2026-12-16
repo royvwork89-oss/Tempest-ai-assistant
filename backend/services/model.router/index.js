@@ -3,6 +3,7 @@
 const { detect }             = require('./task.detector');
 const { map }                = require('./profile.mapper');
 const { resolve }            = require('./capability.matrix');
+const { pickInstalled }      = require('./installed.fallback');
 const { getAbsoluteFallback} = require('./fallback.manager');
 
 /**
@@ -47,9 +48,10 @@ function detectBestModel({
     });
 
     // 3. Resolver alias → modelo real según hardware
-    const resolved = resolve(alias, hardware, excludeModels);
+    const resolved = pickInstalled(resolve(alias, hardware, excludeModels), hardware);
 
-    const reason = [task.reason, mapReason].join(' | ');
+    const reason = [task.reason, mapReason, resolved.replaced && `sin ${resolved.replaced}, se usa uno instalado`]
+      .filter(Boolean).join(' | ');
 
     _log({ mode, hardware, autoProfile, task, alias, resolved, reason });
 
@@ -58,6 +60,7 @@ function detectBestModel({
       provider:   resolved.provider,
       alias:      resolved.alias,
       engine:     resolved.engine,
+      replaced:   resolved.replaced,
       reason,
       confidence: task.isHeavyContext ? 'HIGH' : 'MEDIUM',
     };

@@ -16,7 +16,8 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const { detectMode } = require('../services/mode.router');
 const { initProject } = require('../services/context/context.service');
 const { detectBestModel } = require('../services/model.router');
-const { resolve: resolveCapability } = require('../services/model.router/capability.matrix');
+const { getParamsFor } = require('../services/profiles/profile.params');
+const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
 const { loadStore, searchSimilar } = require('../services/context/vector.store');
 const { getEmbedding } = require('../services/context/embed.provider');
@@ -40,7 +41,7 @@ const { isDevModeEnabled, logRequest } = require('../services/devMode.service');
 const { getUserLogConsent } = require('../services/auth.service');
 const { search: webSearch, formatResultsAsContext, buildContextualQuery, getSnippetMaxChars, getEffectiveRecord: getEffectiveSearchRecord } = require('../services/search/search.service');
 const { resolveSearchQuery } = require('../services/search/query.rewriter');
-const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens } = require('../services/localai/token.profiles');
+const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens, allowsLargeContext } = require('../services/localai/token.profiles');
 const { countTokens } = require('../services/localai/llama.provider');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
@@ -428,7 +429,8 @@ async function chat(req, res) {
 
     const largeContextConfig = getLargeContextConfig(hardwareProfile);
     const modelIsAuto = (config.primaryModel || projectPreferences.defaultModel || 'auto') === 'auto';
-    const largeDocsAllowed = !!largeContextConfig && modelIsAuto && (mode === 'explain' || mode === 'general');
+    const profileContext = getParamsFor(largeContextConfig?.model)?.contextSize;
+    const largeDocsAllowed = allowsLargeContext(largeContextConfig, profileContext) && modelIsAuto && (mode === 'explain' || mode === 'general');
 
     // ── Documentos persistentes del chat (v3.1.0) ────────────────────────────
     // Los documentos (no las imágenes) de un chat se guardan completos en disco
@@ -840,6 +842,7 @@ async function chat(req, res) {
         hasChatDocs: (chatDocsPrepared?.selection?.included?.length || 0) > 0,
       });
       selectedModel = routerDecision.model;
+      if (routerDecision.replaced) trace.modelFallback = { from: routerDecision.replaced, to: routerDecision.model };
       selectedEngine = routerDecision.engine;
       if (needsLargeContext) {
         if (routerDecision.alias === 'large-context' && routerDecision.model === largeContextConfig.model) {

@@ -195,3 +195,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `buildPool(profile)` (profile.service.js): cada alias lleva `engine` y `fn` ('general' | 'code' | 'vision'; si Código o Visión están apagadas, el de General). El alias 'visual' usa el motor de General (la función Visión describe imágenes por Ollama, no genera el chat). `model.router` devuelve `engine` y el controlador lo pasa como `engineId` a `localai.service.js` → `lifecycle.stream`; con la tabla automática (MATRIX) `engine` es undefined y no cambia nada.
 - Semáforo (`profile.estimate.js`): serie = función mayor contra VRAM libre + modelo cargado; paralelo = máx(General, Código) + Visión + ~0,3 GiB de embeddings contra la VRAM total (`parallelSum`), con Visión de Ollama estimada con su GGUF por node-llama-cpp (+ mmproj si existe) y `confidence: 'approx'`. `POST /model-profiles/estimate` acepta `parallel`. Si un perfil paralelo sale en rojo, `evaluateParallel` (en la activación y al arrancar el servidor) lo degrada a serie durante la sesión.
 - `GET /engine/status` suma `parallel`, `parallelDegraded`, `parallelDegradedReason` y `residents: [{ fn, engine, model }]` (Visión sale solo si `/api/ps` de Ollama la lista, consulta con caché de 3 s). `/health.ai` no cambia.
+
+## Modelo instalado en selección automática
+
+- `model.router/installed.fallback.js`: `pickInstalled(decision, hardware)` devuelve la decisión o la de un modelo instalado con `replaced` (id original). Lo usan el router, `chat.controller.js` y `document.controller.js`.
+- `capability.matrix.resolve()` sigue devolviendo el modelo ideal aunque no esté descargado; el catálogo depende de eso.

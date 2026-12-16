@@ -10,9 +10,15 @@ const profiles = require('../services/profiles/profile.service');
 const activation = require('../services/profiles/profile.activation');
 const residency = require('../services/engine/gpu.residency');
 
+let _loggedError = null;
+
 // Estado del modelo para la interfaz: no depende del motor que lo ejecute.
 router.get('/engine/status', authMiddleware, async (req, res) => {
   const model = lifecycle.getState();
+  if (model.error !== _loggedError) {
+    _loggedError = model.error;
+    if (model.error) console.warn(`[engine] Estado de error: ${model.error} · motor ${model.engine.id} · modelo ${model.activePath || 'ninguno'}`);
+  }
   const profileState = profiles.getState();
   const activationState = activation.getActivationState();
   const active = profiles.getActiveProfile();
