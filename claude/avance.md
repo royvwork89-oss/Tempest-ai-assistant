@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Avance de descargas en vivo (15/12, laptop, descarga simulada): pasó. Voz, usuario sin permisos y paquete sin instalar: pasaron. Corregida la tarjeta «Activo» del bloqueo. Por decidir: el paquete lleva los .md internos y archivos de prueba.
+
 - Recorrido en Electron (15/12, laptop): pasó. Detalle visual por decidir: tarjeta «Activo» con estado «Inactivo» en el bloqueo. Sin probar app instalada ni desktop.
 
 - Umbral de fragmentos según el contexto del modelo (15/12, laptop): pasó. Por decidir: la ventana ampliada de documentos (16384) ignora el contexto del perfil de usuario.

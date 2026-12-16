@@ -55,11 +55,11 @@ async function _choose(card, data, deps, show) {
 }
 
 function _card(card, data, deps, show) {
-  const box = _el('div', `mp-card${card.active ? ' active' : ''}`);
+  const box = _el('div', `mp-card${card.active && !deps.locked ? ' active' : ''}`);
   const title = _el('div', 'mp-card-title');
   title.append(_el('span', 'mp-row-name', card.name));
   if (card.recommended) title.append(_el('span', 'mp-tag mp-tag-recommended', 'Recomendado'));
-  if (card.active) title.append(_el('span', 'mp-badge', 'Activo'));
+  if (card.active && !deps.locked) title.append(_el('span', 'mp-badge', 'Activo'));
 
   const size = card.model.sizeBytes ? ` · ${gb(card.model.sizeBytes)}` : '';
   const short = data.vramTotalBytes && card.minVramBytes > data.vramTotalBytes;

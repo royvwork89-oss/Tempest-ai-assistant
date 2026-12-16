@@ -1,5 +1,10 @@
 # Contratos internos críticos
 
+## AVANCE DE DESCARGAS (v4.0)
+
+- `GET /models/downloads/stream` (autenticado): SSE `data: {"downloads":{modelId:{status,downloadedBytes,totalBytes,error}}}`; foto completa al abrir y luego solo cambios (muestreo de 500 ms), `: ping` cada 15 s. El cliente usa `fetchWithAuth` + `getReader()`; nunca EventSource ni token en la URL.
+- `status`: queued | downloading | verifying | extracting | done | error. `GET /models/:id/download/status` se mantiene (bloqueo y tarjetas).
+
 ## UMBRAL DE FRAGMENTOS DE DOCUMENTOS (v4.0)
 
 - `getDocFragmentTokens(hardwareProfile, contextSize)` = mínimo entre 3000 y la mitad del contexto del modelo lector (el elegido, o el de `doc-read`), contando el contexto del perfil de usuario.

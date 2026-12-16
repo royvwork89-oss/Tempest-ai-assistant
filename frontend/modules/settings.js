@@ -2,6 +2,7 @@ import { BASE_URL } from '../config.js';
 import { fetchWithAuth, logout } from './login.js';
 import { HARDWARE_PROFILE, initHardwareProfile } from './models.js';
 import { initModelProfiles, setModelsPanelVisible } from './modelProfiles.js';
+import { watchDownloads } from './downloadStream.js';
 
 let _isAdmin = false;
 // Formato: "profile:<id>" (incluye "profile:global") o "user:<username>".
@@ -200,21 +201,22 @@ function _formatBytes(bytes) {
   return `${val.toFixed(1)} ${units[i]}`;
 }
 
-// Velocidad estimada del lado del cliente — compara la lectura actual contra
-// la anterior (guardadas acá, entre ticks del polling de 1.5s). No requiere
-// nada nuevo del backend: es la forma más simple de mostrar "esto se está
-// moviendo de verdad" sin sumar tracking de tiempo en model.downloader.service.
-const _lastProgress = new Map(); // modelId → { bytes, time }
+// Velocidad estimada del lado del cliente: compara contra una lectura de al
+// menos 2 s antes, para que las actualizaciones cada 0,5 s no la hagan saltar.
+const _lastProgress = new Map(); // modelId → { bytes, time, speed }
 
 function _estimateSpeed(modelId, downloadedBytes) {
   const now = Date.now();
   const prev = _lastProgress.get(modelId);
-  _lastProgress.set(modelId, { bytes: downloadedBytes, time: now });
-  if (!prev) return null;
-  const deltaBytes = downloadedBytes - prev.bytes;
+  if (!prev || downloadedBytes < prev.bytes) {
+    _lastProgress.set(modelId, { bytes: downloadedBytes, time: now, speed: null });
+    return null;
+  }
   const deltaSeconds = (now - prev.time) / 1000;
-  if (deltaSeconds <= 0 || deltaBytes <= 0) return null;
-  return deltaBytes / deltaSeconds;
+  if (deltaSeconds < 2) return prev.speed;
+  const speed = (downloadedBytes - prev.bytes) / deltaSeconds;
+  _lastProgress.set(modelId, { bytes: downloadedBytes, time: now, speed: speed > 0 ? speed : null });
+  return speed > 0 ? speed : null;
 }
 
 // ─── Estado visual por modelo. Devuelve todo lo que necesita el render: color,
@@ -246,6 +248,11 @@ function _modelStatusMeta(m) {
       bar: { pct: pct ?? 0, indeterminate: pct == null },
       action: null
     };
+  }
+
+  if (dl?.status === 'extracting') {
+    _lastProgress.delete(m.modelId);
+    return { text: 'Extrayendo archivos…', color: '#60a5fa', bar: { pct: 100, indeterminate: true }, action: null };
   }
 
   if (dl?.status === 'verifying') {
@@ -434,8 +441,8 @@ async function _renderVisionSetup(slot) {
   // Mientras el registro corre no hay progreso real que reportar (`ollama
   // create` no emite porcentaje), así que se repregunta cada 3s solo para
   // detectar cuándo termina y pasar a "listo" o al error.
-  if (setup.registration?.status === 'registering') {
-    _visionPollTimer = setTimeout(() => { _renderModelsList(); }, 3000);
+  if (_stopDownloadsStream && (setup.registration?.status === 'registering' || (setup.supported && !setup.ollamaInstalled))) {
+    _visionPollTimer = setTimeout(() => { _renderModelsList(); }, setup.ollamaInstalled ? 3000 : 5000);
   }
 }
 
@@ -450,6 +457,7 @@ async function _renderVisionSetup(slot) {
 // lo que cambió (texto de estado, color, botón, barra). Se rearma sola si
 // cambia el conjunto de filas — que pasa al cambiar el perfil de hardware.
 let _modelsRowsSignature = null;
+let _catalogModels = null;
 
 let _autoProfileMsg = '';
 
@@ -486,32 +494,37 @@ function _updateAutoProfileButton(slot, autoGeneralModelId, models) {
   msg.textContent = _autoProfileMsg || (ready ? '' : 'Descarga el modelo recomendado para General para crear un perfil');
 }
 
+const _ACTIVE_DOWNLOAD = new Set(['queued', 'downloading', 'verifying', 'extracting']);
+const _summaryBatch = new Set();
+
 function _updateModelsSummary(slot, models) {
   if (!slot) return;
-  const active = models.filter((m) => !m.exists && m.download
-    && (m.download.status === 'downloading' || m.download.status === 'verifying' || m.download.status === 'queued'));
+  const active = models.filter((m) => !m.exists && _ACTIVE_DOWNLOAD.has(m.download?.status));
   if (active.length === 0) {
+    _summaryBatch.clear();
     slot.classList.add('hidden');
     slot.textContent = '';
     return;
   }
-  const total = active.reduce((sum, m) => sum + (m.download.totalBytes || m.sizeBytes || 0), 0);
-  const done = active.reduce((sum, m) => sum + (m.download.downloadedBytes || 0), 0);
+  active.forEach((m) => _summaryBatch.add(m.modelId));
+  const finished = models.filter((m) => m.exists && _summaryBatch.has(m.modelId));
+  const size = (m) => m.download?.totalBytes || m.sizeBytes || 0;
+  const total = [...active, ...finished].reduce((sum, m) => sum + size(m), 0);
+  const done = active.reduce((sum, m) => sum + (m.download.downloadedBytes || 0), 0)
+    + finished.reduce((sum, m) => sum + size(m), 0);
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
   const waiting = active.filter((m) => m.download.status === 'queued').length;
+  if (!slot.firstElementChild) {
+    slot.innerHTML = '<div class="settings-hint" style="margin:0 0 4px;"></div>'
+      + '<div style="height:6px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden;">'
+      + '<div style="height:100%; width:0; background:#60a5fa; transition:width .4s linear;"></div></div>';
+  }
   slot.classList.remove('hidden');
-  slot.textContent = '';
-  const text = document.createElement('div');
-  text.className = 'settings-hint';
-  text.style.cssText = 'margin:0 0 4px;';
-  text.textContent = `Descargando ${active.length - waiting} de ${active.length} modelos`
-    + `${waiting ? ` (${waiting} en cola)` : ''} — ${_formatBytes(done)} / ${_formatBytes(total)}${pct != null ? ` (${pct}%)` : ''}`;
-  const track = document.createElement('div');
-  track.style.cssText = 'height:6px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden;';
-  const fill = document.createElement('div');
-  fill.style.cssText = `height:100%; width:${pct ?? 0}%; background:#60a5fa; transition:width .4s linear;`;
-  track.appendChild(fill);
-  slot.append(text, track);
+  _setIfChanged(slot.firstElementChild, 'textContent', `Descargando ${active.length - waiting} de ${active.length} modelos`
+    + `${waiting ? ` (${waiting} en cola)` : ''}`
+    + `${finished.length ? ` · ${finished.length} listo${finished.length === 1 ? '' : 's'}` : ''}`
+    + ` — ${_formatBytes(done)} / ${_formatBytes(total)}${pct != null ? ` (${pct}%)` : ''}`);
+  slot.lastElementChild.firstElementChild.style.width = `${pct ?? 0}%`;
 }
 
 function _buildModelRow(m) {
@@ -601,6 +614,7 @@ async function _renderModelsList() {
     if (!data.ok) {
       container.innerHTML = '<p class="settings-hint">No se pudo cargar el catálogo.</p>';
       _modelsRowsSignature = null;
+      _catalogModels = null;
       return;
     }
 
@@ -649,6 +663,7 @@ async function _renderModelsList() {
       _modelsRowsSignature = signature;
     }
 
+    _catalogModels = ordered;
     ordered.forEach((m) => {
       const row = container.querySelector(`.settings-model-row[data-model-id="${m.modelId}"]`);
       if (row) _applyModelRowState(row, m);
@@ -664,13 +679,32 @@ async function _renderModelsList() {
     console.error('[settings] error cargando catálogo de modelos:', err);
     container.innerHTML = '<p class="settings-hint">Error de conexión.</p>';
     _modelsRowsSignature = null;
+    _catalogModels = null;
   }
 }
 
-// Polling simple (mismo patrón que splash.html) mientras el panel está
-// visible — se apaga al cambiar de panel o cerrar el modal para no pegarle
-// al backend sin necesidad.
-let _modelsPollInterval = null;
+const _FINISHED_DOWNLOAD = new Set(['done', 'error']);
+
+function _applyDownloadSnapshot(downloads) {
+  const container = document.getElementById('settingsModelsList');
+  if (!container || !_catalogModels) return;
+  let reload = false;
+  _catalogModels.forEach((m) => {
+    const next = downloads[m.modelId] || null;
+    if (next && next.status !== m.download?.status && _FINISHED_DOWNLOAD.has(next.status)) {
+      reload = true;
+      if (next.status === 'done') m.exists = true;
+    }
+    m.download = next;
+    const row = container.querySelector(`.settings-model-row[data-model-id="${m.modelId}"]`);
+    if (row) _applyModelRowState(row, m);
+  });
+  _updateModelsSummary(container.querySelector('#settingsModelsSummary'), _catalogModels);
+  if (reload) _renderModelsList();
+}
+
+// Progreso en vivo mientras la subpestaña está visible.
+let _stopDownloadsStream = null;
 
 function _bindOpenModelsFolderButton() {
   const btn = document.getElementById('settingsOpenModelsFolderBtn');
@@ -1020,14 +1054,18 @@ function _startModelsPolling() {
   _stopModelsPolling();
   _bindDownloadAllButton();
   _bindOpenModelsFolderButton();
+  _stopDownloadsStream = watchDownloads(_applyDownloadSnapshot);
   _renderModelsList();
-  _modelsPollInterval = setInterval(_renderModelsList, 1500);
 }
 
 function _stopModelsPolling() {
-  if (_modelsPollInterval) {
-    clearInterval(_modelsPollInterval);
-    _modelsPollInterval = null;
+  if (_stopDownloadsStream) {
+    _stopDownloadsStream();
+    _stopDownloadsStream = null;
+  }
+  if (_visionPollTimer) {
+    clearTimeout(_visionPollTimer);
+    _visionPollTimer = null;
   }
 }
 

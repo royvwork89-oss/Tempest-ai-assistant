@@ -5,7 +5,7 @@ const router = express.Router();
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const { getCatalog, getCompanionModelIds } = require('../services/localai/models.catalog');
 const { checkModelsInventory } = require('../services/localai/models.inventory');
-const { getDownloadState, queueDownload } = require('../services/localai/model.downloader.service');
+const { getDownloadState, getAllDownloadStates, queueDownload } = require('../services/localai/model.downloader.service');
 const { getHardwareProfile } = require('../services/settings.service');
 const { getVisionSetupStatus, ensureVisionModelRegistered } = require('../services/attachment/vision.service');
 
@@ -74,12 +74,8 @@ router.get('/models/catalog', authMiddleware, (req, res) => {
 // inmediato (no espera a que termine). Pasa por queueDownload() — máximo 2
 // descargas simultáneas en todo el proceso, así que si ya hay 2 corriendo
 // este modelo queda "en cola" hasta que le toque. El cliente sigue el
-// progreso con GET /models/:id/download/status — mismo patrón de polling
-// que splash.html ya usa contra /health, para no meter un mecanismo de
-// tiempo real distinto.
-// Un modelo de visión son dos archivos (pesos + proyector mmproj) y no sirve
-// de nada con uno solo — así que su acompañante se encola junto, sin que el
-// usuario tenga que saber que existe. Ver COMPANION_MODELS en models.catalog.js.
+// progreso con GET /models/downloads/stream (panel de Modelos) o con
+// GET /models/:id/download/status (bloqueo sin perfil y tarjetas).
 router.post('/models/:id/download', authMiddleware, adminMiddleware, (req, res) => {
   const modelId = req.params.id;
   queueDownload(modelId);
@@ -155,6 +151,37 @@ router.post('/models/vision/register', authMiddleware, adminMiddleware, (req, re
 router.get('/models/:id/download/status', authMiddleware, (req, res) => {
   const state = getDownloadState(req.params.id);
   res.json({ ok: true, state });
+});
+
+// SSE con el estado de todas las descargas: máximo 2 mensajes por segundo y solo
+// si cambió. Se autentica por header, así que el cliente usa fetch.
+const DOWNLOADS_STREAM_MS = 500;
+const DOWNLOADS_PING_MS = 15000;
+
+router.get('/models/downloads/stream', authMiddleware, (req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive'
+  });
+  let last = '';
+  let lastWrite = 0;
+  const tick = () => {
+    if (res.writableEnded || res.destroyed) return;
+    const payload = JSON.stringify({ downloads: getAllDownloadStates() });
+    const now = Date.now();
+    if (payload !== last) {
+      last = payload;
+      lastWrite = now;
+      res.write(`data: ${payload}\n\n`);
+    } else if (now - lastWrite >= DOWNLOADS_PING_MS) {
+      lastWrite = now;
+      res.write(': ping\n\n');
+    }
+  };
+  tick();
+  const timer = setInterval(tick, DOWNLOADS_STREAM_MS);
+  res.on('close', () => clearInterval(timer));
 });
 
 module.exports = router;

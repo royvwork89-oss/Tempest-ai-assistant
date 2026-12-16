@@ -22,6 +22,10 @@ function getDownloadState(modelId) {
   return _state.get(modelId) || null;
 }
 
+function getAllDownloadStates() {
+  return Object.fromEntries(_state);
+}
+
 function _setState(modelId, patch) {
   _state.set(modelId, { ..._state.get(modelId), ...patch });
 }
@@ -286,4 +290,4 @@ function _findFileRecursive(dir, filename) {
   return null;
 }
 
-module.exports = { downloadModel, getDownloadState, markQueued, queueDownload };
+module.exports = { downloadModel, getDownloadState, getAllDownloadStates, markQueued, queueDownload };

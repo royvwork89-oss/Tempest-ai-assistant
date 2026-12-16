@@ -6,6 +6,17 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Voz, usuario sin permisos, bloqueo, descargas en vivo y app empaquetada
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), datos temporales, modelos reales salvo en descargas.
+- **Documento:** audio sintetizado de una frase; imagen generada de dos figuras.
+- **Consulta:** transcribir la frase; «cuánto es 6 por 7» y «9 por 6»; «¿Qué figuras y colores hay?».
+- **Cambio aplicado antes:** tarjeta sin «Activo» en el bloqueo (antes: `electron-bloqueo.png`, después: `electron-bloqueo-despues.png`); avance de descargas por stream.
+- **Resultado:** pasó. Whisper transcribió la frase exacta. Usuario sin permisos: rutas 403, sin perfiles; con dos autorizados los cambia desde el menú. Descargas (simuladas, sin red): 2 a la vez y 1 en cola, barra y velocidad, sin pedir el catálogo cada 1,5 s, el flujo se corta al salir de la pestaña. Paquete (`electron-builder --dir`, sin instalar): arranca, chat, voz, imagen y pestaña de modelos, sin errores en el log.
+- **Datos técnicos:** paquete de 2,6 GB; incluye los .md internos, `test-patch/`, `backend/test_llava.json` y los `.traineddata` por duplicado.
+- **Conclusión y siguiente paso:** sin probar: estado `done` y `extracting` de una descarga, instalador, desktop. Por decidir: excluir del paquete los archivos internos.
+- **Capturas del instalador (vista previa, solo escribe en una carpeta temporal):** `instalador-local-1.png`, `instalador-local-2.png`, `instalador-cliente-2.png` en `localai-bin/evidencia/`. Recorrido local y cliente hasta el final: pasó.
+
+
 ### Recorrido en la ventana de Electron (`npm start`)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), datos temporales, modelos reales. Manejado por depuración remota y Windows, no con clics de una persona.
 - **Documento:** imagen generada de dos figuras.
