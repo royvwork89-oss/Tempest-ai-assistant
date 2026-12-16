@@ -22,7 +22,7 @@ function _installed(modelId, isInstalled) {
 // tabla que sí lo esté. Sin ninguno, devuelve el original para que el aviso de
 // descarga siga saliendo.
 function pickInstalled(decision, hardware, isInstalled = _fileExists) {
-  if (decision.alias === 'visual' || _installed(decision.modelId, isInstalled)) return decision;
+  if (decision.fn || decision.alias === 'visual' || _installed(decision.modelId, isInstalled)) return decision;
 
   const order = String(decision.alias).startsWith('coder') ? CODE_ORDER : CHAT_ORDER;
   for (const alias of order) {

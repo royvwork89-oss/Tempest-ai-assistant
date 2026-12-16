@@ -13,7 +13,10 @@ function getAbsoluteFallback(hardware = 'desktop') {
     laptop:  'qwen2.5-3b-q4',
   };
 
-  const model = fallbacks[hardware] ?? fallbacks.desktop;
+  let model = fallbacks[hardware] ?? fallbacks.desktop;
+  try {
+    model = require('./capability.matrix').resolve('general-fast', hardware).modelId;
+  } catch { /* se queda el de la clase de hardware */ }
 
   return {
     model,

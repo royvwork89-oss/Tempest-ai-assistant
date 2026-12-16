@@ -82,6 +82,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 · NEXUS: entrega 4 de «nada impuesto»: si un perfil no carga se vuelve solo al último que funcionó (no al automático); un perfil propio no se sustituye por otro modelo; documentos y respaldo del router usan la tabla del perfil. Probado en backend dev con datos temporales; sin probar instalada ni desktop. Los automáticos siguen usando uno instalado si falta el suyo.
 - 2026-12-15 · NEXUS: entrega 1 de «nada impuesto» (imagen): un perfil de usuario sin modelo de imagen solo lee el texto, el editor ofrece «Sin modelo de imagen» y todos los GGUF. Sin probar en desktop, instalada ni con una imagen desde el chat. Siguen: E4 (arranque y respaldos), E2 (parámetros de imagen), E3 (flash attention y KV cache).
 - 2026-12-15 · NEXUS: opción «Ninguno» en el instalador (decisión del usuario): sin modelo ni tarjetas, bloqueo en Modelos hasta activar un perfil propio. Compila; probado con vista previa, backend dev y app sin empaquetar; sin probar instalada ni desktop.
 - 2026-12-15 · Pedido del usuario: ningún modelo impuesto y la función Imagen con las mismas opciones que General (incluido KV cache). Analizado con Opus: plan E1 (imagen sin imposición), E4 (arranque y respaldos), E2 (parámetros de imagen), E3 (flash attention y KV cache). Pendiente de aprobación y respuestas.

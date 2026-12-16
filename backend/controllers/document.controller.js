@@ -16,12 +16,7 @@ const {
   normalizeFormat
 } = require('../services/document.service');
 
-const { pickInstalled } = require('../services/model.router/installed.fallback');
-
-function getFallbackDocumentModel(hardwareProfile = 'laptop') {
-  if (hardwareProfile === 'desktop') return 'hermes-q5';
-  return 'qwen2.5-3b-q4';
-}
+const { resolveInstalled } = require('../services/model.router/installed.fallback');
 
 // BUG REAL, encontrado en pruebas de v3.0.0: esta función le pegaba por HTTP a
 // `127.0.0.1:8080/v1/chat/completions` — un servidor LocalAI que ya no existe
@@ -125,7 +120,7 @@ async function generateDocument(req, res) {
     const hasExplicitModel = config.primaryModel && config.primaryModel !== 'auto';
     const selectedModel = hasExplicitModel
       ? config.primaryModel
-      : pickInstalled({ modelId: getFallbackDocumentModel(readHardwareProfile()), alias: 'general-standard' }, readHardwareProfile()).modelId;
+      : resolveInstalled('general-standard', readHardwareProfile()).modelId;
 
     console.log('MODELO DOCUMENTO USADO:', selectedModel);
 

@@ -42,15 +42,11 @@ async function _tryProfile(profile) {
   await lifecycle.ensureModel(modelPath, { gpuLayers: _gpuLayersFor(profile), engineId });
 }
 
-// Orden de intento: el pedido, el último que funcionó y el automático de la clase de hardware.
+// Orden de intento: el pedido y el último que funcionó. Nunca un automático que el usuario no haya usado.
 function _candidates(requestedId) {
   const state = profiles.getState();
   const ids = [requestedId];
   if (state.lastGoodProfileId) ids.push(state.lastGoodProfileId);
-  const detectedClass = state.detected && state.detected.hardwareClass;
-  const active = profiles.getActiveProfile();
-  const cls = detectedClass || (active && active.hardwareClass);
-  if (cls && profiles.AUTO_IDS[cls]) ids.push(profiles.AUTO_IDS[cls]);
   return [...new Set(ids)].map((id) => profiles.getProfile(id)).filter(Boolean);
 }
 

@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · backend dev con datos temporales y copia desechable de un GGUF · entrega 4 (respaldos) · cambio previo: el de la entrega · pasó · activar un perfil con el archivo borrado regresa al perfil anterior; con perfil propio no se sustituye el modelo de código que falta; 72/72. Sin probar: generar un documento por chat, instalada y desktop.
+
 - 2026-12-15 · NEXUS · backend dev y navegador con datos temporales; imagen generada sin texto · entrega 1 de imagen · cambio previo: el de la entrega · pasó · perfil de usuario sin visión: setup disabled, lista con «Sin modelo de imagen», llava y el GGUF propio; al poner y quitar llava cambia bien; la imagen sin texto responde visionMissing=none. Pruebas automáticas 72/72. Siguiente: enviar una imagen desde el chat y probar en desktop.
 
 - 2026-12-15 · NEXUS · vista previa, backend dev y win-unpacked con datos temporales · opción «Ninguno» del instalador · cambio previo: el de la opción · pasó · guarda noProfile, abre sin cargar modelo, bloqueo con Crear perfil y Agregar mi modelo, sin tarjetas; con perfil propio carga y lo conserva al reiniciar. Siguiente: probar instalado y en desktop.
