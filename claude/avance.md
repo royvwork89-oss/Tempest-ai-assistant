@@ -82,6 +82,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-16 · NEXUS (instalado): el menú del chat lista y activa el perfil propio. Sin probar: usuario sin admin en la instalada.
 - 2026-12-16 · NEXUS (dev): menú de perfiles del chat corregido (se actualiza al abrirlo) y probado con usuario normal; pendiente de compilar e instalar. Requisito del usuario: menú, asignación y permisos usan la misma lógica (en contratos.md).
 - 2026-12-16 · NEXUS (instalado): chat con perfil propio muestra «Función usada: Código rápido» y usa su modelo. Pendiente de decisión: el menú del chat no lista un perfil recién creado; la etiqueta del chat no dice por qué palabra.
 - 2026-12-16 · NEXUS (instalado): editor con funciones y «Probar frase» pasan. Sin probar chat con etiqueta, guardar/reabrir ni imagen.

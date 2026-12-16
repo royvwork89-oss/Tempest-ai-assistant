@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · app instalada (probado por el usuario) · menú de perfiles del chat · cambio previo: corrección del menú, compilada e instalada · pasó · lista «Breeze (copia)» y la activa desde el chat. Capturas 17A (antes) y 17D (después).
+
+- 2026-12-16 · NEXUS · instalador compilado con la corrección del menú · segunda actualización · cambio previo: menú de perfiles se pide al abrirlo · parcial · instala y abre; pide iniciar sesión de nuevo (la primera actualización la había conservado; sin investigar). Falta revisar el menú en la app.
+
 - 2026-12-16 · NEXUS · backend dev y navegador con datos temporales · menú de perfiles del chat, admin y usuario normal · cambio previo: el menú se vuelve a pedir al abrirlo (antes: captura 17A) · pasó · el usuario normal ve solo sus perfiles, al cambiar el admin sus permisos el menú lo refleja al abrirlo, activa los permitidos y recibe 403 en los demás. Sin probar en la app instalada (falta compilar).
 
 - 2026-12-16 · NEXUS · app instalada · perfil propio (copia de Breeze) guardado y activado, chat «escribe una función en js que sume dos números» · cambio previo: ninguno · parcial · etiqueta «Función usada: Código rápido» (sin la palabra disparadora), cargó el modelo de código; el editor reabre con el nombre. Fallos: (1) el menú de perfiles del chat no muestra un perfil recién creado hasta cambiar de perfil activo (captura 17A); (2) con la ventana chica, «Guardar» queda cortado si no se maximiza (sin confirmar si es solo en segundo plano). Sin probar: función apagada, imagen, reinicio de la app. Capturas 16D y 17.
