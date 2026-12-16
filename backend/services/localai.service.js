@@ -1,3 +1,4 @@
+const fs = require('fs');
 const cleanReply = require('../utils/cleanReply');
 const { parsePatch } = require('./patch.parser');
 const memory = require('./memory.service');
@@ -60,7 +61,11 @@ const MODEL_FILES = {
 function resolveModelPath(modelName) {
   if (isFreeModelPath(modelName)) {
     const reason = validateModelFile(modelName);
-    if (reason) throw new Error(`Ruta de modelo inválida: ${reason}`);
+    if (reason) {
+      const err = new Error(`Ruta de modelo inválida: ${reason}`);
+      if (!fs.existsSync(modelName)) Object.assign(err, { code: 'MODEL_FILE_MISSING', fileName: path.basename(modelName) });
+      throw err;
+    }
     return path.normalize(modelName);
   }
 

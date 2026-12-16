@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Errores 6 y 7 de la revisión (15/12, laptop): 7 corregido; 6 resuelto agrupando la lista, sin ocultar modelos propios. Selector de idioma: analizado (Opus), pendiente de decisiones del usuario; propuesta B = preferencia por usuario + override por proyecto.
+
 - Arreglo de imágenes (15/12, laptop): `repeat_penalty` 1.1 por la API nativa de Ollama y la pregunta llega a visión; parcial (ver pruebas.md). Capturas antes/después en `localai-bin/evidencia/`.
 
 - Diagnóstico de imágenes (15/12, laptop): la causa es `repeat_penalty` 1.8 del modelo registrado en Ollama, y la pregunta del usuario no llega a visión. Arreglo pendiente de aprobación y de la captura del «antes» (consulta: «Describe la imagen: qué figuras y colores hay, y qué texto aparece»).

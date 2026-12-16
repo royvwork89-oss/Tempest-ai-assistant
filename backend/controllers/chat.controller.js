@@ -1313,11 +1313,13 @@ async function chat(req, res) {
     // ese modelo, `switchModel()` tira ENOENT y sin este mensaje específico
     // caía en el genérico "Error interno del servidor", sin ninguna pista de
     // qué hacer. Encontrado en pruebas de v3.0.0 (ver DECISIONS.md).
-    const isMissingModelError = error.code === 'ENOENT' && error.path?.includes('modelos');
+    const isMissingModelError = error.code === 'ENOENT' && /\.gguf$/i.test(error.path || '');
 
     const userFacingError = isContextShiftError
       ? 'El contexto del proyecto es demasiado grande para este mensaje. Desactiva algunos archivos del Context Snapshot o reduce el número de archivos indexados.'
-      : isMissingModelError
+      : error.code === 'MODEL_FILE_MISSING'
+        ? `No se encontró el archivo de modelo "${error.fileName}". Elige otro perfil o pide que lo vuelvan a ubicar en Configuración → Modelos.`
+        : isMissingModelError
         ? `El modelo "${selectedModel || ''}" todavía no está descargado. Andá a Configuración → Modelos para descargarlo.`
         : 'Error interno del servidor';
 

@@ -6,6 +6,16 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Errores 6 y 7 de la revisión (lista de Imagen y modelo propio faltante)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), app en desarrollo como cliente, datos temporales.
+- **Documento:** ninguno.
+- **Consulta:** «Responde solo con el número: cuánto es 7 por 8?» con el archivo del perfil propio quitado; abrir el selector de Imagen en Editar perfil.
+- **Cambio aplicado antes:** error `MODEL_FILE_MISSING` con el nombre del archivo; lista de Imagen en dos grupos.
+- **Resultado:** error 7 pasó (antes «Error interno del servidor», ahora nombra el archivo y dice qué hacer). Error 6 parcial: los modelos propios siguen en la lista, separados como «Tus modelos (solo si ven imágenes)», porque el GGUF no permite saber con seguridad si un modelo ve imágenes.
+- **Evidencia:** `localai-bin/evidencia/imagen-lista-antes/despues.png`. Las capturas `modelo-faltante-*` no sirven: el candado de perfil tapa el chat; el antes y el después del mensaje se comprobaron leyendo el texto de la página. Al arrancar sin el archivo la app ya avisa con ese candado, así que el mensaje del chat solo importa en casos poco frecuentes.
+- **Conclusión y siguiente paso:** sin probar desktop ni instalado.
+
+
 ### Arreglo de la descripción de imágenes
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), app en desarrollo como cliente y Ollama con `llava-1.6`.
 - **Documento:** la misma imagen generada y una captura con mucho texto.

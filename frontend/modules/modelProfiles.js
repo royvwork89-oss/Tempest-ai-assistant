@@ -460,6 +460,18 @@ function functionSection(fnKey) {
   );
 }
 
+function visionModelGroups(models, current, options) {
+  const known = models.filter((m) => m.catalogId && m.type === 'vision');
+  const own = models.filter((m) => !known.includes(m));
+  const isKnown = known.some((m) => m.path === current);
+  return [
+    h('optgroup', { label: 'Modelos de imagen' }, options(known, isKnown ? current : null)),
+    own.length || (current && !isKnown)
+      ? h('optgroup', { label: 'Tus modelos (solo si ven imágenes)' }, options(own, isKnown ? null : current))
+      : null
+  ];
+}
+
 function visionSection() {
   const vision = _draft.vision;
   const ownPath = vision?.model?.path || null;
@@ -475,7 +487,7 @@ function visionSection() {
   };
   const modelField = h('select', { id: 'mpModel-vision', class: 'settings-select', disabled: readOnly() },
     h('option', { value: '', selected: !ownPath, text: recommended ? `Del perfil (${recommended})` : 'Recomendado para tu equipo' }),
-    options(models, ownPath));
+    visionModelGroups(models, ownPath, options));
   modelField.addEventListener('change', () => {
     _draft.vision = modelField.value
       ? { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value }, mmprojPath: vision?.mmprojPath || null, params: {} }
