@@ -452,6 +452,20 @@ function visionPrompt(asked, language) {
     : 'Describe brevemente lo que ves en esta imagen en español. Si hay texto visible (carteles, títulos, botones, interfaz), transcribilo también.';
 }
 
+// Parámetros que el usuario escribió en la función Imagen de su perfil.
+function _ownVisionOptions() {
+  const names = { temperature: 'temperature', repeatPenalty: 'repeat_penalty', contextSize: 'num_ctx', gpuLayers: 'num_gpu' };
+  const out = {};
+  try {
+    const active = require('../profiles/profile.service').getActiveProfile();
+    const params = active?.origin === 'user' && active.functions?.vision?.params;
+    for (const [name, option] of Object.entries(names)) {
+      if (params?.[name]?.origin === 'edited') out[option] = params[name].value;
+    }
+  } catch { return {}; }
+  return out;
+}
+
 async function describeImage(filePath, question = '', language = 'es') {
   // Redimensionar a máximo 1024px y comprimir para no superar límite gRPC de 4MB
   const tmpPath = path.join(os.tmpdir(), `vision_${crypto.randomBytes(6).toString('hex')}.jpg`);
@@ -479,8 +493,12 @@ async function describeImage(filePath, question = '', language = 'es') {
   const asked = String(question || '').trim().slice(0, 500);
   const prompt = visionPrompt(asked, language);
 
-  const native = getHardwareProfile() === 'laptop';
-  const params = getVisionParams();
+  const own = _ownVisionOptions();
+  const native = getHardwareProfile() === 'laptop' || Object.keys(own).length > 0;
+  const base = getVisionParams();
+  const params = native
+    ? { ...(base.max_tokens ? { num_predict: base.max_tokens, temperature: base.temperature, repeat_penalty: base.repeat_penalty } : base), ...own }
+    : base;
   const body = native
     ? {
         model: getVisionModel(),

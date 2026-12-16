@@ -93,7 +93,9 @@ const PARAM_RULES = {
   gpuLayers:     { min: 0,   max: 999,    integer: true },
   contextSize:   { min: 512, max: 131072, integer: true },
   temperature:   { min: 0,   max: 2,      integer: false },
-  repeatPenalty: { min: 0.5, max: 2,      integer: false }
+  repeatPenalty: { min: 0.5, max: 2,      integer: false },
+  flashAttention: { options: [true, false] },
+  kvCacheType:    { options: ['F16', 'Q8_0', 'Q4_0'] }
 };
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
@@ -119,11 +121,18 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   }
   if (key === 'vision' && fn.enabled && hasPath && !fn.mmprojPath) errors.push(`${key}: falta el archivo mmproj`);
 
+  const kv = fn.params && fn.params.kvCacheType && fn.params.kvCacheType.value;
+  if (kv && kv !== 'F16' && !(fn.params.flashAttention && fn.params.flashAttention.value === true)) {
+    errors.push(`${key}: el KV cache ${kv} necesita flash attention activado`);
+  }
+
   for (const [name, param] of Object.entries(fn.params || {})) {
     const rule = PARAM_RULES[name];
     if (!rule) { errors.push(`${key}: parámetro desconocido "${name}"`); continue; }
     const value = param && param.value;
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
+    if (rule.options) {
+      if (!rule.options.includes(value)) errors.push(`${key}.${name}: valor inválido (${rule.options.join(', ')})`);
+    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
       errors.push(`${key}.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''})`);
     }
     if (param && !['read', 'suggested', 'edited'].includes(param.origin)) {

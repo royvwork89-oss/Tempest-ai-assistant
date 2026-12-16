@@ -170,7 +170,7 @@ async function switchModel(modelPath, gpuLayers = 99) {
 }
 
 // ─── CREAR CONTEXTO + SESSION ─────────────────────────────────────────────────
-async function _createSession(messages, contextSize = 4096, maxHistoryTokens = null) {
+async function _createSession(messages, contextSize = 4096, maxHistoryTokens = null, extras = {}) {
   const {
     LlamaChatSession,
     ChatMLChatWrapper,
@@ -183,7 +183,17 @@ async function _createSession(messages, contextSize = 4096, maxHistoryTokens = n
 
   if (_status !== 'ready') throw new Error(`Modelo no disponible (${_status})`);
 
-  const context  = await _model.createContext({ contextSize });
+  const contextOptions = { contextSize };
+  if (typeof extras.flashAttention === 'boolean') contextOptions.flashAttention = extras.flashAttention;
+  if (extras.kvCacheType && extras.kvCacheType !== 'F16') {
+    contextOptions.experimentalKvCacheKeyType = extras.kvCacheType;
+    contextOptions.experimentalKvCacheValueType = extras.kvCacheType;
+    // node-llama-cpp rechaza de más el KV cuantizado después de haber usado otro
+    // contexto. Si el mismo tamaño en F16 (que ocupa más) cabe, se omite su chequeo.
+    const { gpuVram } = _model.fileInsights.estimateContextResourceRequirements({ contextSize, modelGpuLayers: _model.gpuLayers });
+    contextOptions.ignoreMemorySafetyChecks = gpuVram < (await _llama.getVramState()).free;
+  }
+  const context  = await _model.createContext(contextOptions);
   const sequence = context.getSequence();
 
   const wrapperName = getChatWrapperName(_activeModelPath || '');
@@ -286,7 +296,7 @@ async function generate(messages, options = {}) {
   if (_status !== 'ready') throw new Error(`Modelo no disponible (${_status})`);
 
   const { session, context, lastUser } = await _createSession(
-    messages, options.contextSize, options.maxHistoryTokens
+    messages, options.contextSize, options.maxHistoryTokens, options
   );
   try {
     const reply = await session.prompt(lastUser, {
@@ -312,7 +322,7 @@ async function* stream(messages, options = {}) {
   if (_status !== 'ready') throw new Error(`Modelo no disponible (${_status})`);
 
   const { session, context, lastUser } = await _createSession(
-    messages, options.contextSize, options.maxHistoryTokens
+    messages, options.contextSize, options.maxHistoryTokens, options
   );
 
   const queue   = [];

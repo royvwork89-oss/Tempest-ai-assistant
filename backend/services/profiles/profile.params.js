@@ -21,7 +21,8 @@ function _modelKey(fn) {
 function _values(params) {
   const out = {};
   for (const [name, param] of Object.entries(params || {})) {
-    if (param && typeof param.value === 'number' && Number.isFinite(param.value)) out[name] = param.value;
+    const value = param && param.value;
+    if (Number.isFinite(value) || typeof value === 'boolean' || typeof value === 'string') out[name] = value;
   }
   return out;
 }
@@ -45,9 +46,17 @@ function getParamsFor(modelKey) {
   return null;
 }
 
+// Opciones de contexto de llama.cpp que no tienen valor por defecto en Tempest.
+function contextExtras(values) {
+  const out = {};
+  if (typeof values.flashAttention === 'boolean') out.flashAttention = values.flashAttention;
+  if (values.kvCacheType) out.kvCacheType = values.kvCacheType;
+  return out;
+}
+
 function getEffectiveGpuLayers(modelKey) {
   const params = getParamsFor(modelKey);
   return params && Number.isInteger(params.gpuLayers) ? params.gpuLayers : DEFAULT_GPU_LAYERS;
 }
 
-module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getEffectiveGpuLayers, useFunction };
+module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getEffectiveGpuLayers, useFunction, contextExtras };

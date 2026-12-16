@@ -190,6 +190,7 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
   let reply = await lifecycle.generate(messages, {
     modelPath,
     gpuLayers,
+    ...profileParams.contextExtras(profileValues),
     temperature: profileValues.temperature ?? 0.3,
     repeatPenalty: profileValues.repeatPenalty ?? 1.18,
     maxTokens,
@@ -212,6 +213,7 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
       const continueReply = cleanReply(await lifecycle.generate(continueMessages, {
         modelPath,
         gpuLayers,
+        ...profileParams.contextExtras(profileValues),
         temperature: profileValues.temperature ?? 0.3,
         repeatPenalty: profileValues.repeatPenalty ?? 1.18,
         maxTokens: getMaxTokens(options.primaryModel, message, 'continue', options.hardwareProfile || 'laptop')
@@ -544,8 +546,9 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     // contextSize más chico tras un InsufficientMemoryError (ver salvaguarda ahí).
     const contextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
-    meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn })) {
+    const extras = profileParams.contextExtras(profileValues);
+    meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, ...extras, fromProfile: Object.keys(profileValues).length > 0 };
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn })) {
 
       if (stopped) break;
 
