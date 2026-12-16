@@ -562,11 +562,11 @@ FunctionEnd
       StrCpy $TempestIsUpdate "1"
       ${VersionCompare} "$R0" "${VERSION}" $R1
       ${If} $R1 == "0"
-        MessageBox MB_OK|MB_ICONINFORMATION "Tempest IA v${VERSION} ya está instalado. Se va a reinstalar."
+        MessageBox MB_OK|MB_ICONINFORMATION "Tempest IA v${VERSION} ya está instalado. Se va a reinstalar." /SD IDOK
       ${ElseIf} $R1 == "2"
-        MessageBox MB_OK|MB_ICONINFORMATION "Tenés instalada una versión anterior de Tempest IA (v$R0). Se va a actualizar a la v${VERSION}."
+        MessageBox MB_OK|MB_ICONINFORMATION "Tenés instalada una versión anterior de Tempest IA (v$R0). Se va a actualizar a la v${VERSION}." /SD IDOK
       ${ElseIf} $R1 == "1"
-        MessageBox MB_OK|MB_ICONEXCLAMATION "Tenés instalada una versión más nueva de Tempest IA (v$R0) que la de este instalador (v${VERSION}). Vas a instalar una versión más vieja."
+        MessageBox MB_OK|MB_ICONEXCLAMATION "Tenés instalada una versión más nueva de Tempest IA (v$R0) que la de este instalador (v${VERSION}). Vas a instalar una versión más vieja." /SD IDOK
       ${EndIf}
     ${EndIf}
   !endif

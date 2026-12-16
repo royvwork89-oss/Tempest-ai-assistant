@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalador · avisos de reinstalar/actualizar/versión vieja con /SD IDOK en build/installer.nsh · compiló (13:45); instalación silenciosa sin probar.
+
+- 2026-12-16 · NEXUS · instalador · actualización silenciosa (/S) sobre la app instalada · cambio previo: motor por función · parcial · instaló y los archivos nuevos quedaron, pero el aviso «ya está instalado, se va a reinstalar» (MessageBox sin /SD en build/installer.nsh) salió en modo silencioso y detuvo la instalación hasta aceptarlo. Pendiente de decidir si se corrige.
+
 - 2026-12-16 · NEXUS · dev (puerto de prueba 3010, datos temporales) · «escribe una función en JavaScript que sume dos números» y luego «hola» · cambio previo: motor por función (entregas 1-4) · pasó · Código rápido respondió con Ollama 0.40.22 (qwen2.5-3b q4) y General volvió a llama.cpp (q5); en el editor, motor propio se guarda y las demás funciones siguen a General. 77/77 pruebas. Sin probar: LocalAI, documentos y arranque con General en otro motor, app instalada, desktop.
 
 - 2026-12-16 · NEXUS · app instalada (probado por el usuario) · «Probar frase» · «tiempo» y «genera una suma» con «Como en modo código» · cambio previo: ninguno · pasó · General y Código rápido. Capturas 18D.

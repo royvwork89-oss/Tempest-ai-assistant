@@ -83,7 +83,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 ## Hecho
 
-- 16/12: motor propio por función (entregas 1-4) implementado y probado en dev en NEXUS; falta compilar e instalar. Pendiente de decidir: entrega 5 (contexto a Ollama/LocalAI, títulos con cualquier motor, aviso de motor no disponible) e Imagen con LocalAI.
+- 16/12: motor propio por función (entregas 1-4) implementado y probado en dev en NEXUS; instalador compilado el 16/12; falta instalar y probar. Pendiente de decidir: entrega 5 (contexto a Ollama/LocalAI, títulos con cualquier motor, aviso de motor no disponible) e Imagen con LocalAI.
 - 2026-12-16 · Decisión del usuario (de vacaciones): por ahora solo se prueba en laptop; las pruebas del desktop quedan para más adelante, sin cambiar de versión.
 - 2026-12-16 · NEXUS (instalado): el menú del chat lista y activa el perfil propio. Sin probar: usuario sin admin en la instalada.
 - 2026-12-16 · NEXUS (dev): menú de perfiles del chat corregido (se actualiza al abrirlo) y probado con usuario normal; pendiente de compilar e instalar. Requisito del usuario: menú, asignación y permisos usan la misma lógica (en contratos.md).
