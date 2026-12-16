@@ -82,6 +82,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 noche · NEXUS: funciones separadas, entregas 1 a 6 (v3.2.0.35–40): siete funciones con disparadores, modelo y parámetros propios; router, flash attention, KV cache, editor, «Probar frase» y etiqueta en chat. Probado con datos temporales y navegador, 77/77; sin probar instalada ni desktop. Fallo abierto: una vez de ocho, la tarjeta dio «CUDA error» con KV Q8_0 y se cerró el servidor (no repetido en 6 mensajes).
 - 2026-12-15 · Decisión del usuario: rápido/balanceado/calidad deja de importar; la velocidad o inteligencia se elige con perfiles. La interfaz no tiene selector: envía siempre balanceado (chat.js:172), así que no hay nada que quitar de la pantalla.
 - 2026-12-15 · Visión del usuario para perfiles: cada tarea (código rápido, pesado, parche, etc.) con su interruptor, su modelo y sus parámetros completos; General siempre activa; las tareas futuras (p. ej. matemáticas, crear imagen o video) siguen la misma regla. El perfil recomendado descarga solo General. Reglas aprobadas y escritas en CLAUDE.md. Pendiente: análisis con Opus antes del plan.
 - 2026-12-15 · NEXUS: entrega 4 de «nada impuesto»: si un perfil no carga se vuelve solo al último que funcionó (no al automático); un perfil propio no se sustituye por otro modelo; documentos y respaldo del router usan la tabla del perfil. Probado en backend dev con datos temporales; sin probar instalada ni desktop. Los automáticos siguen usando uno instalado si falta el suyo.
@@ -245,6 +246,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+- Propuesta para ARCHITECTURE.md (sin aplicar, esperando permiso). ANTES, línea 56: «Router inteligente de modelos en services/model.router/ … fallback en fallback.manager.js». DESPUÉS, añadir al final: «Las funciones de un perfil (General, Código rápido, Código pesado, Parche, Explicación, Documentos, Imagen), sus disparadores y sus alias se definen en function.registry.js; una función apagada la atiende General. profile.params.js aplica los parámetros de la función que atiende la petición.»
 - Funciones de modelo y disparadores (reglas en CLAUDE.md, aprobadas 2026-12-15): al cerrar la versión, proponer su documentación en DECISIONS.md y ARCHITECTURE.md.
 
 ### Modelo faltante en perfiles automáticos

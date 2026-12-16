@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 noche · NEXUS · backend dev y navegador con datos temporales · funciones separadas (entregas 1–6) · cambio previo: las entregas · parcial · «Probar frase» y etiqueta correctas; Código rápido con su GGUF, flash attention y KV Q8_0 guarda y responde; 1.er mensaje: «CUDA error» (ggml-cuda.cu:98) y cierre del servidor; repetido con 7 mensajes alternando modelos, sin fallo. KV Q8_0/Q4_0 aislado: correcto. Siguiente: probar instalada, desktop y vigilar el fallo de CUDA.
+
 - 2026-12-15 · NEXUS · backend dev con datos temporales y copia desechable de un GGUF · entrega 4 (respaldos) · cambio previo: el de la entrega · pasó · activar un perfil con el archivo borrado regresa al perfil anterior; con perfil propio no se sustituye el modelo de código que falta; 72/72. Sin probar: generar un documento por chat, instalada y desktop.
 
 - 2026-12-15 · NEXUS · backend dev y navegador con datos temporales; imagen generada sin texto · entrega 1 de imagen · cambio previo: el de la entrega · pasó · perfil de usuario sin visión: setup disabled, lista con «Sin modelo de imagen», llava y el GGUF propio; al poner y quitar llava cambia bien; la imagen sin texto responde visionMissing=none. Pruebas automáticas 72/72. Siguiente: enviar una imagen desde el chat y probar en desktop.
