@@ -284,10 +284,8 @@ function emptyFunction() {
 }
 
 async function openEditor(id) {
-  if (!_options.length) {
-    const opt = await api('GET', '/model-profiles/options');
-    _options = opt.json.models || [];
-  }
+  const opt = await api('GET', '/model-profiles/options');
+  _options = opt.json.models || [];
   const library = _isAdmin ? await fetchLibrary() : [];
   _library = library.filter((m) => !m.catalogId);
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
@@ -350,7 +348,13 @@ function refreshFunctionInfo(fnKey) {
   const el = document.getElementById(`mpInfo-${fnKey}`);
   if (!el) return;
   const info = _draft.info[fnKey];
-  el.textContent = info
+  const model = _draft[fnKey]?.model || {};
+  const missing = model.path
+    ? _library.some((m) => m.path === model.path && !m.exists)
+    : Boolean(model.modelId) && !_options.some((o) => o.modelId === model.modelId && o.exists);
+  el.textContent = missing
+    ? 'Este modelo no está detectado en este equipo: elige otro o agrégalo en la pestaña Modelos.'
+    : info
     ? `Leído del GGUF: ${info.totalLayers} capas · entrenado con ${info.trainContextSize || '?'} tokens${info.hasChatTemplate ? '' : ' · sin plantilla de chat'}`
     : '';
 }
@@ -386,14 +390,15 @@ function modelSelect(fnKey) {
   const fn = _draft[fnKey];
   const currentPath = fn.model.path || null;
   const current = currentPath ? `path:${currentPath}` : fn.model.modelId;
-  const own = _library.filter((m) => m.type === 'chat').map((m) => ({ value: `path:${m.path}`, text: `${m.name}${m.exists ? '' : ' (no encontrado)'}` }));
+  const own = _library.filter((m) => m.type === 'chat' && (m.exists || m.path === currentPath)).map((m) => ({ value: `path:${m.path}`, text: m.name }));
   if (currentPath && !own.some((o) => o.value === current)) own.push({ value: current, text: currentPath.split(/[\\/]/).pop() });
-  const known = Boolean(currentPath) || _options.some((o) => o.modelId === current);
+  const detected = _options.filter((o) => o.exists || o.modelId === current);
+  const known = Boolean(currentPath) || detected.some((o) => o.modelId === current);
   const select = h('select', { id: `mpModel-${fnKey}`, class: 'settings-select', disabled: readOnly() },
     h('option', { value: '', text: '— elige un modelo —', selected: !current }),
-    !known && current ? h('option', { value: current, text: `${current} (fuera de la lista)`, selected: true }) : null,
+    !known && current ? h('option', { value: current, text: current, selected: true }) : null,
     own.length ? h('optgroup', { label: 'Mis modelos' }, own.map((o) => h('option', { value: o.value, selected: o.value === current, text: o.text }))) : null,
-    h('optgroup', { label: 'Recomendados' }, _options.map((o) => h('option', { value: o.modelId, selected: o.modelId === current, text: `${o.label}${o.exists ? '' : ' (sin descargar)'}` })))
+    h('optgroup', { label: 'Recomendados' }, detected.map((o) => h('option', { value: o.modelId, selected: o.modelId === current, text: o.label })))
   );
   select.addEventListener('change', () => {
     fn.model = select.value.startsWith('path:')
@@ -419,13 +424,12 @@ function engineSelect(fnKey) {
   const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : true));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
   const select = h('select', { id: `mpEngine-${fnKey}`, class: 'settings-select', disabled: readOnly() },
-    followsGeneral ? h('option', { value: '', selected: inherits, text: `Igual que General (${engineLabel(_draft.general.engine)})` }) : null,
-    usable.map((e) => h('option', { value: e.id, selected: !inherits && e.id === fn.engine, text: e.label })),
-    !inherits && !hasCurrent ? h('option', { value: fn.engine, selected: true, text: `${engineLabel(fn.engine)} (no disponible)` }) : null
+    usable.map((e) => h('option', { value: e.id, selected: e.id === fn.engine, text: e.label })),
+    !hasCurrent ? h('option', { value: fn.engine, selected: true, text: `${engineLabel(fn.engine)} (no disponible)` }) : null
   );
   select.addEventListener('change', () => {
-    if (followsGeneral) fn.ownEngine = select.value !== '';
-    fn.engine = select.value || _draft.general.engine;
+    if (followsGeneral) fn.ownEngine = select.value !== _draft.general.engine;
+    fn.engine = select.value;
     if (fnKey === 'general') {
       for (const key of chatKeys()) if (_draft[key] && _draft[key].ownEngine !== true) _draft[key].engine = select.value;
     }

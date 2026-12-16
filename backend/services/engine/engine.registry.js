@@ -3,7 +3,7 @@
 const DEFAULT_ENGINE_ID = 'node-llama-cpp';
 
 const CHAT_ENGINES = {
-  'node-llama-cpp': { label: 'llama.cpp (incluido)', load: () => require('./nodeLlamaCpp.engine') },
+  'node-llama-cpp': { label: 'llama.cpp', load: () => require('./nodeLlamaCpp.engine') },
   localai: { label: 'LocalAI', load: () => require('./localai.engine') },
   ollama: { label: 'Ollama', load: () => require('./ollama.engine') }
 };

@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · editor de perfil · cambio previo: motor solo con su nombre (sin «Igual que General») y lista solo con modelos detectados, sin estado · pasó · las funciones sin motor propio siguen a General; un perfil con modelo no detectado lo conserva y muestra aviso. 77/77 pruebas. Capturas antes 20A. Sin probar: app instalada, desktop.
+
 - 2026-12-16 · NEXUS · instalador · actualización silenciosa (/S) sobre la app instalada · cambio previo: /SD IDOK en los tres avisos · pasó · terminó sola en 130 s, salida 0, sin ventanas. Sin probar: /S con versión anterior o más nueva, desktop.
 
 - 2026-12-16 · NEXUS · instalador · avisos de reinstalar/actualizar/versión vieja con /SD IDOK en build/installer.nsh · compiló (13:45); instalación silenciosa sin probar.
