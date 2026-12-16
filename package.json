@@ -57,6 +57,7 @@
       "!linkedin/**/*",
       "!claude/**/*",
       "!.claude/**/*",
+      "!captura de pruebas/**/*",
       "!*.md",
       "!test-patch/**/*",
       "!backend/test_llava.json",
