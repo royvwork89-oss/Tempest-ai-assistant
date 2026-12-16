@@ -103,6 +103,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (!fn || typeof fn !== 'object') { errors.push(`${key}: falta la configuración`); return; }
   if (typeof fn.enabled !== 'boolean') errors.push(`${key}: "enabled" debe ser verdadero o falso`);
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
+  if (fn.ownEngine !== undefined && typeof fn.ownEngine !== 'boolean') errors.push(`${key}: "ownEngine" debe ser verdadero o falso`);
 
   const model = fn.model || {};
   const hasId = typeof model.modelId === 'string' && model.modelId.length > 0;

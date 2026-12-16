@@ -47,6 +47,8 @@ async function generateDocumentContent({ prompt, format, model }) {
     throw err;
   }
 
+  const engineId = require('../services/profiles/profile.service').generalEngineId();
+
   const reply = await lifecycle.generate([
     {
       role: 'system',
@@ -70,7 +72,8 @@ async function generateDocumentContent({ prompt, format, model }) {
   ], {
     modelPath,
     temperature: 0,
-    maxTokens: 900
+    maxTokens: 900,
+    engineId
   });
 
   return reply || '';

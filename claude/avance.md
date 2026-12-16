@@ -82,6 +82,9 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+
+- 16/12: motor propio por función (entregas 1-4) implementado y probado en dev en NEXUS; falta compilar e instalar. Pendiente de decidir: entrega 5 (contexto a Ollama/LocalAI, títulos con cualquier motor, aviso de motor no disponible) e Imagen con LocalAI.
+- 2026-12-16 · Decisión del usuario (de vacaciones): por ahora solo se prueba en laptop; las pruebas del desktop quedan para más adelante, sin cambiar de versión.
 - 2026-12-16 · NEXUS (instalado): el menú del chat lista y activa el perfil propio. Sin probar: usuario sin admin en la instalada.
 - 2026-12-16 · NEXUS (dev): menú de perfiles del chat corregido (se actualiza al abrirlo) y probado con usuario normal; pendiente de compilar e instalar. Requisito del usuario: menú, asignación y permisos usan la misma lógica (en contratos.md).
 - 2026-12-16 · NEXUS (instalado): chat con perfil propio muestra «Función usada: Código rápido» y usa su modelo. Pendiente de decisión: el menú del chat no lista un perfil recién creado; la etiqueta del chat no dice por qué palabra.
@@ -277,3 +280,10 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 
 Nada todavía en esta versión.
+
+### Motor por función (v4.0)
+- Opciones evaluadas: todas las funciones con el motor de General; motor propio opcional por función; dos motores cargados a la vez.
+- Elegida: motor propio opcional (`ownEngine`), «Igual que General» por defecto: los perfiles guardados no cambian y el costo de cambiar de motor solo lo paga quien lo pide.
+- Descartadas: dos motores cargados a la vez (no cabe en 6 GB y rompe el contrato de un solo modelo); guardar `engine: 'general'` (rompe a quien lee `fn.engine`).
+- Errores y solución: documentos, arranque, modelo a mano y respaldo del router usaban el último motor cargado; ahora reciben el de General.
+- Limitaciones: Ollama y LocalAI no reciben el tamaño de contexto; la activación solo comprueba el motor de General; la estimación de VRAM sale «desconocida» en esos motores; Imagen sigue solo con Ollama.

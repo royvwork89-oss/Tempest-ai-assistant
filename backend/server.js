@@ -359,7 +359,7 @@ initDefaultAdmin().then(async () => {
     return;
   }
   console.log(`[server] Cargando modelo de chat por defecto: ${defaultChatModelId} (perfil ${HARDWARE_PROFILE})`);
-  Promise.resolve().then(() => modelLifecycle.ensureModel(defaultChatModelPath, { gpuLayers: require('./services/profiles/profile.params').getEffectiveGpuLayers(defaultChatModelId) })).catch((err) => {
+  Promise.resolve().then(() => modelLifecycle.ensureModel(defaultChatModelPath, { gpuLayers: require('./services/profiles/profile.params').getEffectiveGpuLayers(defaultChatModelId), engineId: profileService.generalEngineId() })).catch((err) => {
     console.error('[engine] No se pudo cargar el modelo por defecto:', err.message);
     _setup = { state: 'needs-model', error: err.message, ...setupTarget };
   }).then(async () => {

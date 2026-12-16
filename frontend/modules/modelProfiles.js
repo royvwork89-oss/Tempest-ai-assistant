@@ -414,16 +414,20 @@ function engineLabel(id) {
 function engineSelect(fnKey) {
   const fn = _draft[fnKey];
   const followsGeneral = fnKey !== 'general' && fnKey !== 'vision';
+  const inherits = followsGeneral && fn.ownEngine !== true;
+  if (inherits) fn.engine = _draft.general.engine;
   const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : true));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
-  const select = h('select', { class: 'settings-select', disabled: readOnly() || followsGeneral },
-    usable.map((e) => h('option', { value: e.id, selected: e.id === fn.engine, text: e.label })),
-    !hasCurrent ? h('option', { value: fn.engine, selected: true, text: `${engineLabel(fn.engine)} (no disponible)` }) : null
+  const select = h('select', { id: `mpEngine-${fnKey}`, class: 'settings-select', disabled: readOnly() },
+    followsGeneral ? h('option', { value: '', selected: inherits, text: `Igual que General (${engineLabel(_draft.general.engine)})` }) : null,
+    usable.map((e) => h('option', { value: e.id, selected: !inherits && e.id === fn.engine, text: e.label })),
+    !inherits && !hasCurrent ? h('option', { value: fn.engine, selected: true, text: `${engineLabel(fn.engine)} (no disponible)` }) : null
   );
   select.addEventListener('change', () => {
-    fn.engine = select.value;
+    if (followsGeneral) fn.ownEngine = select.value !== '';
+    fn.engine = select.value || _draft.general.engine;
     if (fnKey === 'general') {
-      for (const key of chatKeys()) if (_draft[key]) _draft[key].engine = select.value;
+      for (const key of chatKeys()) if (_draft[key] && _draft[key].ownEngine !== true) _draft[key].engine = select.value;
     }
     renderEditor();
     scheduleEstimate();
@@ -515,7 +519,7 @@ function previewSection() {
 
 function toggleFunction(key, on) {
   _draft[key] = on
-    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft.general.engine }
+    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft[key]?.ownEngine ? _draft[key].engine : _draft.general.engine }
     : _draft[key] && { ..._draft[key], enabled: false };
   renderEditor();
   scheduleEstimate();
@@ -536,7 +540,9 @@ function functionSection(f) {
     header,
     triggerInfo(f),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), engineSelect(fnKey)),
-    general ? null : h('div', { class: 'settings-hint', text: 'Usa el mismo motor que General.' }),
+    !general && fn.ownEngine && fn.engine !== _draft.general.engine
+      ? h('div', { class: 'settings-hint', text: 'Con un motor distinto al de General, Tempest descarga un motor y carga el otro cada vez que cambia de función: tarda más. La primera vez con Ollama puede tardar minutos y ocupa espacio extra en disco.' })
+      : null,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelSelect(fnKey)),
     h('div', { id: `mpInfo-${fnKey}`, class: 'settings-hint mp-info' }),
     PARAMS.map((def) => paramRow(fnKey, def)),
@@ -666,7 +672,8 @@ function draftFunctions() {
   for (const key of chatKeys()) {
     const fn = _draft[key];
     if (!fn) continue;
-    fns[key] = { enabled: key === 'general' || isOn(fn), engine: fn.engine, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
+    const engine = key !== 'general' && fn.ownEngine !== true ? _draft.general.engine : fn.engine;
+    fns[key] = { enabled: key === 'general' || isOn(fn), engine, ownEngine: fn.ownEngine === true, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
   }
   return fns;
 }

@@ -232,6 +232,18 @@ function _validateOrThrow(profile, others) {
   }
 }
 
+// Las funciones de chat sin motor propio usan el de General.
+function _followGeneralEngine(functions) {
+  const engine = functions?.general?.engine;
+  if (!engine) return functions;
+  return Object.fromEntries(Object.entries(functions).map(([key, fn]) =>
+    [key, !fn || key === 'general' || key === 'vision' || fn.ownEngine === true ? fn : { ...fn, engine }]));
+}
+
+function generalEngineId() {
+  return getActiveProfile()?.functions?.general?.engine || 'node-llama-cpp';
+}
+
 function createProfile(input = {}, forcedClass = null) {
   const d = ensureStore();
   const hardwareClass = forcedClass || (d.detected && d.detected.hardwareClass) || getActiveProfile().hardwareClass;
@@ -242,7 +254,7 @@ function createProfile(input = {}, forcedClass = null) {
     hardwareClass,
     routing: { source: 'functions' },
     parallel: input.parallel === undefined ? false : input.parallel,
-    functions: normalizeFunctions(input.functions || {})
+    functions: _followGeneralEngine(normalizeFunctions(input.functions || {}))
   };
   _validateOrThrow(profile, d.profiles);
   store.mutate((data) => { data.profiles.push(profile); });
@@ -259,7 +271,7 @@ function updateProfile(id, patch = {}) {
     ...current,
     name: patch.name !== undefined ? String(patch.name).trim() : current.name,
     parallel: patch.parallel !== undefined ? patch.parallel : current.parallel,
-    functions: patch.functions !== undefined ? normalizeFunctions(patch.functions) : current.functions
+    functions: patch.functions !== undefined ? _followGeneralEngine(normalizeFunctions(patch.functions)) : current.functions
   };
   _validateOrThrow(next, d.profiles);
   store.mutate((data) => {
@@ -457,6 +469,7 @@ function markLastGood(id) {
 }
 
 module.exports = {
+  generalEngineId,
   AUTO_IDS,
   init,
   ensureStore,

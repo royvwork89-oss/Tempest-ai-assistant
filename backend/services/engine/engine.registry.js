@@ -22,6 +22,10 @@ function resolveChatEngineId(id) {
   return hasEngine(id) ? id : DEFAULT_ENGINE_ID;
 }
 
+function engineLabel(id) {
+  return CHAT_ENGINES[resolveChatEngineId(id)].label;
+}
+
 async function listEngines() {
   const base = getEngine('node-llama-cpp');
   const localai = getEngine('localai');
@@ -65,4 +69,4 @@ async function listEngines() {
   ];
 }
 
-module.exports = { DEFAULT_ENGINE_ID, hasEngine, getEngine, resolveChatEngineId, listEngines };
+module.exports = { DEFAULT_ENGINE_ID, hasEngine, getEngine, resolveChatEngineId, engineLabel, listEngines };

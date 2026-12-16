@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev (puerto de prueba 3010, datos temporales) · «escribe una función en JavaScript que sume dos números» y luego «hola» · cambio previo: motor por función (entregas 1-4) · pasó · Código rápido respondió con Ollama 0.40.22 (qwen2.5-3b q4) y General volvió a llama.cpp (q5); en el editor, motor propio se guarda y las demás funciones siguen a General. 77/77 pruebas. Sin probar: LocalAI, documentos y arranque con General en otro motor, app instalada, desktop.
+
+- 2026-12-16 · NEXUS · app instalada (probado por el usuario) · «Probar frase» · «tiempo» y «genera una suma» con «Como en modo código» · cambio previo: ninguno · pasó · General y Código rápido. Capturas 18D.
+
 - 2026-12-16 · NEXUS · app instalada (probado por el usuario) · menú de perfiles del chat · cambio previo: corrección del menú, compilada e instalada · pasó · lista «Breeze (copia)» y la activa desde el chat. Capturas 17A (antes) y 17D (después).
 
 - 2026-12-16 · NEXUS · instalador compilado con la corrección del menú · segunda actualización · cambio previo: menú de perfiles se pide al abrirlo · parcial · instala y abre; pide iniciar sesión de nuevo (la primera actualización la había conservado; sin investigar). Falta revisar el menú en la app.

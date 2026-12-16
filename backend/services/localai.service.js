@@ -537,7 +537,8 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
         queuedAt = null;
         if (options.onTurn) options.onTurn();
       }
-      if (modelPath !== lifecycle.getActiveModel() && options.onSwitchingModel) {
+      const otherEngine = options.engineId && require('./engine/engine.registry').resolveChatEngineId(options.engineId) !== lifecycle.getActiveEngineId();
+      if ((modelPath !== lifecycle.getActiveModel() || otherEngine) && options.onSwitchingModel) {
         options.onSwitchingModel();
       }
     };

@@ -296,7 +296,9 @@ function buildPrefixedMessage(rawMessage, mode, variant) {
 function describeRoute(route) {
   if (!route || route.wanted === 'general') return null;
   const labelOf = (key) => FUNCTIONS.find((f) => f.key === key)?.label || key;
-  return { label: labelOf(route.wanted), off: route.fn !== route.wanted, trigger: route.trigger };
+  const general = require('../services/profiles/profile.service').generalEngineId();
+  const engine = route.engine && route.engine !== general ? require('../services/engine/engine.registry').engineLabel(route.engine) : null;
+  return { label: labelOf(route.wanted), off: route.fn !== route.wanted, trigger: route.trigger, engine };
 }
 
 async function chat(req, res) {
@@ -851,9 +853,9 @@ async function chat(req, res) {
       });
       selectedModel = routerDecision.model;
       if (routerDecision.replaced) trace.modelFallback = { from: routerDecision.replaced, to: routerDecision.model };
-      selectedEngine = routerDecision.engine;
+      selectedEngine = routerDecision.engine || require('../services/profiles/profile.service').generalEngineId();
       useFunction(routerDecision.fn);
-      trace.routerFunction = { fn: routerDecision.fn, wanted: routerDecision.taskFn, trigger: routerDecision.trigger };
+      trace.routerFunction = { fn: routerDecision.fn, wanted: routerDecision.taskFn, trigger: routerDecision.trigger, engine: selectedEngine };
       if (needsLargeContext) {
         if (routerDecision.alias === 'large-context' && routerDecision.model === largeContextConfig.model) {
           largeContextSize = largeContextConfig.contextSize;
@@ -865,6 +867,7 @@ async function chat(req, res) {
     } else {
       const manual = classify({ rawMessage: rawTrimmed, mode: effectiveMode, variant, files });
       useFunction(manual.fn);
+      selectedEngine = require('../services/profiles/profile.service').generalEngineId();
       trace.routerFunction = { fn: manual.fn, wanted: manual.fn, trigger: manual.trigger };
     }
 
