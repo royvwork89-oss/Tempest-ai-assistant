@@ -284,6 +284,13 @@ export function addOutputTruncatedNotice(chatBox) {
   chatBox.appendChild(row);
 }
 
+export function addRouteNotice(chatBox, route) {
+  const row = buildNoticeRow(null);
+  const why = route.trigger ? ` · por «${route.trigger}»` : '';
+  appendNoticeLine(row, route.off ? `${route.label} está apagada: respondió General${why}` : `Función usada: ${route.label}${why}`, 'system-notice-foot');
+  chatBox.appendChild(row);
+}
+
 export function addResidencyNotice(chatBox, text) {
   const row = buildNoticeRow('warn');
   appendNoticeLine(row, text, 'system-notice-foot');

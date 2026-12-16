@@ -325,7 +325,12 @@ async function loadInfo(fnKey, applySuggested) {
   const { ok, json } = await api('POST', '/model-files/inspect', fn.model.path ? { path: fn.model.path } : { modelId: fn.model.modelId });
   if (!ok || !json.info) { _draft.info[fnKey] = null; refreshFunctionInfo(fnKey); return; }
   _draft.info[fnKey] = json.info;
-  if (applySuggested) {
+  if (applySuggested && fn.model.path) {
+    // Modelo propio: no se propone nada; vacío = lo decide Tempest.
+    for (const [name, param] of Object.entries(fn.params)) if (param.origin !== 'edited') delete fn.params[name];
+    renderEditor();
+    scheduleEstimate();
+  } else if (applySuggested) {
     const s = json.info.suggested;
     const suggestions = { gpuLayers: s.gpuLayers, contextSize: s.contextSize, temperature: 0.3, repeatPenalty: 1.18 };
     for (const def of PARAMS) {
@@ -479,7 +484,7 @@ function contextRows(fnKey) {
   }
   return [
     ...CONTEXT_PARAMS.map((def) => contextRow(fnKey, def)),
-    h('p', { class: 'settings-hint', text: 'Un KV cache Q8_0 o Q4_0 necesita flash attention activado.' })
+    h('p', { class: 'settings-hint', text: 'Un KV cache Q8_0 o Q4_0 necesita flash attention activado. Es experimental: puede fallar y cerrar Tempest; si pasa, vuelve a F16.' })
   ];
 }
 
@@ -488,6 +493,24 @@ function triggerInfo(f) {
     h('summary', { class: 'settings-hint', text: 'Cuándo se usa' }),
     h('div', { class: 'settings-hint', text: f.signals.join(' · ') }),
     f.triggers.length ? h('div', { class: 'settings-hint', text: `Palabras que la activan: ${f.triggers.join(', ')}` }) : null);
+}
+
+function previewSection() {
+  const input = h('input', { type: 'text', id: 'mpPreviewText', class: 'settings-input', placeholder: 'Escribe una frase de prueba' });
+  const codeMode = h('input', { type: 'checkbox' });
+  const result = h('div', { id: 'mpPreviewResult', class: 'settings-hint' });
+  const run = async () => {
+    const { ok, json } = await api('POST', '/model-profiles/route-preview', { message: input.value, mode: codeMode.checked ? 'coder' : 'general' });
+    if (!ok || !json.ok) { result.textContent = 'No se pudo probar la frase.'; return; }
+    const off = json.fn !== 'general' && !isOn(_draft[json.fn]);
+    result.textContent = `Función: ${FN_LABELS[json.fn] || json.fn}${json.trigger ? ` · por «${json.trigger}»` : ''}${off ? ' · está apagada, la atiende General' : ''}`;
+  };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  return h('div', { class: 'mp-function' },
+    h('div', { class: 'mp-function-title', text: 'Probar frase' }),
+    h('div', { class: 'settings-row' }, input, h('button', { class: 'btn-secondary', id: 'mpPreviewRun', text: 'Probar', onClick: run })),
+    h('label', { class: 'mp-checkrow' }, codeMode, ' Como en modo código'),
+    result);
 }
 
 function toggleFunction(key, on) {
@@ -603,6 +626,7 @@ function renderEditor() {
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
     visionSection(),
+    previewSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
       h('p', { class: 'settings-hint', text: 'Apagado: el modelo de chat se descarga de la GPU mientras se analiza una imagen y se vuelve a cargar después. Encendido: el chat y la visión conviven en la GPU (puede no caber en 6 GB).' })),
@@ -690,6 +714,11 @@ function renderEstimate(est) {
         : `Suma en paralelo: ${LEVEL_TEXT.unknown}` })
     ));
     if (sum.level === 'red') el.append(h('div', { class: 'mp-warning', text: 'La suma no cabe: al activar este perfil funcionará en serie, como con el modo paralelo apagado.' }));
+  }
+  if (est.profileLevel === 'red' || est.profileLevel === 'yellow') {
+    el.append(h('div', { class: 'mp-warning', text: est.profileLevel === 'red'
+      ? 'Alerta: probablemente no cabe en tu tarjeta. Baja el contexto o las capas en GPU, o elige un modelo más chico.'
+      : 'Aviso: queda justo en tu tarjeta; puede ir lento o fallar con contextos largos.' }));
   }
   el.append(h('p', { class: 'settings-hint', text: est.availableVramBytes
     ? `VRAM disponible para el modelo: ${gib(est.availableVramBytes)}. Es una estimación, no bloquea el guardado.`

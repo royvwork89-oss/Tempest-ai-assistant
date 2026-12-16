@@ -17,7 +17,7 @@ import {
   addAttachmentScopeNotice,
   addChatDocumentsNotice,
   addOutputTruncatedNotice,
-  addResidencyNotice,
+  addResidencyNotice, addRouteNotice,
   showErrorToast,
   addErrorMessage
 } from '../ui.js';
@@ -341,6 +341,8 @@ async function sendMessage() {
       if (data.residencyNotice) {
         addResidencyNotice(chatBox, data.residencyNotice);
       }
+
+      if (data.routerFunction) addRouteNotice(chatBox, data.routerFunction);
 
       if (data.usedModel && primaryModel === 'auto') {
         updateMenuTriggerLabel(menuTrigger, 'auto', getAssistantsState(), data.usedModel);

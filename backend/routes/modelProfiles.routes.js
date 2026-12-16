@@ -57,6 +57,15 @@ router.get('/model-profiles/functions', authMiddleware, (req, res) => {
   res.json({ ok: true, functions: FUNCTIONS.map(({ key, label, kind, triggers, signals }) => ({ key, label, kind, triggers, signals })) });
 });
 
+// Qué función correspondería a un mensaje; no carga ni elige modelo.
+router.post('/model-profiles/route-preview', authMiddleware, (req, res) => {
+  const { classify } = require('../services/model.router');
+  const message = String((req.body && req.body.message) || '').slice(0, 2000);
+  const mode = req.body && req.body.mode === 'coder' ? 'coder' : 'general';
+  const { fn, trigger, reason } = classify({ rawMessage: message, mode });
+  res.json({ ok: true, fn, trigger, reason });
+});
+
 // Modelos de chat que un perfil puede usar: los del catálogo con su archivo en disco o sin él.
 router.get('/model-profiles/options', authMiddleware, (req, res) => {
   try {

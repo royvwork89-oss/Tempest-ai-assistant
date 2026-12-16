@@ -16,6 +16,7 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const { detectMode } = require('../services/mode.router');
 const { initProject } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
+const { FUNCTIONS } = require('../services/model.router/function.registry');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
 const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
@@ -289,6 +290,13 @@ function buildPrefixedMessage(rawMessage, mode, variant) {
     return `Explica brevemente en texto y luego entrega el código organizado por archivos. ${base}`;
   }
   return base;
+}
+
+// Aviso para la interfaz: solo cuando el mensaje pidió una función distinta de General.
+function describeRoute(route) {
+  if (!route || route.wanted === 'general') return null;
+  const labelOf = (key) => FUNCTIONS.find((f) => f.key === key)?.label || key;
+  return { label: labelOf(route.wanted), off: route.fn !== route.wanted, trigger: route.trigger };
 }
 
 async function chat(req, res) {
@@ -1258,7 +1266,7 @@ async function chat(req, res) {
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, outputTruncated: streamMeta.finishReason === 'length', documents: chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
+    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
     res.end();
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta
