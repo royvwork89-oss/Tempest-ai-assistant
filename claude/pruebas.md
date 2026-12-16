@@ -6,6 +6,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · instalador · actualizar 3.0.11 → 3.2.0 · cambio previo: bandera TempestIsUpdate · pasó · 3 pantallas (aviso, carpeta, final), sin modo/motores/modelo; carpeta de modelos migrada a «modelos»; usuarios, outputs y uploads sin faltantes. No se revisaron los chats dentro de la app (no se inició sesión con tus cuentas).
+- 2026-12-15 · NEXUS · instalador · instalación desde cero · cambio previo: ninguno · pasó · lista desplegable con Breeze (6 GB) recomendado, Ollama ya instalado, casilla de modelo desmarcada (install-choice: laptop, sin descarga); pantalla de bloqueo sin modelo; chat, imagen y transcripción (por API) correctos. Modelos puestos por enlace: descarga real SIN PROBAR. Siguiente: descarga real, Servidor/Cliente y desktop.
+
 ### Compilar el instalador completo
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), `npm run build`.
 - **Cambio aplicado antes:** primer intento, ninguno; segundo, `!define /ifndef UNINSTALL_REGISTRY_KEY` en `build/installer.nsh`.

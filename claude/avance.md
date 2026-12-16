@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 · NEXUS (instalado): instalador probado, actualización desde 3.0.11 y desde cero pasan. Sin probar: descarga real del modelo, Servidor/Cliente, desktop.
+- Decisión del usuario (15/12): esta versión se cierra como **4.0.0**, no como 3.2.0, al terminar sus pruebas. Hasta entonces package.json sigue en 3.2.0.
 - Errores (15/12): en automático, si falta el modelo se usa uno instalado; un perfil que baja el contexto ya no salta a la ventana ampliada. «Error · Breeze» sin reproducir (pendiente).
 
 - Instalador (15/12, vista previa): pantalla de perfil del boceto, ventana original de Ollama y aviso de CUDA. Decisión del usuario: lista desplegable con el perfil recomendado por VRAM preseleccionado. Sin probar el instalador completo.

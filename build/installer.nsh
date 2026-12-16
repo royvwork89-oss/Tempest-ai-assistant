@@ -91,6 +91,7 @@ Var TempestWantsOllama
 Var TempestLocalAICheck
 Var TempestWantsLocalAI
 Var TempestCudaCheck
+Var TempestIsUpdate
 Var TempestWantsCuda
 Var OllamaLinkCtrl
 Var OllamaLinkFont
@@ -163,6 +164,9 @@ FunctionEnd
 !define /ifndef UNINSTALL_REGISTRY_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}"
 
 !macro TempestSkipOnUpdate
+  ${If} $TempestIsUpdate == "1"
+    Abort
+  ${EndIf}
   ReadRegStr $0 HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
   ${If} $0 == ""
     ReadRegStr $0 HKLM "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
@@ -540,6 +544,7 @@ FunctionEnd
     ${EndIf}
 
     ${If} $R0 != ""
+      StrCpy $TempestIsUpdate "1"
       ${VersionCompare} "$R0" "${VERSION}" $R1
       ${If} $R1 == "0"
         MessageBox MB_OK|MB_ICONINFORMATION "Tempest IA v${VERSION} ya está instalado. Se va a reinstalar."
