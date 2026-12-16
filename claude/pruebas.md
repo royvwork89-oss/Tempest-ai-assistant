@@ -6,6 +6,25 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Arreglo de la descripción de imágenes
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), app en desarrollo como cliente y Ollama con `llava-1.6`.
+- **Documento:** la misma imagen generada y una captura con mucho texto.
+- **Consulta:** «Describe la imagen: qué figuras y colores hay, y qué texto aparece».
+- **Cambio aplicado antes:** en laptop, `/api/chat` con `repeat_penalty` y la pregunta del usuario.
+- **Resultado:** parcial, mucho mejor. Con 1.0 la imagen salió bien pero el texto denso entraba en bucle; se fijó 1.1. En 8 repeticiones: figuras 8/8, texto 7/8, «fondo negro» falso 3/8. La última pasada en la app fue de las malas (fondo negro, sin «PRUEBA»). En texto denso, 1 de 3 repite hasta el límite y la app borra lo repetido.
+- **Evidencia:** `localai-bin/evidencia/imagen-antes.png` e `imagen-despues.png` (misma consulta).
+- **Conclusión y siguiente paso:** límite del modelo `llava-1.6` de 7B; sin probar desktop (`qwen2.5-vl`, que solo recibe el prompt nuevo), app instalada ni fotos reales.
+
+
+### Causa de la mala descripción de imágenes (diagnóstico, sin cambios de código)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Ollama directo con `llava-1.6`.
+- **Documento:** la misma imagen generada (círculo rojo, rectángulo azul, texto «PRUEBA 4821»).
+- **Consulta:** el prompt de la app, la pregunta del usuario y una en inglés; dos veces cada una.
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** con `repeat_penalty` 1.8 (fijo en el registro del modelo) falla en todas las variantes, con o sin las penalizaciones de la app: figuras mal, fondo negro y texto en mezcla de idiomas. Con 1.0 las figuras salen bien en todas; con 1.1, una de dos llamó círculo al rectángulo. Con el prompt de la app y 1.0 no transcribe el texto; mandando la pregunta, sí.
+- **Conclusión y siguiente paso:** causa principal `repeat_penalty` 1.8; secundaria, `describeImage()` no recibe la pregunta. El endpoint `/v1` que usa la app no permite cambiar esa penalización. Sin probar `qwen2.5-vl` (desktop). Falta la captura del «antes» y aprobar el arreglo.
+
+
 ### Servidor/Cliente con modelo real
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor `node` y Electron en desarrollo como cliente en el mismo equipo, datos temporales.
 - **Documento:** imagen generada para la prueba (dos figuras y un texto corto).

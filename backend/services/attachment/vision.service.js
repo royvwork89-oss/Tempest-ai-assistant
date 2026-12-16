@@ -362,29 +362,9 @@ function getVisionParams() {
   // repeat_penalty 1.8) en vez de los suyos, ya calibrados con pruebas reales.
   const profile = getHardwareProfile();
   if (profile === 'laptop') {
-    // Antes: repeat_penalty 2.0, frequency_penalty 1.5, presence_penalty 1.0 —
-    // fijados en v2.4.1 sin acceso a hardware real de laptop, para combatir
-    // loops de texto repetido. Validación en laptop real (v3.0.0) encontró un
-    // efecto secundario: penalizar tan agresivo empuja al modelo hacia
-    // patrones memorizados poco relacionados con la imagen (plantillas de
-    // rechazo tipo "no puedo ayudarte", ver DECISIONS.md). Bajado a valores
-    // menos extremos, más cerca de desktop, para probar si reduce ese efecto
-    // sin reintroducir los loops.
-    //
-    // CONFIRMADO CON PRUEBA REAL (v3.0.0, laptop): la descripción esta vez sí
-    // fue real y relevante a la imagen (no más plantillas de rechazo), pero
-    // el modelo entró en un loop parcial (repitió casi textual "En la parte
-    // superior derecha hay una barra roja con textos que parecen ser
-    // opciones o botones...") y la respuesta se cortó a mitad de palabra —
-    // `removeLoops()` solo elimina ORACIONES completas idénticas, así que no
-    // pudo limpiar el fragmento final incompleto (sin punto final todavía
-    // cuando llegó al límite). Con 512 tokens, el loop alcanzó a comerse el
-    // presupuesto completo antes de que el modelo terminara de describir el
-    // resto de la imagen. Subido a 768 — no elimina el loop en sí (ver nota
-    // de arriba, ya se probó penalizar más agresivo y trajo un problema
-    // peor), pero le da más margen para terminar la descripción completa
-    // aunque repita alguna oración en el camino.
-    return { max_tokens: 768, temperature: 0.1, repeat_penalty: 1.3, frequency_penalty: 1.2, presence_penalty: 0.3 };
+    // Opciones nativas de Ollama: /v1 no permite cambiar repeat_penalty y el
+    // modelo registrado trae 1.8, que deforma las descripciones.
+    return { num_predict: 768, temperature: 0.1, repeat_penalty: 1.1 };
   }
   return { max_tokens: 1024, temperature: 0.1, repeat_penalty: 1.8, frequency_penalty: 1.2 };
 }
@@ -443,7 +423,7 @@ function removeLoops(text) {
   return output.length > 2000 ? output.slice(0, 2000).replace(/\s+\S*$/, '…') : output;
 }
 
-async function describeImage(filePath, hint = '') {
+async function describeImage(filePath, question = '') {
   // Redimensionar a máximo 1024px y comprimir para no superar límite gRPC de 4MB
   const tmpPath = path.join(os.tmpdir(), `vision_${crypto.randomBytes(6).toString('hex')}.jpg`);
   try {
@@ -467,31 +447,40 @@ async function describeImage(filePath, hint = '') {
   // de v3.0.0 (ver DECISIONS.md). Se agrega el pedido explícito de texto
   // visible como instrucción aparte, sin volverlo obligatorio (si no hay
   // texto, simplemente no hay nada que listar).
-  const prompt = hint
-    ? `Describe en detalle lo que ves en esta imagen. Contexto: ${hint}. Si hay texto visible en la imagen (carteles, títulos, botones, interfaz), transcribilo también.`
+  const asked = String(question || '').trim().slice(0, 500);
+  const prompt = asked
+    ? `${asked}\nResponde en español. Si hay texto visible en la imagen, transcríbelo.`
     : 'Describe brevemente lo que ves en esta imagen en español. Si hay texto visible (carteles, títulos, botones, interfaz), transcribilo también.';
 
+  const native = getHardwareProfile() === 'laptop';
   const params = getVisionParams();
-  const body = {
-  model: getVisionModel(),
-  messages: [
-    {
-      role: 'user',
-      content: [
-        { type: 'image_url', image_url: { url: dataURL } },
-        { type: 'text', text: prompt }
-      ]
-    }
-  ],
-  ...params,
-  stream: false,
-};
+  const body = native
+    ? {
+        model: getVisionModel(),
+        messages: [{ role: 'user', content: prompt, images: [dataURL.slice(dataURL.indexOf(',') + 1)] }],
+        options: params,
+        stream: false
+      }
+    : {
+        model: getVisionModel(),
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'image_url', image_url: { url: dataURL } },
+              { type: 'text', text: prompt }
+            ]
+          }
+        ],
+        ...params,
+        stream: false
+      };
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), VISION_TIMEOUT_MS);
 
   try {
-    const res = await fetch(`${OLLAMA_URL}/v1/chat/completions`, {
+    const res = await fetch(`${OLLAMA_URL}${native ? '/api/chat' : '/v1/chat/completions'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -504,9 +493,9 @@ async function describeImage(filePath, hint = '') {
     }
 
     const data = await res.json();
-    const choice = data?.choices?.[0];
+    const choice = native ? data : data?.choices?.[0];
     let description = removeLoops(choice?.message?.content?.trim() || '');
-    const truncated = choice?.finish_reason === 'length';
+    const truncated = (native ? data?.done_reason : choice?.finish_reason) === 'length';
 
     // Cuando se corta por `finish_reason: 'length'`, la última oración queda
     // a mitad de palabra (sin punto final) — `removeLoops()` solo saca

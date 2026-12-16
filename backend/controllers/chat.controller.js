@@ -513,6 +513,7 @@ async function chat(req, res) {
 
     const { context: attachmentContext, meta: legacyAttachmentsMeta } = await buildAttachmentContext(chatDocsEligible ? [] : files, {
       maxChars: largeDocsAllowed ? largeContextConfig.maxAttachmentChars : undefined,
+      question: rawTrimmed,
     }); //Hay archivos adjuntos. Necesito convertirlos en contexto.
     const attachmentsMeta = [
       ...legacyAttachmentsMeta,

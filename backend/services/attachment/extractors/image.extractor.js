@@ -57,7 +57,7 @@ const VISION_FAILED_HINT =
 const VISION_DEFERRED_HINT =
   'El análisis visual se omitió para no sacar de la GPU al modelo de chat en uso; solo se hizo OCR.';
 
-async function extractImage(file) {
+async function extractImage(file, question = '') {
   const { originalname, mimetype, size, path: filePath } = file;
   const sizeKB = (size / 1024).toFixed(1);
 
@@ -86,7 +86,7 @@ async function extractImage(file) {
         visionAttempted = true;
         console.log(`[image.extractor] Categoría "${category}" — analizando con ${getVisionModel()}`);
         try {
-          const slot = await residency.runVisionTask(() => describeImage(filePath));
+          const slot = await residency.runVisionTask(() => describeImage(filePath, question));
           if (slot.ran) {
             vision = slot.result;
             if (!vision?.description) vision = null;
@@ -189,7 +189,7 @@ async function extractImage(file) {
       if (await isVisionAvailable()) {
         visionAttempted = true;
         console.log(`[image.extractor] OCR falló — intentando visión como último recurso: ${originalname}`);
-        const slot = await residency.runVisionTask(() => describeImage(filePath));
+        const slot = await residency.runVisionTask(() => describeImage(filePath, question));
         if (slot.ran) vision = slot.result;
         else { visionAttempted = false; deferredNotice = slot.notice; }
         if (!vision?.description) vision = null;

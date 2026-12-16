@@ -1,0 +1,33 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const settingsPath = require.resolve('../services/settings.service');
+let profile = 'laptop';
+require.cache[settingsPath] = { id: settingsPath, filename: settingsPath, loaded: true, exports: { getHardwareProfile: () => profile } };
+const { describeImage } = require('../services/attachment/vision.service');
+
+test('la petición de visión lleva la pregunta y en laptop fija repeat_penalty', async (t) => {
+  const file = path.join(os.tmpdir(), `vision-test-${process.pid}.png`);
+  fs.writeFileSync(file, 'x');
+  t.after(() => fs.rmSync(file, { force: true }));
+  const calls = [];
+  t.mock.method(global, 'fetch', async (url, options) => {
+    calls.push({ url, body: JSON.parse(options.body) });
+    const message = { content: 'Un círculo.' };
+    return { ok: true, json: async () => ({ message, choices: [{ message }] }) };
+  });
+
+  const laptop = await describeImage(file, '¿Qué figuras hay?');
+  assert.strictEqual(laptop.description, 'Un círculo.');
+  assert.match(calls[0].url, /\/api\/chat$/);
+  assert.strictEqual(calls[0].body.options.repeat_penalty, 1.1);
+  assert.match(calls[0].body.messages[0].content, /¿Qué figuras hay\?/);
+
+  profile = 'desktop';
+  const desktop = await describeImage(file);
+  assert.strictEqual(desktop.description, 'Un círculo.');
+  assert.match(calls[1].url, /\/v1\/chat\/completions$/);
+});
