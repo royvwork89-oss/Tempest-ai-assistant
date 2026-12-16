@@ -4,11 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
 const { validateModelFile } = require('../localai/model.paths');
+const { FUNCTION_KEYS } = require('../model.router/function.registry');
 
 const STORE_PATH = path.join(DATA_DIR, 'model-profiles.json');
 const SETTINGS_PATH = path.join(DATA_DIR, 'app-settings.json');
 const SETTINGS_BACKUP_PATH = path.join(DATA_DIR, 'app-settings.pre-v4.json');
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+const PRE_V2_BACKUP_PATH = path.join(DATA_DIR, 'model-profiles.pre-v2.json');
 const HARDWARE_CLASSES = ['laptop', 'desktop'];
 
 let _cache = null;
@@ -74,6 +76,11 @@ function backupLegacySettings() {
   return false;
 }
 
+// Copia del archivo de perfiles antes de pasar al esquema 2; nunca pisa una copia existente.
+function backupBeforeUpgrade() {
+  if (!fs.existsSync(PRE_V2_BACKUP_PATH)) fs.copyFileSync(STORE_PATH, PRE_V2_BACKUP_PATH);
+}
+
 // Clase de hardware del perfil activo, o null si no hay archivo de perfiles.
 function peekActiveHardwareClass() {
   const data = read();
@@ -88,7 +95,6 @@ const PARAM_RULES = {
   temperature:   { min: 0,   max: 2,      integer: false },
   repeatPenalty: { min: 0.5, max: 2,      integer: false }
 };
-const FUNCTION_KEYS = ['general', 'code', 'vision'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
 function _validateFunction(key, fn, knownModelIds, errors) {
@@ -163,6 +169,7 @@ module.exports = {
   write,
   mutate,
   backupLegacySettings,
+  backupBeforeUpgrade,
   peekActiveHardwareClass,
   validateProfile
 };

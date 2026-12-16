@@ -85,7 +85,7 @@ async function estimateFunctions(functions, { engine, parallel = false }) {
 function _parallelResult({ perFunction, freeVramBytes, availableVramBytes, totalVramBytes }) {
   const byFn = (key) => perFunction.find((f) => f.fn === key);
   const bytesOf = (f) => (f && typeof f.gpuVramBytes === 'number' ? f.gpuVramBytes : null);
-  const chatParts = ['general', 'code'].map(byFn).filter((f) => f && f.level !== 'off');
+  const chatParts = perFunction.filter((f) => f.fn !== 'vision' && f.level !== 'off');
   const vision = byFn('vision');
   const visionOn = vision && vision.level !== 'off';
   const chatKnown = chatParts.length > 0 && chatParts.every((f) => bytesOf(f) != null);

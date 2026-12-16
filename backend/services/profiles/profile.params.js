@@ -1,7 +1,8 @@
 'use strict';
 
+const { FUNCTION_KEYS } = require('../model.router/function.registry');
+
 const DEFAULT_GPU_LAYERS = 99;
-const FUNCTION_ORDER = ['general', 'code', 'vision'];
 
 function _modelKey(fn) {
   const model = fn && fn.model;
@@ -25,7 +26,7 @@ function getParamsFor(modelKey) {
   let active;
   try { active = require('./profile.service').getActiveProfile(); } catch { return null; }
   if (!active || active.origin !== 'user' || !active.functions) return null;
-  for (const name of FUNCTION_ORDER) {
+  for (const name of FUNCTION_KEYS) {
     const fn = active.functions[name];
     if (fn && fn.enabled && _modelKey(fn) === modelKey) {
       const values = _values(fn.params);

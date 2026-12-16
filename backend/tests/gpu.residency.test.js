@@ -110,7 +110,7 @@ test('buildPool lleva engine y fn por alias', () => {
   assert.equal(pool['general-fast'].engine, 'node-llama-cpp');
   assert.equal(pool['general-fast'].fn, 'general');
   assert.equal(pool['coder-fast'].engine, 'ollama');
-  assert.equal(pool['coder-fast'].fn, 'code');
+  assert.equal(pool['coder-fast'].fn, 'codeFast');
   assert.equal(pool.visual.fn, 'vision');
   assert.equal(pool.visual.engine, 'node-llama-cpp');
   const noCode = profiles.buildPool({ functions: { general: fn('qwen2.5-3b-q4') } });

@@ -7,6 +7,7 @@ const store = require('./profile.store');
 const settings = require('../settings.service');
 const matrix = require('../model.router/capability.matrix');
 const { getContextSize } = require('../localai/token.profiles');
+const { FUNCTIONS, normalizeFunctions } = require('../model.router/function.registry');
 
 const GIB = 1024 ** 3;
 const DESKTOP_MIN_VRAM_BYTES = 9 * GIB;
@@ -48,7 +49,11 @@ function buildAutoProfile(hardwareClass) {
     parallel: false,
     functions: {
       general: fn('general-standard', 'node-llama-cpp'),
-      code: fn('coder-fast', 'node-llama-cpp'),
+      codeFast: fn('coder-fast', 'node-llama-cpp'),
+      codeHeavy: fn('coder-heavy', 'node-llama-cpp'),
+      patch: fn('coder-patch', 'node-llama-cpp'),
+      explain: fn('explain-deep', 'node-llama-cpp'),
+      documents: fn('doc-read', 'node-llama-cpp'),
       vision: fn('visual', 'ollama')
     }
   };
@@ -59,29 +64,21 @@ function buildAutoProfile(hardwareClass) {
 // ruta como identificador (resolveModelPath la acepta); Visión solo usa
 // modelos del catálogo.
 function buildPool(profile) {
-  const fns = profile.functions || {};
+  const fns = normalizeFunctions(profile.functions || {});
   const idOf = (fn, allowPath = true) => (fn && fn.enabled && fn.model && ((allowPath && fn.model.path) || fn.model.modelId)) || null;
   const general = idOf(fns.general);
   if (!general) return null;
-  const code = idOf(fns.code) || general;
   const vision = idOf(fns.vision, false) || general;
   const entry = (modelId, fn, key) => ({ modelId, provider: 'localai', engine: (fn && fn.engine) || 'node-llama-cpp', fn: key });
-  const g = fns.general;
-  const c = idOf(fns.code) ? fns.code : g;
-  const cKey = idOf(fns.code) ? 'code' : 'general';
-  const vKey = idOf(fns.vision, false) ? 'vision' : 'general';
-  return {
-    'general-fast': entry(general, g, 'general'),
-    'general-standard': entry(general, g, 'general'),
-    'explain-deep': entry(general, g, 'general'),
-    'doc-read': entry(general, g, 'general'),
-    'large-context': entry(general, g, 'general'),
-    'fallback': entry(general, g, 'general'),
-    'coder-fast': entry(code, c, cKey),
-    'coder-heavy': entry(code, c, cKey),
-    'coder-patch': entry(code, c, cKey),
-    'visual': entry(vision, g, vKey)
-  };
+  const pool = {};
+  for (const f of FUNCTIONS.filter((x) => x.kind === 'chat')) {
+    const own = idOf(fns[f.key]);
+    for (const alias of f.aliases) {
+      pool[alias] = own ? entry(own, fns[f.key], f.key) : entry(general, fns.general, 'general');
+    }
+  }
+  pool.visual = entry(vision, fns.general, idOf(fns.vision, false) ? 'vision' : 'general');
+  return pool;
 }
 
 // Modelo que se carga al activar el perfil: el del alias general-fast de su tabla.
@@ -104,9 +101,24 @@ function _quarantineCorruptStore() {
   }
 }
 
+// Pasa los perfiles guardados al esquema actual; los automáticos se regeneran.
+function _upgrade(data) {
+  store.backupBeforeUpgrade();
+  const next = {
+    ...data,
+    schemaVersion: store.SCHEMA_VERSION,
+    profiles: data.profiles.map((p) => (p.origin === 'auto'
+      ? buildAutoProfile(p.hardwareClass)
+      : { ...p, functions: normalizeFunctions(p.functions) }))
+  };
+  store.write(next);
+  console.log('[profiles] Perfiles actualizados al esquema nuevo (copia en model-profiles.pre-v2.json)');
+  return next;
+}
+
 function ensureStore() {
   const current = store.read();
-  if (current) return current;
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : current;
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -230,7 +242,7 @@ function createProfile(input = {}, forcedClass = null) {
     hardwareClass,
     routing: { source: 'functions' },
     parallel: input.parallel === undefined ? false : input.parallel,
-    functions: input.functions || {}
+    functions: normalizeFunctions(input.functions || {})
   };
   _validateOrThrow(profile, d.profiles);
   store.mutate((data) => { data.profiles.push(profile); });
@@ -247,7 +259,7 @@ function updateProfile(id, patch = {}) {
     ...current,
     name: patch.name !== undefined ? String(patch.name).trim() : current.name,
     parallel: patch.parallel !== undefined ? patch.parallel : current.parallel,
-    functions: patch.functions !== undefined ? patch.functions : current.functions
+    functions: patch.functions !== undefined ? normalizeFunctions(patch.functions) : current.functions
   };
   _validateOrThrow(next, d.profiles);
   store.mutate((data) => {
@@ -269,7 +281,7 @@ function duplicateProfile(id, existsByModelId) {
   const functions = {
     general: { ...source.functions.general, model: { modelId: generalId, path: null }, params: _defaultParams(generalId) }
   };
-  for (const key of ['code', 'vision']) {
+  for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
     if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: true };
   }
@@ -319,7 +331,8 @@ function restoreAutoProfile(id) {
 
 // Solo cambia el dato; cargar el modelo del perfil lo hace el gestor del ciclo de vida.
 const EXPORT_FORMAT = 'tempest-profile';
-const EXPORT_VERSION = 1;
+const EXPORT_VERSION = 2;
+const IMPORT_VERSIONS = [1, 2];
 
 function _modelsDir() {
   return process.env.MODELS_DIR
@@ -365,7 +378,7 @@ function importProfile(data) {
   if (!data || typeof data !== 'object' || data.format !== EXPORT_FORMAT) {
     throw _fail('VALIDATION', 'El archivo no es un perfil de Tempest');
   }
-  if (data.formatVersion !== EXPORT_VERSION) {
+  if (!IMPORT_VERSIONS.includes(data.formatVersion)) {
     throw _fail('VALIDATION', `Versión de formato no soportada: ${data.formatVersion}`);
   }
   if (!data.functions || typeof data.functions !== 'object') throw _fail('VALIDATION', 'El perfil no trae funciones');
