@@ -84,6 +84,7 @@
 Var TempestDialog
 Var TempestProfileList
 Var TempestProfile
+Var TempestNoProfile
 Var TempestVramMiB
 Var TempestProfileIndex
 Var TempestOllamaCheck
@@ -336,6 +337,7 @@ Function TempestEnginePageCreate
   ${NSD_CB_AddString} $TempestProfileList "💨 Gale (8 GB), usa los modelos de Breeze$6"
   ${NSD_CB_AddString} $TempestProfileList "⛈️ Storm (12 GB)$7"
   ${NSD_CB_AddString} $TempestProfileList "🌪️ Tempest (16 GB o más), usa los modelos de Storm$8"
+  ${NSD_CB_AddString} $TempestProfileList "🛠️ Ninguno: crearé mi propio perfil"
   SendMessage $TempestProfileList ${CB_SETCURSEL} $TempestProfileIndex 0
 
   ${NSD_CreateLabel} 0 44u 100% 10u "Motores"
@@ -390,6 +392,12 @@ Function TempestEnginePageLeave
     StrCpy $TempestProfile "desktop"
   ${Else}
     StrCpy $TempestProfile "laptop"
+  ${EndIf}
+  StrCpy $TempestNoProfile "false"
+  ${If} $TempestProfileIndex == 4
+    StrCpy $TempestNoProfile "true"
+    StrCpy $TempestDownloadModel "false"
+    StrCpy $TempestAsked "1"
   ${EndIf}
 
   StrCpy $TempestWantsOllama "0"
@@ -457,6 +465,9 @@ Function TempestModelPageCreate
   ${If} $TempestMode == "client"
     Abort
   ${EndIf}
+  ${If} $TempestNoProfile == "true"
+    Abort
+  ${EndIf}
   !insertmacro TempestHeader "Modelo recomendado" "Para chatear, Tempest necesita al menos un modelo."
 
   nsDialogs::Create 1018
@@ -510,7 +521,11 @@ FunctionEnd
   ${AndIf} $TempestMode != "client"
     CreateDirectory "${TEMPEST_DATA_DIR}"
     FileOpen $R5 "${TEMPEST_DATA_DIR}\install-choice.json" w
-    FileWrite $R5 '{$\r$\n  "hardwareProfile": "$TempestProfile",$\r$\n  "downloadDefaultModel": $TempestDownloadModel$\r$\n}$\r$\n'
+    ${If} $TempestNoProfile == "true"
+      FileWrite $R5 '{$\r$\n  "noProfile": true,$\r$\n  "downloadDefaultModel": false$\r$\n}$\r$\n'
+    ${Else}
+      FileWrite $R5 '{$\r$\n  "hardwareProfile": "$TempestProfile",$\r$\n  "noProfile": false,$\r$\n  "downloadDefaultModel": $TempestDownloadModel$\r$\n}$\r$\n'
+    ${EndIf}
     FileClose $R5
     ${If} $TempestWantsLocalAI == "1"
       ExecShell "open" "https://github.com/mudler/LocalAI/releases"

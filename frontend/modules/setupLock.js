@@ -93,13 +93,15 @@ async function _useRecommended() {
   }
 }
 
-function _buildBanner(isAdmin) {
+function _buildBanner(isAdmin, noRecommended) {
   _banner = document.createElement('div');
   _banner.className = 'mp-setup-banner';
   _message = document.createElement('div');
   _message.className = 'mp-warning';
   _message.textContent = isAdmin
-    ? 'Necesitas al menos un perfil activo para usar Tempest. Crea un perfil y elige un modelo en General, o usa el recomendado.'
+    ? noRecommended
+      ? 'Necesitas al menos un perfil activo para usar Tempest. Crea un perfil y elige un modelo tuyo en General.'
+      : 'Necesitas al menos un perfil activo para usar Tempest. Crea un perfil y elige un modelo en General, o usa el recomendado.'
     : 'Falta el modelo del perfil activo. Elige otro de tus perfiles o pide al administrador que configure uno.';
   _detail = document.createElement('div');
   _detail.className = 'mp-warning hidden';
@@ -109,10 +111,13 @@ function _buildBanner(isAdmin) {
   if (isAdmin) {
     _buttons = [
       _button('Crear perfil', true, () => openNewProfile()),
-      _button('Usar el recomendado', false, _useRecommended),
       _button('Agregar mi modelo', false, () => openModelLibrary())
     ];
-    _labelRecommended(_buttons[1]);
+    if (!noRecommended) {
+      const recommended = _button('Usar el recomendado', false, _useRecommended);
+      _buttons.splice(1, 0, recommended);
+      _labelRecommended(recommended);
+    }
     const row = document.createElement('div');
     row.className = 'mp-editor-actions';
     row.append(..._buttons);
@@ -143,7 +148,7 @@ function _lock(isAdmin, health) {
   document.getElementById('settingsBtn').click();
   modal.dataset.locked = '1';
   modal.classList.add('setup-locked');
-  _buildBanner(isAdmin);
+  _buildBanner(isAdmin, health.setupNoRecommended);
   document.querySelector('.settings-nav-btn[data-section="modelos"]').click();
   if (health.setupError) _show(health.setupError, true);
 

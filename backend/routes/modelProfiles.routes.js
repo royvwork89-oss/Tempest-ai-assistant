@@ -83,11 +83,13 @@ router.get('/model-profiles/recommended', authMiddleware, (req, res) => {
     const { checkModelsInventory } = require('../services/localai/models.inventory');
     const state = profiles.getState();
     const detected = state.detected || {};
-    const { getHardwareProfile } = require('../services/settings.service');
+    const { getHardwareProfile, skipsRecommendedProfile } = require('../services/settings.service');
     const chosen = getHardwareProfile();
     const showAll = req.user.role === 'admin' && state.mode === 'advanced';
     const cards = state.profiles.filter((p) => p.origin === 'auto' && access.canUse(req.user, p.id)
-      && (showAll || p.hardwareClass === chosen || p.id === state.activeProfileId)).map((p) => {
+      && (showAll || (skipsRecommendedProfile()
+        ? p.id === state.activeProfileId && state.hardwareChoice === 'user'
+        : p.hardwareClass === chosen || p.id === state.activeProfileId))).map((p) => {
       const modelId = profiles.defaultModelIdFor(p);
       const entry = getCatalog(p.hardwareClass).find((m) => m.modelId === modelId);
       const exists = checkModelsInventory(p.hardwareClass).checked.some((m) => m.modelId === modelId && m.exists);

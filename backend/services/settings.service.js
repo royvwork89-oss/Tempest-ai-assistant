@@ -42,10 +42,14 @@ function applyInstallChoice() {
   if (!fs.existsSync(INSTALL_CHOICE_PATH)) return false;
   let applied = false;
   try {
-    const { hardwareProfile, downloadDefaultModel } = JSON.parse(fs.readFileSync(INSTALL_CHOICE_PATH, 'utf8'));
+    const { hardwareProfile, downloadDefaultModel, noProfile } = JSON.parse(fs.readFileSync(INSTALL_CHOICE_PATH, 'utf8'));
     const patch = {};
     if (VALID_PROFILES.includes(hardwareProfile)) patch.hardwareProfile = hardwareProfile;
     if (typeof downloadDefaultModel === 'boolean') patch.downloadDefaultModel = downloadDefaultModel;
+    if (typeof noProfile === 'boolean') patch.skipRecommended = noProfile;
+    if (noProfile === true && profileStore.exists()) {
+      profileStore.mutate((d) => { d.hardwareChoice = 'detected'; });
+    }
     if (Object.keys(patch).length) {
       _writeSettings(patch);
       applied = true;
@@ -113,6 +117,10 @@ function setHardwareProfile(profile) {
     });
   }
   return profile;
+}
+
+function skipsRecommendedProfile() {
+  return _readSettings().skipRecommended === true;
 }
 
 function shouldDownloadDefaultModel() {
@@ -228,6 +236,7 @@ module.exports = {
   VALID_PROFILES,
   applyInstallChoice,
   shouldDownloadDefaultModel,
+  skipsRecommendedProfile,
   getHardwareProfile,
   getLegacyHardwareProfile,
   getHardwareProfileSource,

@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 · NEXUS: opción «Ninguno» en el instalador (decisión del usuario): sin modelo ni tarjetas, bloqueo en Modelos hasta activar un perfil propio. Compila; probado con vista previa, backend dev y app sin empaquetar; sin probar instalada ni desktop.
+- 2026-12-15 · Pedido del usuario: ningún modelo impuesto y la función Imagen con las mismas opciones que General (incluido KV cache). Analizado con Opus: plan E1 (imagen sin imposición), E4 (arranque y respaldos), E2 (parámetros de imagen), E3 (flash attention y KV cache). Pendiente de aprobación y respuestas.
 - 2026-12-15 · NEXUS: las tarjetas muestran solo el perfil elegido (y el activo); admin en Avanzado ve todos (decisión del usuario). Probado llamando a la ruta con datos temporales y npm de pruebas 72/72; sin probar en la app ni en desktop.
 - 2026-12-15 · NEXUS (instalado): instalador probado, actualización desde 3.0.11 y desde cero pasan. Descarga real del modelo recomendado: pasa. Laptop (instalado): usuario sin admin, Ollama como motor, modelo propio, cola, transcriptor y servidor/cliente en un equipo pasan. Sin probar: segundo equipo, desktop.
 - Decisión del usuario (15/12): esta versión se cierra como **4.0.0**, no como 3.2.0, al terminar sus pruebas. Hasta entonces package.json sigue en 3.2.0.

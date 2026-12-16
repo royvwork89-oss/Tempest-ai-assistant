@@ -68,7 +68,7 @@ const { checkModelsInventory } = require('./services/localai/models.inventory');
 const { getCatalog } = require('./services/localai/models.catalog');
 const { getAvailableModelIds } = require('./services/model.router/capability.matrix');
 const { downloadModel, getDownloadState, markQueued } = require('./services/localai/model.downloader.service');
-const { getHardwareProfile, shouldDownloadDefaultModel } = require('./services/settings.service');
+const { getHardwareProfile, shouldDownloadDefaultModel, skipsRecommendedProfile } = require('./services/settings.service');
 const { resolve: resolveCapability } = require('./services/model.router/capability.matrix');
 
 // Perfil de hardware activo — se lee una sola vez al arrancar (viene de
@@ -203,6 +203,7 @@ app.get('/health', (req, res) => {
     setupError: setup.error || undefined,
     setupModelId: setup.modelId,
     setupProfileId: setup.profileId,
+    setupNoRecommended: setup.noRecommended,
     engine: modelLifecycle.getState(),
     modelsInventory: _modelsInventory,
     modelsDownload
@@ -342,6 +343,14 @@ initDefaultAdmin().then(async () => {
   const defaultChatName = path.basename(defaultChatModelId);
   const autoId = profileService.AUTO_IDS[HARDWARE_PROFILE];
   const setupTarget = { modelId: profileService.defaultModelIdFor(profileService.getProfile(autoId)), profileId: autoId };
+  const noRecommended = skipsRecommendedProfile()
+    && profileService.getActiveProfile()?.origin === 'auto'
+    && profileService.getState().hardwareChoice !== 'user';
+  if (noRecommended) {
+    _setup = { state: 'needs-model', error: null, noRecommended: true, ...setupTarget };
+    console.log('[server] Sin perfil elegido al instalar: se abre sin cargar modelo');
+    return;
+  }
   if (!defaultChatModelPath || !fs.existsSync(defaultChatModelPath)) {
     _setup = { state: 'needs-model', error: `No se encontró el modelo ${defaultChatName}`, ...setupTarget };
     console.warn(`[server] Sin modelo General (${defaultChatName}): se abre sin cargar modelo`);
