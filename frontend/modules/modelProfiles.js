@@ -24,7 +24,11 @@ const LEVEL_TEXT = {
   unknown: 'Sin estimación',
   off: 'Desactivada'
 };
-const FN_LABELS = { general: 'General', code: 'Código', vision: 'Visión' };
+const FN_LABELS = { general: 'General', vision: 'Imagen' };
+const CONTEXT_PARAMS = [
+  { key: 'flashAttention', label: 'Flash attention', options: [[true, 'Activado'], [false, 'Desactivado']] },
+  { key: 'kvCacheType', label: 'Tipo de KV cache', options: [['F16', 'F16 (normal)'], ['Q8_0', 'Q8_0 (menos VRAM)'], ['Q4_0', 'Q4_0 (mínima VRAM)']] }
+];
 const isOn = (fn) => Boolean(fn) && fn.enabled !== false;
 
 let _isAdmin = false;
@@ -37,6 +41,8 @@ let _options = [];
 let _library = [];
 let _libraryCatalog = [];
 let _engines = [];
+let _functions = [];
+const chatKeys = () => _functions.filter((f) => f.kind === 'chat').map((f) => f.key);
 let _draft = null;
 let _estimateTimer = null;
 let _estimateSeq = 0;
@@ -287,25 +293,29 @@ async function openEditor(id) {
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
   const engineList = await api('GET', '/engine/list');
   _engines = engineList.ok ? (engineList.json.engines || []) : [];
+  if (!_functions.length) {
+    const registry = await api('GET', '/model-profiles/functions');
+    _functions = registry.ok ? registry.json.functions : [];
+    for (const f of _functions) FN_LABELS[f.key] = f.label;
+  }
   if (id) {
     const { ok, json } = await api('GET', `/model-profiles/${encodeURIComponent(id)}`);
     if (!ok) { _notice = json.error || 'No se pudo abrir el perfil'; return loadAndRenderList(); }
     const p = json.profile;
     _draft = {
       id: p.id, origin: p.origin, name: p.name, active: json.active, parallel: p.parallel === true,
-      general: structuredClone(p.functions.general),
-      code: p.functions.code ? structuredClone(p.functions.code) : null,
+      ...Object.fromEntries(chatKeys().map((key) => [key, p.functions[key] ? structuredClone(p.functions[key]) : null])),
       vision: p.functions.vision ? structuredClone(p.functions.vision) : null,
       recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, general: emptyFunction(), code: null, vision: null, recommendedVision: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
   renderEditor();
-  for (const key of ['general', 'code']) if (hasModel(_draft[key])) loadInfo(key, false);
+  for (const key of chatKeys()) if (hasModel(_draft[key])) loadInfo(key, false);
   scheduleEstimate();
 }
 
@@ -398,7 +408,7 @@ function engineLabel(id) {
 
 function engineSelect(fnKey) {
   const fn = _draft[fnKey];
-  const followsGeneral = fnKey === 'code';
+  const followsGeneral = fnKey !== 'general' && fnKey !== 'vision';
   const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : true));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
   const select = h('select', { class: 'settings-select', disabled: readOnly() || followsGeneral },
@@ -407,7 +417,9 @@ function engineSelect(fnKey) {
   );
   select.addEventListener('change', () => {
     fn.engine = select.value;
-    if (fnKey === 'general' && _draft.code) _draft.code.engine = select.value;
+    if (fnKey === 'general') {
+      for (const key of chatKeys()) if (_draft[key]) _draft[key].engine = select.value;
+    }
     renderEditor();
     scheduleEstimate();
   });
@@ -417,14 +429,16 @@ function engineSelect(fnKey) {
 function paramRow(fnKey, def) {
   const fn = _draft[fnKey];
   const p = fn.params[def.key];
+  const shown = fnKey === 'vision' && p && p.origin !== 'edited' ? null : p;
   const input = h('input', {
     type: 'number', class: 'mp-number', min: def.min, max: def.max, step: def.step,
-    value: p ? p.value : '', disabled: readOnly() || !hasModel(fn), placeholder: p ? '' : '—'
+    value: shown ? shown.value : '', disabled: readOnly() || !hasModel(fn), placeholder: shown ? '' : '—'
   });
   input.addEventListener('input', () => {
     const value = Number(input.value);
+    if (input.value === '') { delete fn.params[def.key]; scheduleEstimate(); return; }
     if (!Number.isFinite(value)) return;
-    const current = fn.params[def.key] || { suggested: value };
+    const current = fn.params[def.key] || {};
     fn.params[def.key] = { value, origin: value === current.suggested ? 'suggested' : 'edited', suggested: current.suggested };
     const tag = document.getElementById(`mpOrigin-${fnKey}-${def.key}`);
     if (tag) tag.textContent = ORIGIN_LABELS[fn.params[def.key].origin];
@@ -433,8 +447,8 @@ function paramRow(fnKey, def) {
   return h('div', { class: 'mp-param' },
     h('label', { text: def.label }),
     input,
-    h('span', { id: `mpOrigin-${fnKey}-${def.key}`, class: 'mp-origin', text: p ? ORIGIN_LABELS[p.origin] : '' }),
-    p && p.origin === 'edited' && !readOnly()
+    h('span', { id: `mpOrigin-${fnKey}-${def.key}`, class: 'mp-origin', text: shown ? ORIGIN_LABELS[shown.origin] : '' }),
+    p && p.origin === 'edited' && p.suggested !== undefined && !readOnly()
       ? h('a', { href: '#', class: 'mp-reset', text: 'volver al sugerido', onClick: (e) => {
           e.preventDefault();
           fn.params[def.key] = { value: p.suggested, origin: 'suggested', suggested: p.suggested };
@@ -445,18 +459,65 @@ function paramRow(fnKey, def) {
   );
 }
 
-function functionSection(fnKey) {
+function contextRow(fnKey, def) {
   const fn = _draft[fnKey];
+  const p = fn.params[def.key];
+  const select = h('select', { id: `mpParam-${fnKey}-${def.key}`, class: 'settings-select', disabled: readOnly() || !hasModel(fn) },
+    h('option', { value: '', text: 'Automático', selected: !p }),
+    def.options.map(([value, text]) => h('option', { value: String(value), text, selected: !!p && p.value === value })));
+  select.addEventListener('change', () => {
+    const found = def.options.find(([value]) => String(value) === select.value);
+    if (found) fn.params[def.key] = { value: found[0], origin: 'edited' };
+    else delete fn.params[def.key];
+  });
+  return h('div', { class: 'mp-param' }, h('label', { text: def.label }), select);
+}
+
+function contextRows(fnKey) {
+  if (_draft[fnKey].engine !== 'node-llama-cpp') {
+    return h('p', { class: 'settings-hint', text: 'Flash attention y KV cache solo se pueden ajustar aquí con llama.cpp.' });
+  }
+  return [
+    ...CONTEXT_PARAMS.map((def) => contextRow(fnKey, def)),
+    h('p', { class: 'settings-hint', text: 'Un KV cache Q8_0 o Q4_0 necesita flash attention activado.' })
+  ];
+}
+
+function triggerInfo(f) {
+  return h('details', { class: 'mp-triggers' },
+    h('summary', { class: 'settings-hint', text: 'Cuándo se usa' }),
+    h('div', { class: 'settings-hint', text: f.signals.join(' · ') }),
+    f.triggers.length ? h('div', { class: 'settings-hint', text: `Palabras que la activan: ${f.triggers.join(', ')}` }) : null);
+}
+
+function toggleFunction(key, on) {
+  _draft[key] = on
+    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft.general.engine }
+    : _draft[key] && { ..._draft[key], enabled: false };
+  renderEditor();
+  scheduleEstimate();
+}
+
+function functionSection(f) {
+  const fnKey = f.key;
+  const fn = _draft[fnKey];
+  const general = fnKey === 'general';
+  const on = general || isOn(fn);
+  const toggle = h('input', { type: 'checkbox', id: `mpOn-${fnKey}`, checked: on, disabled: general || readOnly() });
+  toggle.addEventListener('change', () => toggleFunction(fnKey, toggle.checked));
+  const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ` ${f.label}${general ? ' (siempre activa)' : ''}`);
+  if (!on) {
+    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: 'Apagada: la atiende General.' }), triggerInfo(f));
+  }
   return h('div', { class: 'mp-function' },
-    h('div', { class: 'mp-function-title', text: FN_LABELS[fnKey] }),
-    h('div', { class: 'settings-row' },
-      h('span', { class: 'settings-label', text: 'Motor' }),
-      engineSelect(fnKey)
-    ),
-    fnKey === 'code' ? h('div', { class: 'settings-hint', text: 'Solo hay un motor de chat cargado a la vez: Código usa el mismo que General.' }) : null,
+    header,
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), engineSelect(fnKey)),
+    general ? null : h('div', { class: 'settings-hint', text: 'Usa el mismo motor que General.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelSelect(fnKey)),
     h('div', { id: `mpInfo-${fnKey}`, class: 'settings-hint mp-info' }),
-    PARAMS.map((def) => paramRow(fnKey, def))
+    PARAMS.map((def) => paramRow(fnKey, def)),
+    contextRows(fnKey)
   );
 }
 
@@ -495,6 +556,7 @@ function visionSection() {
       ? { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value }, mmprojPath: vision?.mmprojPath || null, params: {} }
       : null;
     renderEditor();
+    scheduleEstimate();
   });
 
   let projectorRow = null;
@@ -513,7 +575,10 @@ function visionSection() {
     ownPath && !projectors.length
       ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en «Agregar mi modelo»: el modelo de imagen lo necesita.' })
       : null,
-    h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Con un modelo propio, activa el perfil y regístralo en la pestaña Modelos. El modelo y su mmproj tienen que ser pareja.' }));
+    h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Con un modelo propio, activa el perfil y regístralo en la pestaña Modelos. El modelo y su mmproj tienen que ser pareja.' }),
+    vision && triggerInfo(_functions.find((f) => f.key === 'vision')),
+    vision ? PARAMS.map((def) => paramRow('vision', def)) : null,
+    vision ? h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest. Flash attention y KV cache no se ajustan por perfil en Ollama.' }) : null);
 }
 
 function renderEditor() {
@@ -522,15 +587,6 @@ function renderEditor() {
   const isNew = !_draft.id;
   const nameInput = h('input', { type: 'text', class: 'settings-input mp-name', value: _draft.name, maxLength: 60, placeholder: 'Nombre del perfil', disabled: readOnly() });
   nameInput.addEventListener('input', () => { _draft.name = nameInput.value; });
-
-  const codeToggle = h('input', { type: 'checkbox', checked: isOn(_draft.code), disabled: readOnly() });
-  codeToggle.addEventListener('change', () => {
-    _draft.code = codeToggle.checked
-      ? { ...(_draft.code || emptyFunction()), enabled: true, engine: _draft.general.engine }
-      : null;
-    renderEditor();
-    scheduleEstimate();
-  });
 
   const parallelToggle = h('input', { type: 'checkbox', checked: _draft.parallel === true });
   parallelToggle.addEventListener('change', () => {
@@ -543,11 +599,9 @@ function renderEditor() {
     h('div', { class: 'settings-section-title', text: isNew ? 'Nuevo perfil de modelo' : (readOnly() ? `Perfil automático: ${_draft.name}` : 'Editar perfil') }),
     readOnly()
       ? h('p', { class: 'settings-hint', text: 'Los perfiles automáticos son de solo lectura. Usa «Personalizar» en la lista para crear tu copia y cambiar sus modelos.' })
-      : h('p', { class: 'settings-hint', text: 'Los modelos y la selección por función se aplican al activar el perfil. En General y Código, las capas, el contexto y la temperatura que escribas se aplican; lo que dejes vacío lo calcula Tempest.' }),
+      : h('p', { class: 'settings-hint', text: 'Cada función tiene su modelo y sus parámetros; se aplican al activar el perfil. Una función apagada la atiende General.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
-    functionSection('general'),
-    h('label', { class: 'mp-checkrow' }, codeToggle, ' Usar un modelo distinto para código'),
-    isOn(_draft.code) ? functionSection('code') : null,
+    ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
     visionSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -570,7 +624,7 @@ function renderEditor() {
   }
 
   container.replaceChildren(...children.filter(Boolean));
-  for (const key of ['general', 'code']) refreshFunctionInfo(key);
+  for (const key of chatKeys()) refreshFunctionInfo(key);
   renderEstimate(_lastEstimate);
 }
 
@@ -585,7 +639,7 @@ function closeEditor() {
 
 function draftFunctions() {
   const fns = {};
-  for (const key of ['general', 'code']) {
+  for (const key of chatKeys()) {
     const fn = _draft[key];
     if (!fn) continue;
     fns[key] = { enabled: key === 'general' || isOn(fn), engine: fn.engine, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
@@ -619,7 +673,7 @@ function renderEstimate(est) {
     return;
   }
   el.append(h('div', { class: 'settings-label', text: 'Uso estimado de VRAM' }));
-  for (const f of est.perFunction) {
+  for (const f of est.perFunction.filter((x) => x.level !== 'off')) {
     const pct = typeof f.ratio === 'number' ? ` · ${Math.round(f.ratio * 100)} % de la VRAM ${est.parallel ? 'total' : 'disponible'}${f.confidence === 'approx' ? ' (aproximado)' : ''}` : '';
     el.append(h('div', { class: 'mp-estimate-row' },
       h('span', { class: `mp-level mp-level-${f.level}`, text: '●' }),
@@ -632,7 +686,7 @@ function renderEstimate(est) {
     el.append(h('div', { class: 'mp-estimate-row' },
       h('span', { class: `mp-level mp-level-${sum.level}`, text: '●' }),
       h('span', { text: typeof sum.ratio === 'number'
-        ? `General + Visión + embeddings juntos: ${Math.round(sum.ratio * 100)} % de la VRAM total (${gib(sum.bytes)} de ${gib(sum.totalVramBytes)}) · ${LEVEL_TEXT[sum.level]}${est.confidence === 'approx' ? ' (aproximado)' : ''}`
+        ? `Chat + Imagen + embeddings juntos: ${Math.round(sum.ratio * 100)} % de la VRAM total (${gib(sum.bytes)} de ${gib(sum.totalVramBytes)}) · ${LEVEL_TEXT[sum.level]}${est.confidence === 'approx' ? ' (aproximado)' : ''}`
         : `Suma en paralelo: ${LEVEL_TEXT.unknown}` })
     ));
     if (sum.level === 'red') el.append(h('div', { class: 'mp-warning', text: 'La suma no cabe: al activar este perfil funcionará en serie, como con el modo paralelo apagado.' }));
@@ -655,10 +709,10 @@ async function saveDraft() {
   const box = document.getElementById('mpEditorError');
   if (box) box.classList.add('hidden');
   if (!_draft.name.trim()) return showEditorError('Escribe un nombre para el perfil.');
-  const missing = ['general', 'code'].filter((key) => (key === 'general' || isOn(_draft[key])) && !hasModel(_draft[key]));
-  for (const key of ['general', 'code']) document.getElementById(`mpModel-${key}`)?.classList.toggle('mp-invalid', missing.includes(key));
+  const missing = chatKeys().filter((key) => (key === 'general' || isOn(_draft[key])) && !hasModel(_draft[key]));
+  for (const key of chatKeys()) document.getElementById(`mpModel-${key}`)?.classList.toggle('mp-invalid', missing.includes(key));
   if (missing.includes('general')) return showEditorError('Elige el modelo de la función General.');
-  if (missing.includes('code')) return showEditorError('Elige el modelo de Código o desactívalo.');
+  if (missing.length) return showEditorError(`Elige el modelo de ${FN_LABELS[missing[0]]} o apaga la función.`);
 
   if (_draft.vision?.model?.path && !_draft.vision.mmprojPath) {
     document.getElementById('mpMmproj')?.classList.add('mp-invalid');
@@ -668,7 +722,7 @@ async function saveDraft() {
   const est = await runEstimate();
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
     const worst = est.perFunction.filter((f) => typeof f.ratio === 'number').sort((a, b) => b.ratio - a.ratio)[0];
-    const subject = est.parallel ? 'General y Visión juntas' : FN_LABELS[worst.fn];
+    const subject = est.parallel ? 'Chat e Imagen juntos' : FN_LABELS[worst.fn];
     const percent = Math.round((est.parallel ? est.parallelSum.ratio : worst.ratio) * 100);
     const accepted = await askConfirm({
       title: est.profileLevel === 'red' ? 'Probablemente no cabe en la VRAM' : 'Queda justo en la VRAM',

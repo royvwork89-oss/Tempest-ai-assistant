@@ -51,6 +51,12 @@ router.get('/model-profiles', authMiddleware, (req, res) => {
   try { res.json(summary(profiles.getState(), req.user)); } catch (err) { fail(res, err); }
 });
 
+// Funciones de un perfil con sus disparadores (registro único del router).
+router.get('/model-profiles/functions', authMiddleware, (req, res) => {
+  const { FUNCTIONS } = require('../services/model.router/function.registry');
+  res.json({ ok: true, functions: FUNCTIONS.map(({ key, label, kind, triggers, signals }) => ({ key, label, kind, triggers, signals })) });
+});
+
 // Modelos de chat que un perfil puede usar: los del catálogo con su archivo en disco o sin él.
 router.get('/model-profiles/options', authMiddleware, (req, res) => {
   try {
