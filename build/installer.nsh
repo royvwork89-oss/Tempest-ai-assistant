@@ -74,13 +74,26 @@
 !ifndef TEMPEST_USER_DIR
   !define TEMPEST_USER_DIR "$APPDATA\tempest"
 !endif
+!ifndef TEMPEST_OLLAMA_EXE
+  !define TEMPEST_OLLAMA_EXE "$LOCALAPPDATA\Programs\Ollama\ollama.exe"
+!endif
+!ifndef TEMPEST_CUDA_ROOT
+  !define TEMPEST_CUDA_ROOT "$PROGRAMFILES64\NVIDIA GPU Computing Toolkit\CUDA"
+!endif
 
 Var TempestDialog
 Var TempestProfileList
 Var TempestProfile
 Var TempestVramMiB
+Var TempestProfileIndex
 Var TempestOllamaCheck
-Var TempestOpenOllama
+Var TempestWantsOllama
+Var TempestLocalAICheck
+Var TempestWantsLocalAI
+Var TempestCudaCheck
+Var TempestWantsCuda
+Var OllamaLinkCtrl
+Var OllamaLinkFont
 Var TempestModelCheck
 Var TempestDownloadModel
 Var TempestAsked
@@ -133,6 +146,7 @@ FunctionEnd
 !macro customPageAfterChangeDir
   Page custom TempestModePageCreate TempestModePageLeave
   Page custom TempestEnginePageCreate TempestEnginePageLeave
+  Page custom OllamaPromptPageCreate OllamaPromptPageLeave
   Page custom TempestModelPageCreate TempestModelPageLeave
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW InstFilesEnableCancel
 !macroend
@@ -272,61 +286,164 @@ Function TempestEnginePageCreate
     Abort
   ${EndIf}
 
-  ; Mismo corte que la app: 9 GB o más es Storm.
-  ${If} $TempestVramMiB >= 9216
-    StrCpy $3 "Storm - GPU de 12 GB o más"
-  ${Else}
-    StrCpy $3 "Breeze - GPU de 6 a 8 GB"
-  ${EndIf}
   ${If} $TempestVramMiB > 0
     IntOp $4 $TempestVramMiB + 512
     IntOp $4 $4 / 1024
-    ${NSD_CreateLabel} 0 0 100% 12u "VRAM detectada: $4 GB. Recomendado: $3"
+    ${NSD_CreateLabel} 0 0 100% 12u "Tarjeta NVIDIA detectada, $4 GB de VRAM"
   ${Else}
-    ${NSD_CreateLabel} 0 0 100% 12u "No se pudo detectar la VRAM. Recomendado: $3"
+    ${NSD_CreateLabel} 0 0 100% 12u "No se detectó una tarjeta NVIDIA"
   ${EndIf}
   Pop $0
 
-  ${NSD_CreateDropList} 0 14u 100% 60u ""
-  Pop $TempestProfileList
-  ${NSD_CB_AddString} $TempestProfileList "Breeze - GPU de 6 a 8 GB"
-  ${NSD_CB_AddString} $TempestProfileList "Storm - GPU de 12 GB o más"
-  ${NSD_CB_SelectString} $TempestProfileList $3
-
-  ${NSD_CreateLabel} 0 34u 100% 12u "llama.cpp: incluido en Tempest."
-  Pop $0
-
-  StrCpy $TempestOllamaCheck ""
-  ${If} ${FileExists} "$LOCALAPPDATA\Programs\Ollama\ollama.exe"
-    ${NSD_CreateLabel} 0 50u 100% 12u "Ollama (análisis de imágenes): ya está instalado."
-    Pop $0
+  ; Cortes por VRAM; desde 9 GB la app usa los modelos de Storm.
+  ${If} $TempestVramMiB >= 15360
+    StrCpy $3 3
+  ${ElseIf} $TempestVramMiB >= 9216
+    StrCpy $3 2
+  ${ElseIf} $TempestVramMiB >= 7168
+    StrCpy $3 1
   ${Else}
-    ${NSD_CreateCheckbox} 0 49u 100% 12u "Abrir la descarga de Ollama (análisis de imágenes, gratuito)"
+    StrCpy $3 0
+  ${EndIf}
+  StrCpy $5 ""
+  StrCpy $6 ""
+  StrCpy $7 ""
+  StrCpy $8 ""
+  ${If} $3 == 0
+    StrCpy $5 ", recomendado"
+  ${ElseIf} $3 == 1
+    StrCpy $6 ", recomendado"
+  ${ElseIf} $3 == 2
+    StrCpy $7 ", recomendado"
+  ${Else}
+    StrCpy $8 ", recomendado"
+  ${EndIf}
+  ${If} $TempestProfileIndex == ""
+    StrCpy $TempestProfileIndex $3
+  ${EndIf}
+
+  ${NSD_CreateLabel} 0 14u 100% 10u "Perfil"
+  Pop $0
+  ${NSD_CreateDropList} 0 25u 100% 80u ""
+  Pop $TempestProfileList
+  ${NSD_CB_AddString} $TempestProfileList "🌬️ Breeze (6 GB)$5"
+  ${NSD_CB_AddString} $TempestProfileList "💨 Gale (8 GB), usa los modelos de Breeze$6"
+  ${NSD_CB_AddString} $TempestProfileList "⛈️ Storm (12 GB)$7"
+  ${NSD_CB_AddString} $TempestProfileList "🌪️ Tempest (16 GB o más), usa los modelos de Storm$8"
+  SendMessage $TempestProfileList ${CB_SETCURSEL} $TempestProfileIndex 0
+
+  ${NSD_CreateLabel} 0 44u 100% 10u "Motores"
+  Pop $0
+  ${NSD_CreateCheckbox} 0 55u 100% 12u "⚙️ llama.cpp: incluido siempre"
+  Pop $0
+  ${NSD_Check} $0
+  EnableWindow $0 0
+
+  ${If} ${FileExists} "${TEMPEST_OLLAMA_EXE}"
+    ${NSD_CreateCheckbox} 0 68u 100% 12u "🖼️ Ollama (análisis de imágenes): ya está instalado"
     Pop $TempestOllamaCheck
     ${NSD_Check} $TempestOllamaCheck
+    EnableWindow $TempestOllamaCheck 0
+  ${Else}
+    ${NSD_CreateCheckbox} 0 68u 100% 12u "🖼️ Ollama: necesario para analizar imágenes"
+    Pop $TempestOllamaCheck
+    ${If} $TempestWantsOllama != "0"
+      ${NSD_Check} $TempestOllamaCheck
+    ${EndIf}
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 68u 100% 24u "LocalAI (avanzado) se configura después, en Configuración, Modelos, Motores."
-  Pop $0
+  ${NSD_CreateCheckbox} 0 81u 100% 12u "🧪 LocalAI (avanzado, sin firma digital): abrir su descarga"
+  Pop $TempestLocalAICheck
+  ${If} $TempestWantsLocalAI == "1"
+    ${NSD_Check} $TempestLocalAICheck
+  ${EndIf}
+
+  StrCpy $TempestCudaCheck ""
+  ${If} $TempestVramMiB > 0
+    ${IfNot} ${FileExists} "${TEMPEST_CUDA_ROOT}\v13.*"
+    ${AndIfNot} ${FileExists} "${TEMPEST_CUDA_ROOT}\v12.*"
+      ${NSD_CreateLabel} 0 98u 100% 18u "⚠️ Falta CUDA Toolkit. Sin él, el chat no usa CUDA y puede ir más lento."
+      Pop $0
+      ${NSD_CreateCheckbox} 0 118u 100% 12u "Abrir la descarga de CUDA Toolkit (varios GB)"
+      Pop $TempestCudaCheck
+      ${If} $TempestWantsCuda != "0"
+        ${NSD_Check} $TempestCudaCheck
+      ${EndIf}
+    ${EndIf}
+  ${Else}
+    ${NSD_CreateLabel} 0 98u 100% 24u "⚠️ Si tienes tarjeta NVIDIA, instala primero su controlador y CUDA Toolkit."
+    Pop $0
+  ${EndIf}
 
   nsDialogs::Show
 FunctionEnd
 
 Function TempestEnginePageLeave
-  ${NSD_GetText} $TempestProfileList $0
-  StrCpy $1 $0 5
-  ${If} $1 == "Storm"
+  SendMessage $TempestProfileList ${CB_GETCURSEL} 0 0 $TempestProfileIndex
+  ${If} $TempestProfileIndex >= 2
     StrCpy $TempestProfile "desktop"
   ${Else}
     StrCpy $TempestProfile "laptop"
   ${EndIf}
-  StrCpy $TempestOpenOllama "0"
-  ${If} $TempestOllamaCheck != ""
-    ${NSD_GetState} $TempestOllamaCheck $0
+
+  StrCpy $TempestWantsOllama "0"
+  ${NSD_GetState} $TempestOllamaCheck $0
+  ${If} $0 == ${BST_CHECKED}
+  ${AndIfNot} ${FileExists} "${TEMPEST_OLLAMA_EXE}"
+    StrCpy $TempestWantsOllama "1"
+  ${EndIf}
+
+  StrCpy $TempestWantsLocalAI "0"
+  ${NSD_GetState} $TempestLocalAICheck $0
+  ${If} $0 == ${BST_CHECKED}
+    StrCpy $TempestWantsLocalAI "1"
+  ${EndIf}
+
+  ${If} $TempestCudaCheck != ""
+    StrCpy $TempestWantsCuda "0"
+    ${NSD_GetState} $TempestCudaCheck $0
     ${If} $0 == ${BST_CHECKED}
-      StrCpy $TempestOpenOllama "1"
+      StrCpy $TempestWantsCuda "1"
     ${EndIf}
   ${EndIf}
+FunctionEnd
+
+; Ventana informativa de Ollama: solo si se marcó en la de motores.
+Function OllamaPromptPageCreate
+  !insertmacro TempestSkipOnUpdate
+  ${If} $TempestMode == "client"
+  ${OrIf} $TempestWantsOllama != "1"
+    Abort
+  ${EndIf}
+  !insertmacro TempestHeader "Análisis de imágenes con IA Opcional" "Un componente externo, gratuito, que le suma a Tempest la capacidad de describir imágenes."
+
+  nsDialogs::Create 1018
+  Pop $TempestDialog
+  ${If} $TempestDialog == error
+    Abort
+  ${EndIf}
+
+  ${NSD_CreateLabel} 0 0 100% 60u "Tempest puede analizar imágenes mediante Ollama.$\r$\nOllama no es necesario para utilizar el resto de Tempest.$\r$\nSi no lo instalas, el análisis de imágenes permanecerá desactivado hasta que Ollama esté disponible.$\r$\nPuedes instalarlo ahora o hacerlo posteriormente. Tempest lo detectará automáticamente."
+  Pop $0
+
+  ; Etiqueta azul subrayada en vez de NSD_CreateLink, que sin ComCtl32 v6
+  ; muestra el markup crudo.
+  ${NSD_CreateLabel} 0 66u 100% 12u "🔗 Descargar Ollama"
+  Pop $OllamaLinkCtrl
+  CreateFont $OllamaLinkFont "MS Shell Dlg" "8" "400" /UNDERLINE
+  SendMessage $OllamaLinkCtrl ${WM_SETFONT} $OllamaLinkFont 1
+  SetCtlColors $OllamaLinkCtrl 0x0000FF transparent
+  ${NSD_OnClick} $OllamaLinkCtrl OllamaLinkClick
+
+  nsDialogs::Show
+FunctionEnd
+
+Function OllamaLinkClick
+  Pop $0
+  ExecShell "open" "https://ollama.com/download"
+FunctionEnd
+
+Function OllamaPromptPageLeave
 FunctionEnd
 
 Function TempestModelPageCreate
@@ -389,8 +506,11 @@ FunctionEnd
     FileOpen $R5 "${TEMPEST_DATA_DIR}\install-choice.json" w
     FileWrite $R5 '{$\r$\n  "hardwareProfile": "$TempestProfile",$\r$\n  "downloadDefaultModel": $TempestDownloadModel$\r$\n}$\r$\n'
     FileClose $R5
-    ${If} $TempestOpenOllama == "1"
-      ExecShell "open" "https://ollama.com/download"
+    ${If} $TempestWantsLocalAI == "1"
+      ExecShell "open" "https://github.com/mudler/LocalAI/releases"
+    ${EndIf}
+    ${If} $TempestWantsCuda == "1"
+      ExecShell "open" "https://developer.nvidia.com/cuda-downloads?target_os=Windows&target_arch=x86_64"
     ${EndIf}
   ${EndIf}
 !macroend

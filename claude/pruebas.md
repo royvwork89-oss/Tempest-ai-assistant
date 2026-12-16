@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Instalador: pantalla de perfil acordada, ventana de Ollama y aviso de CUDA
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), vista previa compilada con makensis (con el logo), sin instalar.
+- **Cambio aplicado antes:** pantalla «Motor y perfil» según el boceto, con lista desplegable y emojis; vuelve la ventana original de Ollama (sale si se marca); aviso y enlace de CUDA Toolkit; casilla de LocalAI.
+- **Resultado:** pasó: compila sin avisos en las dos pasadas; preselección correcta con VRAM simulada 0, 8, 12 y 16 GB y real 6 GB; ventana de Ollama con texto completo. Las primeras capturas salían incompletas por tomarse antes de pintar.
+- **Conclusión y siguiente paso:** Gale y Tempest usan los modelos de Breeze y Storm. Sin probar: pulsar «Instalar» (apertura de enlaces), instalador completo y desktop.
+
+
 ### Equipo nuevo con solo el modelo recomendado
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, carpeta de modelos temporal con un enlace a qwen2.5-3b-q4.
 - **Documento:** ninguno.

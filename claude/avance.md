@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Instalador (15/12, vista previa): pantalla de perfil del boceto, ventana original de Ollama y aviso de CUDA. Decisión del usuario: lista desplegable con el perfil recomendado por VRAM preseleccionado. Sin probar el instalador completo.
+
 - Instalador sin documentos internos (15/12): pasó en el paquete.
 - Fallo abierto: equipo nuevo con solo el modelo recomendado no puede chatear (el router pide q5 y llama q8). Pendiente de aprobación.
 - Decisión del usuario: nombres de perfiles en inglés (Breeze, Gale por Vendaval, Storm; Tempest por Tempestad, propuesto).
