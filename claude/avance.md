@@ -82,6 +82,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 · NEXUS: las tarjetas muestran solo el perfil elegido (y el activo); admin en Avanzado ve todos (decisión del usuario). Probado llamando a la ruta con datos temporales y npm de pruebas 72/72; sin probar en la app ni en desktop.
 - 2026-12-15 · NEXUS (instalado): instalador probado, actualización desde 3.0.11 y desde cero pasan. Descarga real del modelo recomendado: pasa. Laptop (instalado): usuario sin admin, Ollama como motor, modelo propio, cola, transcriptor y servidor/cliente en un equipo pasan. Sin probar: segundo equipo, desktop.
 - Decisión del usuario (15/12): esta versión se cierra como **4.0.0**, no como 3.2.0, al terminar sus pruebas. Hasta entonces package.json sigue en 3.2.0.
 - Errores (15/12): en automático, si falta el modelo se usa uno instalado; un perfil que baja el contexto ya no salta a la ventana ampliada. «Error · Breeze» sin reproducir (pendiente).

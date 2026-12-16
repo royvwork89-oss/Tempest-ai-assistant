@@ -6,6 +6,14 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · instalado 3.2.0 · prueba del usuario: transcribir un audio .m4a de prueba, texto corrido TXT, vocabulario de 11 términos y 2 reemplazos · cambio previo: ninguno · pasó (según el usuario; las capturas muestran la ventana antes de crear el archivo).
+
+- 2026-12-15 · NEXUS · instalado 3.2.0 · prueba del usuario: foto adjunta en el chat (captura de un videojuego), perfil LocalAI · cambio previo: ninguno · parcial · describe la escena y lee parte del texto; omite el personaje principal, confunde posiciones y objetos y escribe mal una palabra. Aviso ⚠ en el adjunto, por revisar.
+
+- 2026-12-15 · NEXUS · instalado 3.2.0 · prueba del usuario: abrir chats antiguos tras actualizar · cambio previo: ninguno · pasó · se ven bien.
+
+- 2026-12-15 · NEXUS · instalado 3.2.0 · prueba del usuario: dos documentos .txt en chat, pregunta general y de seguimiento, uno con Breeze y otro con un perfil LocalAI · cambio previo: ninguno · pasó · responde sobre el documento en los dos motores. Observado: un nombre propio mal escrito, probablemente arrastrado de la transcripción de origen. Siguiente: imagen, audio, proyecto, reinicio.
+
 - 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · usuario sin admin · pasó · 403 en rutas de admin y al activar un perfil no autorizado; con acceso dado activa el suyo. Chatea con el perfil activo aunque no tenga ninguno autorizado.
 - 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · Ollama como motor de chat + imagen adjunta · pasó · respuesta en 1 s, imagen descrita, chat posterior correcto. Tras la imagen el indicador queda «Inactivo» hasta el siguiente mensaje.
 - 2026-12-15 · NEXUS · instalado 3.2.0 · datos de prueba · cambio previo: ninguno · modelo propio con «Examinar…» · pasó · agregado, asignado a un perfil y chat correcto.
