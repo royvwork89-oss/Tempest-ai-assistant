@@ -11,14 +11,11 @@
 
 'use strict';
 
-// Triggers que indican código complejo / arquitectura
-const HEAVY_CODE_TRIGGERS = /arquitectura|refactor|rediseña|diseña|scaffold|migra|patrones?|system design|estructura del proyecto|múltiples archivos|varios archivos|genera.{0,20}archivos/i;
+const { TRIGGERS } = require('./function.registry');
 
-// Triggers que indican código simple
-const LIGHT_CODE_TRIGGERS = /función|funciones|método|métodos|snippet|implementa|endpoint|componente|clase|interface|helper|utilidad|script/i;
-
-// Triggers que indican explicación / análisis
-const EXPLAIN_TRIGGERS = /explica|explicame|qué es|cómo funciona|por qué|diferencia|compara|ventajas|desventajas|analiza|describe|resumen|resume|qué significa/i;
+const HEAVY_CODE_TRIGGERS = TRIGGERS.codeHeavy;
+const LIGHT_CODE_TRIGGERS = TRIGGERS.codeFast;
+const EXPLAIN_TRIGGERS = TRIGGERS.explain;
 
 // Umbral de contexto pesado: más de 20,000 chars totales
 const HEAVY_CONTEXT_THRESHOLD = 20000;
@@ -82,6 +79,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
         reason: isHeavyContext
           ? 'modo coder con contexto pesado'
           : 'modo coder con triggers de arquitectura/refactor',
+        matchedTrigger: msg.match(HEAVY_CODE_TRIGGERS)?.[0] || null,
       };
     }
     return {
@@ -128,6 +126,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
       profile: 'coder-heavy',
       isHeavyContext,
       reason: 'mensaje general con triggers de código complejo',
+      matchedTrigger: msg.match(HEAVY_CODE_TRIGGERS)[0],
     };
   }
 
@@ -136,6 +135,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
       profile: 'coder-fast',
       isHeavyContext,
       reason: 'mensaje general con triggers de código simple',
+      matchedTrigger: msg.match(LIGHT_CODE_TRIGGERS)[0],
     };
   }
 
@@ -153,6 +153,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
       profile: 'explain',
       isHeavyContext,
       reason: 'mensaje general con triggers de explicación/análisis',
+      matchedTrigger: msg.match(EXPLAIN_TRIGGERS)[0],
     };
   }
 
