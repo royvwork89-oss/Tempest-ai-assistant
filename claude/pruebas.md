@@ -6,6 +6,21 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Equipo nuevo con solo el modelo recomendado
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), Electron en desarrollo, carpeta de modelos temporal con un enlace a qwen2.5-3b-q4.
+- **Documento:** ninguno.
+- **Consulta:** «Explica en una frase qué es un volcán»; «Hola, dame un consejo para estudiar mejor».
+- **Cambio aplicado antes:** ninguno. Captura del antes: `localai-bin/evidencia/breeze-solo-q4-antes.png`.
+- **Resultado:** falló. Las dos consultas responden que el modelo no está descargado (`llama-3.2-3b-q8` y `qwen2.5-3b-q5`).
+- **Datos técnicos:** el perfil automático usa la tabla del router (q4 rápido, q5 estándar, llama q8 explicar, q5 documentos); el recomendado solo descarga el q4.
+- **Conclusión y siguiente paso:** propuesta: en perfiles automáticos, si el modelo elegido no está, usar el que sí está. Pendiente de aprobación. Desktop sin probar.
+
+### Instalador sin documentos internos
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), paquete `--dir` sin instalar.
+- **Cambio aplicado antes:** `package.json` excluye `*.md`, `test-patch/` y `backend/test_llava.json`.
+- **Resultado:** pasó: el paquete ya no los lleva. Sin probar el instalador completo.
+
+
 ### Voz, usuario sin permisos, bloqueo, descargas en vivo y app empaquetada
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), datos temporales, modelos reales salvo en descargas.
 - **Documento:** audio sintetizado de una frase; imagen generada de dos figuras.
