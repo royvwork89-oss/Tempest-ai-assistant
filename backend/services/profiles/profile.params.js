@@ -1,8 +1,16 @@
 'use strict';
 
+const { AsyncLocalStorage } = require('async_hooks');
 const { FUNCTION_KEYS } = require('../model.router/function.registry');
 
 const DEFAULT_GPU_LAYERS = 99;
+const _currentFunction = new AsyncLocalStorage();
+
+// Función que atiende la petición en curso: sus parámetros mandan cuando varias
+// funciones usan el mismo archivo.
+function useFunction(key) {
+  _currentFunction.enterWith(key || null);
+}
 
 function _modelKey(fn) {
   const model = fn && fn.model;
@@ -26,7 +34,8 @@ function getParamsFor(modelKey) {
   let active;
   try { active = require('./profile.service').getActiveProfile(); } catch { return null; }
   if (!active || active.origin !== 'user' || !active.functions) return null;
-  for (const name of FUNCTION_KEYS) {
+  const current = _currentFunction.getStore();
+  for (const name of current ? [current, ...FUNCTION_KEYS] : FUNCTION_KEYS) {
     const fn = active.functions[name];
     if (fn && fn.enabled && _modelKey(fn) === modelKey) {
       const values = _values(fn.params);
@@ -41,4 +50,4 @@ function getEffectiveGpuLayers(modelKey) {
   return params && Number.isInteger(params.gpuLayers) ? params.gpuLayers : DEFAULT_GPU_LAYERS;
 }
 
-module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getEffectiveGpuLayers };
+module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getEffectiveGpuLayers, useFunction };

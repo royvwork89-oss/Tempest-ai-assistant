@@ -5,6 +5,7 @@ const { map }                = require('./profile.mapper');
 const { resolve }            = require('./capability.matrix');
 const { pickInstalled }      = require('./installed.fallback');
 const { getAbsoluteFallback} = require('./fallback.manager');
+const { functionForTask }    = require('./function.registry');
 
 /**
  * Punto de entrada del router inteligente de modelos.
@@ -40,12 +41,20 @@ function detectBestModel({
     console.log(`[MODEL ROUTER DEBUG] effectiveMode=${effectiveMode} mode=${mode} variant=${variant}`);
     const task = detect({ rawMessage, mode: effectiveMode, files, contextSize, needsLargeContext, hasChatDocs });
 
-    // 2. Mapear tarea + autoProfile → alias lógico
-    const { alias, reason: mapReason } = map({
+    // 2. Mapear tarea + autoProfile → alias lógico. En un perfil del usuario la
+    // velocidad o la calidad ya las decide el modelo elegido en cada función.
+    const fnOf = (name) => resolve(name, hardware).fn;
+    const userProfile = !!fnOf('general-fast');
+    let { alias, reason: mapReason } = map({
       taskProfile:    task.profile,
-      autoProfile,
+      autoProfile:    userProfile ? 'balanceado' : autoProfile,
       isHeavyContext: task.isHeavyContext,
     });
+    if (userProfile && alias === 'coder-heavy' && !task.matchedTrigger
+      && fnOf('coder-heavy') === 'general' && fnOf('coder-fast') === 'codeFast') {
+      alias = 'coder-fast';
+      mapReason = 'contexto pesado sin Código pesado activo: se queda en Código rápido';
+    }
 
     // 3. Resolver alias → modelo real según hardware
     const resolved = pickInstalled(resolve(alias, hardware, excludeModels), hardware);
@@ -61,6 +70,9 @@ function detectBestModel({
       alias:      resolved.alias,
       engine:     resolved.engine,
       replaced:   resolved.replaced,
+      fn:         resolved.fn || functionForTask(task.profile),
+      taskFn:     functionForTask(task.profile),
+      trigger:    task.matchedTrigger || null,
       reason,
       confidence: task.isHeavyContext ? 'HIGH' : 'MEDIUM',
     };
@@ -87,4 +99,12 @@ function _log({ mode, hardware, autoProfile, task, alias, resolved, reason }) {
   console.log('[MODEL ROUTER] ─────────────────────────────\n');
 }
 
-module.exports = { detectBestModel };
+// Función que correspondería al mensaje, sin elegir modelo (modelo puesto a mano
+// y «probar frase»).
+function classify({ rawMessage = '', mode = 'general', variant = null, files = [], hasChatDocs = false }) {
+  const effectiveMode = (mode === 'coder' && variant === 'patch') ? 'coder/patch' : mode;
+  const task = detect({ rawMessage, mode: effectiveMode, files, hasChatDocs });
+  return { fn: functionForTask(task.profile), trigger: task.matchedTrigger || null, reason: task.reason };
+}
+
+module.exports = { detectBestModel, classify };

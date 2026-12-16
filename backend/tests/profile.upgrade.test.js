@@ -27,3 +27,17 @@ test('un perfil del esquema 1 conserva sus modelos y deja copia', () => {
   assert.strictEqual(pool['explain-deep'].fn, 'general');
   assert.strictEqual(pool['coder-heavy'].modelId, 'qwen2.5-coder-3b-q8');
 });
+
+test('los parámetros son los de la función que atiende, aunque repitan archivo', async () => {
+  const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
+  const active = profiles.getActiveProfile();
+  const param = (value) => ({ temperature: { value, origin: 'edited' } });
+  active.functions.general.params = param(0.1);
+  active.functions.explain = { ...fn('qwen2.5-3b-q4'), params: param(0.9) };
+  profiles.updateProfile('user-1', { functions: active.functions });
+  assert.strictEqual(getParamsFor('qwen2.5-3b-q4').temperature, 0.1);
+  await (async () => {
+    useFunction('explain');
+    assert.strictEqual(getParamsFor('qwen2.5-3b-q4').temperature, 0.9);
+  })();
+});

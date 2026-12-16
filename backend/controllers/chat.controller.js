@@ -15,8 +15,8 @@ const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const { detectMode } = require('../services/mode.router');
 const { initProject } = require('../services/context/context.service');
-const { detectBestModel } = require('../services/model.router');
-const { getParamsFor } = require('../services/profiles/profile.params');
+const { detectBestModel, classify } = require('../services/model.router');
+const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
 const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
 const { loadStore, searchSimilar } = require('../services/context/vector.store');
@@ -844,6 +844,8 @@ async function chat(req, res) {
       selectedModel = routerDecision.model;
       if (routerDecision.replaced) trace.modelFallback = { from: routerDecision.replaced, to: routerDecision.model };
       selectedEngine = routerDecision.engine;
+      useFunction(routerDecision.fn);
+      trace.routerFunction = { fn: routerDecision.fn, wanted: routerDecision.taskFn, trigger: routerDecision.trigger };
       if (needsLargeContext) {
         if (routerDecision.alias === 'large-context' && routerDecision.model === largeContextConfig.model) {
           largeContextSize = largeContextConfig.contextSize;
@@ -852,6 +854,10 @@ async function chat(req, res) {
           console.warn(`[LARGE CONTEXT] el router no devolvió el modelo de ventana ampliada (alias=${routerDecision.alias}, modelo=${selectedModel}) — el adjunto puede no caber`);
         }
       }
+    } else {
+      const manual = classify({ rawMessage: rawTrimmed, mode: effectiveMode, variant, files });
+      useFunction(manual.fn);
+      trace.routerFunction = { fn: manual.fn, wanted: manual.fn, trigger: manual.trigger };
     }
 
     // Documentos del chat: con el modelo y la ventana YA decididos se arma el
@@ -949,6 +955,7 @@ async function chat(req, res) {
       const secondPass = resolveCapability('general-standard', hardwareProfile);
       streamOptions.primaryModel = secondPass.modelId;
       streamOptions.engineId = secondPass.engine;
+      useFunction('general');
       streamOptions.skipContextFiles = false;
       streamOptions.maxTokens = 450;
       console.log(`[VISUAL+SEARCH] segundo pase — modelo: ${streamOptions.primaryModel}`);
