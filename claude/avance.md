@@ -131,7 +131,7 @@ Nada todavía en esta versión.
 
 - **Decisión del usuario:** dos instaladores del mismo código: «Tempest» (todo) y «Tempest Cliente» (interfaz y conexión). Va en la 4.0. Sin código.
 - Descartado: separar en «solo servidor» + app (quien usa una PC instalaría dos) y una app espejo en otro proyecto (cambios dobles).
-- Pendiente nuevo: app cliente para celular, en vX.x. Ambos anotados en ROADMAP.md.
+- Pendiente nuevo: app cliente para celular, también en la 4.0 (decisión del usuario; antes en vX.x). Ambos en ROADMAP.md.
 
 ## Pendiente
 

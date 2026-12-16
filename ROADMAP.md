@@ -1532,6 +1532,7 @@ de temas identificados, no implementación:
 - [ ] Evaluar TLS/HTTPS si la red no es de confianza total (certificado autofirmado como mínimo)
 - [ ] Instalador "Tempest Cliente" — mismo código, solo interfaz y conexión al servidor, sin
       backend, motores ni modelos
+- [ ] App cliente para celular — se conecta al servidor de Tempest, sin modelos en el teléfono
 
 ---
 
@@ -2708,11 +2709,6 @@ modelos de razonamiento/análisis) — ver DECISIONS.md para el detalle de cada 
       el título de respaldo.
 
 **Prioridad:** baja. Los títulos son funcionales y descriptivos en la mayoría de los casos.
-
----
-
-### 📱 App cliente para celular
-- [ ] App cliente para celular — se conecta al servidor de Tempest, sin modelos en el teléfono
 
 ---
 
