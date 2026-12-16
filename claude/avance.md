@@ -82,6 +82,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-15 · Visión del usuario para perfiles: cada tarea (código rápido, pesado, parche, etc.) con su interruptor, su modelo y sus parámetros completos; General siempre activa; las tareas futuras (p. ej. matemáticas, crear imagen o video) siguen la misma regla. El perfil recomendado descarga solo General. Reglas aprobadas y escritas en CLAUDE.md. Pendiente: análisis con Opus antes del plan.
 - 2026-12-15 · NEXUS: entrega 4 de «nada impuesto»: si un perfil no carga se vuelve solo al último que funcionó (no al automático); un perfil propio no se sustituye por otro modelo; documentos y respaldo del router usan la tabla del perfil. Probado en backend dev con datos temporales; sin probar instalada ni desktop. Los automáticos siguen usando uno instalado si falta el suyo.
 - 2026-12-15 · NEXUS: entrega 1 de «nada impuesto» (imagen): un perfil de usuario sin modelo de imagen solo lee el texto, el editor ofrece «Sin modelo de imagen» y todos los GGUF. Sin probar en desktop, instalada ni con una imagen desde el chat. Siguen: E4 (arranque y respaldos), E2 (parámetros de imagen), E3 (flash attention y KV cache).
 - 2026-12-15 · NEXUS: opción «Ninguno» en el instalador (decisión del usuario): sin modelo ni tarjetas, bloqueo en Modelos hasta activar un perfil propio. Compila; probado con vista previa, backend dev y app sin empaquetar; sin probar instalada ni desktop.
@@ -243,6 +244,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+- Funciones de modelo y disparadores (reglas en CLAUDE.md, aprobadas 2026-12-15): al cerrar la versión, proponer su documentación en DECISIONS.md y ARCHITECTURE.md.
 
 ### Modelo faltante en perfiles automáticos
 - Opciones: usar uno instalado; descargar los tres modelos de Breeze (~5 GB más). Elegida la primera (sin descargas; el usuario pidió arreglarlo). No se sustituye el modelo elegido a mano ni el de visión; sin ninguno instalado se mantiene el aviso de descarga.

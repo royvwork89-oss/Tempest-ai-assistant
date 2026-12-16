@@ -53,6 +53,16 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
 - Si el comportamiento cambia por hardware, usar el perfil resuelto por getHardwareProfile() (Configuración → variable de entorno → desktop); nunca leer process.env.HARDWARE_PROFILE directamente ni usar valores fijos.
 - Antes de tocar la configuración de modelos, leer `MODELS.md`.
 
+## Funciones de modelo y disparadores
+Valen para las funciones actuales y para cualquiera que se añada (nueva función, tarea o disparador).
+- Cada función se define en un solo lugar: nombre, disparadores y motores compatibles.
+- Cada función tiene su activación. General está siempre activa y no se puede apagar.
+- Una función apagada la atiende General. Si General no puede hacerla (por ejemplo imagen o video), Tempest avisa y no inventa.
+- El usuario elige el modelo de cada función. Ninguno se impone ni se descarga sin permiso.
+- Cada función tiene su propia configuración completa de parámetros.
+- El usuario puede ver qué disparadores activan cada función.
+- Al añadir una función o un disparador, comprobar estos puntos y documentarlo en ARCHITECTURE.md y claude/contratos.md.
+
 ## Pruebas
 - Declarar dónde se probó cada cosa (desktop, laptop, build empaquetado o dev).
 - Todo lo que no se haya probado se marca explícitamente como **"sin probar"**.
