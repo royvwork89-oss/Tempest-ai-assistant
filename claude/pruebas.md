@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-15 · NEXUS · instalado 3.2.0 · descarga real del modelo recomendado en datos limpios · cambio previo: ninguno · pasó · solo qwen2.5-3b-q4 (1/1), 2104932768 bytes, SHA256 idéntico a la copia anterior; avance visible en la pantalla de carga; chat correcto. La elección del instalador se escribió a mano (laptop, descarga activada); voz y embeddings ya presentes. Siguiente: Servidor/Cliente y desktop.
+
 - 2026-12-15 · NEXUS · instalador · actualizar 3.0.11 → 3.2.0 · cambio previo: bandera TempestIsUpdate · pasó · 3 pantallas (aviso, carpeta, final), sin modo/motores/modelo; carpeta de modelos migrada a «modelos»; usuarios, outputs y uploads sin faltantes. No se revisaron los chats dentro de la app (no se inició sesión con tus cuentas).
 - 2026-12-15 · NEXUS · instalador · instalación desde cero · cambio previo: ninguno · pasó · lista desplegable con Breeze (6 GB) recomendado, Ollama ya instalado, casilla de modelo desmarcada (install-choice: laptop, sin descarga); pantalla de bloqueo sin modelo; chat, imagen y transcripción (por API) correctos. Modelos puestos por enlace: descarga real SIN PROBAR. Siguiente: descarga real, Servidor/Cliente y desktop.
 
