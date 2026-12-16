@@ -12,7 +12,7 @@ function loadGlobalPrompt() {
     return fs.readFileSync(GLOBAL_PROMPT_PATH, 'utf-8').trim();
   } catch (err) {
     console.error('[global.loader] No se pudo leer global.system.txt:', err.message);
-    return 'Eres Tempest, una IA local. Responde en español.';
+    return 'Eres Tempest, una IA local.';
   }
 }
 

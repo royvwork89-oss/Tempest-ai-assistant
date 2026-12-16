@@ -82,6 +82,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Selector de idioma (15/12, laptop): por usuario y por proyecto, pasó con modelo real; el texto libre del proyecto no basta para cambiar de idioma. Patch Mode sigue activándose. Sin probar desktop ni instalado.
+
 - Errores 6 y 7 de la revisión (15/12, laptop): 7 corregido; 6 resuelto agrupando la lista, sin ocultar modelos propios. Selector de idioma: analizado (Opus), pendiente de decisiones del usuario; propuesta B = preferencia por usuario + override por proyecto.
 
 - Arreglo de imágenes (15/12, laptop): `repeat_penalty` 1.1 por la API nativa de Ollama y la pregunta llega a visión; parcial (ver pruebas.md). Capturas antes/después en `localai-bin/evidencia/`.

@@ -710,6 +710,27 @@ function _updateProfileButtons(activeProfile) {
   desktopBtn.classList.toggle('active', activeProfile === 'desktop');
 }
 
+async function _bindResponseLanguage() {
+  const select = document.getElementById('settingsResponseLanguage');
+  if (!select) return;
+  const url = `${BASE_URL}/auth/me/response-language`;
+  const load = async () => {
+    const data = await (await fetchWithAuth(url)).json();
+    if (data.ok) select.value = data.language;
+  };
+
+  select.onchange = async () => {
+    const res = await fetchWithAuth(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: select.value })
+    });
+    if (!res.ok) await load();
+  };
+
+  try { await load(); } catch (err) { console.warn('[settings] idioma:', err.message); }
+}
+
 async function _bindServerMode() {
   const section = document.getElementById('settingsServerModeSection');
   const toggle = document.getElementById('settingsServerModeToggle');
@@ -1791,6 +1812,7 @@ export async function initSettings(isAdmin) {
   if (_isAdmin) _bindUpdateCheck();
   if (_isAdmin) await _bindServerMode();
   await _bindHardwareProfileToggle();
+  await _bindResponseLanguage();
   initModelProfiles({ isAdmin: _isAdmin, onDownloadsVisible: _setDownloadsPolling });
 
   await _initSearchSettings();

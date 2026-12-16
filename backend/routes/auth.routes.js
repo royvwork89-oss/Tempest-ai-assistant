@@ -2,7 +2,8 @@
 
 const express = require('express');
 const router = express.Router();
-const { login, createUser, deleteUser, listUsers, createFileTicket } = require('../services/auth.service');
+const { login, createUser, deleteUser, listUsers, createFileTicket, getUserResponseLanguage, setUserResponseLanguage } = require('../services/auth.service');
+const { isResponseLanguage, resolveResponseLanguage } = require('../config/language');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const { normalizeFilePath } = require('../middleware/fileAccess.middleware');
 const { loginLimit } = require('../middleware/loginLimit.middleware');
@@ -111,6 +112,23 @@ router.delete('/auth/users/:username', authMiddleware, adminMiddleware, (req, re
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+// ─── Idioma de las respuestas (cada usuario cambia solo el suyo) ─────────────
+router.get('/auth/me/response-language', authMiddleware, (req, res) => {
+  const { language } = resolveResponseLanguage({ userLanguage: getUserResponseLanguage(req.user.id) });
+  res.json({ ok: true, language });
+});
+
+router.patch('/auth/me/response-language', authMiddleware, (req, res) => {
+  const language = req.body?.language;
+  if (!isResponseLanguage(language)) return res.status(400).json({ ok: false, error: 'Idioma no admitido' });
+  try {
+    setUserResponseLanguage(req.user.id, language);
+    res.json({ ok: true, language });
+  } catch (err) {
+    res.status(404).json({ ok: false, error: err.message });
   }
 });
 

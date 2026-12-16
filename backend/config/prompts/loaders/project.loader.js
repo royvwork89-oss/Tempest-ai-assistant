@@ -31,4 +31,14 @@ function loadProjectPrompt(userId, projectId) {
   }
 }
 
-module.exports = { loadProjectPrompt };
+function loadProjectLanguage(userId, projectId) {
+  if (!userId || !projectId || projectId === 'general') return null;
+  try {
+    const settingsPath = path.join(USERS_DIR, userId, 'projects', projectId, 'projectSettings.json');
+    return JSON.parse(fs.readFileSync(settingsPath, 'utf-8'))?.preferences?.responseLanguage || null;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { loadProjectPrompt, loadProjectLanguage };

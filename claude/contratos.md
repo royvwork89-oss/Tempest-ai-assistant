@@ -1,5 +1,13 @@
 # Contratos internos críticos
 
+## IDIOMA DE RESPUESTA (v4.0)
+
+- Idioma efectivo: `preferences.responseLanguage` del proyecto ('es'|'en'; 'inherit' o ausente no cuenta) → `users.json → responseLanguage` → 'es'. Fuente única: `services/language.service.js`.
+- `GET|PATCH /auth/me/response-language` `{ language }`: cada usuario solo el suyo; 400 si no es 'es'|'en'.
+- Orden del system prompt: global → modo → proyecto (con encabezado de prioridad) → memoria → contexto → instrucción de idioma.
+- Con idioma distinto de 'es' no se reescriben los mensajes cortos y se añade «(Answer in English only.)» al mensaje que ve el modelo (no en `coder.patch`, ni en el historial guardado).
+- `describeImage(filePath, question, language)`; `buildAttachmentContext(files, { question, language })`.
+
 ## INSTALADOR CLIENTE/SERVIDOR (v4.0, Servidor/Cliente entrega 7)
 
 - Instalación nueva: la primera página elige «este equipo» o «cliente». Cliente escribe `%APPDATA%\tempest\client.json` (`serverUrl`) y salta equipo y modelo; «este equipo» borra ese archivo.

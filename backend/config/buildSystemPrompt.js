@@ -1,10 +1,12 @@
 const { loadGlobalPrompt }   = require('./prompts/loaders/global.loader');
 const { loadModePrompt }     = require('./prompts/loaders/mode.loader');
 const { loadProjectPrompt }  = require('./prompts/loaders/project.loader');
+const { getResponseLanguage } = require('../services/language.service');
+const { languageInstruction } = require('./language');
 const { buildPrompt }        = require('./prompts/loaders/prompt.builder');
 const { getProjectContext }  = require('../services/context/context.service');
 
-async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = null, userId, projectId, userMessage = '', skipContextFiles = false, dynamicMaxChars = null }) {
+async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = null, userId, projectId, userMessage = '', skipContextFiles = false, dynamicMaxChars = null, responseLanguage = null }) {
   const profile       = fullMemory.profile       || {};
   const projectMemory = fullMemory.projectMemory || {};
 
@@ -29,7 +31,9 @@ async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = 
   console.log('[buildSystemPrompt] project:', projectPrompt ? 'SÍ' : 'vacío');
   console.log('[buildSystemPrompt] contextFiles:', contextBlock ? `${contextBlock.length} chars` : 'vacío');
 
-  return buildPrompt({ globalPrompt, projectPrompt, modePrompt, memoryBlock, contextBlock });
+  const languagePrompt = languageInstruction(responseLanguage || getResponseLanguage(userId, projectId), Boolean(projectPrompt));
+
+  return buildPrompt({ globalPrompt, projectPrompt, modePrompt, memoryBlock, contextBlock, languagePrompt });
 }
 
 function buildMemoryBlock(profile, projectMemory) {

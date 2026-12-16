@@ -154,13 +154,13 @@ function smartTruncate(text, ext, maxChars = MAX_CHARS) {
 
 // ─── Extracción de texto ──────────────────────────────────────────────────────
 
-async function extractText(file, maxChars = MAX_CHARS, question = '') {
+async function extractText(file, maxChars = MAX_CHARS, question = '', language = 'es') {
   const ext = path.extname(file.originalname).toLowerCase();
   const name = decodeFileName(file.originalname);
 
   // Imagen — OCR con Tesseract
   if (IMAGE_EXTENSIONS.has(ext)) {
-    return extractImage(file, question);
+    return extractImage(file, question, language);
   }
 
 // PDF
@@ -335,7 +335,7 @@ async function buildAttachmentContext(files, options = {}) {
 
   if (validFiles.length === 0) return { context: null, meta: [] };
 
-  const extractions = await Promise.all(validFiles.map((f) => extractText(f, maxChars, options.question)));
+  const extractions = await Promise.all(validFiles.map((f) => extractText(f, maxChars, options.question, options.language)));
 
   const blocks = extractions.map((item, i) =>
     `[Archivo ${i + 1}: ${item.name}]\n${item.content}`

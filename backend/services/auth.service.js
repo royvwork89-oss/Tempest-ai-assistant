@@ -264,7 +264,21 @@ function getUserLogConsent(username) {
   return { allowPersonalDataLog: user.allowPersonalDataLog ?? false };
 }
 
+function setUserResponseLanguage(userId, language) {
+  const users = loadUsers();
+  const user = users.find(u => u.id === userId);
+  if (!user) throw new Error('Usuario no encontrado');
+  user.responseLanguage = language;
+  saveUsers(users);
+  return language;
+}
+
+function getUserResponseLanguage(userId) {
+  return loadUsers().find(u => u.id === userId)?.responseLanguage || null;
+}
+
 module.exports = {
+  setUserResponseLanguage, getUserResponseLanguage,
   initDefaultAdmin, login, verifyToken, renewToken, createUser, deleteUser, listUsers,
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
   setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,

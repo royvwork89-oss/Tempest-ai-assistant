@@ -6,6 +6,15 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Selector de idioma de respuesta
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor y Electron en desarrollo, datos temporales, modelos reales.
+- **Documento:** imagen generada de dos figuras.
+- **Consulta:** «Docker networking»; «Explica en dos frases qué es un volcán»; «What shapes and colors are in the image?».
+- **Cambio aplicado antes:** selector por usuario y por proyecto.
+- **Resultado:** primero falló (ruta nueva 404 por prefijo `/auth`); luego parcial (con preferencia inglés y pregunta en español respondía en español); tras añadir el recordatorio junto a la pregunta, pasó en usuario en inglés, proyecto en inglés e imagen. **Falla:** un prompt de proyecto «Responde solo en inglés» con preferencia español sigue respondiendo en español (modelo de 3B).
+- **Conclusión y siguiente paso:** para otro idioma por proyecto, usar el selector. Patch Mode tras reordenar las capas: se activa (`coder-patch`) y da el bloque correcto para el saludo, más un bloque sobrante que no cambia nada. Sin probar: desktop, app instalada.
+
+
 ### Errores 6 y 7 de la revisión (lista de Imagen y modelo propio faltante)
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), app en desarrollo como cliente, datos temporales.
 - **Documento:** ninguno.

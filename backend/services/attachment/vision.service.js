@@ -423,7 +423,18 @@ function removeLoops(text) {
   return output.length > 2000 ? output.slice(0, 2000).replace(/\s+\S*$/, '…') : output;
 }
 
-async function describeImage(filePath, question = '') {
+function visionPrompt(asked, language) {
+  if (language === 'en') {
+    return asked
+      ? `${asked}\nAnswer in English. If there is visible text in the image, transcribe it.`
+      : 'Briefly describe what you see in this image, in English. If there is visible text (signs, titles, buttons, interface), transcribe it too.';
+  }
+  return asked
+    ? `${asked}\nResponde en español. Si hay texto visible en la imagen, transcríbelo.`
+    : 'Describe brevemente lo que ves en esta imagen en español. Si hay texto visible (carteles, títulos, botones, interfaz), transcribilo también.';
+}
+
+async function describeImage(filePath, question = '', language = 'es') {
   // Redimensionar a máximo 1024px y comprimir para no superar límite gRPC de 4MB
   const tmpPath = path.join(os.tmpdir(), `vision_${crypto.randomBytes(6).toString('hex')}.jpg`);
   try {
@@ -448,9 +459,7 @@ async function describeImage(filePath, question = '') {
   // visible como instrucción aparte, sin volverlo obligatorio (si no hay
   // texto, simplemente no hay nada que listar).
   const asked = String(question || '').trim().slice(0, 500);
-  const prompt = asked
-    ? `${asked}\nResponde en español. Si hay texto visible en la imagen, transcríbelo.`
-    : 'Describe brevemente lo que ves en esta imagen en español. Si hay texto visible (carteles, títulos, botones, interfaz), transcribilo también.';
+  const prompt = visionPrompt(asked, language);
 
   const native = getHardwareProfile() === 'laptop';
   const params = getVisionParams();

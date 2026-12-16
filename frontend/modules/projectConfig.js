@@ -9,11 +9,13 @@ export async function openProjectConfigModal(projectId) {
   const textarea  = document.getElementById('projectPromptTextarea');
   const modelSel  = document.getElementById('projectDefaultModel');
   const modeSel   = document.getElementById('projectDefaultMode');
+  const langSel   = document.getElementById('projectResponseLanguage');
   const saveBtn   = document.getElementById('saveProjectConfigBtn');
   const cancelBtn = document.getElementById('cancelProjectConfigBtn');
 
   nameEl.textContent = projectId;
   textarea.value = '';
+  if (langSel) langSel.value = 'inherit';
   modal.classList.remove('hidden');
 
   try {
@@ -23,6 +25,7 @@ export async function openProjectConfigModal(projectId) {
       const prefs = res.settings?.preferences || {};
       if (modelSel) modelSel.value = prefs.defaultModel || 'auto';
       if (modeSel)  modeSel.value  = prefs.defaultMode  || 'auto';
+      if (langSel)  langSel.value  = prefs.responseLanguage || 'inherit';
     }
   } catch (_) {}
 
@@ -46,7 +49,8 @@ export async function openProjectConfigModal(projectId) {
         prompts: { projectPromptText: textarea.value.trim() },
         preferences: {
           defaultModel: modelSel ? modelSel.value : 'auto',
-          defaultMode:  modeSel  ? modeSel.value  : 'auto'
+          defaultMode:  modeSel  ? modeSel.value  : 'auto',
+          responseLanguage: langSel ? langSel.value : 'inherit'
         }
       });
       if (res.ok) close();
