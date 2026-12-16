@@ -1,5 +1,9 @@
 # Contratos internos críticos
 
+## UMBRAL DE FRAGMENTOS DE DOCUMENTOS (v4.0)
+
+- `getDocFragmentTokens(hardwareProfile, contextSize)` = mínimo entre 3000 y la mitad del contexto del modelo lector (el elegido, o el de `doc-read`), contando el contexto del perfil de usuario.
+
 ## IDIOMA DE RESPUESTA (v4.0)
 
 - Idioma efectivo: `preferences.responseLanguage` del proyecto ('es'|'en'; 'inherit' o ausente no cuenta) → `users.json → responseLanguage` → 'es'. Fuente única: `services/language.service.js`.

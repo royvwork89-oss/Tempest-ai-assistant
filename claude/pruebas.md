@@ -6,6 +6,25 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Recorrido en la ventana de Electron (`npm start`)
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), datos temporales, modelos reales. Manejado por depuración remota y Windows, no con clics de una persona.
+- **Documento:** imagen generada de dos figuras.
+- **Consulta:** «cuánto es 7 por 8»; «¿Qué figuras y colores hay en la imagen?».
+- **Cambio aplicado antes:** ninguno.
+- **Resultado:** pasó: chat; cambiar de perfil desde el menú (Storm y Breeze); Personalizar; Exportar (abre «Guardar como» con el nombre correcto, contenido sin rutas absolutas); Importar (crea «Breeze (copia) 2»); pestañas Modelos y Motores; imagen adjunta; «Examinar…» abre el selector de .gguf; tarjetas en modo Básico; bloqueo sin modelo (sin botón Cerrar y Escape no lo quita).
+- **Datos técnicos:** el archivo exportado no llegó a guardarse en disco (la importación usó el contenido tomado de la página).
+- **Conclusión y siguiente paso:** detalle visual: en el bloqueo, la tarjeta Breeze dice «Activo» con el estado «Inactivo». Sin probar: elegir un archivo en «Examinar…», descarga desde la tarjeta, app instalada, desktop.
+
+
+### Umbral de fragmentos según el contexto
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor en desarrollo, modelo real, datos temporales.
+- **Documento:** texto de relleno de unos 11 mil caracteres con un dato único en el centro.
+- **Consulta:** «¿Cuál es la contraseña del invernadero?».
+- **Cambio aplicado antes:** umbral = mínimo entre 3000 y la mitad del contexto.
+- **Resultado:** pasó. Contexto 8192: documento completo, como antes. Perfil con 4096: 3 de 9 fragmentos (3883 caracteres). Las dos respuestas, correctas.
+- **Conclusión y siguiente paso:** observado aparte: con el perfil de 4096 el log muestra `windowTokens` 16384, o sea que la ventana ampliada de documentos pasa por encima del contexto del perfil (sin cambiar, por decidir). Sin probar desktop ni instalado.
+
+
 ### Selector de idioma de respuesta
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor y Electron en desarrollo, datos temporales, modelos reales.
 - **Documento:** imagen generada de dos figuras.

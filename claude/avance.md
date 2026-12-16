@@ -82,6 +82,10 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- Recorrido en Electron (15/12, laptop): pasó. Detalle visual por decidir: tarjeta «Activo» con estado «Inactivo» en el bloqueo. Sin probar app instalada ni desktop.
+
+- Umbral de fragmentos según el contexto del modelo (15/12, laptop): pasó. Por decidir: la ventana ampliada de documentos (16384) ignora el contexto del perfil de usuario.
+
 - Selector de idioma (15/12, laptop): por usuario y por proyecto, pasó con modelo real; el texto libre del proyecto no basta para cambiar de idioma. Patch Mode sigue activándose. Sin probar desktop ni instalado.
 
 - Errores 6 y 7 de la revisión (15/12, laptop): 7 corregido; 6 resuelto agrupando la lista, sin ocultar modelos propios. Selector de idioma: analizado (Opus), pendiente de decisiones del usuario; propuesta B = preferencia por usuario + override por proyecto.

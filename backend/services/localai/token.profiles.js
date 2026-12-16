@@ -72,8 +72,10 @@ const DOC_FRAGMENT_TOKENS = {
   desktop: 3000,
 };
 
-function getDocFragmentTokens(hardwareProfile) {
-  return DOC_FRAGMENT_TOKENS[hardwareProfile] || null;
+// Con poco contexto el umbral baja a la mitad de la ventana, para dejar sitio a la respuesta.
+function getDocFragmentTokens(hardwareProfile, contextSize) {
+  const base = DOC_FRAGMENT_TOKENS[hardwareProfile] || null;
+  return base && contextSize ? Math.min(base, Math.floor(contextSize / 2)) : base;
 }
 
 function getContextSize(model) {

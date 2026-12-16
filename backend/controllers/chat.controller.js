@@ -440,7 +440,9 @@ async function chat(req, res) {
       !(mode === 'coder' && variant === 'patch') && mode !== 'visual' &&
       !files.some(isImageFile);
     const chatDocsDirInfo = memory.getChatDocsDirInfo(memoryOptions);
-    const docFragmentTokens = getDocFragmentTokens(hardwareProfile);
+    const chosenModel = config.primaryModel || projectPreferences.defaultModel || 'auto';
+    const docReadModel = chosenModel !== 'auto' ? chosenModel : resolveCapability('doc-read', hardwareProfile).modelId;
+    const docFragmentTokens = getDocFragmentTokens(hardwareProfile, getEffectiveContextSize(docReadModel));
     let docPreviousFragments = {};
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
