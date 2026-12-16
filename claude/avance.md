@@ -127,6 +127,12 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 Nada todavía en esta versión.
 
+## Decisiones (15/12) — apps cliente
+
+- **Decisión del usuario:** dos instaladores del mismo código: «Tempest» (todo) y «Tempest Cliente» (interfaz y conexión). Va en la 4.0. Sin código.
+- Descartado: separar en «solo servidor» + app (quien usa una PC instalaría dos) y una app espejo en otro proyecto (cambios dobles).
+- Pendiente nuevo: app cliente para celular, en vX.x. Ambos anotados en ROADMAP.md.
+
 ## Pendiente
 
 Asignados a v3.1.1 el 03/12 y pasados a v3.2.1 el 14/12 por el usuario (detalle completo de cada
