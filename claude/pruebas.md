@@ -6,6 +6,14 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · backend dev y navegador con datos temporales · menú de perfiles del chat, admin y usuario normal · cambio previo: el menú se vuelve a pedir al abrirlo (antes: captura 17A) · pasó · el usuario normal ve solo sus perfiles, al cambiar el admin sus permisos el menú lo refleja al abrirlo, activa los permitidos y recibe 403 en los demás. Sin probar en la app instalada (falta compilar).
+
+- 2026-12-16 · NEXUS · app instalada · perfil propio (copia de Breeze) guardado y activado, chat «escribe una función en js que sume dos números» · cambio previo: ninguno · parcial · etiqueta «Función usada: Código rápido» (sin la palabra disparadora), cargó el modelo de código; el editor reabre con el nombre. Fallos: (1) el menú de perfiles del chat no muestra un perfil recién creado hasta cambiar de perfil activo (captura 17A); (2) con la ventana chica, «Guardar» queda cortado si no se maximiza (sin confirmar si es solo en segundo plano). Sin probar: función apagada, imagen, reinicio de la app. Capturas 16D y 17.
+
+- 2026-12-16 · NEXUS · app instalada · editor de perfiles, «Probar frase» · «escribe una función que sume» y «hola» · cambio previo: ninguno · pasó · Código rápido por «función» y General; el editor muestra las funciones, sugeridos y uso de VRAM. Sin probar: etiqueta en el chat, guardar y reabrir, función apagada, imagen. Capturas 16D.
+
+- 2026-12-16 · NEXUS · instalador compilado sobre la versión instalada · actualización a las funciones separadas · cambio previo: ninguno · parcial · instala y abre; sesión, chats y perfil Breeze se conservan. Sin probar: editor de perfiles y chat en la instalada (la pantalla se bloqueó). Capturas 13A y 15D. Siguiente: probar las siete funciones.
+
 - 2026-12-15 noche · NEXUS · backend dev y navegador con datos temporales · funciones separadas (entregas 1–6) · cambio previo: las entregas · parcial · «Probar frase» y etiqueta correctas; Código rápido con su GGUF, flash attention y KV Q8_0 guarda y responde; 1.er mensaje: «CUDA error» (ggml-cuda.cu:98) y cierre del servidor; repetido con 7 mensajes alternando modelos, sin fallo. KV Q8_0/Q4_0 aislado: correcto. Siguiente: probar instalada, desktop y vigilar el fallo de CUDA.
 
 - 2026-12-15 · NEXUS · backend dev con datos temporales y copia desechable de un GGUF · entrega 4 (respaldos) · cambio previo: el de la entrega · pasó · activar un perfil con el archivo borrado regresa al perfil anterior; con perfil propio no se sustituye el modelo de código que falta; 72/72. Sin probar: generar un documento por chat, instalada y desktop.

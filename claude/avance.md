@@ -82,6 +82,10 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 - **Sin probar:** carga y puntaje real del reranker, latencia en CPU en la laptop, ruedas de PyPI sin firma frente a la regla de binarios sin firmar.
 
 ## Hecho
+- 2026-12-16 · NEXUS (dev): menú de perfiles del chat corregido (se actualiza al abrirlo) y probado con usuario normal; pendiente de compilar e instalar. Requisito del usuario: menú, asignación y permisos usan la misma lógica (en contratos.md).
+- 2026-12-16 · NEXUS (instalado): chat con perfil propio muestra «Función usada: Código rápido» y usa su modelo. Pendiente de decisión: el menú del chat no lista un perfil recién creado; la etiqueta del chat no dice por qué palabra.
+- 2026-12-16 · NEXUS (instalado): editor con funciones y «Probar frase» pasan. Sin probar chat con etiqueta, guardar/reabrir ni imagen.
+- 2026-12-16 · NEXUS (instalado): actualización con el instalador nuevo: conserva sesión, chats y perfil. Capturas 13A (antes) y 15D (después). Sin probar las funciones separadas en la instalada.
 - 2026-12-15 noche · NEXUS: funciones separadas, entregas 1 a 6 (v3.2.0.35–40): siete funciones con disparadores, modelo y parámetros propios; router, flash attention, KV cache, editor, «Probar frase» y etiqueta en chat. Probado con datos temporales y navegador, 77/77; sin probar instalada ni desktop. Fallo abierto: una vez de ocho, la tarjeta dio «CUDA error» con KV Q8_0 y se cerró el servidor (no repetido en 6 mensajes).
 - 2026-12-15 · Decisión del usuario: rápido/balanceado/calidad deja de importar; la velocidad o inteligencia se elige con perfiles. La interfaz no tiene selector: envía siempre balanceado (chat.js:172), así que no hay nada que quitar de la pantalla.
 - 2026-12-15 · Visión del usuario para perfiles: cada tarea (código rápido, pesado, parche, etc.) con su interruptor, su modelo y sus parámetros completos; General siempre activa; las tareas futuras (p. ej. matemáticas, crear imagen o video) siguen la misma regla. El perfil recomendado descarga solo General. Reglas aprobadas y escritas en CLAUDE.md. Pendiente: análisis con Opus antes del plan.

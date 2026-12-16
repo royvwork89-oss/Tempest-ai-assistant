@@ -141,7 +141,10 @@ menuTrigger.addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-view]').forEach(btn => {
-  btn.addEventListener('click', () => showMenuView(btn.dataset.view));
+  btn.addEventListener('click', () => {
+    showMenuView(btn.dataset.view);
+    if (btn.dataset.view === 'local') refreshLocalModelsMenu();
+  });
 });
 
 document.querySelectorAll('[data-back]').forEach(btn => {

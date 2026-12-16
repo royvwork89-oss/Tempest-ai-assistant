@@ -200,6 +200,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Perfiles esquema 2: al leer un archivo v1, `code` se copia a las tres funciones de código, los automáticos se regeneran y se guarda `model-profiles.pre-v2.json`. Importar acepta `formatVersion` 1 y 2.
 - Parámetros por función: el controlador llama `useFunction(fn)` (contexto asíncrono) y `getParamsFor` mira primero esa función. Además de los numéricos: `flashAttention` (booleano) y `kvCacheType` (F16, Q8_0, Q4_0; los cuantizados exigen flash attention), solo en node-llama-cpp. En Visión solo se aplican los de origen 'edited'.
 - `POST /model-profiles/route-preview` y `GET /model-profiles/functions` no eligen ni cargan modelo. `[DONE].routerFunction` = `{ label, off, trigger }` o null si el mensaje era de General.
+- Menú de perfiles del chat: se pide a `GET /model-profiles` cada vez que se abre, para reflejar perfiles nuevos y permisos cambiados. El servidor filtra por `modelAccess` (con perfil de usuario manda ese perfil; sin él, la lista del usuario; el admin ve todos) y la activación vuelve a comprobarlo. La pantalla de asignación lee la misma ruta. Cualquier lista de perfiles nueva debe salir de ahí, sin filtrar por su cuenta.
 - `GET /engine/status` suma `parallel`, `parallelDegraded`, `parallelDegradedReason` y `residents: [{ fn, engine, model }]` (Visión sale solo si `/api/ps` de Ollama la lista, consulta con caché de 3 s). `/health.ai` no cambia.
 
 ## Modelo instalado en selección automática
