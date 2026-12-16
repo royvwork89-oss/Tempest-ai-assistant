@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+### Compilar el instalador completo
+- **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), `npm run build`.
+- **Cambio aplicado antes:** primer intento, ninguno; segundo, `!define /ifndef UNINSTALL_REGISTRY_KEY` en `build/installer.nsh`.
+- **Resultado:** primero falló (lo ejecutó el usuario): constante sin definir en `TempestSkipOnUpdate`; la vista previa la definía antes y lo ocultaba. Segundo pasó: instalador de 923 MB. Evidencia: `captura de pruebas/6A - compilar instalador.txt`.
+- **Conclusión y siguiente paso:** el usuario prueba actualización e instalación desde cero; sin probar.
+
+
 ### Errores pendientes: modelos que faltan, contexto del perfil, estado «Error» y descargas
 - **Fecha · equipo:** 15/12/2026 · laptop (NEXUS), servidor y Electron en desarrollo, datos temporales, modelos reales.
 - **Documento:** imagen generada de dos figuras (solo para el estado «Error»).

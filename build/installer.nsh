@@ -160,6 +160,8 @@ FunctionEnd
   SendMessage $0 ${WM_SETTEXT} 0 "STR:${SUBTITLE}"
 !macroend
 
+!define /ifndef UNINSTALL_REGISTRY_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_APP_KEY}"
+
 !macro TempestSkipOnUpdate
   ReadRegStr $0 HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
   ${If} $0 == ""

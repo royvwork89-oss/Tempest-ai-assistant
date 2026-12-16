@@ -145,7 +145,7 @@ Antes de modificar, implementar, eliminar o reemplazar código, responder: 1) ¿
   - claude/pruebas.md: dejar cerrada la sección de la versión, sin borrar intentos.
 
 ## Versiones
-- Tercer dígito: parche o bug. Segundo: feature completo con UI. Primero: versión mayor estable. Cuarto: guardado intermedio, sin tag (detalle en "Guardado intermedio"): sirve para guardar el trabajo sin terminar y continuarlo en otro equipo. En un guardado intermedio NO se tocan package.json, package-lock.json ni el número de versión de README.md y ROADMAP.md: siguen en la última versión terminada hasta que se cierre la siguiente.
+- Tercer dígito: parche o bug. Segundo: feature completo con UI. Primero: versión mayor estable, igual al bloque de pendientes de ROADMAP.md en curso: al confirmar las pruebas del alcance actual, la app pasa a 4.0.0 y lo que se complete después es 4.X.X; terminados los pendientes de 4.0, el primero que se complete de 5.0 es 5.0.0. Cuarto: guardado intermedio, sin tag (detalle en "Guardado intermedio"): sirve para guardar el trabajo sin terminar y continuarlo en otro equipo. En un guardado intermedio NO se tocan package.json, package-lock.json ni el número de versión de README.md y ROADMAP.md: siguen en la última versión terminada hasta que se cierre la siguiente.
 
 ## Cierre de versión (solo con mi autorización, después de confirmar la documentación)
 - No proponer documentación de cierre ni tag hasta que yo confirme que la función se probó de punta a punta en la app y lo autorice.
