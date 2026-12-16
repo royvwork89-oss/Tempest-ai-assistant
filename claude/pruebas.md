@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalador · actualización silenciosa (/S) sobre la app instalada · cambio previo: /SD IDOK en los tres avisos · pasó · terminó sola en 130 s, salida 0, sin ventanas. Sin probar: /S con versión anterior o más nueva, desktop.
+
 - 2026-12-16 · NEXUS · instalador · avisos de reinstalar/actualizar/versión vieja con /SD IDOK en build/installer.nsh · compiló (13:45); instalación silenciosa sin probar.
 
 - 2026-12-16 · NEXUS · instalador · actualización silenciosa (/S) sobre la app instalada · cambio previo: motor por función · parcial · instaló y los archivos nuevos quedaron, pero el aviso «ya está instalado, se va a reinstalar» (MessageBox sin /SD en build/installer.nsh) salió en modo silencioso y detuvo la instalación hasta aceptarlo. Pendiente de decidir si se corrige.
