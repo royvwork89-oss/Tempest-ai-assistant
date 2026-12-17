@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (puerto de prueba, perfil Breeze clon) · un txt largo de podcast, un PDF escaneado y un docx con imagen (carpeta de pruebas del usuario, fuera del repo) · `npm run probar` con TEMPEST_PRUEBAS · pasó 11/11. En el primer intento falló «biología canina» solo porque el criterio no aceptaba «no contiene información»; se amplió en `esperados.json` (no en el repo). Sin probar: perfil «Prueba LocalAI» (ventana chica), app instalada, desktop.
+
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto largo sin líneas en blanco · prueba unitaria nueva · cambio: `paragraphRe` de `splitIntoChunks` pasa de `[^\n]*(?:\n\s*\n|$)` a `[\s\S]*?(?:\n\s*\n|$)` · pasó · 107/107; el texto se cubre completo. Sin probar: `npm run probar` con el perfil «Prueba LocalAI» tras reiniciar la app (captura 53D con la misma consulta), instalada, desktop.
 
 - 2026-12-17 · NEXUS · app abierta (perfil «Prueba LocalAI»; no se anotó si dev o instalada) · textos generados sin líneas en blanco · `npm run probar` · ninguno · parcial: pasaron saludo y guardar; fallaron dato, repregunta y dos documentos (el modelo contestó con «sección 8»); imagen omitida (sin visión). Causa hallada con el código, sin tocarlo: `splitIntoChunks` pierde el texto cuando no hay líneas en blanco (46 470 caracteres, cubre 107; con líneas en blanco cubre todo). Con ventana grande se manda el documento entero y no se nota. Siguiente: corregir con prueba unitaria; antes, captura «antes» (53A) con la consulta «¿En qué año fue inaugurado el faro?».

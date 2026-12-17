@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, dev): `npm run probar` suma 5 pruebas con archivos reales leídos de la carpeta indicada en TEMPEST_PRUEBAS y sus esperados en `esperados.json` (fuera del repo); 11/11 en dev.
+
 - 17/12 (NEXUS, dev): comando `npm run probar` (backend/scripts/probar.js, fuera del instalador) para correr 6 pruebas contra la app abierta, sin gastar tokens; 6/6 en dev.
 
 - 17/12 (NEXUS, dev): arreglados cinco pendientes chicos de v3.2.1 («fue», alias en el log, nombre fijo, «guarda este documento», «analiza estos documentos»); falta probarlos en la app. «Inactivo» tras una imagen es el comportamiento esperado; observado: la respuesta visual se rotula con el modelo de chat aunque la escribe el modelo de visión.

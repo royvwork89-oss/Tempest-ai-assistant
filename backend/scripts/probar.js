@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const readline = require('readline');
 const zlib = require('zlib');
 
@@ -49,6 +51,31 @@ function redCirclePng(size = 200) {
 const filler = (topic) => Array.from({ length: 220 }, (_, i) => `Nota ${i + 1} sobre ${topic}: el equipo revisó el inventario y dejó constancia sin novedades en la sección ${i % 9}.`).join('\n');
 const FARO = ['faro.txt', `${filler('el faro')}\nEl faro de Punta Lirio fue inaugurado en 1907 por la ingeniera Matilde Arce.\n${filler('la linterna')}`, 'text/plain'];
 const HUERTO = ['huerto.txt', `${filler('el riego')}\nEl huerto comunitario de San Telmo cultiva sobre todo jitomate y albahaca.\n${filler('la cosecha')}`, 'text/plain'];
+
+const MIME = { '.txt': 'text/plain', '.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
+const plain = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function loadRealCases() {
+  const dir = process.env.TEMPEST_PRUEBAS;
+  if (!dir) return { cases: [], note: 'Pruebas con tus archivos: omitidas (define TEMPEST_PRUEBAS con la carpeta que tiene esperados.json).' };
+  const file = path.join(dir, 'esperados.json');
+  if (!fs.existsSync(file)) return { cases: [], note: `Pruebas con tus archivos: omitidas (no existe ${file}).` };
+  const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const cases = (spec.casos || []).map((c) => ({
+    name: c.nombre,
+    chat: `real-${c.chat}`,
+    message: c.mensaje,
+    files: (c.archivos || []).map((n) => [path.basename(n), fs.readFileSync(path.join(dir, path.basename(n))), MIME[path.extname(n).toLowerCase()] || 'application/octet-stream']),
+    ok: (text) => {
+      const t = plain(text);
+      return t.length > 0
+        && (c.contiene || []).every((w) => t.includes(plain(w)))
+        && ((c.contieneAlguna || []).length === 0 || c.contieneAlguna.some((w) => t.includes(plain(w))))
+        && !(c.noContiene || []).some((w) => t.includes(plain(w)));
+    },
+  }));
+  return { cases, note: null };
+}
 
 let headers = {};
 
@@ -106,7 +133,9 @@ async function main() {
   await post('/project/create', { projectId: PROJECT });
   const results = [];
   try {
-    for (const test of CASES) {
+    const real = loadRealCases();
+    if (real.note) console.log(real.note);
+    for (const test of [...CASES, ...real.cases]) {
       process.stdout.write(`${test.name}... `);
       const start = Date.now();
       let result;
