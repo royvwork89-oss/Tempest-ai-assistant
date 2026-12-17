@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { DATA_DIR } = require('../config/appPaths');
+const { DATA_DIR, relocateEnginePath } = require('../config/appPaths');
 const profileStore = require('./profiles/profile.store');
 
 // ─── Settings persistentes de la app (hoy solo hardwareProfile, pensado para
@@ -189,7 +189,7 @@ function _findBundledLocalAi() {
 
 function getLocalAiExePath() {
   const saved = _readSettings().localAiExePath;
-  return _hasExtension(saved, '.exe') ? saved.trim() : _findBundledLocalAi();
+  return _hasExtension(saved, '.exe') ? relocateEnginePath(saved.trim(), 'localai') : _findBundledLocalAi();
 }
 
 function setLocalAiExePath(exePath) {

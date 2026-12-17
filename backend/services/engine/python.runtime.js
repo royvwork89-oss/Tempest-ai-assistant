@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const childProcess = require('child_process');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
-const { APP_DATA_DIR } = require('../../config/appPaths');
+const { ENGINES_DIR } = require('../../config/appPaths');
 const { RELEASE, fileUrl } = require('./python.release');
 
 const CODE_DIR = path.join(__dirname, '..', '..', 'python');
@@ -40,13 +40,9 @@ function setDeps(overrides) {
   _state = { ...IDLE_STATE };
 }
 
-function isPackaged() {
-  return Boolean(process.versions.electron) && !process.defaultApp;
-}
-
 function rootDir() {
   if (process.env.TEMPEST_PYTHON_DIR) return path.resolve(process.env.TEMPEST_PYTHON_DIR);
-  return isPackaged() ? path.join(APP_DATA_DIR, 'python') : CODE_DIR;
+  return path.join(ENGINES_DIR, 'python');
 }
 
 function paths(release = RELEASE) {
@@ -394,7 +390,6 @@ async function remove(release = RELEASE) {
 
 module.exports = {
   RELEASE,
-  isPackaged,
   rootDir,
   paths,
   getState,

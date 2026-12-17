@@ -6,6 +6,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · instalado (build local) · sin documento · «escribe una función en JavaScript que sume dos números» · cambio previo: carpeta motores · falló · «Error interno del servidor»; LocalAI se movió pero la ruta guardada del ejecutable seguía apuntando a la carpeta vieja.
+- 2026-12-17 · NEXUS · instalado (build local) · sin documento · la misma consulta · relocateEnginePath · pasó · Código rápido con LocalAI. 102/102 pruebas.
+- 2026-12-17 · NEXUS · instalado (build local) · imagen generada · «que ves en la imagen» con Python, venv y modelo copiados de dev sin descargar · pasó · primera vez cerca de 3 min; tras reiniciar la app, 44 s. Después se dejó Imagen en Ollama como estaba. Sin probar: desktop.
 - 2026-12-17 · NEXUS · dev (navegador, datos temporales) · imagen generada · «que ves en la imagen» con motor Python sin instalar · pasó · tarjeta «El motor Python no está instalado», sin respuesta inventada.
 - 2026-12-17 · NEXUS · dev (Electron, puerto de prueba) · imagen generada (círculo rojo) · la misma consulta con Python instalado y después cerrar la ventana · pasó · describe el círculo; al cerrar, 0 procesos de Python (antes había 2). Observado: tras responder, la cabecera muestra «Inactivo» (causa sin revisar).
 - 2026-12-17 · NEXUS · paquete sin instalador (electron-builder --dir) · sin documento · revisar contenido · pasó · lleva los .py y los requirements; no lleva venv, modelos, caché ni __pycache__. Sin probar: instalarlo y ejecutar Python desde la app empaquetada.

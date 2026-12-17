@@ -12,6 +12,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, instalado): LocalAI y Python viven en `%APPDATA%\tempest\motores`; venv y modelo copiados sin descargar y probados. La app instalada es un build local (dice 4.0.0 pero trae Python; el release publicado no).
 - 17/12 (NEXUS, dev): pasan el aviso de Python no instalado, el cierre sin procesos de Python y el contenido del paquete. Falta: Instalar/Cancelar/Quitar (gastan datos) y la app empaquetada. Revisar la cabecera «Inactivo» tras analizar una imagen.
 - 17/12: v4.0.0 cerrada, con tag y release «Latest» publicado (instalador, blockmap y latest.yml). Desktop sin probar.
 - **Motor Python, primer incremento (17/12, sección `## v4.0.1` de `claude/pruebas.md`):** visión sin
@@ -177,6 +178,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
+- **Carpeta `motores`:** elegida para lo que Tempest descarga y administra (LocalAI, Python), en datos de usuario y no en la carpeta del programa (se reemplaza al actualizar). Descartado mover llama.cpp (viene con la app) y Ollama (instalador propio). Error: la ruta absoluta del ejecutable de LocalAI guardada en ajustes quedaba vieja; se traduce al leerla.
 ### Motor Python: visión sin Ollama (primer incremento)
 
 - **Opciones evaluadas:** seguir solo con Ollama; llama.cpp multimodal dentro de Node; un sidecar

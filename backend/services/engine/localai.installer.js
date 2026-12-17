@@ -7,7 +7,7 @@ const childProcess = require('child_process');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
 const settings = require('../settings.service');
-const { APP_DATA_DIR } = require('../../config/appPaths');
+const { engineDir } = require('../../config/appPaths');
 const { RELEASE } = require('./localai.release');
 
 const REQUIRED_FREE_BYTES = 700 * 1024 * 1024;
@@ -17,7 +17,7 @@ let _abort = null;
 let _running = null;
 
 function installDir() {
-  return path.join(APP_DATA_DIR, 'localai', 'bin');
+  return path.join(engineDir('localai'), 'bin');
 }
 
 function _set(patch) {

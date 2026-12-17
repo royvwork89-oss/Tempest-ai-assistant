@@ -28,8 +28,7 @@ test('sin variable y fuera de Electron empaquetado, la raíz es backend/python',
   const saved = process.env.TEMPEST_PYTHON_DIR;
   delete process.env.TEMPEST_PYTHON_DIR;
   try {
-    assert.strictEqual(runtime.isPackaged(), false);
-    assert.strictEqual(runtime.rootDir(), path.join(__dirname, '..', 'python'));
+    assert.strictEqual(runtime.rootDir(), path.join(require('../config/appPaths').ENGINES_DIR, 'python'));
   } finally {
     process.env.TEMPEST_PYTHON_DIR = saved;
   }

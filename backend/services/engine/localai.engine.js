@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const childProcess = require('child_process');
 const settings = require('../settings.service');
-const { APP_DATA_DIR } = require('../../config/appPaths');
+const { engineDir } = require('../../config/appPaths');
 const { assertEngine } = require('./engine.interface');
 const { trimHistory } = require('./history.trim');
 
@@ -34,7 +34,7 @@ function _baseUrl(port = settings.getLocalAiPort()) {
 }
 
 function _dataDir() {
-  const dir = path.join(APP_DATA_DIR, 'localai');
+  const dir = engineDir('localai');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
