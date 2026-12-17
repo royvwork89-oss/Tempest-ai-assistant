@@ -9,6 +9,7 @@ const settings = require('../services/settings.service');
 const profiles = require('../services/profiles/profile.service');
 const activation = require('../services/profiles/profile.activation');
 const residency = require('../services/engine/gpu.residency');
+const installer = require('../services/engine/localai.installer');
 
 let _loggedError = null;
 
@@ -74,6 +75,32 @@ router.put('/engine/localai', authMiddleware, adminMiddleware, async (req, res) 
     if (port !== undefined) settings.setLocalAiPort(port);
     const engines = await registry.listEngines();
     res.json({ ok: true, activeEngineId: lifecycle.getActiveEngineId(), engines });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/engine/localai/install', authMiddleware, adminMiddleware, (req, res) => {
+  res.json({ ok: true, info: installer.getInfo(), state: installer.getState() });
+});
+
+router.post('/engine/localai/install', authMiddleware, adminMiddleware, (req, res) => {
+  if (!req.body || req.body.confirm !== true) return res.status(400).json({ ok: false, error: 'Falta la confirmación de la descarga' });
+  installer.start();
+  res.status(202).json({ ok: true, state: installer.getState() });
+});
+
+router.delete('/engine/localai/install', authMiddleware, adminMiddleware, (req, res) => {
+  res.json({ ok: true, cancelled: installer.cancel() });
+});
+
+router.delete('/engine/localai', authMiddleware, adminMiddleware, async (req, res) => {
+  if (lifecycle.getActiveEngineId() === 'localai' && lifecycle.getActiveModel()) {
+    return res.status(409).json({ ok: false, error: 'LocalAI está en uso: activa un perfil con otro motor antes de quitarlo' });
+  }
+  try {
+    installer.remove();
+    res.json({ ok: true, engines: await registry.listEngines() });
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });
   }

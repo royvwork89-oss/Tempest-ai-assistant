@@ -265,11 +265,20 @@ async function _waitReady(port, proc, headers) {
   throw new Error(`LocalAI no respondió en ${Math.round(START_TIMEOUT_MS / 1000)} s. ${_tailText()}`.trim());
 }
 
+// Sin este motor LocalAI lo descargaría por su cuenta en el primer chat.
+function _hasLlamaBackend(exePath) {
+  try {
+    return fs.readdirSync(path.join(path.dirname(exePath), 'backends')).some((name) => name.includes('llama-cpp'));
+  } catch { return false; }
+}
+
 async function _ensureProcess(modelsDir, contextSize, modelKey) {
   const install = await inspectInstall();
   if (install.status === 'missing') throw new Error(`LocalAI no está disponible: ${install.note}`);
   if (install.status === 'mismatch') throw new Error('LocalAI no se inicia: el sha256 del ejecutable no coincide con su archivo de checksums');
   if (install.status === 'unverified') throw new Error('LocalAI no se inicia: falta el archivo de checksums junto al ejecutable para verificarlo');
+
+  if (!_hasLlamaBackend(install.exePath)) throw new Error('LocalAI no tiene instalado su motor llama.cpp: instálalo desde Configuración → Modelos → Motores');
 
   const alive = _proc && _proc.exitCode === null && _proc.signalCode === null;
   if (alive && _spawned.exePath === install.exePath && _spawned.port === install.port && _spawned.modelsDir === modelsDir && _spawned.contextSize === contextSize && _spawned.modelKey === modelKey) return;

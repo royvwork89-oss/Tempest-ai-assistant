@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev · sin documento · prueba automática del instalador de LocalAI (cancelar, reanudar, huella incorrecta, instalar, quitar) · pasó · servidor local, sin internet. 78/78 pruebas.
+- 2026-12-16 · NEXUS · dev (puerto 3010) · sin documento · Motores → «Descargar e instalar», cancelar, reintentar y «Quitar» · pasó · descarga simulada con la copia local. En desarrollo, tras quitar sigue saliendo «Instalado y verificado» porque usa la copia de localai-bin/ (la app instalada no la trae).
+- 2026-12-16 · NEXUS · dev · sin documento · LocalAI real con el motor llama.cpp instalado por Tempest, una respuesta corta · parcial · arrancó, cargó y respondió en 20 s sin descargar backends; la respuesta a «Di hola en una palabra» no obedeció (salió en inglés), sin investigar. Descarga real de internet y desktop sin probar.
+
 - 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales, por API) · textos de prueba propios · funciones desde el chat · cambio previo: ninguno · pasó · Código rápido, Código pesado (Ollama), Explicación, Parche (modo patch), Documentos con adjunto, imagen descrita con llava; Código rápido apagado → General. KV Q8_0 + flash respondió sin fallar.
 - 2026-12-16 · NEXUS · dev · exportar/importar, usuario sin admin y reinicio · pasó · la copia conserva motor propio; el usuario normal ve y activa solo su perfil (403 en otro, editar y exportar); con General en Ollama se generó un documento y tras reiniciar arrancó en Ollama.
 - 2026-12-16 · NEXUS · instalado · actualización silenciosa con la 3.2.0.47 · parcial · instaló (132 s) y abre; pide iniciar sesión, así que las pruebas dentro de la app instalada quedan sin probar. Desktop sin probar.

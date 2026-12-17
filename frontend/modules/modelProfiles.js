@@ -841,7 +841,7 @@ async function renderEngines() {
     h('div', { class: 'settings-section-title', text: 'Motores no instalados' }),
     engineRow(`LocalAI${localai && localai.version ? ` ${localai.version}` : ''}`, 'Motor alternativo para modelos GGUF.',
       h('span', { class: localai && localai.usable ? 'mp-badge' : 'settings-hint', text: localai ? (localai.usable ? '✓ Instalado y verificado' : (localai.installed ? localai.note : 'No instalado')) : '—' })),
-    localai ? h('div', { class: 'mp-warning', text: 'LocalAI descarga sus backends bajo demanda (pueden ser cientos de MB); desactívalo si usas datos móviles.' }) : null,
+    localai && _isAdmin ? localAiInstallBlock(localai) : null,
     localai && _isAdmin ? localAiBlock(localai) : null,
     engineRow('Python', 'Para modelos que solo existen en Python.', h('span', { class: 'settings-hint', text: 'Próximamente' })),
     h('div', { class: 'settings-section-title', text: 'Configuración manual (expertos)' }),
@@ -852,6 +852,57 @@ async function renderEngines() {
       h('span', { class: nemoInstalled ? 'mp-badge' : 'settings-hint', text: voice ? (nemoInstalled ? '✓ Instalado' : 'No instalado') : '—' })),
     voice && _isAdmin ? transcriptionProviderBlock(voice) : null
   );
+}
+
+function localAiInstallBlock(localai) {
+  const box = h('div', { class: 'mp-voice', id: 'mpLocalAiInstall' });
+  const mb = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+  const paint = ({ info, state }) => {
+    const busy = ['downloading', 'verifying', 'installing'].includes(state.status);
+    const label = state.status === 'verifying' ? 'Comprobando' : state.status === 'installing' ? 'Instalando' : 'Descargando';
+    const children = [];
+    if (busy) {
+      children.push(
+        h('div', { class: 'settings-hint', text: `${label} ${state.part || ''}: ${mb(state.downloadedBytes)} de ${mb(state.totalBytes)}` }),
+        h('button', { class: 'btn-secondary', type: 'button', id: 'mpLocalAiCancel', text: 'Cancelar', onClick: () => api('DELETE', '/engine/localai/install') }));
+    } else {
+      if (state.status === 'error') children.push(h('div', { class: 'mp-warning mp-error', text: state.error }));
+      if (state.status === 'cancelled') children.push(h('div', { class: 'settings-hint', text: 'Descarga cancelada. Al reintentar continúa donde se quedó.' }));
+      if (info.installed) {
+        children.push(h('button', { class: 'btn-secondary mp-danger', type: 'button', id: 'mpLocalAiRemove', text: 'Quitar LocalAI', onClick: () => remove() }));
+      } else if (!localai.usable) {
+        children.push(h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpLocalAiDownload', text: `Descargar e instalar (${mb(info.downloadBytes)})`, onClick: () => install(info) }));
+      }
+    }
+    box.replaceChildren(...children);
+    return busy;
+  };
+  const refresh = async (wasBusy) => {
+    if (wasBusy && !box.isConnected) return;
+    const r = await api('GET', '/engine/localai/install');
+    if (!r.ok) return;
+    if (paint(r.json)) setTimeout(() => refresh(true), 1000);
+    else if (wasBusy && r.json.state.status === 'done') await renderEngines();
+  };
+  const install = async (info) => {
+    const accepted = await askConfirm({
+      title: `Descargar LocalAI ${info.version}`,
+      message: `Se descargarán ${mb(info.downloadBytes)} en el equipo donde corre Tempest (ocupan unos 420 MB). Es el ejecutable oficial de LocalAI, sin firma digital; Tempest comprueba su huella sha256 antes de usarlo. Licencia ${info.license.name}: ${info.license.url}`,
+      confirmText: 'Descargar e instalar'
+    });
+    if (!accepted) return;
+    await api('POST', '/engine/localai/install', { confirm: true });
+    await refresh(true);
+  };
+  const remove = async () => {
+    const accepted = await askConfirm({ title: 'Quitar LocalAI', message: 'Se borrarán el programa y su motor descargados. Para volver a usarlo habrá que descargarlo otra vez. Tus modelos no se tocan.', confirmText: 'Quitar', danger: true });
+    if (!accepted) return;
+    const r = await api('DELETE', '/engine/localai');
+    if (!r.ok) { box.append(h('div', { class: 'mp-warning mp-error', text: r.json.error || 'No se pudo quitar LocalAI' })); return; }
+    await renderEngines();
+  };
+  refresh(false);
+  return box;
 }
 
 function localAiBlock(localai) {

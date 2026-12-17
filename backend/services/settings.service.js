@@ -200,6 +200,10 @@ function setLocalAiExePath(exePath) {
   return exePath.trim();
 }
 
+function clearLocalAiExePath() {
+  _writeSettings({ localAiExePath: null });
+}
+
 function getLocalAiPort() {
   const saved = _readSettings().localAiPort;
   return _isValidPort(saved) ? saved : DEFAULT_LOCALAI_PORT;
@@ -252,6 +256,7 @@ module.exports = {
   DEFAULT_LOCALAI_PORT,
   getLocalAiExePath,
   setLocalAiExePath,
+  clearLocalAiExePath,
   getLocalAiPort,
   setLocalAiPort
 };

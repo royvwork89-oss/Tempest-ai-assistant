@@ -166,6 +166,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 
 ## PERFILES DE MODELO Y MOTOR (v4.0, rama v4-perfiles, sin versión cerrada)
 
+- Instalación de LocalAI (v4.0): `GET/POST/DELETE /engine/localai/install` y `DELETE /engine/localai`, solo admin. El POST exige `{confirm:true}` y responde 202; el estado se consulta con el GET (idle, downloading, verifying, installing, done, error, cancelled). Versión, URLs, huellas y digest viven solo en `localai.release.js`. Se instala en APP_DATA_DIR/localai/bin y escribe el checksums que exige `inspectInstall`. `load` de LocalAI falla si no hay un backend llama-cpp junto al .exe (nunca lo descarga solo). Quitar responde 409 si LocalAI está en uso.
+
 - `getHardwareProfile()` sigue devolviendo solo 'laptop' | 'desktop' (clase de hardware); ~12 módulos dependen de ese valor. El perfil editable es otro concepto: `profile.service.getActiveProfile()`. Nunca leer process.env.HARDWARE_PROFILE directamente.
 - Los perfiles viven en `DATA_DIR/model-profiles.json`, no en `app-settings.json`: el instalador NSIS (`build/installer.nsh`) nunca escribe `app-settings.json`: deja la elección en `DATA_DIR/install-choice.json` (`{ "hardwareProfile": "laptop"|"desktop", "downloadDefaultModel": boolean }`, claves opcionales) y `applyInstallChoice()` (`settings.service.js`, al cargarse) la fusiona y borra el archivo, sin cambiar el perfil activo. Antes de migrar se respalda en `app-settings.pre-v4.json`.
 - Orden de decisión de la clase de hardware: elección del usuario/instalador (`hardwareChoice: 'user'`) > detección > variable HARDWARE_PROFILE > 'desktop'. Detección: sin GPU → laptop; VRAM total ≥ 9 GiB → desktop; si no, laptop (corte estimado, sin calibrar).

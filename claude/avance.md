@@ -83,6 +83,8 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 ## Hecho
 
+- 16/12 (NEXUS, dev): Motores → «Descargar e instalar» LocalAI 5.2.0 (~291 MB, huella fija en `localai.release.js`), con reanudar, cancelar y quitar. Falta probar la descarga real y en la app instalada; desktop sin probar.
+
 - 16/12 (pedido del usuario): en el editor el motor se muestra solo por su nombre («llama.cpp», «Ollama», «LocalAI») y la lista de modelos solo trae los detectados, sin «(sin descargar)».
 
 - 16/12: motor propio por función (entregas 1-4) implementado y probado en dev en NEXUS; instalador compilado el 16/12; falta instalar y probar. Pendiente de decidir: entrega 5 (contexto a Ollama/LocalAI, títulos con cualquier motor, aviso de motor no disponible) e Imagen con LocalAI.
@@ -289,3 +291,12 @@ Nada todavía en esta versión.
 - Descartadas: dos motores cargados a la vez (no cabe en 6 GB y rompe el contrato de un solo modelo); guardar `engine: 'general'` (rompe a quien lee `fn.engine`).
 - Errores y solución: documentos, arranque, modelo a mano y respaldo del router usaban el último motor cargado; ahora reciben el de General.
 - Limitaciones: Ollama y LocalAI no reciben el tamaño de contexto; la activación solo comprueba el motor de General; la estimación de VRAM sale «desconocida» en esos motores; Imagen sigue solo con Ollama.
+
+### Descargar LocalAI desde la app (v4.0)
+
+- Opciones: que Tempest baje y verifique el motor llama.cpp; o que LocalAI lo baje con `backends install`.
+- Elegida: Tempest. Versión 5.2.0 fija, huellas y digest en el código; se extrae con el tar de Windows (sin librerías nuevas); se guarda en APP_DATA_DIR/localai/bin.
+- Descartadas: `latest` (la etiqueta se mueve), checksums bajados del mismo sitio (no protegen), Docker, incluirlo en el instalador (+214 MB).
+- Limitaciones: ejecutable sin firma; el formato de `metadata.json` es interno de LocalAI y habrá que revisarlo al cambiar de versión; desinstalar Tempest no lo borra.
+- Error previo resuelto: sin el motor, LocalAI lo descargaba solo en el primer chat; ahora `load` falla con aviso.
+- Pendiente de permiso: documentar `localai.installer.js` y `localai.release.js` en ARCHITECTURE.md.
