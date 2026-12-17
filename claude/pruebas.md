@@ -6,6 +6,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto generado · «¿Y eso cuándo fue?», «Guarda este documento», «Analiza estos documentos» (dos largos) · ninguno · falló (3 de 4; la pregunta por algo ausente ya activaba bien la compuerta).
+- 2026-12-17 · NEXUS · dev (pruebas automáticas) · las mismas · «fue» y formas verbales en palabras ignoradas, compuerta que no actúa al pedir guardar, plural como pregunta global con reparto entre documentos; además alias del router en el log y saludo sin nombre fijo · pasó · 106/106. Sin probar: con modelo real en la app, desktop.
+- 2026-12-17 · NEXUS · dev (puerto de prueba) · imagen generada · «que ves en la imagen», estado del motor cada 0,5 s · ninguno · pasó · 125 s con arranque en frío y 23 s la segunda vez; «Inactivo» es correcto: el chat se libera para la visión y la descripción se responde sin volver a cargarlo.
 - 2026-12-17 · NEXUS · instalado (build local) · sin documento · «escribe una función en JavaScript que sume dos números» · cambio previo: carpeta motores · falló · «Error interno del servidor»; LocalAI se movió pero la ruta guardada del ejecutable seguía apuntando a la carpeta vieja.
 - 2026-12-17 · NEXUS · instalado (build local) · sin documento · la misma consulta · relocateEnginePath · pasó · Código rápido con LocalAI. 102/102 pruebas.
 - 2026-12-17 · NEXUS · instalado (build local) · imagen generada · «que ves en la imagen» con Python, venv y modelo copiados de dev sin descargar · pasó · primera vez cerca de 3 min; tras reiniciar la app, 44 s. Después se dejó Imagen en Ollama como estaba. Sin probar: desktop.

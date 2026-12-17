@@ -867,7 +867,7 @@ async function chat(req, res) {
       if (routerDecision.replaced) trace.modelFallback = { from: routerDecision.replaced, to: routerDecision.model };
       selectedEngine = routerDecision.engine || require('../services/profiles/profile.service').generalEngineId();
       useFunction(routerDecision.fn);
-      trace.routerFunction = { fn: routerDecision.fn, wanted: routerDecision.taskFn, trigger: routerDecision.trigger, engine: selectedEngine };
+      trace.routerFunction = { fn: routerDecision.fn, wanted: routerDecision.taskFn, trigger: routerDecision.trigger, engine: selectedEngine, alias: routerDecision.alias || null };
       if (needsLargeContext) {
         if (routerDecision.alias === 'large-context' && routerDecision.model === largeContextConfig.model) {
           largeContextSize = largeContextConfig.contextSize;

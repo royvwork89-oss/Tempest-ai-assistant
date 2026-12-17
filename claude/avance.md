@@ -12,6 +12,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, dev): arreglados cinco pendientes chicos de v3.2.1 («fue», alias en el log, nombre fijo, «guarda este documento», «analiza estos documentos»); falta probarlos en la app. «Inactivo» tras una imagen es el comportamiento esperado; observado: la respuesta visual se rotula con el modelo de chat aunque la escribe el modelo de visión.
 - 17/12 (NEXUS, instalado): LocalAI y Python viven en `%APPDATA%\tempest\motores`; venv y modelo copiados sin descargar y probados. La app instalada es un build local (dice 4.0.0 pero trae Python; el release publicado no).
 - 17/12 (NEXUS, dev): pasan el aviso de Python no instalado, el cierre sin procesos de Python y el contenido del paquete. Falta: Instalar/Cancelar/Quitar (gastan datos) y la app empaquetada. Revisar la cabecera «Inactivo» tras analizar una imagen.
 - 17/12: v4.0.0 cerrada, con tag y release «Latest» publicado (instalador, blockmap y latest.yml). Desktop sin probar.

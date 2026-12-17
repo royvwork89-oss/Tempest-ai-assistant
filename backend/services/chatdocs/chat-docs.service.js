@@ -87,7 +87,8 @@ function neutralize(text) {
 // globales no usan fragmentos, así que ahí se cuenta el tamaño real.
 function estimateCharsForBudget(doc, message, fragmentTokens, longShareCount = 1) {
   const real = doc.chars || 0;
-  if (!fragmentTokens || retriever.isGlobalQuestion(message)) return real;
+  if (!fragmentTokens) return real;
+  if (retriever.isGlobalQuestion(message) && !(longShareCount > 1 && retriever.isAllDocumentsQuestion(message))) return real;
   const fragmentChars = Math.ceil(fragmentTokens * CHARS_PER_TOKEN_ESTIMATE);
   if (real <= fragmentChars) return real;
   const share = longShareCount > 1 ? Math.ceil(fragmentChars / longShareCount) : fragmentChars;
@@ -192,7 +193,7 @@ async function prepareTurn({ dirInfo, message, docFiles = [], extractFull, provi
     : previousUsedIds.length > 0
       ? activeDocs.filter((d) => previousUsedIds.includes(d.id))
       : activeDocs;
-  const longCandidateCount = fragmentCharsCap && !retriever.isGlobalQuestion(message)
+  const longCandidateCount = fragmentCharsCap && (!retriever.isGlobalQuestion(message) || retriever.isAllDocumentsQuestion(message))
     ? budgetCandidates.filter((d) => (d.chars || 0) > fragmentCharsCap).length
     : 0;
   const longShareCount = Math.max(longCandidateCount, 1);
@@ -232,7 +233,7 @@ function checkNoMatchGate({ selection, readText, message, fragmentTokens = null 
   if (!fragmentTokens || selection?.outcome !== 'select') return null;
   const docs = selection.included || [];
   if (docs.length === 0) return null;
-  if (retriever.isGlobalQuestion(message) || !retriever.looksLikeDocQuestion(message)) return null;
+  if (retriever.isGlobalQuestion(message) || retriever.isSaveRequest(message) || !retriever.looksLikeDocQuestion(message)) return null;
 
   const words = new Map();
   for (const doc of docs) {

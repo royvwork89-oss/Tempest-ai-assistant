@@ -113,8 +113,8 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
 
   const lowerMessage = message.toLowerCase().trim();
   if (lowerMessage === 'hola' || lowerMessage === 'buenas' || lowerMessage === 'hey') {
-    const name = fullMemory.profile?.name || 'Rogelio';
-    const greeting = `Hola ${name}, ¿en qué puedo ayudarte?`;
+    const name = fullMemory.profile?.name;
+    const greeting = name ? `Hola ${name}, ¿en qué puedo ayudarte?` : 'Hola, ¿en qué puedo ayudarte?';
     return greeting;
   }
 
@@ -407,8 +407,8 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   const lowerMessage = message.toLowerCase().trim();
 
   if (lowerMessage === 'hola' || lowerMessage === 'buenas' || lowerMessage === 'hey') {
-    const name = fullMemory.profile?.name || 'Rogelio';
-    const greeting = `Hola ${name}, ¿en qué puedo ayudarte?`;
+    const name = fullMemory.profile?.name;
+    const greeting = name ? `Hola ${name}, ¿en qué puedo ayudarte?` : 'Hola, ¿en qué puedo ayudarte?';
     yield greeting;
     return;
   }

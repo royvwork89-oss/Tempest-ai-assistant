@@ -21,17 +21,28 @@ const STOPWORDS = new Set((
   'dice dicen habla hablame háblame cuenta documento archivo texto quiero conocer fondo mucho poco ' +
   'tambien también donde dónde cuando cuándo cual cuál quien quién algo todo todos ' +
   'menciona mencionan dime dinos explica explicame pasa paso ocurre ocurren trata tratan significa ' +
-  'existe existen aparece aparecen cosa cosas ademas segun puedes puedo favor entonces'
+  'existe existen aparece aparecen cosa cosas ademas segun puedes puedo favor entonces ' +
+  'fue fueron era eran ser sido estaba estaban'
 ).split(/\s+/));
 
 // Preguntas sobre el documento ENTERO: no hay palabras que buscar, así que la
 // búsqueda devolvería fragmentos al azar. Para estas no se usan fragmentos y
 // sigue el comportamiento de antes (completo si cabe, principio y final si no).
 // Se resuelven bien con la "ficha" de la Etapa 2 (pendiente).
-const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|list[aeo]\w*|temas?|puntos? (principales|clave)|de que (trata|habla|va)|todo el (documento|texto|archivo)|en general|analiza (ese|este|el) (documento|texto|archivo))\b/i;
+const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|list[aeo]\w*|temas?|puntos? (principales|clave)|de que (trata|habla|va)|todo el (documento|texto|archivo)|en general|analiza (ese|este|el|estos|esos|los) (documentos?|textos?|archivos?))\b/i;
+const ALL_DOCS_RE = /\b(estos|esos|los|ambos) (documentos|textos|archivos)\b/;
+const SAVE_REQUEST_RE = /^\W*(por favor,? )?(guarda|guardar|guardame|almacena|conserva)(lo|la)? (este |ese |el )?(documento|archivo|texto|pdf)(,? por favor)?\W*$/;
 
 function isGlobalQuestion(query) {
   return GLOBAL_QUESTION_RE.test(normalize(query || ''));
+}
+
+function isAllDocumentsQuestion(query) {
+  return isGlobalQuestion(query) && ALL_DOCS_RE.test(normalize(query || ''));
+}
+
+function isSaveRequest(query) {
+  return SAVE_REQUEST_RE.test(normalize(query || ''));
 }
 
 // ¿El mensaje parece una pregunta sobre el contenido? Sirve para no tratar un
@@ -250,6 +261,8 @@ module.exports = {
   TARGET_CHUNK_CHARS,
   tokenize,
   isGlobalQuestion,
+  isAllDocumentsQuestion,
+  isSaveRequest,
   looksLikeDocQuestion,
   isSmallTalk,
   queryWords,
