@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales, por API) · textos de prueba propios · funciones desde el chat · cambio previo: ninguno · pasó · Código rápido, Código pesado (Ollama), Explicación, Parche (modo patch), Documentos con adjunto, imagen descrita con llava; Código rápido apagado → General. KV Q8_0 + flash respondió sin fallar.
+- 2026-12-16 · NEXUS · dev · exportar/importar, usuario sin admin y reinicio · pasó · la copia conserva motor propio; el usuario normal ve y activa solo su perfil (403 en otro, editar y exportar); con General en Ollama se generó un documento y tras reiniciar arrancó en Ollama.
+- 2026-12-16 · NEXUS · instalado · actualización silenciosa con la 3.2.0.47 · parcial · instaló (132 s) y abre; pide iniciar sesión, así que las pruebas dentro de la app instalada quedan sin probar. Desktop sin probar.
+
 - 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · editor de perfil · cambio previo: motor solo con su nombre (sin «Igual que General») y lista solo con modelos detectados, sin estado · pasó · las funciones sin motor propio siguen a General; un perfil con modelo no detectado lo conserva y muestra aviso. 77/77 pruebas. Capturas antes 20A. Sin probar: app instalada, desktop.
 
 - 2026-12-16 · NEXUS · instalador · actualización silenciosa (/S) sobre la app instalada · cambio previo: /SD IDOK en los tres avisos · pasó · terminó sola en 130 s, salida 0, sin ventanas. Sin probar: /S con versión anterior o más nueva, desktop.
