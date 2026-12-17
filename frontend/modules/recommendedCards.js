@@ -75,7 +75,7 @@ function _card(card, data, deps, show) {
       const text = card.model.exists ? 'Usar' : `Descargar y usar${size ? ` (${gb(card.model.sizeBytes)})` : ''}`;
       actions.append(_button(text, () => _choose(card, data, deps, show), card.recommended));
     }
-    actions.append(_button('Personalizar', () => deps.customize(card.id)));
+    actions.append(_button('Clonar', () => deps.clone(card)));
     box.append(actions);
   } else if (card.model.exists && (!card.active || deps.locked)) {
     const actions = _el('div', 'mp-editor-actions');

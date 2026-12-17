@@ -166,6 +166,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 
 ## PERFILES DE MODELO Y MOTOR (v4.0, rama v4-perfiles, sin versión cerrada)
 
+- Clonar (v4.0): `POST /model-profiles/:id/duplicate` (admin) acepta `{name}` y sirve para cualquier perfil. De un automático copia General y las funciones con modelo descargado; de uno propio copia todo. Sin nombre usa «<origen> (clon)»; si se repite, se numera.
 - Instalación de LocalAI (v4.0): `GET/POST/DELETE /engine/localai/install` y `DELETE /engine/localai`, solo admin. El POST exige `{confirm:true}` y responde 202; el estado se consulta con el GET (idle, downloading, verifying, installing, done, error, cancelled). Versión, URLs, huellas y digest viven solo en `localai.release.js`. Se instala en APP_DATA_DIR/localai/bin y escribe el checksums que exige `inspectInstall`. `load` de LocalAI falla si no hay un backend llama-cpp junto al .exe (nunca lo descarga solo). Quitar responde 409 si LocalAI está en uso.
 
 - `getHardwareProfile()` sigue devolviendo solo 'laptop' | 'desktop' (clase de hardware); ~12 módulos dependen de ese valor. El perfil editable es otro concepto: `profile.service.getActiveProfile()`. Nunca leer process.env.HARDWARE_PROFILE directamente.

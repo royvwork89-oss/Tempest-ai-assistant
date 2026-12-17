@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · sin documento · «Clonar» en un recomendado y en un perfil propio, editar el clon y ver un recomendado · pasó · nombre sugerido «Breeze (clon)», el clon queda en la lista sin abrir el editor y es editable; el recomendado sale bloqueado en ámbar. 78/78. Instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado · sin documento · Motores → «Descargar e instalar» (descarga real, hecha por el usuario) · pasó · programa y motor descargados (~290 MB), huella correcta, «Instalado y verificado»; LocalAI aparece en la lista de motor por función. Chat con LocalAI en la app instalada sin probar; desktop sin probar. Capturas 22A, 22D, 23D.
 - 2026-12-16 · NEXUS · dev (puerto 3010) e instalado · sin documento · arranque con General en Ollama · cambio previo: `/health` informa el motor de General · pasó · servidor de prueba: Ollama listo y también falla simulada (queda en configuración); app instalada: `ai=ready` con Ollama y abre la ventana. Arranque instalado con llama.cpp y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado · sin documento · abrir la app con General en Ollama · cambio previo: instalado con la 3.2.0.49 · falló · el arranque muestra «Error cargando el modelo» aunque Ollama sí lo cargó: `/health.ai` solo mira llama.cpp. Captura 21A. Siguiente: corregir `/health` (pendiente de aprobación).

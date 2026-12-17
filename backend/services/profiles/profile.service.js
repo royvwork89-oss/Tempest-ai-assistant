@@ -265,7 +265,7 @@ function updateProfile(id, patch = {}) {
   const d = ensureStore();
   const current = d.profiles.find((p) => p.id === id);
   if (!current) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
-  if (current.origin === 'auto') throw _fail('AUTO_PROFILE', 'Los perfiles automáticos son de solo lectura; usa «Personalizar» para crear tu copia');
+  if (current.origin === 'auto') throw _fail('AUTO_PROFILE', 'Los perfiles automáticos son de solo lectura; usa «Clonar» para crear tu copia');
 
   const next = {
     ...current,
@@ -283,11 +283,17 @@ function updateProfile(id, patch = {}) {
 
 // Copia editable de un automático: General es el modelo que de verdad carga el router
 // y las demás funciones solo se copian si su modelo está descargado.
-function duplicateProfile(id, existsByModelId) {
+function duplicateProfile(id, existsByModelId, name) {
   const d = ensureStore();
   const source = d.profiles.find((p) => p.id === id);
   if (!source) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
-  if (source.origin !== 'auto') throw _fail('NOT_AUTO', 'Solo se personalizan los perfiles automáticos');
+  const wanted = String(name || '').trim().slice(0, 60) || `${source.name} (clon)`;
+  if (source.origin !== 'auto') {
+    return createProfile(
+      { name: _uniqueName(wanted, d.profiles), parallel: source.parallel === true, functions: structuredClone(source.functions) },
+      source.hardwareClass
+    );
+  }
 
   const generalId = defaultModelIdFor(source);
   const functions = {
@@ -298,7 +304,7 @@ function duplicateProfile(id, existsByModelId) {
     if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: true };
   }
   return createProfile(
-    { name: _uniqueName(`${source.name} (copia)`, d.profiles), parallel: false, functions },
+    { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
     source.hardwareClass
   );
 }

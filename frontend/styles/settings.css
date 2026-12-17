@@ -600,6 +600,8 @@
 .mp-level-unknown, .mp-level-off { color: #64748b; }
 
 .mp-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.mp-locked select:disabled, .mp-locked input:disabled { border: 1px dashed #f59e0b; background: rgba(245, 158, 11, 0.08); color: #fbbf24; cursor: not-allowed; }
+.mp-locked-notice { padding: 8px 10px; border: 1px solid #f59e0b; border-radius: 8px; color: #fbbf24; font-size: 13px; }
 .btn-secondary.mp-primary { border-color: #3b82f6; background: rgba(59, 130, 246, 0.25); color: #f8fafc; }
 .btn-secondary.mp-danger { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
 .mp-delete-zone { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.15); }

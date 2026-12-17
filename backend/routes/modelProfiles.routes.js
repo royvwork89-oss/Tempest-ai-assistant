@@ -219,7 +219,7 @@ router.post('/model-profiles/:id/duplicate', authMiddleware, adminMiddleware, (r
     const source = profiles.getProfile(req.params.id);
     const hardwareClass = source ? source.hardwareClass : 'desktop';
     const exists = new Map(checkModelsInventory(hardwareClass).checked.map((m) => [m.modelId, m.exists]));
-    res.status(201).json({ ok: true, profile: profiles.duplicateProfile(req.params.id, exists) });
+    res.status(201).json({ ok: true, profile: profiles.duplicateProfile(req.params.id, exists, req.body && req.body.name) });
   } catch (err) { fail(res, err); }
 });
 

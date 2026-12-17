@@ -102,6 +102,31 @@ function askConfirm({ title, message, confirmText = 'Aceptar', danger = false })
   });
 }
 
+function askName({ title, value, confirmText }) {
+  return new Promise((resolve) => {
+    const close = (result) => { overlay.remove(); resolve(result); };
+    const input = h('input', { type: 'text', class: 'settings-input', id: 'mpCloneName', maxLength: 60, value });
+    const accept = () => close(input.value.trim() || null);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') accept();
+      if (e.key === 'Escape') { e.stopPropagation(); close(null); }
+    });
+    const overlay = h('div', { class: 'mp-confirm-overlay' },
+      h('div', { class: 'mp-confirm-box' },
+        h('div', { class: 'mp-confirm-title', text: title }),
+        input,
+        h('div', { class: 'mp-confirm-actions' },
+          h('button', { class: 'btn-secondary', text: 'Cancelar', onClick: () => close(null) }),
+          h('button', { class: 'btn-secondary mp-primary', text: confirmText, onClick: accept })
+        )
+      )
+    );
+    document.body.append(overlay);
+    input.focus();
+    input.select();
+  });
+}
+
 // ── Estado del modelo (barra superior) ─────────────────────────────────────
 
 function renderStatusBar(status) {
@@ -181,7 +206,7 @@ async function renderList() {
 
   if (!advanced) {
     children.push(await buildRecommendedCards({
-      api, isAdmin: _isAdmin, locked: setupLocked(), confirm: askConfirm, activate, customize, reload: loadAndRenderList
+      api, isAdmin: _isAdmin, locked: setupLocked(), confirm: askConfirm, activate, clone: cloneProfile, reload: loadAndRenderList
     }));
     if (_view !== 'list') return;
   }
@@ -205,7 +230,7 @@ async function renderList() {
         pending ? h('span', { class: 'mp-badge mp-badge-loading', text: 'Cargando…' }) : null
       ),
       canEdit ? h('button', { class: 'btn-secondary mp-export', text: 'Exportar', onClick: () => exportProfileFile(p) }) : null,
-      _isAdmin && p.origin === 'auto' ? h('button', { class: 'btn-secondary mp-edit', text: 'Personalizar', onClick: () => customize(p.id) }) : null,
+      _isAdmin ? h('button', { class: 'btn-secondary mp-edit', text: 'Clonar', onClick: () => cloneProfile(p) }) : null,
       canEdit ? h('button', { class: 'btn-secondary mp-edit', text: p.origin === 'auto' ? 'Ver' : 'Editar', onClick: () => openEditor(p.id) }) : null
     );
     list.append(row);
@@ -258,16 +283,12 @@ function importProfileFile() {
   input.click();
 }
 
-async function customize(id) {
-  const res = await api('POST', `/model-profiles/${encodeURIComponent(id)}/duplicate`);
-  if (!res.ok) {
-    _notice = res.json.error || 'No se pudo personalizar el perfil';
-    return loadAndRenderList();
-  }
-  await api('PUT', '/model-profiles/mode', { mode: 'advanced' });
-  const list = await api('GET', '/model-profiles');
-  if (list.ok && list.json.ok) _list = list.json;
-  await openEditor(res.json.profile.id);
+async function cloneProfile({ id, name }) {
+  const chosen = await askName({ title: 'Clonar perfil', value: `${name} (clon)`, confirmText: 'Clonar' });
+  if (!chosen) return;
+  const res = await api('POST', `/model-profiles/${encodeURIComponent(id)}/duplicate`, { name: chosen });
+  _notice = res.ok ? `Perfil clonado: ${res.json.profile.name}` : (res.json.error || 'No se pudo clonar el perfil');
+  await loadAndRenderList();
 }
 
 async function activate(id) {
@@ -631,7 +652,7 @@ function renderEditor() {
     h('button', { class: 'btn-secondary mp-back', text: '← Volver a la lista', onClick: closeEditor }),
     h('div', { class: 'settings-section-title', text: isNew ? 'Nuevo perfil de modelo' : (readOnly() ? `Perfil automático: ${_draft.name}` : 'Editar perfil') }),
     readOnly()
-      ? h('p', { class: 'settings-hint', text: 'Los perfiles automáticos son de solo lectura. Usa «Personalizar» en la lista para crear tu copia y cambiar sus modelos.' })
+      ? h('p', { class: 'mp-locked-notice', text: '🔒 Perfil recomendado: bloqueado. Clónalo para editarlo.' })
       : h('p', { class: 'settings-hint', text: 'Cada función tiene su modelo y sus parámetros; se aplican al activar el perfil. Una función apagada la atiende General.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
@@ -657,6 +678,7 @@ function renderEditor() {
     ));
   }
 
+  container.classList.toggle('mp-locked', Boolean(readOnly()));
   container.replaceChildren(...children.filter(Boolean));
   for (const key of chatKeys()) refreshFunctionInfo(key);
   renderEstimate(_lastEstimate);
