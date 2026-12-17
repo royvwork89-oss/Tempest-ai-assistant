@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: etiqueta y interruptor deshabilitado para funciones sin modelo descargado en recomendados · parcial: sintaxis válida; sin probar en la ventana ni con un modelo faltante real. Sin probar: Imagen en recomendados.
+
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: llenado de parámetros solo con el primer modelo de una función · parcial: sintaxis válida, 110/110 sin cambios en servidor. Sin probar en la ventana: primer modelo (llena), cambio de modelo (conserva) y parámetros deshabilitados sin modelo.
 
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · n/a · tests nuevos `profile.engines.test.js` · cambio: cada función de un perfil de usuario conserva su motor (se quita `_followGeneralEngine`/`ownEngine`) y el editor llena los parámetros al elegir o cambiar el modelo, también propios · pasó 110/110. Sin probar: el editor en la ventana (selectores de motor y llenado con un GGUF propio), instalada, desktop.

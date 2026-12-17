@@ -560,12 +560,16 @@ function functionSection(f) {
   const fnKey = f.key;
   const fn = _draft[fnKey];
   const general = fnKey === 'general';
-  const on = general || isOn(fn);
-  const toggle = h('input', { type: 'checkbox', id: `mpOn-${fnKey}`, checked: on, disabled: general });
+  const notDownloaded = !general && readOnly() && Boolean(fn?.model?.modelId) && !_options.some((o) => o.modelId === fn.model.modelId && o.exists);
+  const on = general || (isOn(fn) && !notDownloaded);
+  const toggle = h('input', { type: 'checkbox', id: `mpOn-${fnKey}`, checked: on, disabled: general || notDownloaded });
   toggle.addEventListener('change', () => toggleFunction(fnKey, toggle.checked));
   const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ` ${f.label}${general ? ' (siempre activa)' : ''}`);
   if (!on) {
-    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: 'Apagada: la atiende General.' }), triggerInfo(f));
+    const note = notDownloaded
+      ? 'Modelo no descargado: descárgalo en la pestaña Modelos para activarla. Mientras tanto la atiende General.'
+      : 'Apagada: la atiende General.';
+    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: note }), triggerInfo(f));
   }
   return h('div', { class: 'mp-function' },
     header,
