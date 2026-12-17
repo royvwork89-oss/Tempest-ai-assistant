@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · app abierta (npm start, perfil «Prueba LocalAI», ventana chica) · textos generados · `npm run probar` tras la corrección de `splitIntoChunks` · pasó en parte: dato y repregunta pasan (antes fallaban; capturas 53A → 53D, consulta «¿En qué año fue inaugurado el faro?»); «Analizar dos documentos» sigue en «falló»: el modelo solo habló de un documento. Causa probable (sin confirmar): con ventana chica `packToBudget` deja fuera al segundo documento largo (`budget_exceeded`) y la app lo avisa en la interfaz; el script no miraba ese aviso. Cambio: el script acepta el aviso `documents.omitted` del evento [DONE]. Siguiente: repetir con «Prueba LocalAI»; si sigue fallando, no hay aviso y es un error real.
+
 - 2026-12-17 · NEXUS · dev (puerto de prueba, perfil Breeze clon) · un txt largo de podcast, un PDF escaneado y un docx con imagen (carpeta de pruebas del usuario, fuera del repo) · `npm run probar` con TEMPEST_PRUEBAS · pasó 11/11. En el primer intento falló «biología canina» solo porque el criterio no aceptaba «no contiene información»; se amplió en `esperados.json` (no en el repo). Sin probar: perfil «Prueba LocalAI» (ventana chica), app instalada, desktop.
 
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto largo sin líneas en blanco · prueba unitaria nueva · cambio: `paragraphRe` de `splitIntoChunks` pasa de `[^\n]*(?:\n\s*\n|$)` a `[\s\S]*?(?:\n\s*\n|$)` · pasó · 107/107; el texto se cubre completo. Sin probar: `npm run probar` con el perfil «Prueba LocalAI» tras reiniciar la app (captura 53D con la misma consulta), instalada, desktop.

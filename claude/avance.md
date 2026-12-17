@@ -49,6 +49,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Pendiente
 
+- 17/12: 53D guardada (fragmentado corregido, dato y repregunta pasan en «Prueba LocalAI»). Falta repetir `npm run probar` en ese perfil para ver si «Analizar dos documentos» se acepta por el aviso de documento omitido.
+
 - Corregido en código `splitIntoChunks` (17/12); falta la captura 53D: reiniciar `npm start`, correr `npm run probar` con el perfil «Prueba LocalAI». Capturas 53A guardadas.
 
 - Error de v3.1.0 hallado el 17/12: `splitIntoChunks` (chat-docs.retriever.js) descarta casi todo el texto de un documento sin líneas en blanco, así que con ventana pequeña (perfil LocalAI) no encuentra nada. Falta: captura 53A, corrección y captura 53D.

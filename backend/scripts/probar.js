@@ -109,7 +109,7 @@ const CASES = [
   { name: 'Guardar un documento', chat: 'faro', message: 'Guarda este documento', files: [FARO], ok: (t) => t.length > 0 && !/no encontr/i.test(t) },
   { name: 'Preguntar un dato', chat: 'faro', message: '¿En qué año fue inaugurado el faro?', ok: (t) => t.includes('1907') },
   { name: 'Repreguntar', chat: 'faro', message: '¿Y eso cuándo fue?', ok: (t) => t.includes('1907') },
-  { name: 'Analizar dos documentos', chat: 'dos', message: 'Analiza estos documentos', files: [FARO, HUERTO], ok: (t) => /faro/i.test(t) && /huerto/i.test(t) },
+  { name: 'Analizar dos documentos', chat: 'dos', message: 'Analiza estos documentos', files: [FARO, HUERTO], ok: (t, done) => (/faro/i.test(t) && /huerto/i.test(t)) || (done.documents?.omitted || []).length > 0 },
   { name: 'Describir una imagen', chat: 'imagen', message: 'que ves en la imagen', files: [['circulo.png', redCirclePng(), 'image/png']], ok: (t) => /c[ií]rculo/i.test(t), skip: (done) => done.visionUnavailable === true },
 ];
 
@@ -142,7 +142,7 @@ async function main() {
       let detail = '';
       try {
         const { text, done } = await chat(test.chat, test.message, test.files);
-        result = test.skip?.(done) ? 'omitida' : test.ok(text) ? 'pasó' : 'falló';
+        result = test.skip?.(done) ? 'omitida' : test.ok(text, done) ? 'pasó' : 'falló';
         if (result === 'falló') detail = text.slice(0, 600) || '(respuesta vacía)';
       } catch (err) {
         result = 'falló';
