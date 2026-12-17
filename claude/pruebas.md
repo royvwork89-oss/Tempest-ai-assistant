@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev (puerto 3010) e instalado · sin documento · arranque con General en Ollama · cambio previo: `/health` informa el motor de General · pasó · servidor de prueba: Ollama listo y también falla simulada (queda en configuración); app instalada: `ai=ready` con Ollama y abre la ventana. Arranque instalado con llama.cpp y desktop sin probar.
+- 2026-12-16 · NEXUS · instalado · sin documento · abrir la app con General en Ollama · cambio previo: instalado con la 3.2.0.49 · falló · el arranque muestra «Error cargando el modelo» aunque Ollama sí lo cargó: `/health.ai` solo mira llama.cpp. Captura 21A. Siguiente: corregir `/health` (pendiente de aprobación).
 - 2026-12-16 · NEXUS · dev · sin documento · prueba automática del instalador de LocalAI (cancelar, reanudar, huella incorrecta, instalar, quitar) · pasó · servidor local, sin internet. 78/78 pruebas.
 - 2026-12-16 · NEXUS · dev (puerto 3010) · sin documento · Motores → «Descargar e instalar», cancelar, reintentar y «Quitar» · pasó · descarga simulada con la copia local. En desarrollo, tras quitar sigue saliendo «Instalado y verificado» porque usa la copia de localai-bin/ (la app instalada no la trae).
 - 2026-12-16 · NEXUS · dev · sin documento · LocalAI real con el motor llama.cpp instalado por Tempest, una respuesta corta · parcial · arrancó, cargó y respondió en 20 s sin descargar backends; la respuesta a «Di hola en una palabra» no obedeció (salió en inglés), sin investigar. Descarga real de internet y desktop sin probar.

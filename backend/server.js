@@ -172,7 +172,12 @@ app.use('/', modelProfilesRoutes);
 app.use('/', engineRoutes);
 app.use('/', transcriptionProviderRoutes);
 app.get('/health', (req, res) => {
-  const ai = llamaProvider.getStatus();
+  const life = modelLifecycle.getState();
+  const ai = life.engine.id === 'node-llama-cpp' ? llamaProvider.getStatus() : {
+    status: ['ready', 'error'].includes(life.state) ? life.state : 'loading',
+    error: life.error,
+    progress: life.progress
+  };
 
   // Progreso en vivo del modelo que se está bajando ahora (si hay uno) —
   // model.downloader.service es la única fuente de verdad de bytes, acá
