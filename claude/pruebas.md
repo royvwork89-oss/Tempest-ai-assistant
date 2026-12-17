@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado (usuario) · sin documento · apagar todas las funciones de «Breeze» y pedir una función de código · pasó · 22:08, pedida Código rápido, respondió General (`qwen2.5-3b-q4`, llama.cpp, 0.9 s) con el aviso «Código rápido está apagada: respondió General». Interruptores guardados. Imagen apagada en el instalado y desktop sin probar. Captura 35D.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · «holla» después de la respuesta con LocalAI · pasó el cambio de motor · 22:00, General con llama.cpp, `qwen2.5-3b-q4`, 3.4 s. La respuesta trata «holla» (errata) como un saludo regional: invento del modelo de 3B, no del cambio de motor. Captura 34D.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · respuesta de la prueba de las 21:41 con LocalAI · pasó · función en Python correcta y aviso «Función usada: Código rápido · LocalAI». Captura 33D. Vuelta a General sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · pedir una función de código en modo código con Código rápido en LocalAI y General en llama.cpp · pasó (según log) · 21:41, motor `localai`, `qwen2.5-coder-3b-q8`, 31.9 s, 24 tokens de salida, sin errores. Contenido de la respuesta y vuelta a General después sin revisar. El log anota capas en GPU y contexto del perfil aunque LocalAI no los recibe.
