@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, app instalada con Breeze clon): `npm run probar` 11/11.
+
 - 17/12 (NEXUS): compilada e instalada la app local con los arreglos de documentos y el fragmentado; sin abrir ni probar todavía.
 
 - 17/12 (NEXUS, app dev con «Prueba LocalAI»): `npm run probar` 10 pasan, 1 omitida (imagen).

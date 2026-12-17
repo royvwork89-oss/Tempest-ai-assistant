@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · app INSTALADA (build local de v4.0.0.10, perfil «Breeze (clon)», imagen con Python) · textos inventados, un txt largo, un PDF escaneado, un docx con imagen y un círculo generado · `npm run probar` con TEMPEST_PRUEBAS, ejecutado por Claude · pasó 11/11 (la imagen tardó 40 s). Sin probar: instalada con el perfil «Prueba LocalAI», desktop.
+
 - 2026-12-17 · NEXUS · build local instalado (compilado desde v4.0.0.10, sin abrir) · n/a · instalación silenciosa sobre la anterior · pasó (parcial): el archivo `chat-docs.retriever.js` instalado trae la corrección, `probar.js` no va en el instalador y el motor Python de `%APPDATA%\tempest\motores` sigue. Sin probar: abrir la app instalada y correr `npm run probar` contra ella (el puerto 3005 lo ocupa la app de desarrollo).
 
 - 2026-12-17 · NEXUS · app abierta con `npm start` (perfil «Prueba LocalAI», ventana chica) · textos inventados, un txt largo, un PDF escaneado y un docx con imagen (carpeta del usuario) · `npm run probar` con TEMPEST_PRUEBAS, ejecutado por Claude · pasó: 10 pasan y 1 omitida (imagen, sin visión activa). «Analizar dos documentos» pasa con el criterio ampliado (no se separó si fue por mencionar ambos o por el aviso de documento omitido). Sin captura de esta corrida: la ventana de PowerShell era de administrador y no se pudo fotografiar. Sin probar: app instalada, desktop.
