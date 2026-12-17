@@ -163,6 +163,7 @@ Nada todavía en esta versión.
 
 ## Pendiente
 
+**17/12 00:40, encargo del usuario detenido por límite semanal (3 % libre).** En orden: (1) laptop instalada: cuatro cambios en pantalla, usuario sin admin, transcripción (documento adjunto ya pasó); (2) si pasan, cerrar 4.0.0 (commit, tag, push; documentación; sin release salvo que lo pida; desktop queda sin probar, lo hará al volver); (3) motor Python, descargas < 10 GB, solo fuentes oficiales; (4) apagar la PC. La cuenta de prueba local está en la memoria del asistente.
 Asignados a v3.1.1 el 03/12 y pasados a v3.2.1 el 14/12 por el usuario (detalle completo de cada
 uno en DECISIONS.md → "v3.1.0" y ROADMAP.md → "🩹 v3.2.1 — Pendientes de Documentos persistentes por chat"):
 

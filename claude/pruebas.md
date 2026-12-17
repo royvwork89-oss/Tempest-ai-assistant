@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-17 · NEXUS · instalado (por API, puerto 3005) · texto corto de prueba con un código · pregunta por el código de inventario · pasó · responde el dato, función «Documentos», qwen2.5-3b-q5.
 - 2026-12-16 · NEXUS · instalado · sin documento · instalar la 3.2.0.67 y abrir · pasó · instalación silenciosa (196 s), incluye los cuatro cambios, arranca (`ai=ready`). En la app instalada, los cuatro cambios sin probar en pantalla.
 - 2026-12-16 · NEXUS · dev (puerto 3010, navegador y API, datos de prueba) · imagen de 1 píxel · cuatro cambios · cambio previo: guardado sin reentrada y nota de q4/q5 en recomendados · pasó · antes: doble clic o Cancelar mientras guarda daban `TypeError` en `draftFunctions`; después un solo PUT y sin errores. Sin mmproj no guarda y avisa; con la pareja llava guarda y se conserva al reabrir. Breeze muestra «Al activarse, General carga q4 y pasa a q5». Imagen apagada manda el perfil; tarjeta nueva vista dibujada. 78/78. Sin probar: analizar con la pareja elegida, instalado, desktop.
 - 2026-12-16 · NEXUS · dev (puerto 3010, navegador, datos de prueba) · sin documento · editor de perfiles, bloque Imagen · cambio previo: selector mmproj siempre visible y etiqueta «Modelo de visión» · pasó · en el clon se elige modelo y mmproj por etiqueta; en Breeze y Storm ambos bloqueados. 78/78. Sin probar: guardar y analizar con la pareja elegida, instalado y desktop.
