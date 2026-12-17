@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado (usuario) · sin documento · respuesta de la prueba de las 21:41 con LocalAI · pasó · función en Python correcta y aviso «Función usada: Código rápido · LocalAI». Captura 33D. Vuelta a General sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · pedir una función de código en modo código con Código rápido en LocalAI y General en llama.cpp · pasó (según log) · 21:41, motor `localai`, `qwen2.5-coder-3b-q8`, 31.9 s, 24 tokens de salida, sin errores. Contenido de la respuesta y vuelta a General después sin revisar. El log anota capas en GPU y contexto del perfil aunque LocalAI no los recibe.
 - 2026-12-16 · NEXUS · dev · sin documento · fecha de los logs · cambio previo: hora local · pasó · antes: a las 21:23 se guardaba como 2026-12-17T04:23Z; después: archivo del 16 y hora `-07:00` igual al reloj. 78/78. Instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · clonar «Breeze», poner Código rápido en LocalAI, activar el clon y ver el recomendado · pasó · el clon queda activo y editable; el recomendado sale bloqueado en ámbar. Apagar una función en el instalado y el chat con LocalAI siguen sin probar. Capturas 28D-32D.
