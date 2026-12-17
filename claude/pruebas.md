@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado · sin documento · instalar la 3.2.0.53 y abrir · pasó · instalación silenciosa (346 s); arranca con General en llama.cpp (`ai=ready`). «Clonar» e interruptores de recomendados en la app instalada sin probar; desktop sin probar.
 - 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · imagen de prueba de 1 píxel · apagar y encender Código rápido e Imagen en un recomendado · parcial y luego pasó · 1.º: con la función apagada respondió General pero el aviso decía que no estaba apagada (la tabla no marcaba quién atendía); corregido. 2.º: aviso correcto, General no se puede apagar, editar sigue dando 409, el clon respeta lo apagado, imagen apagada = solo OCR. 78/78. Instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · sin documento · «Clonar» en un recomendado y en un perfil propio, editar el clon y ver un recomendado · pasó · nombre sugerido «Breeze (clon)», el clon queda en la lista sin abrir el editor y es editable; el recomendado sale bloqueado en ámbar. 78/78. Instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado · sin documento · Motores → «Descargar e instalar» (descarga real, hecha por el usuario) · pasó · programa y motor descargados (~290 MB), huella correcta, «Instalado y verificado»; LocalAI aparece en la lista de motor por función. Chat con LocalAI en la app instalada sin probar; desktop sin probar. Capturas 22A, 22D, 23D.
