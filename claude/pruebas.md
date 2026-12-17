@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (puerto de prueba, modelo real) · dos textos largos inventados · «Guarda este documento», «¿En qué año fue inaugurado el faro?», «¿Y eso cuándo fue?», «Analiza estos documentos», «hola» · arreglos de v4.0.0.4 · pasó · guarda sin aviso de «no encontré», repite el año, resume los dos documentos, alias en el log (large-context / general-standard); 35, 31, 18, 25 y 4 s. El resumen de dos largos es superficial (solo ve principio y final). Sin probar: app instalada, desktop.
+
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto generado · «¿Y eso cuándo fue?», «Guarda este documento», «Analiza estos documentos» (dos largos) · ninguno · falló (3 de 4; la pregunta por algo ausente ya activaba bien la compuerta).
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · las mismas · «fue» y formas verbales en palabras ignoradas, compuerta que no actúa al pedir guardar, plural como pregunta global con reparto entre documentos; además alias del router en el log y saludo sin nombre fijo · pasó · 106/106. Sin probar: con modelo real en la app, desktop.
 - 2026-12-17 · NEXUS · dev (puerto de prueba) · imagen generada · «que ves en la imagen», estado del motor cada 0,5 s · ninguno · pasó · 125 s con arranque en frío y 23 s la segunda vez; «Inactivo» es correcto: el chat se libera para la visión y la descripción se responde sin volver a cargarlo.
