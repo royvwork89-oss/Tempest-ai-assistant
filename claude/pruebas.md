@@ -6,6 +6,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (navegador, datos temporales) · imagen generada · «que ves en la imagen» con motor Python sin instalar · pasó · tarjeta «El motor Python no está instalado», sin respuesta inventada.
+- 2026-12-17 · NEXUS · dev (Electron, puerto de prueba) · imagen generada (círculo rojo) · la misma consulta con Python instalado y después cerrar la ventana · pasó · describe el círculo; al cerrar, 0 procesos de Python (antes había 2). Observado: tras responder, la cabecera muestra «Inactivo» (causa sin revisar).
+- 2026-12-17 · NEXUS · paquete sin instalador (electron-builder --dir) · sin documento · revisar contenido · pasó · lleva los .py y los requirements; no lleva venv, modelos, caché ni __pycache__. Sin probar: instalarlo y ejecutar Python desde la app empaquetada.
 Motor Python y visión sin Ollama (Qwen3-VL-2B-Instruct en un sidecar FastAPI). Pruebas en dev con datos temporales; el venv y el modelo en `backend/python`.
 
 - 2026-12-17 · NEXUS · dev (tests) · sin documento · `node --test` de los 22 archivos del repo · ninguno · parcial · 78/78, pero `vision.request.test.js` no aislaba `APP_DATA_DIR`: al leer el perfil activo migró el `backend/data/model-profiles.json` de dev al esquema 2 (08:14; es lo mismo que hace Tempest al arrancar; la copia `pre-v2` del 15/12 no se tocó). Efecto previo a este cambio · se aisló el test con una carpeta temporal; el archivo real no se volvió a tocar.

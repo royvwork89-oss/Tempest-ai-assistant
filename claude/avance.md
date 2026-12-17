@@ -12,6 +12,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, dev): pasan el aviso de Python no instalado, el cierre sin procesos de Python y el contenido del paquete. Falta: Instalar/Cancelar/Quitar (gastan datos) y la app empaquetada. Revisar la cabecera «Inactivo» tras analizar una imagen.
 - 17/12: v4.0.0 cerrada, con tag y release «Latest» publicado (instalador, blockmap y latest.yml). Desktop sin probar.
 - **Motor Python, primer incremento (17/12, sección `## v4.0.1` de `claude/pruebas.md`):** visión sin
   Ollama con Qwen3-VL-2B-Instruct en un sidecar FastAPI (127.0.0.1, puerto libre, token Bearer).
