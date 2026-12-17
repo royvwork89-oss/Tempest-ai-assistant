@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-17 · NEXUS · instalado (ventana de Electron, control en segundo plano) · audio sintetizado · elegir audio, destino y «Abrir ubicación» · pasó · guarda en la carpeta elegida y abre el explorador en ella.
 - 2026-12-17 · NEXUS · instalado (navegador en localhost:3005) · sin documento · «Ver» en Breeze · pasó · explica que General carga q4 y pasa a q5; selectores bloqueados.
 - 2026-12-17 · NEXUS · instalado · sin documento · editar «Breeze (clon)», doble clic en Guardar · pasó · selectores «Modelo de visión» y «mmproj»; un solo PUT, sin errores.
 - 2026-12-17 · NEXUS · instalado · imagen generada (círculo) · «que ves en la imagen» con Imagen apagada en Breeze · pasó · tarjeta «El lector de imagen está deshabilitado». Ajustes restaurados.
