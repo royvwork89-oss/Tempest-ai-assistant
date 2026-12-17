@@ -10,6 +10,7 @@ const profiles = require('../services/profiles/profile.service');
 const activation = require('../services/profiles/profile.activation');
 const residency = require('../services/engine/gpu.residency');
 const installer = require('../services/engine/localai.installer');
+const pythonRuntime = require('../services/engine/python.runtime');
 
 let _loggedError = null;
 
@@ -100,6 +101,29 @@ router.delete('/engine/localai', authMiddleware, adminMiddleware, async (req, re
   }
   try {
     installer.remove();
+    res.json({ ok: true, engines: await registry.listEngines() });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/engine/python/install', authMiddleware, adminMiddleware, async (req, res) => {
+  res.json({ ok: true, info: await pythonRuntime.getInfo(), state: pythonRuntime.getState() });
+});
+
+router.post('/engine/python/install', authMiddleware, adminMiddleware, (req, res) => {
+  if (!req.body || req.body.confirm !== true) return res.status(400).json({ ok: false, error: 'Falta la confirmación de la descarga' });
+  pythonRuntime.start();
+  res.status(202).json({ ok: true, state: pythonRuntime.getState() });
+});
+
+router.delete('/engine/python/install', authMiddleware, adminMiddleware, (req, res) => {
+  res.json({ ok: true, cancelled: pythonRuntime.cancel() });
+});
+
+router.delete('/engine/python', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    await pythonRuntime.remove();
     res.json({ ok: true, engines: await registry.listEngines() });
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });

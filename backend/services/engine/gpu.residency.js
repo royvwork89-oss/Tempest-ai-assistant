@@ -32,6 +32,7 @@ function _deps() {
     lifecycle: require('./model.lifecycle'),
     profiles: require('../profiles/profile.service'),
     vision: require('../attachment/vision.service'),
+    sidecar: require('./python.sidecar'),
     readArchitecture: _readArchitecture,
     fetch: (...args) => fetch(...args),
     unloadWaitMs: UNLOAD_WAIT_MS,
@@ -120,6 +121,7 @@ async function _freeChat(d) {
 async function unloadVisionModel(d = _deps()) {
   const model = d.vision.getVisionModel();
   if (!model) return false;
+  if (d.vision.getVisionEngine && d.vision.getVisionEngine() === 'python') return d.sidecar.unload();
   try {
     const res = await d.fetch(`${d.vision.OLLAMA_URL}/api/generate`, {
       method: 'POST',
@@ -188,7 +190,10 @@ async function getResidencyState() {
     residents.push({ fn: 'general', engine: lifecycleState.engine ? lifecycleState.engine.id : null, model: path.basename(lifecycleState.activePath) });
   }
   const visionFn = profile && profile.functions && profile.functions.vision;
-  if (visionFn && visionFn.enabled !== false) {
+  if (visionFn && visionFn.enabled !== false && d.vision.getVisionEngine && d.vision.getVisionEngine() === 'python') {
+    const health = await d.sidecar.peek();
+    if (health && health.loaded) residents.push({ fn: 'vision', engine: 'python', model: health.model });
+  } else if (visionFn && visionFn.enabled !== false) {
     const wanted = d.vision.getVisionModel() || '';
     const base = wanted.replace(/:latest$/, '');
     const loaded = (await _visionLoaded(d)).find((n) => n === wanted || n.replace(/:latest$/, '') === base);

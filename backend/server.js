@@ -291,6 +291,10 @@ initDefaultAdmin().then(async () => {
     console.error('[models.inventory] Chequeo falló, se ignora y se continúa:', err.message);
   }
 
+  require('./services/engine/python.sidecar').reapOrphan().catch((err) => {
+    console.warn('[python] No se pudo revisar un sidecar huérfano:', err.message);
+  });
+
   // Estado de los 4 requisitos de visión (Ollama, .gguf, complemento,
   // registro), solo para diagnóstico — un vistazo al log basta para saber si
   // el análisis de imágenes va a funcionar, sin tener que adjuntar una imagen

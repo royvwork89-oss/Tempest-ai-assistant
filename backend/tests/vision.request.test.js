@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+process.env.APP_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'tempest-vision-'));
 const settingsPath = require.resolve('../services/settings.service');
 let profile = 'laptop';
 require.cache[settingsPath] = { id: settingsPath, filename: settingsPath, loaded: true, exports: { getHardwareProfile: () => profile } };

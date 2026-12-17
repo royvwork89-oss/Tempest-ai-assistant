@@ -53,7 +53,7 @@ export function addMessage(chatBox, sender, text) {
 //
 // El backend igual sigue distinguiendo cuál falta — queda en el log y en el
 // trace del request, que es donde sirve para diagnosticar.
-export function addVisionUnavailableCard(chatBox, offProfile = null) {
+export function addVisionUnavailableCard(chatBox, offProfile = null, missing = null) {
   const row = document.createElement('div');
   row.className = 'message-row bot';
 
@@ -78,9 +78,17 @@ export function addVisionUnavailableCard(chatBox, offProfile = null) {
     card.appendChild(p);
   };
 
-  if (offProfile) {
-    title.textContent = 'El lector de imagen está deshabilitado';
-    addP(`El lector de imagen está deshabilitado en el perfil «${offProfile}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`);
+  if (offProfile || missing === 'python' || missing === 'failed') {
+    if (offProfile) {
+      title.textContent = 'El lector de imagen está deshabilitado';
+      addP(`El lector de imagen está deshabilitado en el perfil «${offProfile}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`);
+    } else if (missing === 'failed') {
+      title.textContent = 'No se pudo analizar la imagen';
+      addP('El motor de imagen falló esta vez. Tempest no responde sin ver la imagen, para no inventar su contenido. Vuelve a intentarlo; si se repite, revisa el motor de imagen en Configuración → Modelos.');
+    } else {
+      title.textContent = 'El motor Python no está instalado';
+      addP('El perfil activo analiza las imágenes con el motor Python y todavía no está instalado. Un administrador puede instalarlo en Configuración → Modelos → Motores.');
+    }
     bubble.appendChild(label);
     bubble.appendChild(card);
     row.appendChild(bubble);

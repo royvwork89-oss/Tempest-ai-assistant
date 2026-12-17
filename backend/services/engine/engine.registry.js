@@ -32,6 +32,7 @@ async function listEngines() {
   const ollama = getEngine('ollama');
   const install = await localai.inspectInstall();
   const ollamaInstall = await ollama.inspectInstall();
+  const python = await require('./python.runtime').getInfo();
   const statusText = { missing: 'No instalado', unverified: 'Sin verificar', mismatch: 'El sha256 no coincide', verified: 'Instalado y verificado' };
   return [
     {
@@ -65,6 +66,19 @@ async function listEngines() {
       note: ollamaInstall.note,
       url: ollamaInstall.url,
       exePath: ollamaInstall.exePath
+    },
+    {
+      id: 'python',
+      label: 'Python',
+      functions: ['vision'],
+      installed: python.installed,
+      usable: python.ready,
+      version: python.python ? python.python.version : null,
+      note: python.ready ? 'Instalado' : (python.installed ? 'Falta descargar el modelo' : 'No instalado'),
+      model: python.model,
+      cuda: python.cuda,
+      versions: python.versions,
+      exePath: python.root
     }
   ];
 }

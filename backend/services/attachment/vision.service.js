@@ -76,7 +76,21 @@ function _visionOff() {
   } catch { return false; }
 }
 
+// Motor de la función Imagen del perfil activo: 'python' solo si el perfil lo pide.
+function getVisionEngine() {
+  try {
+    const active = require('../profiles/profile.service').getActiveProfile();
+    const fn = active && active.origin === 'user' && active.functions && active.functions.vision;
+    return fn && fn.enabled && fn.engine === 'python' ? 'python' : 'ollama';
+  } catch { return 'ollama'; }
+}
+
+function _python() {
+  return require('../engine/python.runtime');
+}
+
 function getVisionModel() {
+  if (getVisionEngine() === 'python') return _python().RELEASE.model.repo;
   const profile = getHardwareProfile();
   const custom = _customVision();
   const chosen = process.env.VISION_MODEL || (custom && `${custom.name}:latest`) || _profileVisionModel();
@@ -331,6 +345,15 @@ async function getVisionSetupStatus() {
       registration: getVisionRegistrationState()
     };
   }
+  if (getVisionEngine() === 'python') {
+    const py = await _python().getInfo();
+    return {
+      visionModel, baseName: visionModel, engine: 'python', supported: true, ollamaInstalled: false,
+      pythonInstalled: py.installed, pythonReady: py.ready, python: py.python,
+      ggufReady: py.modelReady, missingGGUF: [], registered: py.ready, extraBytes: null,
+      registration: getVisionRegistrationState()
+    };
+  }
   const baseName = visionModel.split(':')[0];
   const setup = getOllamaVisionSetup(baseName);
 
@@ -371,6 +394,7 @@ async function getVisionSetupStatus() {
 async function getMissingVisionRequirement() {
   const s = await getVisionSetupStatus();
   if (s.disabled) return 'none';
+  if (s.engine === 'python') return s.pythonReady ? null : 'python';
   if (!s.supported) return null;      // modelo custom fuera del mapeo — no opinamos
   if (!s.ollamaInstalled) return 'ollama';
   if (!s.ggufReady) return 'files';
@@ -499,6 +523,27 @@ async function describeImage(filePath, question = '', language = 'es') {
   const asked = String(question || '').trim().slice(0, 500);
   const prompt = visionPrompt(asked, language);
 
+  if (getVisionEngine() === 'python') {
+    try {
+      const base = getVisionParams();
+      const out = await require('../engine/python.sidecar').describe({
+        imagePath: effectivePath, question: prompt, language, maxNewTokens: base.num_predict || base.max_tokens
+      });
+      const truncated = out.truncated === true;
+      let description = removeLoops(String(out.description || '').trim());
+      if (truncated) {
+        const lastSentenceEnd = Math.max(description.lastIndexOf('.'), description.lastIndexOf('!'), description.lastIndexOf('?'));
+        if (lastSentenceEnd > 0) description = description.slice(0, lastSentenceEnd + 1);
+      }
+      return {
+        description, model: getVisionModel(), truncated, engine: 'python',
+        timings: out.timings || null, tokens: out.tokens || null, vramPeakBytes: out.vram_peak_bytes ?? null
+      };
+    } finally {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    }
+  }
+
   const own = _ownVisionOptions();
   const native = getHardwareProfile() === 'laptop' || Object.keys(own).length > 0;
   const base = getVisionParams();
@@ -579,6 +624,11 @@ async function describeImage(filePath, question = '', language = 'es') {
  * Útil para degradación elegante: si no está disponible, saltarse sin error.
  */
 async function isVisionAvailable() {
+  if (getVisionEngine() === 'python') {
+    const ready = _python().isReady();
+    if (!ready) console.warn('[vision] El perfil usa el motor Python para Imagen y no está instalado — visión no disponible');
+    return ready;
+  }
   try {
     // Antes de preguntarle a Ollama qué modelos tiene: si Ollama está
     // instalado pero el modelo todavía no fue registrado con `ollama
@@ -639,6 +689,7 @@ module.exports = {
   describeImage,
   isVisionAvailable,
   getVisionModel,
+  getVisionEngine,
   ensureVisionModelRegistered,
   getVisionSetupStatus,
   getVisionRegistrationState,

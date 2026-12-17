@@ -79,6 +79,7 @@ async function extractImage(file, question = '', language = 'es') {
     let vision = null;
     let visionAttempted = false;
     let visionMissing = null;
+    let visionError = null;
     let residencyNotice = null;
 
     if (category === 'hybrid' || category === 'visual') {
@@ -98,6 +99,7 @@ async function extractImage(file, question = '', language = 'es') {
           }
         } catch (vErr) {
           console.warn(`[image.extractor] Vision fallback falló: ${vErr.message}`);
+          visionError = vErr.message;
           vision = null;
         }
       } else {
@@ -128,10 +130,12 @@ async function extractImage(file, question = '', language = 'es') {
         meta: {
           confidence: ocr.confidence, wordCount: ocr.wordCount, variance, category, cached: ocr.cached,
           ocrAttempted: true, visionAttempted, residencyNotice,
-          // La imagen NECESITABA visión y no la hubo. Distinto de "falló el
-          // intento": acá el usuario puede hacer algo al respecto (instalar
-          // Ollama, configurar el modelo), y el frontend le muestra cómo.
-          visionUnavailable: !visionAttempted && !residencyNotice, visionMissing
+          // La imagen NECESITABA visión y no la hubo (faltaba un requisito o
+          // el intento falló): no se genera respuesta, para no inventar, y el
+          // frontend muestra qué pasó.
+          visionUnavailable: !residencyNotice,
+          visionMissing: visionAttempted ? 'failed' : visionMissing,
+          visionError
         }
       };
     }
@@ -163,6 +167,8 @@ async function extractImage(file, question = '', language = 'es') {
       meta: {
         confidence: ocr.confidence, wordCount: ocr.wordCount, variance, category, cached: ocr.cached,
         ocrAttempted: true, visionUsed: !!vision, visionModel: vision?.model || null, truncated: !!vision?.truncated,
+        visionEngine: vision?.engine || null, visionTimings: vision?.timings || null, visionTokens: vision?.tokens || null,
+        visionVramPeakBytes: vision?.vramPeakBytes ?? null,
         ocrTokens: ocrTokens || null, ocrTokensOmitted: ocrTokensOmitted || 0
       }
     };

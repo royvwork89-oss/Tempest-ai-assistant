@@ -109,3 +109,8 @@ ffmpeg-bin/
 localai-bin/
 backend/localai/
 captura de pruebas/
+# Motor Python: entorno, modelos y caché descargados (nunca al repo)
+backend/python/venv/
+backend/python/models/
+backend/python/cache/
+__pycache__/

@@ -308,6 +308,11 @@ function _visionStatusMeta(s) {
   if (s.disabled) {
     return { text: 'El perfil activo no tiene modelo de imagen: de las imágenes solo se lee el texto', color: '#9a9aa5', action: null };
   }
+  if (s.engine === 'python') {
+    return s.pythonReady
+      ? { text: '✓ Listo — las imágenes se analizan con el motor Python', color: '#4ade80', action: null }
+      : { text: 'El motor Python no está instalado — el análisis de imágenes está desactivado', color: '#e0a94c', action: null, hint: 'Instálalo en la pestaña Motores.' };
+  }
   if (!s.supported) {
     return { text: 'Modelo de visión personalizado — registro manual', color: '#9a9aa5', action: null };
   }
@@ -444,7 +449,7 @@ async function _renderVisionSetup(slot) {
   // Mientras el registro corre no hay progreso real que reportar (`ollama
   // create` no emite porcentaje), así que se repregunta cada 3s solo para
   // detectar cuándo termina y pasar a "listo" o al error.
-  if (_stopDownloadsStream && (setup.registration?.status === 'registering' || (setup.supported && !setup.ollamaInstalled))) {
+  if (_stopDownloadsStream && (setup.registration?.status === 'registering' || (setup.supported && setup.engine !== 'python' && !setup.ollamaInstalled))) {
     _visionPollTimer = setTimeout(() => { _renderModelsList(); }, setup.ollamaInstalled ? 3000 : 5000);
   }
 }

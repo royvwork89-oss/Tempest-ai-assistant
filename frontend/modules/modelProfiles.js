@@ -449,7 +449,7 @@ function engineSelect(fnKey) {
   const followsGeneral = fnKey !== 'general' && fnKey !== 'vision';
   const inherits = followsGeneral && fn.ownEngine !== true;
   if (inherits) fn.engine = _draft.general.engine;
-  const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : true));
+  const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : !e.functions || e.functions.includes(fnKey)));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
   const select = h('select', { id: `mpEngine-${fnKey}`, class: 'settings-select', disabled: readOnly() },
     usable.map((e) => h('option', { value: e.id, selected: e.id === fn.engine, text: e.label })),
@@ -646,10 +646,37 @@ function visionSection() {
   projector.addEventListener('change', () => { vision.mmprojPath = projector.value || null; });
   const projectorRow = h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'mmproj' }), projector);
 
+  const python = _engines.find((e) => e.id === 'python');
+  const onPython = vision?.engine === 'python';
+  const engineField = h('select', { id: 'mpEngine-vision', class: 'settings-select', disabled: readOnly() },
+    h('option', { value: 'ollama', selected: !onPython, text: 'Ollama' }),
+    h('option', { value: 'python', selected: onPython, text: python && python.usable ? 'Python (Qwen3-VL 2B)' : 'Python (no instalado)' }));
+  engineField.addEventListener('change', () => {
+    _draft.vision = engineField.value === 'python'
+      ? { enabled: true, engine: 'python', model: { modelId: null, path: null }, mmprojPath: null, params: {} }
+      : null;
+    renderEditor();
+    scheduleEstimate();
+  });
+  const engineRow = h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), engineField);
+
+  if (onPython) {
+    return h('div', { class: 'mp-function' },
+      readOnly()
+        ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
+        : h('div', { class: 'mp-function-title', text: 'Imagen' }),
+      engineRow,
+      python && python.usable
+        ? h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Qwen3-VL 2B en el motor Python. Mientras analiza, el modelo de chat sale de la GPU y vuelve después.' })
+        : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores. Hasta entonces las imágenes no se analizan.' }),
+      triggerInfo(_functions.find((f) => f.key === 'vision')));
+  }
+
   return h('div', { class: 'mp-function' },
     readOnly() && vision
       ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
       : h('div', { class: 'mp-function-title', text: 'Imagen' }),
+    readOnly() ? null : engineRow,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de visión' }), modelField),
     projectorRow,
     ownPath && !projectors.length
@@ -884,9 +911,11 @@ async function renderEngines() {
   const nemoInstalled = Boolean(voice && voice.nemo.exeExists && voice.nemo.modelExists);
   let localai = null;
   let ollamaChat = null;
+  let pythonEngine = null;
   try {
     const r = await api('GET', '/engine/list');
     if (r.ok) {
+      pythonEngine = (r.json.engines || []).find((e) => e.id === 'python') || null;
       localai = (r.json.engines || []).find((e) => e.id === 'localai') || null;
       ollamaChat = (r.json.engines || []).find((e) => e.id === 'ollama') || null;
     }
@@ -900,7 +929,9 @@ async function renderEngines() {
       h('span', { class: localai && localai.usable ? 'mp-badge' : 'settings-hint', text: localai ? (localai.usable ? '✓ Instalado y verificado' : (localai.installed ? localai.note : 'No instalado')) : '—' })),
     localai && _isAdmin ? localAiInstallBlock(localai) : null,
     localai && _isAdmin ? localAiBlock(localai) : null,
-    engineRow('Python', 'Para modelos que solo existen en Python.', h('span', { class: 'settings-hint', text: 'Próximamente' })),
+    engineRow(`Python${pythonEngine && pythonEngine.version ? ` ${pythonEngine.version}` : ''}`, 'Analiza imágenes con Qwen3-VL 2B sin Ollama (función Imagen). Usa el Python instalado en el equipo.',
+      h('span', { class: pythonEngine && pythonEngine.usable ? 'mp-badge' : 'settings-hint', text: pythonEngine ? (pythonEngine.usable ? '✓ Instalado' : pythonEngine.note) : '—' })),
+    pythonEngine && _isAdmin ? pythonInstallBlock(pythonEngine) : null,
     h('div', { class: 'settings-section-title', text: 'Configuración manual (expertos)' }),
     engineRow(`Ollama${ollamaChat && ollamaChat.version ? ` ${ollamaChat.version}` : ''}`, 'Motor de chat y de análisis de imágenes (Visión). Instalador propio.',
       h('span', { class: ollama && ollama.ollamaInstalled ? 'mp-badge' : 'settings-hint', text: ollamaChat ? ollamaChat.note : (ollama ? (ollama.ollamaInstalled ? '✓ Detectado' : 'No detectado') : '—') })),
@@ -909,6 +940,59 @@ async function renderEngines() {
       h('span', { class: nemoInstalled ? 'mp-badge' : 'settings-hint', text: voice ? (nemoInstalled ? '✓ Instalado' : 'No instalado') : '—' })),
     voice && _isAdmin ? transcriptionProviderBlock(voice) : null
   );
+}
+
+function pythonInstallBlock(engine) {
+  const box = h('div', { class: 'mp-voice', id: 'mpPythonInstall' });
+  const gb = (bytes) => `${(bytes / 1073741824).toFixed(1).replace('.', ',')} GB`;
+  const steps = { detect: 'Buscando Python', venv: 'Creando el entorno', packages: 'Descargando paquetes', torch: 'Descargando PyTorch (CUDA)', verify: 'Comprobando la instalación', model: 'Descargando el modelo Qwen3-VL 2B' };
+  const paint = ({ info, state }) => {
+    const busy = state.status === 'working';
+    const children = [];
+    if (busy) {
+      children.push(
+        h('div', { class: 'settings-hint', text: `${steps[state.step] || 'Instalando'}: ${gb(state.downloadedBytes)} de unos ${gb(state.totalBytes)}` }),
+        h('button', { class: 'btn-secondary', type: 'button', id: 'mpPythonCancel', text: 'Cancelar', onClick: () => api('DELETE', '/engine/python/install') }));
+    } else {
+      if (state.status === 'error') children.push(h('div', { class: 'mp-warning mp-error', text: state.error }));
+      if (state.status === 'cancelled') children.push(h('div', { class: 'settings-hint', text: 'Instalación cancelada. Al reintentar, el modelo continúa donde se quedó.' }));
+      if (!info.python) children.push(h('div', { class: 'mp-warning', text: 'No se encontró Python 3.12 a 3.14 de 64 bits en el equipo. Instálalo desde python.org y vuelve a abrir esta pestaña.' }));
+      if (info.installed || info.modelReady) {
+        children.push(h('button', { class: 'btn-secondary mp-danger', type: 'button', id: 'mpPythonRemove', text: 'Quitar Python', onClick: () => remove() }));
+      }
+      if (!info.ready && info.python) {
+        children.push(h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpPythonDownload', text: `Descargar e instalar (unos ${gb(info.downloadBytes)})`, onClick: () => install(info) }));
+      }
+    }
+    box.replaceChildren(...children);
+    return busy;
+  };
+  const refresh = async (wasBusy) => {
+    if (wasBusy && !box.isConnected) return;
+    const r = await api('GET', '/engine/python/install');
+    if (!r.ok) return;
+    if (paint(r.json)) setTimeout(() => refresh(true), 1000);
+    else if (wasBusy && r.json.state.status === 'done') await renderEngines();
+  };
+  const install = async (info) => {
+    const accepted = await askConfirm({
+      title: 'Instalar el motor Python',
+      message: `Se descargarán unos ${gb(info.downloadBytes)} en el equipo donde corre Tempest: PyTorch con CUDA (download.pytorch.org), paquetes de PyPI y el modelo ${info.model} (huggingface.co, licencia ${info.license.name}). Se crea un entorno aparte con Python ${info.python.version}; ocupa cerca de 10 GB en disco.`,
+      confirmText: 'Descargar e instalar'
+    });
+    if (!accepted) return;
+    await api('POST', '/engine/python/install', { confirm: true });
+    await refresh(true);
+  };
+  const remove = async () => {
+    const accepted = await askConfirm({ title: 'Quitar el motor Python', message: 'Se borrarán el entorno de Python y el modelo descargados. Para volver a usarlo habrá que descargarlos otra vez. El Python del sistema no se toca.', confirmText: 'Quitar', danger: true });
+    if (!accepted) return;
+    const r = await api('DELETE', '/engine/python');
+    if (!r.ok) { box.append(h('div', { class: 'mp-warning mp-error', text: r.json.error || 'No se pudo quitar Python' })); return; }
+    await renderEngines();
+  };
+  refresh(false);
+  return box;
 }
 
 function localAiInstallBlock(localai) {

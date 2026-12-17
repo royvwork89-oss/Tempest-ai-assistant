@@ -1158,6 +1158,8 @@ Contratos detallados en `claude/contratos.md`; el porqué, en DECISIONS.md → "
 - `ollama.engine.js`: Ollama externo; registra una copia del GGUF en su almacén.
 - `localai.engine.js` + `localai.installer.js` / `localai.release.js`: binario 5.2.0 descargado desde la app, versión y huellas fijas, backend de CPU en Windows.
 - `gpu.residency.js`: convivencia o turno entre el chat y el modelo de imagen.
+- `python.runtime.js` + `python.release.js` (v4.0.1): detecta el Python del sistema, crea el venv, instala versiones fijas (PyPI y el índice CUDA 13.0 de PyTorch, solo binarios) y descarga el modelo de huggingface.co verificando cada archivo. Estado, progreso, cancelar y quitar, como el instalador de LocalAI. No es motor de chat.
+- `python.sidecar.js` (v4.0.1): arranca bajo demanda el servidor `backend/python/sidecar/tempest_sidecar.py` (FastAPI en 127.0.0.1 con token Bearer), le pide describir imágenes y descargar el modelo, y lo cierra al salir. Contrato en `claude/contratos.md` → "MOTOR PYTHON Y VISIÓN SIN OLLAMA".
 
 La voz es aparte: `transcription/provider.selector.js` elige `provider.whisper.js` o `provider.nemo.js` (experimental).
 

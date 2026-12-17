@@ -613,16 +613,23 @@ async function chat(req, res) {
       const visionSwitch = activeProfile?.functions?.vision;
       const isOff = activeProfile?.origin === 'auto' ? visionSwitch?.enabled === false : Boolean(activeProfile) && !visionSwitch?.enabled;
       const visionOff = isOff ? activeProfile.name : null;
+      const visionMissing = attachmentsMeta.map((a) => a?.visionMissing).find(Boolean) || null;
       const noticeText = visionOff
         ? `El lector de imagen está deshabilitado en el perfil «${visionOff}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`
-        : 'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
-          'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
+        : visionMissing === 'failed'
+          ? 'No se pudo analizar la imagen esta vez, así que no respondí para no inventar su contenido. Vuelve a intentarlo; ' +
+            'si se repite, revisa el motor de imagen en Configuración → Modelos.'
+          : visionMissing === 'python'
+          ? 'El análisis de imágenes no está disponible: el perfil activo usa el motor Python para Imagen y no está instalado. ' +
+            'Instálalo en Configuración → Modelos → Motores.'
+          : 'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
+            'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
 
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: true, visionOff, truncatedAttachments })}\n\n`);
+      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: true, visionOff, visionMissing, truncatedAttachments })}\n\n`);
       res.end();
 
       // OJO con el orden: el guardado normal del mensaje del usuario ocurre más

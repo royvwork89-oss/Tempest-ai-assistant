@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
 const { validateModelFile } = require('../localai/model.paths');
-const { FUNCTION_KEYS } = require('../model.router/function.registry');
+const { FUNCTION_KEYS, FUNCTIONS } = require('../model.router/function.registry');
 
 const STORE_PATH = path.join(DATA_DIR, 'model-profiles.json');
 const SETTINGS_PATH = path.join(DATA_DIR, 'app-settings.json');
@@ -97,18 +97,20 @@ const PARAM_RULES = {
   flashAttention: { options: [true, false] },
   kvCacheType:    { options: ['F16', 'Q8_0', 'Q4_0'] }
 };
-const ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
+const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
 function _validateFunction(key, fn, knownModelIds, errors) {
   if (!fn || typeof fn !== 'object') { errors.push(`${key}: falta la configuración`); return; }
   if (typeof fn.enabled !== 'boolean') errors.push(`${key}: "enabled" debe ser verdadero o falso`);
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
+  const def = FUNCTIONS.find((f) => f.key === key);
+  if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
   if (fn.ownEngine !== undefined && typeof fn.ownEngine !== 'boolean') errors.push(`${key}: "ownEngine" debe ser verdadero o falso`);
 
   const model = fn.model || {};
   const hasId = typeof model.modelId === 'string' && model.modelId.length > 0;
   const hasPath = typeof model.path === 'string' && model.path.length > 0;
-  if (fn.enabled && !hasId && !hasPath) errors.push(`${key}: falta el modelo`);
+  if (fn.enabled && fn.engine !== 'python' && !hasId && !hasPath) errors.push(`${key}: falta el modelo`);
   if (hasId && knownModelIds && !knownModelIds.includes(model.modelId)) {
     errors.push(`${key}: modelo desconocido "${model.modelId}"`);
   }
