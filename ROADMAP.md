@@ -2,10 +2,15 @@
 
 ## 🚧 Estado actual
 
-Versión actual: **v3.2.0**
+Versión actual: **v4.0.0**
 
 Sistema funcional con:
 
+- **Perfiles de modelo, multi-motor y servidor/cliente (v4.0.0)** — siete funciones con modelo,
+  parámetros y disparadores propios; recomendados Breeze y Storm; motores llama.cpp, Ollama y
+  LocalAI (CPU en Windows); permisos por usuario; modo servidor y cliente sin cifrado; idioma de
+  respuesta. Probado en laptop, versión instalada; sin probar desktop ni segundo equipo. Ver
+  DECISIONS.md → "v4.0.0"
 - **Transcriptor con destino, avance y vocabulario (v3.2.0)** — antes de empezar se elige dónde
   guardar `<audio>-transcript.<ext>`; hay barra de avance, tiempo restante, cancelar y minimizar, y
   un vocabulario propio por usuario. No publica en el chat. Probado en laptop, versión de
@@ -1355,6 +1360,40 @@ Sin probar: cancelar y abrir ubicación en la app, desktop y versión instalada.
 
 ---
 
+## v4.0.0 — Perfiles de modelo, multi-motor y servidor/cliente ✅
+
+**Perfiles de modelo**
+- [x] Perfiles con siete funciones (General, Código rápido, Código pesado, Parche, Explicación,
+      Documentos, Imagen): motor, modelo, parámetros y disparadores a la vista por función, "Probar
+      frase" y etiqueta en el chat de la función que respondió. General no se apaga
+- [x] Configuración → Modelos con pestañas Perfiles, Modelos y Motores; editor con lectura de
+      metadatos GGUF, origen de cada valor, "volver al sugerido" y semáforo de VRAM
+- [x] Recomendados Breeze y Storm como tarjetas, de solo lectura salvo apagar funciones; clonar,
+      crear perfil automático, exportar, importar y menú de perfiles en el chat
+- [x] Modelos GGUF propios desde cualquier carpeta (imagen con su mmproj); la carpeta de modelos
+      pasó a llamarse `modelos`, con migración
+- [x] Gestor de ciclo de vida: un modelo de chat a la vez, vuelta al último perfil que funcionó,
+      modo paralelo opcional (sin probar conviviendo de verdad)
+- [x] Permisos de perfiles por usuario o perfil de usuario; configurar, descargar y borrar, solo admin
+- [x] Descargas en cola (2 a la vez) con avance en vivo; abrir sin modelo y bloqueo hasta tener uno
+
+**Motores**
+- [x] Interfaz común de motor y motor por función (por defecto, "Igual que General")
+- [x] Ollama como motor de chat; LocalAI 5.2.0 descargable y verificado desde la app (CPU en Windows)
+- [x] NVIDIA NeMo Speech como proveedor de transcripción experimental (binario real sin probar)
+
+**Servidor/Cliente, instalador e idioma**
+- [x] Cerrados los accesos sin sesión; modo servidor, modo cliente, turnos sobre una sola GPU y
+      chequeo de versión (sin probar desde un segundo equipo)
+- [x] Instalador: elección de equipo o cliente, regla de firewall opcional, sin documentos internos
+      ni datos de desarrollo, y ya no pisa los ajustes
+- [x] Idioma de respuesta (español o inglés) por usuario y por proyecto
+
+Probado en laptop (app instalada y desarrollo). Sin probar: desktop, segundo equipo en red y
+firewall, modelos de visión distintos de LLaVA. Ver DECISIONS.md → "v4.0.0".
+
+---
+
 ## 🩹 v3.2.1 — Pendientes de Documentos persistentes por chat
 
 Encontrados durante las pruebas de v3.1.0, sin resolver todavía; ninguno bloqueó el cierre de
@@ -1397,21 +1436,15 @@ movió a v5.0 (más abajo) para no diluir el enfoque de esta versión. Único mo
 de acá: el de audio (faster-whisper) — también en v5.0, sin relación de dependencia con
 las 3 implementaciones de esta versión.
 
+La v4.0.0 cerró lo que está en el historial; lo que sigue aquí se completa como 4.X.X.
+
 ### 🧪 Etapa A — experimento con llama-server (previo a perfiles de modelo)
 - [ ] Ejecutar el experimento en una carpeta aparte, sin código de Tempest: VRAM base, `-c` frente a `-c` × slots, paralelismo real, mmproj con imagen real y velocidad frente a node-llama-cpp
 - [ ] Registrar las seis respuestas en `claude/etapa-a-experimento-llama-server.md` (Project) antes de diseñar el esquema de perfiles
 
 ### 📋 Etapa B — menú de perfiles de modelo (Configuración → Modelos)
-- [ ] Esquema de perfiles por función (General, Visión, Código): motor, modelo, mmproj y parámetros por función, con un solo perfil activo a la vez
-- [ ] Cargador y migrador de perfiles con validación
-- [ ] Menú Modelos con pestañas Perfiles / Modelos descargados / Motores; motor como desplegable con campos según el motor; lectura de metadatos GGUF al elegir archivo
-- [ ] Pestaña Perfiles (Configuración → Modelos): muestra solo la lista de perfiles, con el nombre y un marcador de cuál está activo. Un clic en el perfil lo activa. Cada perfil tiene un botón Editar y arriba de la lista está el botón "+ Agregar perfil de modelo". La lista no muestra motor, VRAM ni resumen de funciones: eso se ve al editar
-- [ ] Editar perfil (la misma pantalla sirve para crear, con los campos vacíos): nombre del perfil único y obligatorio, funciones General / Visión / Código con su configuración de modelo y parámetros por función (cada función elige su motor), y al final el botón "Eliminar perfil" en rojo con confirmación que nombra el perfil. No se puede eliminar el perfil activo, y eliminar un perfil no borra archivos de modelos ni motores
-- [ ] Editar perfil, funciones: activar o desactivar cada función; "+ Agregar función"; cada valor muestra su origen (leído del GGUF, sugerido o editado), con "volver al sugerido" cuando fue editado; Guardar y Cancelar
-- [ ] Editar perfil, valores: al editar, la pantalla muestra los valores guardados del perfil, no los sugeridos. Los sugeridos se usan al crear un perfil nuevo o al pulsar "volver al sugerido". Guardar conserva lo que está en el formulario, aunque esté fuera de lo recomendado; Cancelar descarta los cambios no guardados
-- [ ] Ubicación del modelo: el archivo GGUF no tiene que estar en la carpeta por defecto. El explorador guarda la ruta donde esté el archivo y la app lo carga desde ahí. Lo mismo para el mmproj en Visión
-- [ ] Reglas de VRAM en la pantalla: verde hasta 80 % de la VRAM libre, amarillo entre 80 % y 100 %, rojo por encima de 100 %. Es asesoría; no bloquea guardar
-- [ ] Perfiles automáticos Brisa / Vendaval / Tormenta / Tempestad, con hardware de cada preset por definir
+- [ ] Perfiles automáticos Vendaval y Tempestad (hoy solo Breeze y Storm), con hardware y modelos
+      por definir
 - [ ] **Perfil interno por clase de lectura del modelo (idea del usuario, v3.1.0)** — separado de
       los perfiles de hardware/VRAM de arriba: un perfil invisible para el usuario, calculado en
       cada turno a partir del modelo que elige el router (clase de lectura por tamaño: p. ej.
@@ -1421,24 +1454,13 @@ las 3 implementaciones de esta versión.
       laptop/desktop. Por definir: tamaño del modelo leído de los metadatos del GGUF (sin
       comprobar en node-llama-cpp; respaldo: tamaño del archivo); los límites de cada clase se
       calibran con pruebas
-- [ ] Pestaña Modelos descargados: está dirigida a usuarios que no saben elegir modelos. La app recomienda los modelos para descargar y usar; el usuario no tiene que decidir cuáles son
-- [ ] Sin selector de perfil automático: la app elige la lista de modelos recomendados según la VRAM detectada en el equipo. No aparece ninguna opción para cambiar entre Brisa, Vendaval, Tormenta o Tempestad
-- [ ] Cada modelo recomendado ocupa su propia fila: una etiqueta "Modelo recomendado · General" (o Visión, Código), el nombre del modelo debajo y, a la derecha del nombre, el botón "Descargar" para bajarlo por separado
-- [ ] Las descargas de esta pestaña se guardan en la carpeta de modelos que la app usa por defecto
-- [ ] Botón "Crear perfil automático" abajo a la derecha. Está desactivado si no hay ningún modelo descargado (al menos el de General). Al crearlo, las funciones cuyo modelo no está descargado se crean desactivadas
 - [ ] En Editar perfil, las funciones opcionales (visión y audio) se pueden desactivar, y quitar con una X (por confirmar)
-- [ ] Pestaña Motores (solo admin): muestra tres bloques, de arriba abajo: Motor instalado, Motores no instalados y Configuración manual (expertos). Cada motor es una fila con su nombre, una línea de descripción y, a la derecha, su estado o su botón
-- [ ] Motor instalado: llama.cpp, incluido en la app para modelos GGUF. Se muestra con el estado "✓ Instalado" y no tiene botón de descarga
-- [ ] Motores no instalados: LocalAI (binario, motor alternativo para modelos GGUF) y Python (paquete del catálogo, para modelos que solo existen en Python). Cada uno tiene su botón "Descargar". Tamaños de descarga por confirmar
-- [ ] Configuración manual (expertos), sin descarga desde Tempest: Python del propio equipo (se indican el intérprete y el script, botón "Configurar"), LocalAI en Docker (la app detecta Docker y si se cumplen los requisitos, botón "Configurar") y Ollama (instalador propio; si no está instalado, muestra "No detectado")
-- [ ] Descargas en paralelo (2 o 3, por confirmar) con barra general y por modelo; stream del backend a unas 2 actualizaciones por segundo (corrige el panel que no se refresca)
-- [ ] Modo paralelo opcional por perfil, apagado por defecto
-- [ ] Un modelo a la vez por perfil: cuando una función se usa, la anterior se descarga de la memoria, salvo que el modo paralelo esté activo
-- [ ] Solo admin configura perfiles, motores y descargas, validado en el backend
-- [ ] Por definir: formato de nombres duplicados (Brisa 2 o brisa1), exportar e importar perfiles, slots de Ollama
-- [ ] Por definir: si descargar y quitar modelos es solo admin, o también el motor
+- [ ] Motor Python (paquete del catálogo, para modelos que solo existen en Python) con su botón
+      "Descargar"; hoy la pestaña Motores dice "Próximamente". Tamaño de descarga por confirmar
+- [ ] Configuración manual (expertos): Python del propio equipo (intérprete y script) y LocalAI en
+      Docker (con detección de requisitos); hoy solo está Ollama
+- [ ] Por definir: slots de Ollama
 - [ ] Por definir: valores por defecto de temperatura y penalización de repetición por función
-- [ ] Por confirmar con node-llama-cpp: que los metadatos del GGUF (capas, contexto de entrenamiento, arquitectura, plantilla) se leen sin cargar el modelo
 
 ### 🐍 Motor Python alternativo — modelos y OCR incompatibles con node-llama-cpp / tesseract.js
 - [ ] Investigar motor de inferencia vía Python (transformers, vLLM, u otro) como alternativa para modelos con incompatibilidad CUDA en `node-llama-cpp`
@@ -1457,18 +1479,11 @@ Runtime, TensorRT, PaddleOCR, faster-whisper...). Modelo = qué red neuronal cor
 de ese motor. Un mismo Motor puede correr varios Modelos; una misma Capability puede
 resolverse por más de un Motor.
 
-- [ ] Definir interfaz común de "motor" — basada en la forma que ya tiene `llama.provider.js`
-      (`init`, `switchModel`, `generate`, `stream`, `getStatus`) para que los motores sean
-      intercambiables sin tocar quien los llama
-- [ ] Extender `MODEL_FILES` (`localai.service.js`) con campo `engine` por entrada — sembrado
-      en v3.0 (ver DECISIONS.md), sin uso real todavía
 - [ ] Introducir concepto "Capability" por encima de los alias actuales de
       `capability.matrix.js` — Chat, OCR, Visión, Audio, Embeddings como categorías de
       tarea, no solo variantes dentro de Chat
 - [ ] Reemplazar los perfiles harcodeados `desktop`/`laptop` (`capability.matrix.js`,
       `models.js`) por configuración plana editable por instalación
-- [ ] UI de "Perfiles" en Configuración — elegir Motor+Modelo por Capability
-- [ ] Capa opcional de sugerencia/validación según VRAM detectada (asesora, no decide)
 - [ ] Decisión de empaquetado del runtime Python para motores no-nativos (ver también
       "Motor Python alternativo" arriba)
 - [ ] Motor Transformers + TrOCR para Capability=OCR
@@ -1485,22 +1500,6 @@ resolverse por más de un Motor.
       del pendiente en 🔮 vX.x de esperar a que `node-llama-cpp` saque soporte multimodal
       nativo (sin fecha, fuera del control del proyecto) — este punto es una solución que se
       puede construir ya, sin depender de terceros
-- [ ] Motor Ollama como alternativa de Capability=Chat
-- [ ] **Motor LocalAI (binario standalone, SIN Docker) como alternativa de Capability=Chat** —
-      decisión explícita del usuario: LocalAI vuelve como motor opcional, pero vía su binario Go
-      standalone, no la imagen Docker que se abandonó en la migración a node-llama-cpp (v2.10.0,
-      ver DECISIONS.md). Mismo patrón que ya usa Ollama hoy (proceso local con servidor HTTP en
-      `localhost:PUERTO`, `vision.service.js`/`embed.provider.js` como referencia de cómo
-      Tempest ya habla con un motor así) — no es un paradigma nuevo. Orden de trabajo decidido —
-      ver DECISIONS.md → "Modo Servidor/Cliente — decisión de diseño para v4.0" para el porqué
-      completo: (1) perfiles de modelos flexibles primero (más autocontenido, sin motor nuevo ni
-      red), (2) este punto —LocalAI como segundo motor— después, (3) recién entonces
-      Servidor/Cliente (sección nueva más abajo), porque cada uno depende del anterior.
-      **Pendiente de empaquetado:** el binario de LocalAI con soporte GPU pesa bastante (bindings
-      de llama.cpp+CUDA incluidos) — no se puede embeber en el instalador, hay que descargarlo
-      aparte. Mismo problema sin resolver que "Instalador silencioso de Ollama para visión
-      multimodal" (Empaquetado Electron) — evaluar resolver los dos motores con una sola solución
-      de descarga/instalación en vez de dos separadas.
 - [ ] Unificar con el pendiente existente de `capability.matrix.js` soportando providers
       remotos (`localai` | `groq` | `openai` | `claude`, sección "🤖 Integración IA")
       bajo el mismo concepto de Motor, en vez de dos sistemas separados
@@ -1517,45 +1516,13 @@ resolverse por más de un Motor.
 ### 🖥️🖧 Modo Servidor/Cliente — despliegue multi-equipo
 Un solo producto (no una versión "hogar" y otra "empresa" separadas) — el mismo perfil que ya
 se va a rediseñar en "🔌 Separación Motor/Modelo" decide si esta máquina corre modelos ella
-misma (hogar, como hoy) o se conecta a una máquina servidor (empresa). Depende de que existan
-primero los perfiles flexibles y el motor LocalAI (orden completo y el porqué en DECISIONS.md →
-"Modo Servidor/Cliente — decisión de diseño para v4.0"). Sin diseñar en detalle todavía — lista
-de temas identificados, no implementación:
-- [ ] Perfil "cliente remoto" — sin modelo local, solo dirección del servidor
-- [ ] Exponer el backend en la LAN — `0.0.0.0` en vez de `localhost`, CORS, reglas de entrada en
-      firewall de Windows (instalador)
-- [ ] Control de concurrencia sobre una sola GPU compartida — cola de peticiones como mínimo
-      viable; continuous batching (nativo en LocalAI/llama.cpp server) como solución completa
-- [ ] Compatibilidad de versiones cliente/servidor — chequeo y aviso si no coinciden (semver)
-- [ ] Rama nueva en el instalador — la pantalla de perfil de hardware/CUDA se salta por completo
-      en el flujo de "cliente remoto", reemplazada por un campo de dirección del servidor
+misma (hogar, como hoy) o se conecta a una máquina servidor (empresa). La base
+(cliente, red, cola, versiones e instalador) salió en la v4.0.0, ver DECISIONS.md → "v4.0.0".
+Queda:
 - [ ] Evaluar TLS/HTTPS si la red no es de confianza total (certificado autofirmado como mínimo)
 - [ ] Instalador "Tempest Cliente" — mismo código, solo interfaz y conexión al servidor, sin
       backend, motores ni modelos
 - [ ] App cliente para celular — se conecta al servidor de Tempest, sin modelos en el teléfono
-
----
-
-### 🌍 Idioma de respuesta configurable
-**Último pendiente a trabajar de v4.0** — después de perfiles de modelo, multi-motor y
-servidor/cliente, salvo que surja algo más importante en el momento. Encontrado en pruebas de
-v3.0.0 (ver DECISIONS.md): un proyecto con prompt personalizado pidiendo "responde solo en
-inglés" siguió respondiendo en español. No es un bug de carga — `buildSystemPrompt` sí inyecta
-el prompt del proyecto (confirmado en log: `project: SÍ`) — es un problema de precedencia:
-`global.system.txt` hardcodea "Responde en español." como primera línea, sin indicar que las
-instrucciones del proyecto puedan pisarla si hay conflicto. Caso de uso real identificado:
-usuarios que prefieran inglés por trabajo, no solo un experimento de prompt.
-- [ ] **Selector de idioma en Preferencias** — mismo patrón que otros asistentes (elegir
-      idioma de respuesta desde Configuración → Preferencias, no solo vía prompt libre de
-      proyecto); alcance: idioma de las respuestas de la IA, NO traducción de la interfaz de
-      Tempest (eso sería un cambio mucho más grande, fuera de alcance acá)
-- [ ] La instrucción de idioma pasa a ser dinámica (por preferencia de usuario y/o override por
-      proyecto) en vez de la línea hardcodeada en `global.system.txt`
-- [ ] Fix de precedencia en `prompt.builder.js`/capas del prompt — cuando el prompt de
-      proyecto contradice una regla general (idioma u otra), el proyecto debería ganar; hoy no
-      hay ninguna señal explícita de jerarquía entre capas cuando chocan
-
----
 
 ---
 

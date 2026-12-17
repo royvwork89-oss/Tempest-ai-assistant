@@ -415,10 +415,23 @@ Leer `MODELS.md` primero. Contiene los problemas conocidos con Hermes-3 Q4 y lo 
 
 ## 🧠 Estado del proyecto
 
-Versión actual: **v3.2.0**
+Versión actual: **v4.0.0**
 
 Tempest cuenta con:
 
+- ✅ **Perfiles de modelo (v4.0.0)** — cada función (General, Código rápido, Código pesado,
+  Parche, Explicación, Documentos, Imagen) tiene su modelo, sus parámetros y sus disparadores a la
+  vista. Perfiles recomendados Breeze y Storm (bloqueados, con funciones que se pueden apagar),
+  clonar, exportar, importar, modelos GGUF propios, semáforo de VRAM y permisos por usuario.
+- ✅ **Varios motores (v4.0.0)** — llama.cpp incluido; Ollama como motor de chat y de imagen;
+  LocalAI 5.2.0 descargable desde la app (en Windows corre en CPU). NVIDIA NeMo Speech como
+  proveedor de voz experimental, sin probar con el binario real.
+- ✅ **Servidor y cliente (v4.0.0)** — un equipo puede servir a otros de la red, por turnos sobre
+  una sola GPU. **La conexión no va cifrada:** solo para redes de confianza. Probado en un solo
+  equipo.
+- ✅ **Idioma de respuesta (v4.0.0)** — español o inglés, por usuario y por proyecto.
+- Probado en laptop (RTX 4050). Sin probar: desktop (RTX 4070), segundo equipo en red y modelos de
+  visión distintos de LLaVA. Ver DECISIONS.md → "v4.0.0"
 - ✅ **Transcriptor con destino, avance y vocabulario (v3.2.0)** — eliges dónde guardar antes de
   empezar, ves el avance y el tiempo restante, puedes cancelar y cargar tu propio vocabulario. El
   nombre propuesto no pisa archivos anteriores. Probado en laptop, versión de desarrollo. Sin

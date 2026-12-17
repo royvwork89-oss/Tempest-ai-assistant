@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+**Sección cerrada con la v4.0.0 (17/12/2026, laptop NEXUS).** Quedan sin probar: desktop (indomita, RTX 4070), segundo equipo en red y firewall, y un modelo de visión distinto de llava.
+
 - 2026-12-17 · NEXUS · instalado (ventana de Electron, control en segundo plano) · audio sintetizado · elegir audio, destino y «Abrir ubicación» · pasó · guarda en la carpeta elegida y abre el explorador en ella.
 - 2026-12-17 · NEXUS · instalado (navegador en localhost:3005) · sin documento · «Ver» en Breeze · pasó · explica que General carga q4 y pasa a q5; selectores bloqueados.
 - 2026-12-17 · NEXUS · instalado · sin documento · editar «Breeze (clon)», doble clic en Guardar · pasó · selectores «Modelo de visión» y «mmproj»; un solo PUT, sin errores.

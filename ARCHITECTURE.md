@@ -53,7 +53,7 @@ Electron shell (shell/main.js)
 - Controladores para chat, transcripción y **context files**.
 - **Streaming SSE** en `chat.controller.js` — usa `Content-Type: text/event-stream` y reenvía tokens con `res.write()`.
 - **Router de modos** en `services/mode.router.js` — detecta `coder/strict`, `coder/hybrid`, `explain`, `general`.
-- **Router inteligente de modelos** en `services/model.router/` — selecciona el modelo óptimo según tipo de tarea, perfil de calidad y hardware. Orquestador en `index.js`, registro de modelos en `capability.matrix.js`, detección de tarea en `task.detector.js`, mapeo en `profile.mapper.js`, fallback en `fallback.manager.js`.
+- **Router inteligente de modelos** en `services/model.router/` — selecciona el modelo óptimo según tipo de tarea, perfil de calidad y hardware. Orquestador en `index.js`, registro de modelos en `capability.matrix.js`, detección de tarea en `task.detector.js`, mapeo en `profile.mapper.js`, fallback en `fallback.manager.js`. Las funciones de un perfil (General, Código rápido, Código pesado, Parche, Explicación, Documentos, Imagen), sus disparadores y sus alias se definen en `function.registry.js`; una función apagada la atiende General. `profile.params.js` aplica los parámetros de la función que atiende la petición.
 - **Sistema de prompts por capas** en `config/buildSystemPrompt.js` — ensambla system prompt dinámicamente desde archivos de texto. Es `async` desde v1.4.0 para incluir la Capa 4.
 - **Separación mensaje al modelo vs historial** — `finalMessage` con prefijo va al modelo; `historialMessage` sin prefijo se guarda en memoria.
 - Servicios separados para LocalAI, memoria, transcripción, adjuntos y **context files**.
@@ -1130,6 +1130,48 @@ no recupera saltos grandes, p. ej. 8× el valor normal).
 - Preparado para sistema multiusuario real.
 - Preparado para `source="fs"` (Electron/v2) sin tocar módulos existentes.
 - Parser agnóstico de patches — acepta múltiples formatos de salida del modelo.
+
+---
+
+## 🧩 Perfiles, motores y Servidor/Cliente (v4.0.0)
+
+Contratos detallados en `claude/contratos.md`; el porqué, en DECISIONS.md → "v4.0.0".
+
+### Perfiles de modelo (`backend/services/profiles/`)
+
+| Módulo | Qué hace |
+|---|---|
+| `profile.store.js` / `profile.service.js` | `DATA_DIR/model-profiles.json`: automáticos, propios, migración, clonar, exportar, importar y tabla por función |
+| `profile.activation.js` | Activa en segundo plano y vuelve al último perfil que funcionó |
+| `profile.params.js` | Parámetros de la función que atiende la petición |
+| `profile.estimate.js` | Semáforo de VRAM (asesora, no bloquea) |
+| `model.router/function.registry.js` | Único sitio con las funciones, sus disparadores, motores y alias |
+| `model.router/installed.fallback.js` | En automático, usa un modelo instalado si falta el elegido |
+| `localai/model.library.js`, `model.paths.js` | Modelos GGUF propios y validación de rutas |
+| `modelAccess.service.js` | Qué perfiles puede usar cada usuario |
+
+### Motores (`backend/services/engine/`)
+
+`model.lifecycle.js` es el único que carga y libera el modelo de chat (cola serial, un modelo a la vez). `engine.registry.js` entrega el adaptador (`engine.interface.js`):
+
+- `nodeLlamaCpp.engine.js`: incluido, por defecto.
+- `ollama.engine.js`: Ollama externo; registra una copia del GGUF en su almacén.
+- `localai.engine.js` + `localai.installer.js` / `localai.release.js`: binario 5.2.0 descargado desde la app, versión y huellas fijas, backend de CPU en Windows.
+- `gpu.residency.js`: convivencia o turno entre el chat y el modelo de imagen.
+
+La voz es aparte: `transcription/provider.selector.js` elige `provider.whisper.js` o `provider.nemo.js` (experimental).
+
+### Servidor/Cliente
+
+- El servidor escucha solo en el equipo salvo que se active `serverMode` (`network.service.js`, `routes/server.routes.js`). Sin TLS.
+- El cliente es el mismo programa sin backend ni modelo (`shell/serverUrl.js`, `shell/versionCheck.js`, `config/apiVersion.js`).
+- Las generaciones van por turnos en el gestor de ciclo de vida.
+- Accesos: `fileAccess.middleware.js`, `loginLimit.middleware.js`, clave de sesión por instalación.
+
+### Otros
+
+- Idioma de respuesta: `language.service.js` y `config/language.js`.
+- Interfaz: `modelProfiles.js`, `recommendedCards.js`, `modelLibrary.js`, `engineStatus.js`, `setupLock.js`, `downloadStream.js`, `fileLinks.js`.
 
 ---
 

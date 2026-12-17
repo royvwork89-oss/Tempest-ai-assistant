@@ -931,6 +931,49 @@ modelsDownload sobre el label de carga en VRAM mientras haya una descarga en
 curso), main.js lo usa para decidir cuándo crear la ventana principal
 ​```
 
+## 🧩 Flujos de perfiles, motores y Servidor/Cliente (v4.0.0)
+
+### Activar un perfil
+
+```text
+POST /model-profiles/:id/activate → comprueba permiso → 202
+  → en segundo plano: model.lifecycle carga el modelo de General con su motor
+  → correcto: queda como último que funcionó
+  → falla: vuelve a ese último y muestra el motivo (GET /engine/status, polling)
+```
+
+### Elegir función en un mensaje
+
+```text
+mensaje → task.detector → función (function.registry)
+  → encendida: su modelo, motor y parámetros
+  → apagada: responde General con aviso (Imagen apagada: solo OCR)
+  → cambio de modelo o motor: descarga el anterior → carga el nuevo → genera (por turnos)
+```
+
+### Imagen sin modo paralelo
+
+```text
+imagen adjunta → se libera el modelo de chat → Ollama la describe → se libera la visión
+  → el chat se vuelve a cargar; si no se pudo liberar, la imagen queda solo con OCR y se avisa
+```
+
+### Descargar LocalAI
+
+```text
+Motores → Descargar e instalar → confirmación → descarga (se puede cancelar y reanudar)
+  → verifica sha256 → extrae el backend llama-cpp → APP_DATA_DIR/localai/bin
+```
+
+### Arranque y modo cliente
+
+```text
+dirección configurada = este equipo → carga el backend → sin modelo posible: ventana bloqueada en Modelos
+dirección de otro equipo → sin backend local → GET /version → distinta o sin respuesta: aviso
+```
+
+---
+
 ## 📥 Flujo de descarga manual de modelos (panel Configuración → Modelos, v2.18.0)
 
 ​```text

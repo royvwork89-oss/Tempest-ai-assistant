@@ -10,6 +10,25 @@ Hermes-3-Llama-3.1-8B es un modelo híbrido — fue entrenado con Llama 3.1 Inst
 
 ---
 
+## 🧩 Motores y perfiles (v4.0.0)
+
+Desde la v4.0.0 el modelo y sus parámetros salen del perfil activo (Configuración → Modelos), no de YAML. La carpeta de modelos se llama `modelos` (antes `models-localai`; se migra sola al arrancar), así que las menciones antiguas a `models-localai/` en este documento se leen como `modelos/`.
+
+### Pruebas de humo (laptop, RTX 4050 6 GB; desktop sin probar)
+
+| Motor / modelo | Resultado |
+|---|---|
+| node-llama-cpp 3.18.1 (CUDA) · `qwen2.5-3b-q4`, `q5`, Hermes 3B Q8 | Carga y responde |
+| Ollama · `qwen2.5-3b-q4` | Carga, stream, cancelar y descargar. El GGUF se duplica en disco |
+| LocalAI 5.2.0 · `qwen2.5-coder-3b-q8` | Responde, en CPU |
+| Ollama · LLaVA 1.6 (imagen) | Describe, con imprecisiones |
+| Nemotron3 Nano 4B (`nemotron_h`) | Carga, pero liberarlo de la GPU mata el proceso (código 139); fuera del menú |
+| Nemotron 3.5 Bolt E2B (`gemma4`) | No carga en 3.18.1 |
+
+Sin probar: otro modelo de visión, GGUF propio de otra familia en la app instalada y el binario real de NeMo Speech.
+
+---
+
 ## 🤖 Modelos disponibles
 
 ### 📥 Descarga (NUEVO v2.18.0)

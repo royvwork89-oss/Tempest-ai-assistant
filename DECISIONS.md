@@ -11573,3 +11573,128 @@ y versión instalable. Ver `claude/pruebas.md`, sección `## v3.1.1` (nombre que
 mientras se hacía).
 
 ---
+
+### v4.0.0 — Perfiles de modelo, multi-motor y servidor/cliente
+
+**Contexto:** los modelos estaban fijos por perfil de hardware, había un solo motor de chat y la app
+solo servía al equipo donde corría. Se trabajó en la rama `v4-perfiles`, con guardados intermedios
+3.2.0.1 a 3.2.0.72.
+
+**Versión y alcance**
+- Opciones: publicarlo como 3.x o como 4.0.0. Elegida: 4.0.0 (decisión del usuario), con lo que
+  queda del bloque 4.0 del roadmap como 4.X.X. El rerank y el sidecar FastAPI van en la v4.1.
+
+**Base de los perfiles**
+- Opciones: perfiles sobre node-llama-cpp; o probar antes `llama-server` (Etapa A del roadmap).
+- Elegida: sobre node-llama-cpp. La Etapa A se saltó (decisión del usuario) y sigue pendiente.
+- Los perfiles viven en `model-profiles.json`, no en `app-settings.json`, con respaldo al migrar.
+- `getHardwareProfile()` sigue devolviendo solo la clase de equipo; el perfil editable es otro concepto.
+
+**Ciclo de vida del modelo**
+- Elegida: un único dueño (`model.lifecycle.js`), cola serial y un modelo de chat a la vez; la
+  última activación gana y un perfil que no carga vuelve al último que funcionó, no al automático.
+- Descartado: sustituir por otro modelo el que un usuario eligió en su perfil. Solo los automáticos
+  usan uno instalado cuando falta el suyo (descartado: descargar los tres de Breeze, ~5 GB más).
+- Se quedó node-llama-cpp 3.18.1 con CUDA. Descartado: 3.22.4, sin binario CUDA utilizable en la
+  laptop; con Vulkan reportaba 18 GiB libres en una tarjeta de 6 GiB (rompe el semáforo y la vuelta
+  atrás) y el primer uso tardaba 10 a 58 s.
+- Ventana ampliada de documentos: se desactiva solo si el perfil bajó el contexto. Descartado:
+  desactivarla en todo perfil propio.
+
+**Funciones y disparadores**
+- Opciones: tres funciones (General, Visión, Código) o una por tarea.
+- Elegida: siete, definidas solo en `function.registry.js`; cada una con modelo, parámetros y
+  disparadores visibles; apagada la atiende General; el recomendado descarga solo General. La
+  velocidad o la inteligencia se elige con perfiles (rápido/balanceado/calidad deja de importar).
+- Los perfiles guardados con la función única de código se copian a las tres (esquema 2).
+- En pantalla se elige perfil, ya no modelo por mensaje.
+
+**Perfiles recomendados e interfaz**
+- Elegida: Breeze y Storm como tarjetas, de solo lectura salvo apagar funciones, y "Clonar" para
+  cambiar lo demás (sustituyó a "Personalizar"). Vendaval y Tempestad ocultos hasta tener modelos.
+- Cada usuario ve el recomendado elegido y el activo; el admin en Avanzado ve todos.
+- Sin modelo posible, la app abre igual y no deja cerrar Configuración hasta activar uno.
+
+**Permisos**
+- Opciones: por perfil de modelo, por usuario o perfil de usuario, o con un rol nuevo.
+- Elegida: perfil de usuario y, si no tiene, la lista propia; el admin usa todos.
+- Descartadas: lista de usuarios dentro del perfil de modelo (al exportar filtraría nombres); rol nuevo.
+- Errores: un usuario degradado o borrado conservaba el acceso (`authMiddleware` lee `users.json` en
+  cada petición); cambiar un rol anulaba la sesión del admin que lo hacía (se quitó).
+- Exportar lleva solo nombres de archivo, nunca rutas.
+
+**Motores**
+- Motor por función: opciones, todas con el de General, motor propio opcional, o dos motores
+  cargados. Elegida: opcional, "Igual que General" por defecto. Descartado: dos cargados (no cabe en
+  6 GB). Error: documentos, arranque y respaldos usaban el último motor cargado; ahora el de General.
+- Ollama: proceso externo; si Tempest no lo inició, no lo cierra. Copia el GGUF a su almacén.
+- LocalAI: opciones, que Tempest baje y verifique el backend o que lo haga `backends install`.
+  Elegida: Tempest, versión 5.2.0 con huellas en el código, extraído con el `tar` de Windows.
+  Descartadas: `latest`, checksums del mismo sitio, Docker e incluirlo en el instalador (+214 MB).
+  Errores con el binario real: un parámetro mal escrito, un fallo propio de LocalAI en Windows, no
+  listaba el modelo y faltaba el backend (sin él lo descargaba solo en el primer chat; ahora falla
+  con aviso). Ver `claude/pruebas.md`.
+- NeMo Speech: proveedor de transcripción junto a whisper, no motor de chat. Probado solo simulado.
+  Descartados `nemotron-parse` (sin runtime) y embed/rerank (cambiar el embedder obliga a reindexar).
+- Nemotron3 Nano 4B queda registrado fuera del menú y Bolt E2B sin registrar.
+
+**Visión y memoria de GPU**
+- Elegida: sin modo paralelo, liberar el chat, describir la imagen y liberar la visión; el paralelo
+  es opcional por perfil y se degrada a serie si no cabe.
+- Imagen con modelo y mmproj propios, ambos obligatorios; sin modelo de imagen solo lee el texto.
+- Error: descripciones malas por `repeat_penalty` 1.8 y la pregunta no llegaba a visión; se usa 1.1
+  por la API nativa y se envía la pregunta. Resultado parcial.
+
+**Modo Servidor/Cliente**
+- Elegida: cliente delgado con su propia interfaz; datos y modelo solo en el servidor. Un solo
+  producto (ver "Modo Servidor/Cliente — decisión de diseño para v4.0").
+- Descartadas: cargar la interfaz del servidor (una página remota tendría acceso a IPC) y un backend
+  local que reenvíe la inferencia (duplica datos y usuarios).
+- Decisiones del usuario: carpeta vinculada, modelos propios y parches solo en el servidor; bloquear
+  versiones incompatibles; TLS después; cola por turnos y medir.
+- Errores previos que se cerraron: clave de sesión fija en el código, documentos sin sesión, carpetas
+  visibles a cualquier usuario y sin límite de intentos; los enlaces no envían cabeceras, así que se
+  usa un permiso de un minuto por archivo. El modo servidor no se activa con la contraseña de fábrica.
+- Error: caída al arrancar como cliente con un servidor rápido; corregido.
+- Apps cliente: dos instaladores del mismo código y app para celular, pendientes. Descartado "solo
+  servidor" más app, y una app espejo en otro proyecto.
+
+**Instalador**
+- Elegida: solo guarda la elección (`install-choice.json`) y la app descarga al arrancar; las páginas
+  no salen al actualizar; lista desplegable con el perfil sugerido por VRAM y opción "Ninguno".
+- Errores: borraba ajustes; `build.files` empaquetaba chats, cachés y `.env` de desarrollo; los avisos
+  detenían la instalación silenciosa.
+- La carpeta `models-localai` pasó a `modelos`, con migración que no sobrescribe.
+
+**Idioma de respuesta**
+- Elegida: preferencia por usuario con override por proyecto, español o inglés.
+- Descartado: traducir la interfaz. El texto libre del proyecto no basta para cambiar de idioma.
+
+**Otros errores resueltos**
+- "Error cargando el modelo" al abrir con General en Ollama o LocalAI: `/health` solo miraba llama.cpp.
+- Logs con fecha UTC: ahora hora local con la diferencia.
+- Doble clic o Cancelar mientras se guardaba un perfil daba `TypeError`.
+- Con Imagen apagada el aviso pedía instalar Ollama; ahora dice que está deshabilitado.
+
+**Qué no funciona o no cubre**
+- Ollama y LocalAI no reciben todos los parámetros (tamaño de contexto, capas); el log los muestra.
+- La activación solo comprueba el motor de General; la estimación de VRAM sale "desconocida" en
+  Ollama y LocalAI. LocalAI corre en CPU en Windows y su ejecutable no está firmado; desinstalar
+  Tempest no lo borra.
+- Imagen solo funciona con Ollama, y la descripción de llava-1.6 puede ser inexacta.
+- Sin TLS: la red debe ser de confianza. Exportar desde un cliente deja el archivo en el servidor.
+  La regla de firewall no la quita la desinstalación.
+- Un recomendado puede mostrar General q5 y cargar q4 (la pantalla lo explica).
+- `PUT /transcription/provider` guarda las rutas aunque responda 409 y no se pueden borrar desde la
+  interfaz.
+- Visto una vez, sin repetirse: "CUDA error" con KV cache Q8_0 que cerró el servidor. Un estado
+  "Error · Breeze" no se reprodujo.
+
+**Verificación:** laptop (RTX 4050), app instalada: perfiles y editor, clonar, activar y desactivar
+funciones, descarga y uso de LocalAI, Ollama como motor, aviso de imagen deshabilitada, usuario sin
+administrador, documento adjunto, transcripción con vocabulario, cancelar, destino y abrir ubicación,
+instalación limpia y actualización. Servidor/cliente, en un solo equipo. Sin probar: desktop (RTX
+4070), segundo equipo en red y firewall, un modelo de visión distinto de llava. Ver
+`claude/pruebas.md`, sección `## v4.0`.
+
+---
