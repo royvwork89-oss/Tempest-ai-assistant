@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (puerto de prueba) · textos e imagen generados · `npm run probar` (6 consultas fijas) · script nuevo · pasó 6/6 (17, 27, 22, 23, 30 y 146 s); el proyecto de prueba se borra al terminar. Sin probar: contra la app instalada, desktop.
+
 - 2026-12-17 · NEXUS · dev (puerto de prueba, modelo real) · dos textos largos inventados · «Guarda este documento», «¿En qué año fue inaugurado el faro?», «¿Y eso cuándo fue?», «Analiza estos documentos», «hola» · arreglos de v4.0.0.4 · pasó · guarda sin aviso de «no encontré», repite el año, resume los dos documentos, alias en el log (large-context / general-standard); 35, 31, 18, 25 y 4 s. El resumen de dos largos es superficial (solo ve principio y final). Sin probar: app instalada, desktop.
 
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto generado · «¿Y eso cuándo fue?», «Guarda este documento», «Analiza estos documentos» (dos largos) · ninguno · falló (3 de 4; la pregunta por algo ausente ya activaba bien la compuerta).

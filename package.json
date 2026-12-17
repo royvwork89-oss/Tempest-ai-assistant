@@ -8,7 +8,8 @@
     "start": "electron . --js-flags=--max-old-space-size=8192",
     "dev": "electron . --inspect",
     "build": "electron-builder",
-    "embed": "node --max-old-space-size=8192 backend/scripts/generate-embeddings.js"
+    "embed": "node --max-old-space-size=8192 backend/scripts/generate-embeddings.js",
+    "probar": "node backend/scripts/probar.js"
   },
   "repository": {
     "type": "git",
@@ -53,6 +54,7 @@
       "!backend/uploads/**/*",
       "!backend/data/**/*",
       "!backend/tests/**/*",
+      "!backend/scripts/probar.js",
       "!backend/logs/**/*",
       "!backend/python/venv/**/*",
       "!backend/python/models/**/*",
