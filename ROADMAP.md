@@ -2173,8 +2173,36 @@ escribe de memoria, sin grounding de ningún tipo.
       coincidencia" también debe exigir un coseno bajo. Medir la VRAM junto al 3B en Breeze
 - [ ] **Compuerta con respaldo** — si no es claro que la palabra ausente sea un tema (nombre,
       número, sustantivo), llamar al modelo en vez de responder "No encontré…"
-- Origen de estas ideas: revisión del 14/12 de Locally Uncensored (AGPL-3.0) y Amuse AI
-  (Apache-2.0), sin copiar código. Lo descartado y por qué está en `claude/avance.md`
+- [ ] **"lista" se toma como pedido general** — `list[aeo]\w*` en `GLOBAL_QUESTION_RE` atrapa el
+      sustantivo ("¿qué dice la lista de precios?") y la pregunta pierde la búsqueda por
+      fragmentos
+- [ ] **Whisper: opciones y filtro** — probar `-nf`, `-sns` y `--vad -vm` (el binario ya los trae;
+      el modelo silero es una descarga, decide el usuario) y filtrar frases inventadas, borrando
+      solo líneas aisladas o repetidas
+- [ ] **Reordenar fragmentos (reranker) y enriquecer BM25** — sumar nombre de archivo y
+      encabezados al índice; probar un reranker multilingüe (~440 MB) sobre los 20 mejores de
+      BM25. VRAM y latencia sin medir
+- [ ] **Forma de la "ficha"** — resumen secuencial por secciones (AnythingLLM lo usa porque el
+      map-reduce se trababa con ventanas chicas). Tiempo en Breeze sin medir
+- [ ] **Pruebas sin hacer** — en desktop, "lee el documento y analisalo" con un documento largo;
+      en los dos perfiles, comprobar si la transcripción del directo entra completa en la
+      ventana ampliada
+- Origen de estas ideas: revisiones del 14 y 15/12 de Locally Uncensored (AGPL-3.0), Amuse AI
+  y PrivateGPT (Apache-2.0), AnythingLLM y GPT4All (MIT), Open WebUI (licencia propia) y otras,
+  sin copiar código. Lo descartado y por qué está en `claude/avance.md`
+
+### 🎯 Reducir inventos en documentos (pendiente)
+Casos vistos en desktop: un dato sin verificar al mandar el documento completo y un error de
+ubicación (03/12). Ninguno de estos puntos está probado; reducen el invento, no lo eliminan.
+
+- [ ] **Temperatura más baja al leer documentos** — hoy 0.3 por defecto. Comparar 0.3 contra
+      0.1 con las mismas preguntas, tres intentos cada una, en los dos perfiles
+- [ ] **Comprobar los números de la respuesta** — toda cifra debe aparecer en el texto enviado;
+      si no, avisar. Puede dar falsos avisos por formato (1.000 / 1000) o por totales calculados
+- [ ] **Pedir la cita antes de responder** — en preguntas de datos, nombres o cifras. Probado
+      en modelos grandes, no en 3B ni 8B
+- [ ] **Orden del contexto** — fragmentos en el orden del documento, etiquetados, y la pregunta
+      al final
 
 ### 🧾 Logging y diagnóstico — pendientes
 - [x] **App congelada tras cualquier error de chat** — reportado en las pruebas de regresión de

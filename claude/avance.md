@@ -220,6 +220,9 @@ uno en DECISIONS.md → "v3.1.0" y ROADMAP.md → "🩹 v3.2.1 — Pendientes de
      (una llamada extra al 3B; solo valdría cuando BM25 no encuentra nada).
    - **Sin medir:** tiempo de generar la ficha en la 4050, VRAM de reranker/embeddings junto al
      3B con ventana 16384, calidad en español de cualquier modelo de embeddings.
+   **16/12:** con permiso del usuario, pasaron a `ROADMAP.md` (v5.0) el bloque «Reducir inventos en
+   documentos» y los hallazgos de la segunda investigación ("lista", Whisper, reranker y BM25,
+   forma de la ficha, pruebas sin hacer). Sin código tocado.
 7. **Visión abortada con LLaVA en laptop / error de VRAM en la primera consulta tras
    reiniciar** (laptop y desktop) — patrón de poca VRAM libre justo después del arranque o tras
    usar visión. Sin cambio de código propuesto todavía.
