@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado (usuario) · captura de un videojuego · «dime que ves en esta imagen ?» con Imagen encendida en «Breeze» · pasó · 22:12, función vision, `llava-1.6`, OCR en caché (confianza 45 %, 121 palabras), visionUsed. Descripción muy general y agrega «No puedo ayudar con la identificación… de personas reales» sin venir al caso. Falta la misma imagen con Imagen apagada.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · apagar todas las funciones de «Breeze» y pedir una función de código · pasó · 22:08, pedida Código rápido, respondió General (`qwen2.5-3b-q4`, llama.cpp, 0.9 s) con el aviso «Código rápido está apagada: respondió General». Interruptores guardados. Imagen apagada en el instalado y desktop sin probar. Captura 35D.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · «holla» después de la respuesta con LocalAI · pasó el cambio de motor · 22:00, General con llama.cpp, `qwen2.5-3b-q4`, 3.4 s. La respuesta trata «holla» (errata) como un saludo regional: invento del modelo de 3B, no del cambio de motor. Captura 34D.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · respuesta de la prueba de las 21:41 con LocalAI · pasó · función en Python correcta y aviso «Función usada: Código rápido · LocalAI». Captura 33D. Vuelta a General sin probar.
