@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado · sin documento · instalar la 3.2.0.63 y abrir · pasó · instalación silenciosa (125 s), arranca con llama.cpp (`ai=ready`), incluye el aviso de Imagen apagada. El aviso en pantalla y la hora de los logs en el instalado, sin probar.
 - 2026-12-16 · NEXUS · dev (puerto 3010, por API) · imagen de 1 píxel · Imagen apagada y encendida en «Breeze» · cambio previo: aviso propio cuando está apagada · pasó · apagada envía el nombre del perfil para el aviso; encendida describe. 78/78. La tarjeta en pantalla, instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · captura de pantalla · «analisa esta imagen» con Imagen apagada en «Breeze» · parcial · 22:14, el OCR sí corrió (confianza 33 %, 1170 palabras) pero por ser categoría visual no se responde; no describe ni inventa. El aviso es engañoso: pide instalar Ollama y poner un modelo, cuando la causa es que Imagen está apagada. Capturas 38A y 39A. Siguiente: corregir el aviso (pendiente de aprobación).
 - 2026-12-16 · NEXUS · instalado (usuario) · captura de un videojuego · «dime que ves en esta imagen ?» con Imagen encendida en «Breeze» · pasó · 22:12, función vision, `llava-1.6`, OCR en caché (confianza 45 %, 121 palabras), visionUsed. Descripción muy general y agrega «No puedo ayudar con la identificación… de personas reales» sin venir al caso. Falta la misma imagen con Imagen apagada.
