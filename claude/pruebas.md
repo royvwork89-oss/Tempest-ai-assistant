@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (pruebas automáticas) · n/a · tests nuevos `profile.engines.test.js` · cambio: cada función de un perfil de usuario conserva su motor (se quita `_followGeneralEngine`/`ownEngine`) y el editor llena los parámetros al elegir o cambiar el modelo, también propios · pasó 110/110. Sin probar: el editor en la ventana (selectores de motor y llenado con un GGUF propio), instalada, desktop.
+
 - 2026-12-17 · NEXUS · app INSTALADA (build local de v4.0.0.10, perfil «Breeze (clon)», imagen con Python) · textos inventados, un txt largo, un PDF escaneado, un docx con imagen y un círculo generado · `npm run probar` con TEMPEST_PRUEBAS, ejecutado por Claude · pasó 11/11 (la imagen tardó 40 s). Sin probar: instalada con el perfil «Prueba LocalAI», desktop.
 
 - 2026-12-17 · NEXUS · build local instalado (compilado desde v4.0.0.10, sin abrir) · n/a · instalación silenciosa sobre la anterior · pasó (parcial): el archivo `chat-docs.retriever.js` instalado trae la corrección, `probar.js` no va en el instalador y el motor Python de `%APPDATA%\tempest\motores` sigue. Sin probar: abrir la app instalada y correr `npm run probar` contra ella (el puerto 3005 lo ocupa la app de desarrollo).

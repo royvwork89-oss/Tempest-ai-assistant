@@ -346,19 +346,12 @@ async function loadInfo(fnKey, applySuggested) {
   const { ok, json } = await api('POST', '/model-files/inspect', fn.model.path ? { path: fn.model.path } : { modelId: fn.model.modelId });
   if (!ok || !json.info) { _draft.info[fnKey] = null; refreshFunctionInfo(fnKey); return; }
   _draft.info[fnKey] = json.info;
-  if (applySuggested && fn.model.path) {
-    // Modelo propio: no se propone nada; vacío = lo decide Tempest.
-    for (const [name, param] of Object.entries(fn.params)) if (param.origin !== 'edited') delete fn.params[name];
-    renderEditor();
-    scheduleEstimate();
-  } else if (applySuggested) {
+  if (applySuggested) {
     const s = json.info.suggested;
     const suggestions = { gpuLayers: s.gpuLayers, contextSize: s.contextSize, temperature: 0.3, repeatPenalty: 1.18 };
     for (const def of PARAMS) {
-      const current = fn.params[def.key];
       const origin = def.key === 'contextSize' ? (s.contextOrigin || 'suggested') : 'suggested';
-      if (current && current.origin === 'edited') current.suggested = suggestions[def.key];
-      else fn.params[def.key] = { value: suggestions[def.key], origin, suggested: suggestions[def.key] };
+      fn.params[def.key] = { value: suggestions[def.key], origin, suggested: suggestions[def.key] };
     }
     renderEditor();
     scheduleEstimate();
@@ -446,9 +439,6 @@ function engineLabel(id) {
 
 function engineSelect(fnKey) {
   const fn = _draft[fnKey];
-  const followsGeneral = fnKey !== 'general' && fnKey !== 'vision';
-  const inherits = followsGeneral && fn.ownEngine !== true;
-  if (inherits) fn.engine = _draft.general.engine;
   const usable = _engines.filter((e) => e.usable && (fnKey === 'vision' ? e.id === 'ollama' : !e.functions || e.functions.includes(fnKey)));
   const hasCurrent = usable.some((e) => e.id === fn.engine);
   const select = h('select', { id: `mpEngine-${fnKey}`, class: 'settings-select', disabled: readOnly() },
@@ -456,11 +446,7 @@ function engineSelect(fnKey) {
     !hasCurrent ? h('option', { value: fn.engine, selected: true, text: `${engineLabel(fn.engine)} (no disponible)` }) : null
   );
   select.addEventListener('change', () => {
-    if (followsGeneral) fn.ownEngine = select.value !== _draft.general.engine;
     fn.engine = select.value;
-    if (fnKey === 'general') {
-      for (const key of chatKeys()) if (_draft[key] && _draft[key].ownEngine !== true) _draft[key].engine = select.value;
-    }
     renderEditor();
     scheduleEstimate();
   });
@@ -561,7 +547,7 @@ async function toggleFunction(key, on) {
     return scheduleEstimate();
   }
   _draft[key] = on
-    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft[key]?.ownEngine ? _draft[key].engine : _draft.general.engine }
+    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft[key]?.engine || _draft.general.engine }
     : _draft[key] && { ..._draft[key], enabled: false };
   renderEditor();
   scheduleEstimate();
@@ -582,9 +568,6 @@ function functionSection(f) {
     header,
     triggerInfo(f),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), engineSelect(fnKey)),
-    !general && fn.ownEngine && fn.engine !== _draft.general.engine
-      ? h('div', { class: 'settings-hint', text: 'Con un motor distinto al de General, Tempest descarga un motor y carga el otro cada vez que cambia de función: tarda más. La primera vez con Ollama puede tardar minutos y ocupa espacio extra en disco.' })
-      : null,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelSelect(fnKey)),
     general && readOnly() && _draft.loadModelId && _draft.loadModelId !== fn.model.modelId
       ? h('p', { class: 'settings-hint', text: `Al activarse, General carga ${modelLabel(_draft.loadModelId)} y pasa a ${modelLabel(fn.model.modelId)} cuando la consulta lo pide.` })
@@ -751,8 +734,7 @@ function draftFunctions() {
   for (const key of chatKeys()) {
     const fn = _draft[key];
     if (!fn) continue;
-    const engine = key !== 'general' && fn.ownEngine !== true ? _draft.general.engine : fn.engine;
-    fns[key] = { enabled: key === 'general' || isOn(fn), engine, ownEngine: fn.ownEngine === true, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
+    fns[key] = { enabled: key === 'general' || isOn(fn), engine: fn.engine, model: fn.model, mmprojPath: fn.mmprojPath || null, params: fn.params };
   }
   return fns;
 }
