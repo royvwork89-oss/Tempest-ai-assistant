@@ -53,7 +53,7 @@ export function addMessage(chatBox, sender, text) {
 //
 // El backend igual sigue distinguiendo cuál falta — queda en el log y en el
 // trace del request, que es donde sirve para diagnosticar.
-export function addVisionUnavailableCard(chatBox) {
+export function addVisionUnavailableCard(chatBox, offProfile = null) {
   const row = document.createElement('div');
   row.className = 'message-row bot';
 
@@ -77,6 +77,17 @@ export function addVisionUnavailableCard(chatBox) {
     p.textContent = text;
     card.appendChild(p);
   };
+
+  if (offProfile) {
+    title.textContent = 'Imagen está apagada';
+    addP(`Imagen está apagada en el perfil «${offProfile}». Actívala en Configuración → Modelos para analizar imágenes.`);
+    bubble.appendChild(label);
+    bubble.appendChild(card);
+    row.appendChild(bubble);
+    chatBox.appendChild(row);
+    chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+    return;
+  }
 
   addP('Para analizar imágenes, el perfil activo necesita un modelo de imagen (Configuración → Modelos) y Ollama instalado.');
   addP('Si Ollama no está instalado, puedes descargarlo aquí:');

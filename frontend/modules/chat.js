@@ -317,7 +317,7 @@ async function sendMessage() {
       // ver image.extractor.js) y esta tarjeta explica qué falta y trae el
       // enlace de descarga. Ver DECISIONS.md.
       if (data.visionUnavailable) {
-        addVisionUnavailableCard(chatBox);
+        addVisionUnavailableCard(chatBox, data.visionOff);
       }
 
       // Avisos sobre el pedido, no sobre el contenido. Van antes de la burbuja

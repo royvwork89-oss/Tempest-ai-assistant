@@ -102,6 +102,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   // estaba disponible. El aviso al usuario (con el enlace de descarga de
   // Ollama) lo dibuja chat.js, no el modelo — ver image.extractor.js.
   let visionUnavailable = false;
+  let visionOff = null;
   // Patch Mode: el backend puede reemplazar la respuesta cruda del modelo por
   // el patch recalculado contra el archivo real (ver reconcile.service.js).
   // Llega completo en [DONE], porque solo se conoce al terminar de generar.
@@ -165,6 +166,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
           attachments = meta.attachments || [];
           usedModel = meta.model || null;
           visionUnavailable = meta.visionUnavailable === true;
+          visionOff = typeof meta.visionOff === 'string' ? meta.visionOff : null;
           replacedReply = typeof meta.replacedReply === 'string' ? meta.replacedReply : null;
           truncatedAttachments = Array.isArray(meta.truncatedAttachments) ? meta.truncatedAttachments : [];
           outputTruncated = meta.outputTruncated === true;
@@ -209,7 +211,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   }
 
   _abortController = null;
-  return { ok: true, attachments, usedModel, visionUnavailable, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction };
+  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction };
 }
 
 export async function getChatHistory() {

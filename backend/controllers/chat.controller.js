@@ -609,15 +609,20 @@ async function chat(req, res) {
     // "que deje de pensar si falta uno de los 4"; el motivo de fondo resultó
     // ser más fuerte que el rendimiento.
     if (visionUnavailable) {
-      const noticeText =
-        'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
-        'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
+      const activeProfile = require('../services/profiles/profile.service').getActiveProfile();
+      const visionSwitch = activeProfile?.functions?.vision;
+      const isOff = activeProfile?.origin === 'auto' ? visionSwitch?.enabled === false : Boolean(activeProfile) && !visionSwitch?.enabled;
+      const visionOff = isOff ? activeProfile.name : null;
+      const noticeText = visionOff
+        ? `Imagen está apagada en el perfil «${visionOff}». Actívala en Configuración → Modelos para analizar imágenes.`
+        : 'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
+          'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
 
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: true, truncatedAttachments })}\n\n`);
+      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: true, visionOff, truncatedAttachments })}\n\n`);
       res.end();
 
       // OJO con el orden: el guardado normal del mensaje del usuario ocurre más
