@@ -417,12 +417,15 @@ function modelSelect(fnKey) {
     h('optgroup', { label: 'Recomendados' }, detected.map((o) => h('option', { value: o.modelId, selected: o.modelId === current, text: o.label })))
   );
   select.addEventListener('change', () => {
+    const firstModel = !hasModel(fn) || Object.keys(fn.params).length === 0;
     fn.model = select.value.startsWith('path:')
       ? { modelId: null, path: select.value.slice(5) }
       : { modelId: select.value || null, path: null };
     _draft.info[fnKey] = null;
-    if (select.value) loadInfo(fnKey, true);
-    else { renderEditor(); scheduleEstimate(); }
+    if (select.value) {
+      loadInfo(fnKey, firstModel);
+      if (!firstModel) scheduleEstimate();
+    } else { renderEditor(); scheduleEstimate(); }
   });
   return select;
 }
