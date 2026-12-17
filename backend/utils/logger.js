@@ -44,6 +44,14 @@ function _serializeArg(arg) {
   return arg;
 }
 
+// Hora del equipo con su diferencia respecto a UTC, para nombrar y fechar los logs.
+function localStamp(now = new Date()) {
+  const offset = -now.getTimezoneOffset();
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+  const local = new Date(now.getTime() + offset * 60000).toISOString().slice(0, -1);
+  return `${local}${offset < 0 ? '-' : '+'}${pad(Math.abs(offset) / 60)}:${pad(Math.abs(offset) % 60)}`;
+}
+
 /**
  * Escribe una entrada en errors-YYYY-MM-DD.jsonl. No lanza — un fallo acá
  * (disco lleno, permisos) nunca debe tumbar el flujo que lo llamó.
@@ -51,10 +59,11 @@ function _serializeArg(arg) {
 function logError(level, args) {
   try {
     if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR, { recursive: true });
-    const date = new Date().toISOString().slice(0, 10);
+    const stamp = localStamp();
+    const date = stamp.slice(0, 10);
     const logFile = path.join(LOGS_DIR, `errors-${date}.jsonl`);
     const entry = JSON.stringify({
-      timestamp: new Date().toISOString(),
+      timestamp: stamp,
       appVersion: APP_VERSION,
       level,
       args: args.map(_serializeArg)
@@ -110,4 +119,4 @@ function cleanupOldLogs(maxAgeDays = 30) {
   }
 }
 
-module.exports = { initErrorLogging, logError, cleanupOldLogs };
+module.exports = { initErrorLogging, logError, cleanupOldLogs, localStamp };

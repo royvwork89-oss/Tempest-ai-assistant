@@ -6,6 +6,7 @@ const { LOGS_DIR } = require('../config/appPaths');
 // app.getVersion() — mismo criterio, mismo dato, estampado también acá para
 // que requests-*.jsonl (no solo errors-*.jsonl) traiga la versión de la app.
 const APP_VERSION = require('../../package.json').version;
+const { localStamp } = require('../utils/logger');
 
 const ADMIN_MODE = process.env.ADMIN_MODE === 'true';
 
@@ -28,9 +29,10 @@ function toggleDevMode(value) {
 function logRequest(payload) {
   try {
     if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR, { recursive: true });
-    const date = new Date().toISOString().slice(0, 10);
+    const stamp = localStamp();
+    const date = stamp.slice(0, 10);
     const logFile = path.join(LOGS_DIR, `requests-${date}.jsonl`);
-    const entry = JSON.stringify({ timestamp: new Date().toISOString(), appVersion: APP_VERSION, ...payload }) + '\n';
+    const entry = JSON.stringify({ timestamp: stamp, appVersion: APP_VERSION, ...payload }) + '\n';
     fs.appendFileSync(logFile, entry, 'utf8');
   } catch (err) {
     console.warn('[devMode] logRequest falló:', err.message);

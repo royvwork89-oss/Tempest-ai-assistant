@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · dev · sin documento · fecha de los logs · cambio previo: hora local · pasó · antes: a las 21:23 se guardaba como 2026-12-17T04:23Z; después: archivo del 16 y hora `-07:00` igual al reloj. 78/78. Instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · sin documento · clonar «Breeze», poner Código rápido en LocalAI, activar el clon y ver el recomendado · pasó · el clon queda activo y editable; el recomendado sale bloqueado en ámbar. Apagar una función en el instalado y el chat con LocalAI siguen sin probar. Capturas 28D-32D.
 - 2026-12-16 · NEXUS · instalado · sin documento · instalar la 3.2.0.53 y abrir · pasó · instalación silenciosa (346 s); arranca con General en llama.cpp (`ai=ready`). «Clonar» e interruptores de recomendados en la app instalada sin probar; desktop sin probar.
 - 2026-12-16 · NEXUS · dev (puerto 3010, datos temporales) · imagen de prueba de 1 píxel · apagar y encender Código rápido e Imagen en un recomendado · parcial y luego pasó · 1.º: con la función apagada respondió General pero el aviso decía que no estaba apagada (la tabla no marcaba quién atendía); corregido. 2.º: aviso correcto, General no se puede apagar, editar sigue dando 409, el clon respeta lo apagado, imagen apagada = solo OCR. 78/78. Instalado y desktop sin probar.
