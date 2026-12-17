@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: Imagen apagada en recomendados si falta el modelo de visión · parcial: sintaxis válida; sin probar en la ventana con el modelo presente ni ausente, ni como usuario no administrador.
+
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: etiqueta y interruptor deshabilitado para funciones sin modelo descargado en recomendados · parcial: sintaxis válida; sin probar en la ventana ni con un modelo faltante real. Sin probar: Imagen en recomendados.
 
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: llenado de parámetros solo con el primer modelo de una función · parcial: sintaxis válida, 110/110 sin cambios en servidor. Sin probar en la ventana: primer modelo (llena), cambio de modelo (conserva) y parámetros deshabilitados sin modelo.

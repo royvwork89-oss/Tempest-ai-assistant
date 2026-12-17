@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, dev): Imagen en los recomendados aparece apagada, con interruptor deshabilitado y nota, cuando el modelo de visión del perfil (Ollama) no está en la biblioteca; solo se aplica para administrador, porque la biblioteca solo se carga para él. Sin probar en pantalla.
+
 - 17/12 (NEXUS, dev): en los perfiles recomendados, una función de chat cuyo modelo no está descargado se muestra apagada, con el interruptor deshabilitado y la nota «Modelo no descargado… la atiende General» (solo frontend, `functionSection`). Imagen no se tocó. Decisión del usuario: activar una función sin modelo en perfil propio se queda como está (pide elegir modelo).
 
 - 17/12 (NEXUS, dev): ajuste del usuario: los parámetros se llenan solo la primera vez que una función recibe modelo; al cambiar de modelo después se conservan (sustituye el llenado en cada cambio). Sin probar en pantalla.

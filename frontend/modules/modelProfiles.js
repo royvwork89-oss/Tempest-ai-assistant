@@ -610,6 +610,14 @@ function visionSection() {
   const models = _library.concat(_libraryCatalog).filter((m) => m.type !== 'mmproj' && m.exists);
   const projectors = _libraryCatalog.concat(_library).filter((m) => m.type === 'mmproj' && m.exists);
   if (!ownPath && !recommended && readOnly()) return null;
+  if (readOnly() && _isAdmin && vision?.engine === 'ollama' && recommended
+    && !_libraryCatalog.some((m) => m.catalogId === recommended && m.type === 'vision' && m.exists)) {
+    const off = h('input', { type: 'checkbox', id: 'mpOn-vision', checked: false, disabled: true });
+    return h('div', { class: 'mp-function' },
+      h('label', { class: 'mp-checkrow mp-function-title' }, off, ' Imagen'),
+      h('p', { class: 'settings-hint', text: 'Modelo no descargado: descárgalo en la pestaña Modelos para activarla. Mientras tanto Tempest solo lee el texto de las imágenes.' }),
+      triggerInfo(_functions.find((f) => f.key === 'vision')));
+  }
 
   const options = (items, current) => {
     const list = items.map((m) => h('option', { value: m.path, selected: m.path === current, text: m.name }));
