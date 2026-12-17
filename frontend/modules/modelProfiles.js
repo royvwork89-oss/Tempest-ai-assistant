@@ -629,20 +629,18 @@ function visionSection() {
     scheduleEstimate();
   });
 
-  let projectorRow = null;
-  if (ownPath) {
-    const projector = h('select', { id: 'mpMmproj', class: 'settings-select', disabled: readOnly() },
-      h('option', { value: '', selected: !vision.mmprojPath, text: '— elige el mmproj —' }),
-      options(projectors, vision.mmprojPath));
-    projector.addEventListener('change', () => { vision.mmprojPath = projector.value || null; });
-    projectorRow = h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'mmproj' }), projector);
-  }
+  const paired = !vision ? 'Sin modelo de imagen' : ownPath ? null : `El de ${recommended} (su pareja)`;
+  const projector = h('select', { id: 'mpMmproj', class: 'settings-select', disabled: readOnly() || !!paired },
+    h('option', { value: '', selected: !vision?.mmprojPath, text: paired || '— elige el mmproj —' }),
+    paired ? null : options(projectors, vision.mmprojPath));
+  projector.addEventListener('change', () => { vision.mmprojPath = projector.value || null; });
+  const projectorRow = h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'mmproj' }), projector);
 
   return h('div', { class: 'mp-function' },
     readOnly() && vision
       ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
       : h('div', { class: 'mp-function-title', text: 'Imagen' }),
-    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelField),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de visión' }), modelField),
     projectorRow,
     ownPath && !projectors.length
       ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en «Agregar mi modelo»: el modelo de imagen lo necesita.' })
