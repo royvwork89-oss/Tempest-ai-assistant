@@ -206,6 +206,12 @@ router.put('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) =>
   } catch (err) { fail(res, err); }
 });
 
+router.put('/model-profiles/:id/functions/:key', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    res.json({ ok: true, profile: profiles.setAutoFunction(req.params.id, req.params.key, req.body?.enabled) });
+  } catch (err) { fail(res, err); }
+});
+
 router.delete('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) => {
   try {
     profiles.deleteProfile(req.params.id);

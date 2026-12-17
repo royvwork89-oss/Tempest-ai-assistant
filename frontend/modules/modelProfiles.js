@@ -542,7 +542,17 @@ function previewSection() {
     result);
 }
 
-function toggleFunction(key, on) {
+async function toggleFunction(key, on) {
+  if (readOnly()) {
+    const res = await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}/functions/${key}`, { enabled: on });
+    if (res.ok) _draft[key] = { ..._draft[key], enabled: on };
+    await renderEditor();
+    if (!res.ok) {
+      const error = document.getElementById('mpEditorError');
+      if (error) { error.textContent = res.json.error || 'No se pudo cambiar la función'; error.classList.remove('hidden'); }
+    }
+    return scheduleEstimate();
+  }
   _draft[key] = on
     ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft[key]?.ownEngine ? _draft[key].engine : _draft.general.engine }
     : _draft[key] && { ..._draft[key], enabled: false };
@@ -555,7 +565,7 @@ function functionSection(f) {
   const fn = _draft[fnKey];
   const general = fnKey === 'general';
   const on = general || isOn(fn);
-  const toggle = h('input', { type: 'checkbox', id: `mpOn-${fnKey}`, checked: on, disabled: general || readOnly() });
+  const toggle = h('input', { type: 'checkbox', id: `mpOn-${fnKey}`, checked: on, disabled: general });
   toggle.addEventListener('change', () => toggleFunction(fnKey, toggle.checked));
   const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ` ${f.label}${general ? ' (siempre activa)' : ''}`);
   if (!on) {
@@ -585,6 +595,12 @@ function visionModelGroups(models, current, options) {
       ? h('optgroup', { label: 'Tus modelos (solo si ven imágenes)' }, options(own, isKnown ? null : current))
       : null
   ];
+}
+
+function visionSwitch() {
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-vision', checked: isOn(_draft.vision) });
+  toggle.addEventListener('change', () => toggleFunction('vision', toggle.checked));
+  return toggle;
 }
 
 function visionSection() {
@@ -623,7 +639,9 @@ function visionSection() {
   }
 
   return h('div', { class: 'mp-function' },
-    h('div', { class: 'mp-function-title', text: 'Imagen' }),
+    readOnly() && vision
+      ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
+      : h('div', { class: 'mp-function-title', text: 'Imagen' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelField),
     projectorRow,
     ownPath && !projectors.length
@@ -652,7 +670,7 @@ function renderEditor() {
     h('button', { class: 'btn-secondary mp-back', text: '← Volver a la lista', onClick: closeEditor }),
     h('div', { class: 'settings-section-title', text: isNew ? 'Nuevo perfil de modelo' : (readOnly() ? `Perfil automático: ${_draft.name}` : 'Editar perfil') }),
     readOnly()
-      ? h('p', { class: 'mp-locked-notice', text: '🔒 Perfil recomendado: bloqueado. Clónalo para editarlo.' })
+      ? h('p', { class: 'mp-locked-notice', text: '🔒 Perfil recomendado: solo puedes activar o desactivar funciones. Clónalo para cambiar lo demás.' })
       : h('p', { class: 'settings-hint', text: 'Cada función tiene su modelo y sus parámetros; se aplican al activar el perfil. Una función apagada la atiende General.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),

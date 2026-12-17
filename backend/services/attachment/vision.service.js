@@ -70,12 +70,18 @@ function _isUserProfile() {
   } catch { return false; }
 }
 
+function _visionOff() {
+  try {
+    return require('../profiles/profile.service').getActiveProfile()?.functions?.vision?.enabled === false;
+  } catch { return false; }
+}
+
 function getVisionModel() {
   const profile = getHardwareProfile();
   const custom = _customVision();
   const chosen = process.env.VISION_MODEL || (custom && `${custom.name}:latest`) || _profileVisionModel();
   if (chosen) return chosen;
-  if (_isUserProfile()) return null;
+  if (_isUserProfile() || _visionOff()) return null;
   return profile === 'laptop' ? 'llava-1.6:latest' : 'qwen2.5-vl-7b-q4:latest';
 }
 

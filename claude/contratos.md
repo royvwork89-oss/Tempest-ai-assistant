@@ -166,6 +166,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 
 ## PERFILES DE MODELO Y MOTOR (v4.0, rama v4-perfiles, sin versión cerrada)
 
+- Interruptores en recomendados (v4.0): `PUT /model-profiles/:id/functions/:key` (admin, `{enabled}`) es el único cambio permitido en un automático; nunca General. El router usa la tabla de hardware y, para las apagadas, el modelo de `general-fast` marcado `fn:'general'`; Imagen apagada deja solo OCR. Se conservan al actualizar el esquema y al clonar; «Restaurar» vuelve a encender todo.
 - Clonar (v4.0): `POST /model-profiles/:id/duplicate` (admin) acepta `{name}` y sirve para cualquier perfil. De un automático copia General y las funciones con modelo descargado; de uno propio copia todo. Sin nombre usa «<origen> (clon)»; si se repite, se numera.
 - Instalación de LocalAI (v4.0): `GET/POST/DELETE /engine/localai/install` y `DELETE /engine/localai`, solo admin. El POST exige `{confirm:true}` y responde 202; el estado se consulta con el GET (idle, downloading, verifying, installing, done, error, cancelled). Versión, URLs, huellas y digest viven solo en `localai.release.js`. Se instala en APP_DATA_DIR/localai/bin y escribe el checksums que exige `inspectInstall`. `load` de LocalAI falla si no hay un backend llama-cpp junto al .exe (nunca lo descarga solo). Quitar responde 409 si LocalAI está en uso.
 

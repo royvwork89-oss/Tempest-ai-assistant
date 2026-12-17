@@ -108,12 +108,28 @@ function _upgrade(data) {
     ...data,
     schemaVersion: store.SCHEMA_VERSION,
     profiles: data.profiles.map((p) => (p.origin === 'auto'
-      ? buildAutoProfile(p.hardwareClass)
+      ? _keepSwitches(buildAutoProfile(p.hardwareClass), p)
       : { ...p, functions: normalizeFunctions(p.functions) }))
   };
   store.write(next);
   console.log('[profiles] Perfiles actualizados al esquema nuevo (copia en model-profiles.pre-v2.json)');
   return next;
+}
+
+// En un recomendado solo se puede apagar o encender cada función.
+function _keepSwitches(fresh, previous) {
+  for (const [key, fn] of Object.entries(fresh.functions)) {
+    if (key !== 'general' && previous.functions?.[key]?.enabled === false) fn.enabled = false;
+  }
+  return fresh;
+}
+
+function _autoPool(profile) {
+  const off = FUNCTIONS.filter((f) => f.kind === 'chat' && profile.functions?.[f.key]?.enabled === false);
+  if (!off.length) return null;
+  const pool = { ...matrix.MATRIX[profile.routing.matrixKey] };
+  for (const f of off) for (const alias of f.aliases) pool[alias] = { ...pool['general-fast'], fn: 'general' };
+  return pool;
 }
 
 function ensureStore() {
@@ -144,7 +160,8 @@ function init() {
     const data = store.read();
     if (!data) return null;
     const active = data.profiles.find((p) => p.id === data.activeProfileId);
-    return active && active.origin === 'user' ? buildPool(active) : null;
+    if (!active) return null;
+    return active.origin === 'user' ? buildPool(active) : _autoPool(active);
   });
 }
 
@@ -281,6 +298,17 @@ function updateProfile(id, patch = {}) {
   return next;
 }
 
+function setAutoFunction(id, key, enabled) {
+  const d = ensureStore();
+  const target = d.profiles.find((p) => p.id === id);
+  if (!target) throw _fail('NOT_FOUND', `No existe el perfil "${id}"`);
+  if (target.origin !== 'auto' || key === 'general' || !target.functions[key] || typeof enabled !== 'boolean') {
+    throw _fail('AUTO_PROFILE', 'Solo se puede activar o desactivar una función de un perfil recomendado');
+  }
+  store.mutate((data) => { data.profiles.find((p) => p.id === id).functions[key].enabled = enabled; });
+  return getProfile(id);
+}
+
 // Copia editable de un automático: General es el modelo que de verdad carga el router
 // y las demás funciones solo se copian si su modelo está descargado.
 function duplicateProfile(id, existsByModelId, name) {
@@ -301,7 +329,7 @@ function duplicateProfile(id, existsByModelId, name) {
   };
   for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
-    if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: true };
+    if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
   }
   return createProfile(
     { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
@@ -491,6 +519,7 @@ module.exports = {
   createProfile,
   updateProfile,
   duplicateProfile,
+  setAutoFunction,
   replaceModelPath,
   deleteProfile,
   restoreAutoProfile,

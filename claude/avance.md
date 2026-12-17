@@ -83,6 +83,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 ## Hecho
 
+- 16/12 (NEXUS, dev): los recomendados permiten apagar y encender funciones (no General); parámetros bloqueados. Falta instalar. Observado sin corregir: el recomendado muestra General q5 y al activarlo se carga q4.
 - 16/12 (NEXUS, dev): «Personalizar» pasó a «Clonar» (todos los perfiles, pide solo el nombre); los recomendados se ven bloqueados en ámbar. Falta instalar.
 - 16/12 (NEXUS, instalado): el usuario hizo la descarga real de LocalAI desde Motores: instalado y verificado, y elegible en Código rápido. Falta el chat con LocalAI.
 - 16/12 (NEXUS): corregido «Error cargando el modelo» al abrir con General en Ollama o LocalAI (`/health` solo miraba llama.cpp). Verificado en la app instalada con Ollama.
