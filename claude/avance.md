@@ -83,6 +83,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 ## Hecho
 
+- 16/12 (NEXUS, instalado): el usuario hizo la descarga real de LocalAI desde Motores: instalado y verificado, y elegible en Código rápido. Falta el chat con LocalAI.
 - 16/12 (NEXUS): corregido «Error cargando el modelo» al abrir con General en Ollama o LocalAI (`/health` solo miraba llama.cpp). Verificado en la app instalada con Ollama.
 - 16/12 (NEXUS, dev): Motores → «Descargar e instalar» LocalAI 5.2.0 (~291 MB, huella fija en `localai.release.js`), con reanudar, cancelar y quitar. Falta probar la descarga real y en la app instalada; desktop sin probar.
 
