@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
+- 2026-12-16 · NEXUS · instalado (usuario) · captura de pantalla · «analiza la imagen» con Imagen apagada en «Breeze» · pasó · sale la tarjeta nueva sin pedir Ollama. Después se cambió el texto a «El lector de imagen está deshabilitado» a petición del usuario; el texto nuevo, sin instalar.
 - 2026-12-16 · NEXUS · instalado · sin documento · instalar la 3.2.0.63 y abrir · pasó · instalación silenciosa (125 s), arranca con llama.cpp (`ai=ready`), incluye el aviso de Imagen apagada. El aviso en pantalla y la hora de los logs en el instalado, sin probar.
 - 2026-12-16 · NEXUS · dev (puerto 3010, por API) · imagen de 1 píxel · Imagen apagada y encendida en «Breeze» · cambio previo: aviso propio cuando está apagada · pasó · apagada envía el nombre del perfil para el aviso; encendida describe. 78/78. La tarjeta en pantalla, instalado y desktop sin probar.
 - 2026-12-16 · NEXUS · instalado (usuario) · captura de pantalla · «analisa esta imagen» con Imagen apagada en «Breeze» · parcial · 22:14, el OCR sí corrió (confianza 33 %, 1170 palabras) pero por ser categoría visual no se responde; no describe ni inventa. El aviso es engañoso: pide instalar Ollama y poner un modelo, cuando la causa es que Imagen está apagada. Capturas 38A y 39A. Siguiente: corregir el aviso (pendiente de aprobación).

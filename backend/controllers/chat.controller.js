@@ -614,7 +614,7 @@ async function chat(req, res) {
       const isOff = activeProfile?.origin === 'auto' ? visionSwitch?.enabled === false : Boolean(activeProfile) && !visionSwitch?.enabled;
       const visionOff = isOff ? activeProfile.name : null;
       const noticeText = visionOff
-        ? `Imagen está apagada en el perfil «${visionOff}». Actívala en Configuración → Modelos para analizar imágenes.`
+        ? `El lector de imagen está deshabilitado en el perfil «${visionOff}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`
         : 'El análisis de imágenes no está disponible. Para habilitarlo, el perfil activo necesita ' +
           'un modelo de imagen (Configuración → Modelos) y Ollama instalado.';
 

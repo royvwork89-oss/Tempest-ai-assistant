@@ -79,8 +79,8 @@ export function addVisionUnavailableCard(chatBox, offProfile = null) {
   };
 
   if (offProfile) {
-    title.textContent = 'Imagen está apagada';
-    addP(`Imagen está apagada en el perfil «${offProfile}». Actívala en Configuración → Modelos para analizar imágenes.`);
+    title.textContent = 'El lector de imagen está deshabilitado';
+    addP(`El lector de imagen está deshabilitado en el perfil «${offProfile}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`);
     bubble.appendChild(label);
     bubble.appendChild(card);
     row.appendChild(bubble);
