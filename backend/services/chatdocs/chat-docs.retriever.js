@@ -120,7 +120,7 @@ function splitIntoChunks(text, target = TARGET_CHUNK_CHARS) {
   if (!text) return chunks;
 
   const pieces = [];
-  const paragraphRe = /[^\n]*(?:\n\s*\n|$)/g;
+  const paragraphRe = /[\s\S]*?(?:\n\s*\n|$)/g;
   let m;
   let last = 0;
   while ((m = paragraphRe.exec(text)) !== null) {

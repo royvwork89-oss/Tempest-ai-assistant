@@ -41,3 +41,13 @@ test('"analiza estos documentos" es una pregunta global y dos largos pasan junto
   assert.strictEqual(prepared.shortCircuit, null);
   assert.strictEqual(prepared.selection.included.length, 2);
 });
+
+test('un texto largo sin líneas en blanco se parte sin perder nada', () => {
+  const lines = Array.from({ length: 300 }, (_, i) => `Nota ${i + 1} sobre el faro: sin novedades en la sección ${i % 9}.`);
+  lines.splice(150, 0, 'El faro fue inaugurado en 1907.');
+  const text = lines.join('\n');
+  const chunks = retriever.splitIntoChunks(text);
+  assert.ok(chunks.length > 1);
+  assert.strictEqual(chunks.reduce((sum, c) => sum + c.text.length, 0), text.length);
+  assert.ok(chunks.some((c) => c.text.includes('1907')));
+});

@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (pruebas automáticas) · texto largo sin líneas en blanco · prueba unitaria nueva · cambio: `paragraphRe` de `splitIntoChunks` pasa de `[^\n]*(?:\n\s*\n|$)` a `[\s\S]*?(?:\n\s*\n|$)` · pasó · 107/107; el texto se cubre completo. Sin probar: `npm run probar` con el perfil «Prueba LocalAI» tras reiniciar la app (captura 53D con la misma consulta), instalada, desktop.
+
+- 2026-12-17 · NEXUS · app abierta (perfil «Prueba LocalAI»; no se anotó si dev o instalada) · textos generados sin líneas en blanco · `npm run probar` · ninguno · parcial: pasaron saludo y guardar; fallaron dato, repregunta y dos documentos (el modelo contestó con «sección 8»); imagen omitida (sin visión). Causa hallada con el código, sin tocarlo: `splitIntoChunks` pierde el texto cuando no hay líneas en blanco (46 470 caracteres, cubre 107; con líneas en blanco cubre todo). Con ventana grande se manda el documento entero y no se nota. Siguiente: corregir con prueba unitaria; antes, captura «antes» (53A) con la consulta «¿En qué año fue inaugurado el faro?».
+
 - 2026-12-17 · NEXUS · dev (puerto de prueba) · textos e imagen generados · `npm run probar` (6 consultas fijas) · script nuevo · pasó 6/6 (17, 27, 22, 23, 30 y 146 s); el proyecto de prueba se borra al terminar. Sin probar: contra la app instalada, desktop.
 
 - 2026-12-17 · NEXUS · dev (puerto de prueba, modelo real) · dos textos largos inventados · «Guarda este documento», «¿En qué año fue inaugurado el faro?», «¿Y eso cuándo fue?», «Analiza estos documentos», «hola» · arreglos de v4.0.0.4 · pasó · guarda sin aviso de «no encontré», repite el año, resume los dos documentos, alias en el log (large-context / general-standard); 35, 31, 18, 25 y 4 s. El resumen de dos largos es superficial (solo ve principio y final). Sin probar: app instalada, desktop.
