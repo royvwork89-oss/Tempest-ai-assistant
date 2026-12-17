@@ -44,6 +44,7 @@ let _engines = [];
 let _functions = [];
 const chatKeys = () => _functions.filter((f) => f.kind === 'chat').map((f) => f.key);
 let _draft = null;
+let _saving = false;
 let _estimateTimer = null;
 let _estimateSeq = 0;
 let _lastEstimate = null;
@@ -326,6 +327,7 @@ async function openEditor(id) {
       ...Object.fromEntries(chatKeys().map((key) => [key, p.functions[key] ? structuredClone(p.functions[key]) : null])),
       vision: p.functions.vision ? structuredClone(p.functions.vision) : null,
       recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
+      loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
@@ -430,6 +432,11 @@ function modelSelect(fnKey) {
     else { renderEditor(); scheduleEstimate(); }
   });
   return select;
+}
+
+function modelLabel(modelId) {
+  const found = _options.find((o) => o.modelId === modelId);
+  return found ? found.label : modelId;
 }
 
 function engineLabel(id) {
@@ -579,6 +586,9 @@ function functionSection(f) {
       ? h('div', { class: 'settings-hint', text: 'Con un motor distinto al de General, Tempest descarga un motor y carga el otro cada vez que cambia de función: tarda más. La primera vez con Ollama puede tardar minutos y ocupa espacio extra en disco.' })
       : null,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelSelect(fnKey)),
+    general && readOnly() && _draft.loadModelId && _draft.loadModelId !== fn.model.modelId
+      ? h('p', { class: 'settings-hint', text: `Al activarse, General carga ${modelLabel(_draft.loadModelId)} y pasa a ${modelLabel(fn.model.modelId)} cuando la consulta lo pide.` })
+      : null,
     h('div', { id: `mpInfo-${fnKey}`, class: 'settings-hint mp-info' }),
     PARAMS.map((def) => paramRow(fnKey, def)),
     contextRows(fnKey)
@@ -784,6 +794,14 @@ function showEditorError(message, details) {
 }
 
 async function saveDraft() {
+  if (_saving) return;
+  _saving = true;
+  try { await persistDraft(); } finally { _saving = false; }
+}
+
+async function persistDraft() {
+  const draft = _draft;
+  if (!draft) return;
   const box = document.getElementById('mpEditorError');
   if (box) box.classList.add('hidden');
   if (!_draft.name.trim()) return showEditorError('Escribe un nombre para el perfil.');
@@ -798,6 +816,7 @@ async function saveDraft() {
   }
 
   const est = await runEstimate();
+  if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
     const worst = est.perFunction.filter((f) => typeof f.ratio === 'number').sort((a, b) => b.ratio - a.ratio)[0];
     const subject = est.parallel ? 'Chat e Imagen juntos' : FN_LABELS[worst.fn];
@@ -808,7 +827,7 @@ async function saveDraft() {
       confirmText: 'Guardar de todos modos',
       danger: est.profileLevel === 'red'
     });
-    if (!accepted) return;
+    if (!accepted || _draft !== draft) return;
   }
 
   const functions = draftFunctions();

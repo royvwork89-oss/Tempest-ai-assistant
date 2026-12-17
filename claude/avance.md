@@ -83,6 +83,7 @@ Orden: (1) instalador sin borrar ajustes; (2) abrir sin modelo; (3) bloqueo y av
 
 ## Hecho
 
+- 16/12 (NEXUS, dev): texto «El lector de imagen está deshabilitado», selectores de modelo de visión y mmproj, error al guardar con doble clic y nota de q4/q5 en recomendados. Falta instalar. Observado: al clonar un recomendado, General queda solo con q5.
 - 16/12 (NEXUS, dev): con Imagen apagada el aviso dice que está apagada en el perfil, en vez de pedir Ollama. Falta instalar.
 - 16/12 (NEXUS, instalado): chat con LocalAI en Código rápido respondió (31.9 s). Pendiente menor: el log muestra parámetros que LocalAI no usa.
 - 16/12 (NEXUS, dev): los logs se nombran y fechan con la hora local (con diferencia UTC). Falta instalar.

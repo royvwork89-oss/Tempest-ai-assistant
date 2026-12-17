@@ -189,7 +189,7 @@ router.put('/model-access/:type/:id', authMiddleware, adminMiddleware, (req, res
 router.get('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) => {
   const profile = profiles.getProfile(req.params.id);
   if (!profile) return res.status(404).json({ ok: false, error: `No existe el perfil "${req.params.id}"`, code: 'NOT_FOUND' });
-  res.json({ ok: true, profile, active: profiles.getState().activeProfileId === profile.id });
+  res.json({ ok: true, profile, active: profiles.getState().activeProfileId === profile.id, loadModelId: profiles.defaultModelIdFor(profile) });
 });
 
 router.post('/model-profiles', authMiddleware, adminMiddleware, (req, res) => {
