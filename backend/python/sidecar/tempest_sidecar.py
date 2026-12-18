@@ -22,9 +22,13 @@ IDLE_SECONDS = int(os.environ.get("TEMPEST_IDLE_SECONDS", "300") or 300)
 MAX_PIXELS = int(os.environ.get("TEMPEST_MAX_PIXELS", str(1024 * 1024)) or 1024 * 1024)
 MIN_PIXELS = int(os.environ.get("TEMPEST_MIN_PIXELS", str(256 * 256)) or 256 * 256)
 PARENT_PID = int(os.environ.get("TEMPEST_PARENT_PID", "0") or 0)
+IMAGE_CONFIG_DIR = os.environ.get("TEMPEST_SD15_CONFIG_DIR", "")
+IMAGE_OUTPUT_DIR = os.environ.get("TEMPEST_IMAGE_OUTPUT_DIR", "")
+MAX_IMAGE_PIXELS = 1024 * 1024
 
 _lock = threading.Lock()
 _state = {"model": None, "processor": None, "device": None, "last_used": 0.0, "load_ms": None}
+_img = {"pipe": None, "path": None, "device": None, "last_used": 0.0, "load_ms": None}
 
 
 def _parent_alive(pid: int) -> bool:
@@ -104,6 +108,63 @@ def _unload() -> bool:
     return True
 
 
+def _free_cuda():
+    gc.collect()
+    if "torch" in sys.modules:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+
+def _unload_image() -> bool:
+    if _img["pipe"] is None:
+        return False
+    _img.update(pipe=None, path=None, device=None, load_ms=None)
+    _free_cuda()
+    return True
+
+
+def _load_image(model_path: str):
+    if _img["pipe"] is not None and _img["path"] == model_path:
+        return
+    _unload_image()
+    started = time.perf_counter()
+    import torch
+    from diffusers import StableDiffusionPipeline
+
+    cuda = torch.cuda.is_available()
+    device = "cuda" if cuda else "cpu"
+    pipe = StableDiffusionPipeline.from_single_file(
+        model_path,
+        config=IMAGE_CONFIG_DIR,
+        local_files_only=True,
+        torch_dtype=torch.float16 if cuda else torch.float32,
+        load_safety_checker=False,
+    )
+    pipe.set_progress_bar_config(disable=True)
+    pipe.enable_attention_slicing()
+    pipe.to(device)
+    _img.update(pipe=pipe, path=model_path, device=device, load_ms=int((time.perf_counter() - started) * 1000))
+
+
+def _set_scheduler(pipe, name: str):
+    from diffusers import DPMSolverMultistepScheduler, EulerAncestralDiscreteScheduler
+
+    if name == "euler_a":
+        pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config)
+    elif name == "dpmpp_2m":
+        pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+
+
+def _safe_output_path(output_path: str) -> str:
+    root = os.path.realpath(IMAGE_OUTPUT_DIR) if IMAGE_OUTPUT_DIR else ""
+    target = os.path.realpath(output_path)
+    if not root or os.path.commonpath([root, target]) != root or not target.lower().endswith(".png"):
+        raise HTTPException(status_code=400, detail="la ruta de salida no está permitida")
+    return target
+
+
 def _open_image(image_path: str):
     from PIL import Image
 
@@ -135,6 +196,14 @@ def _watchdog():
                         print(f"[sidecar] modelo descargado por inactividad ({IDLE_SECONDS} s)", flush=True)
                 finally:
                     _lock.release()
+        if IDLE_SECONDS > 0 and _img["pipe"] is not None and time.time() - _img["last_used"] > IDLE_SECONDS:
+            if _lock.acquire(blocking=False):
+                try:
+                    if _img["pipe"] is not None and time.time() - _img["last_used"] > IDLE_SECONDS:
+                        _unload_image()
+                        print(f"[sidecar] modelo de imagen descargado por inactividad ({IDLE_SECONDS} s)", flush=True)
+                finally:
+                    _lock.release()
 
 
 class DescribeRequest(BaseModel):
@@ -142,6 +211,19 @@ class DescribeRequest(BaseModel):
     question: str = Field(default="", max_length=4000)
     language: str = Field(default="es", max_length=8)
     max_new_tokens: int = Field(default=512, ge=1, le=2048)
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    negative_prompt: str = Field(default="", max_length=2000)
+    model_path: str = Field(min_length=1, max_length=4096)
+    output_path: str = Field(min_length=1, max_length=4096)
+    steps: int = Field(default=20, ge=1, le=150)
+    guidance_scale: float = Field(default=7.5, ge=1, le=30)
+    width: int = Field(default=512, ge=256, le=1024, multiple_of=8)
+    height: int = Field(default=512, ge=256, le=1024, multiple_of=8)
+    seed: int = Field(default=-1, ge=-1, le=2147483647)
+    scheduler: str = Field(default="default", pattern="^(default|euler_a|dpmpp_2m)$")
 
 
 app = FastAPI(title=SERVICE, docs_url=None, redoc_url=None, openapi_url=None)
@@ -157,6 +239,7 @@ def health():
         "python": sys.version.split()[0],
         "model": MODEL_NAME,
         "loaded": _state["model"] is not None,
+        "image_loaded": _img["pipe"] is not None,
         "device": _state["device"],
         "idle_seconds": IDLE_SECONDS,
         "max_pixels": MAX_PIXELS,
@@ -171,6 +254,7 @@ def describe(body: DescribeRequest):
         "Describe this image briefly." if body.language == "en" else "Describe brevemente esta imagen en español."
     )
     with _lock:
+        _unload_image()
         was_loaded = _state["model"] is not None
         try:
             _load()
@@ -218,10 +302,71 @@ def describe(body: DescribeRequest):
         }
 
 
+@app.post("/v1/image/generate", dependencies=[Depends(_check_token)])
+def generate_image(body: GenerateRequest):
+    if body.width * body.height > MAX_IMAGE_PIXELS:
+        raise HTTPException(status_code=422, detail="el tamaño de la imagen supera 1024 x 1024 píxeles")
+    if not os.path.isfile(body.model_path) or not body.model_path.lower().endswith(".safetensors"):
+        raise HTTPException(status_code=400, detail="el modelo de imagen no existe o no es .safetensors")
+    if not IMAGE_CONFIG_DIR or not os.path.isfile(os.path.join(IMAGE_CONFIG_DIR, "model_index.json")):
+        raise HTTPException(status_code=400, detail="faltan los archivos de configuración de Stable Diffusion")
+    target = _safe_output_path(body.output_path)
+    with _lock:
+        _unload()
+        was_loaded = _img["pipe"] is not None and _img["path"] == body.model_path
+        try:
+            _load_image(body.model_path)
+        except Exception as err:
+            _unload_image()
+            raise HTTPException(status_code=500, detail=f"no se pudo cargar el modelo de imagen: {err}")
+        import torch
+
+        pipe = _img["pipe"]
+        device = _img["device"]
+        seed = body.seed if body.seed >= 0 else int.from_bytes(os.urandom(4), "big") & 0x7FFFFFFF
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+        started = time.perf_counter()
+        try:
+            _set_scheduler(pipe, body.scheduler)
+            generator = torch.Generator(device=device).manual_seed(seed)
+            with torch.inference_mode():
+                result = pipe(
+                    prompt=body.prompt,
+                    negative_prompt=body.negative_prompt or None,
+                    num_inference_steps=body.steps,
+                    guidance_scale=body.guidance_scale,
+                    width=body.width,
+                    height=body.height,
+                    generator=generator,
+                )
+        except torch.cuda.OutOfMemoryError:
+            _unload_image()
+            raise HTTPException(status_code=507, detail="la GPU no tiene memoria suficiente para generar la imagen")
+        generate_ms = int((time.perf_counter() - started) * 1000)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        result.images[0].save(target, format="PNG")
+        peak = int(torch.cuda.max_memory_allocated()) if torch.cuda.is_available() else None
+        _img["last_used"] = time.time()
+        return {
+            "ok": True,
+            "output_path": target,
+            "seed": seed,
+            "steps": body.steps,
+            "image": {"width": body.width, "height": body.height},
+            "model": os.path.basename(body.model_path),
+            "device": device,
+            "timings": {"load_ms": None if was_loaded else _img["load_ms"], "generate_ms": generate_ms},
+            "vram_peak_bytes": peak,
+        }
+
+
 @app.post("/v1/unload", dependencies=[Depends(_check_token)])
 def unload():
     with _lock:
-        return {"ok": True, "unloaded": _unload()}
+        vision = _unload()
+        image = _unload_image()
+        return {"ok": True, "unloaded": vision or image}
 
 
 def main():

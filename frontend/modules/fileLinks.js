@@ -17,6 +17,21 @@ function _privateUrl(href) {
   return PRIVATE_PATH.test(url.pathname) ? url : null;
 }
 
+// Dirección de un archivo privado con su permiso de un solo uso, para <img>.
+export async function privateFileUrl(href) {
+  const url = _privateUrl(href);
+  if (!url) return href;
+  const res = await fetchWithAuth(`${BASE_URL}/auth/file-ticket`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: url.pathname })
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'No se pudo abrir la imagen');
+  url.searchParams.set('t', data.ticket);
+  return url.href;
+}
+
 export async function openFile(href) {
   const url = _privateUrl(href);
   if (!url) return window.open(href, '_blank', 'noopener');

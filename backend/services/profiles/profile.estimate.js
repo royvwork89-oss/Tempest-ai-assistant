@@ -45,6 +45,7 @@ async function estimateFunctions(functions, { engine, parallel = false }) {
 
   const perFunction = [];
   for (const [key, fn] of Object.entries(functions || {})) {
+    if (key === 'imageGen') continue;
     if (!fn || fn.enabled === false) { perFunction.push({ fn: key, level: 'off' }); continue; }
     const approx = parallel && key === 'vision' && fn.engine === 'ollama';
     if (fn.engine !== 'node-llama-cpp' && !approx) { perFunction.push({ fn: key, level: 'unknown', reason: `El motor "${fn.engine}" gestiona su propia memoria` }); continue; }

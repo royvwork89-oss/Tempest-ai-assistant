@@ -28,6 +28,12 @@ const RELEASE = {
       { name: 'model.safetensors', size: 4255140312, sha256: '7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0' }
     ]
   },
+  imageConfig: {
+    repo: 'stable-diffusion-v1-5/stable-diffusion-v1-5',
+    revision: null,
+    dirName: 'sd15-config',
+    files: []
+  },
   maxPixels: 1024 * 1024,
   idleSeconds: 300
 };

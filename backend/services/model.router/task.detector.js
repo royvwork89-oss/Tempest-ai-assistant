@@ -16,6 +16,7 @@ const { TRIGGERS } = require('./function.registry');
 const HEAVY_CODE_TRIGGERS = TRIGGERS.codeHeavy;
 const LIGHT_CODE_TRIGGERS = TRIGGERS.codeFast;
 const EXPLAIN_TRIGGERS = TRIGGERS.explain;
+const IMAGE_GEN_TRIGGERS = TRIGGERS.imageGen;
 
 // Umbral de contexto pesado: más de 20,000 chars totales
 const HEAVY_CONTEXT_THRESHOLD = 20000;
@@ -86,6 +87,16 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
       profile: 'coder-fast',
       isHeavyContext,
       reason: 'modo coder sin indicadores de complejidad alta',
+    };
+  }
+
+  // Generar imagen: mensaje sin adjuntos que pide crear una imagen
+  if (files.length === 0 && IMAGE_GEN_TRIGGERS.test(msg)) {
+    return {
+      profile: 'image-gen',
+      isHeavyContext,
+      reason: 'el mensaje pide crear una imagen',
+      matchedTrigger: msg.match(IMAGE_GEN_TRIGGERS)[0],
     };
   }
 

@@ -310,6 +310,19 @@ export function addRouteNotice(chatBox, route) {
   chatBox.appendChild(row);
 }
 
+export async function addGeneratedImage(bubble, meta) {
+  try {
+    const { privateFileUrl } = await import('./modules/fileLinks.js');
+    const img = document.createElement('img');
+    img.className = 'generated-image';
+    img.alt = meta.prompt || 'Imagen generada';
+    img.src = await privateFileUrl(meta.url);
+    bubble.appendChild(img);
+  } catch (err) {
+    console.error('[imageGen] No se pudo mostrar la imagen:', err.message);
+  }
+}
+
 export function addResidencyNotice(chatBox, text) {
   const row = buildNoticeRow('warn');
   appendNoticeLine(row, text, 'system-notice-foot');

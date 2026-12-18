@@ -115,6 +115,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   let outputTruncated = false;
   let residencyNotice = null;
   let routerFunction = null;
+  let imageGen = null;
   // Documentos del chat (v3.1.0): qué recibió el modelo de cada uno, qué quedó
   // fuera y qué se guardó en este turno. null si el mensaje no usó este camino.
   let documents = null;
@@ -175,6 +176,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
           documents = meta.documents && typeof meta.documents === 'object' ? meta.documents : null;
           residencyNotice = typeof meta.residencyNotice === 'string' ? meta.residencyNotice : null;
           routerFunction = meta.routerFunction && typeof meta.routerFunction === 'object' ? meta.routerFunction : null;
+          imageGen = meta.imageGen && typeof meta.imageGen === 'object' ? meta.imageGen : null;
         } catch { /* sin meta */ }
         continue;
       }
@@ -213,7 +215,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   }
 
   _abortController = null;
-  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction };
+  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction, imageGen };
 }
 
 export async function getChatHistory() {

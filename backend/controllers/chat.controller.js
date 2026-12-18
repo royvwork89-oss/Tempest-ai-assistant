@@ -17,6 +17,7 @@ const { detectMode } = require('../services/mode.router');
 const { initProject } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS } = require('../services/model.router/function.registry');
+const imageGeneration = require('../services/image.generation.service');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
 const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
@@ -568,6 +569,40 @@ async function chat(req, res) {
         sent: typeof a.sentChars === 'number' ? a.sentChars : null,
         total: typeof a.originalChars === 'number' ? a.originalChars : null,
       }));
+
+    // ── Generar imagen: el mensaje pide crear una imagen, no se invoca al chat ──
+    if (files.length === 0 && !String(mode).startsWith('coder') && imageGeneration.matches(rawTrimmed)) {
+      let imageText;
+      let imageMeta = null;
+      try {
+        const result = await imageGeneration.generate({ message: rawTrimmed, chatId: memoryOptions.chatId });
+        if (result.ok) {
+          imageMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height };
+          const seconds = Math.round((result.timings?.generate_ms || 0) / 100) / 10;
+          imageText = `Imagen generada (semilla ${result.seed}, ${result.steps} pasos, ${seconds} s).\n\n[Abrir la imagen](${result.url})`;
+        } else {
+          imageText = result.notice;
+        }
+        trace.imageGen = result.ok
+          ? { model: result.model, device: result.device, steps: result.steps, width: result.width, height: result.height, seed: result.seed, timings: result.timings, vramPeakBytes: result.vramPeakBytes }
+          : { state: result.state };
+      } catch (err) {
+        console.error('[imageGen] Falló la generación:', err.message);
+        imageText = `No se pudo generar la imagen: ${err.message}`;
+        trace.imageGen = { error: err.message };
+      }
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders();
+      res.write(`data: ${JSON.stringify(imageText)}\n\n`);
+      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], imageGen: imageMeta })}\n\n`);
+      res.end();
+      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
+      memory.addChatHistoryMessage('assistant', imageText, memoryOptions);
+      logRequest({ ...trace, ok: !trace.imageGen.error, skippedGeneration: true });
+      return;
+    }
 
     // ── Cortocircuito de documentos: no se invoca al modelo ───────────────────
     // El documento nombrado está quitado / con error / perdido, el mensaje habla

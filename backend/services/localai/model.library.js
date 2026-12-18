@@ -82,7 +82,7 @@ function _catalogNames() {
   return names;
 }
 
-// Los agregados por el usuario más los .gguf sueltos de la carpeta de Tempest.
+// Los agregados por el usuario más los .gguf y .safetensors (modelos de imagen) sueltos de la carpeta de Tempest.
 function listModels() {
   const data = _read();
   const catalog = _catalogNames();
@@ -93,7 +93,7 @@ function listModels() {
   const seen = new Set([...data.models.map((m) => _key(m.path)), ...data.hidden]);
 
   let files = [];
-  try { files = fs.readdirSync(_modelsDir()).filter((f) => /\.gguf$/i.test(f) && !/embed/i.test(f)); } catch { /* sin carpeta */ }
+  try { files = fs.readdirSync(_modelsDir()).filter((f) => /\.(gguf|safetensors)$/i.test(f) && !/embed/i.test(f)); } catch { /* sin carpeta */ }
   const detected = files
     .map((file) => ({ file, full: path.join(_modelsDir(), file) }))
     .filter(({ full }) => !seen.has(_key(full)))
@@ -103,9 +103,9 @@ function listModels() {
       const plainType = entry && entry.group === 'vision' ? 'vision' : 'chat';
       return {
         id: `file:${file}`,
-        name: catalogId || path.basename(file, '.gguf'),
+        name: catalogId || path.basename(file).replace(/\.(gguf|safetensors)$/i, ''),
         path: full,
-        type: /mmproj/i.test(file) ? 'mmproj' : plainType,
+        type: /\.safetensors$/i.test(file) ? 'image' : /mmproj/i.test(file) ? 'mmproj' : plainType,
         source: 'folder',
         exists: true,
         sizeBytes: _size(full),

@@ -4,6 +4,12 @@ Registro de cada intento de prueba, incluidos los que fallaron o se revirtieron.
 
 Formato por intento: fecha · equipo · documento (descripción genérica, nunca contenido) · consulta · cambio aplicado antes (o "ninguno") · resultado (pasó / falló / parcial) · datos técnicos · conclusión y siguiente paso.
 
+## v4.x — Generar imagen (en curso, sin versión asignada)
+
+- 2026-12-17 · NEXUS (laptop, RTX 4050), dev · sin documento · pruebas automáticas (`node --test` en backend) · cambio aplicado antes: función `imageGen` en el registro, disparadores en el detector, validación en `profile.store.js`, ruta `/v1/image/generate` del sidecar, `generateImage` en `python.sidecar.js`, `runImageTask` en `gpu.residency.js`, `image.generation.service.js` e intercepción en `chat.controller.js` · resultado: pasó · datos: 118 de 118 (110 anteriores + 8 de `image.generation.test.js`: registro, disparadores, detector, perfil, estados de la función, ruta de salida segura, aviso sin llamar al sidecar, contrato HTTP del sidecar sin exigir el modelo de visión); sintaxis Python del sidecar válida; `diffusers` 0.43.0 instalado en el venv de dev (`pip check` limpio, `import StableDiffusionPipeline` correcto) · conclusión: la generación real con el .safetensors está **sin probar**: faltan los JSON/tokenizer de SD 1.5 (descarga sin autorizar) y la interfaz.
+
+- 2026-12-17 · NEXUS (laptop), dev, venv real de backend/motores/python · sin documento · sidecar real arrancado desde `python.sidecar.generateImage` (sin cargar modelo ni GPU) · cambio aplicado antes: ninguno · resultado: pasó · datos: arranca sin exigir el modelo de visión (`isInstalled`); `POST /v1/image/generate` responde 400 «faltan los archivos de configuración de Stable Diffusion» (no existe `sd15-config`) y 422 con ancho 513 (múltiplo de 8); `/v1/health` trae `image_loaded: false`; el sidecar se detuvo al terminar · conclusión: el contrato HTTP y las validaciones funcionan con el Python real. Sin probar: carga de SD 1.5, generación, VRAM pico, interfaz en pantalla (tarjeta del editor e imagen en el chat) y `npm start`.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

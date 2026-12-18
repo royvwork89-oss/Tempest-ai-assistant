@@ -17,7 +17,7 @@ import {
   addAttachmentScopeNotice,
   addChatDocumentsNotice,
   addOutputTruncatedNotice,
-  addResidencyNotice, addRouteNotice,
+  addResidencyNotice, addRouteNotice, addGeneratedImage,
   showErrorToast,
   addErrorMessage
 } from '../ui.js';
@@ -343,6 +343,8 @@ async function sendMessage() {
       }
 
       if (data.routerFunction) addRouteNotice(chatBox, data.routerFunction);
+
+      if (data.imageGen) await addGeneratedImage(bubble, data.imageGen);
 
       if (data.usedModel && primaryModel === 'auto') {
         updateMenuTriggerLabel(menuTrigger, 'auto', getAssistantsState(), data.usedModel);

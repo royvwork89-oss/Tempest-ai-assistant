@@ -13,12 +13,12 @@ function isFreeModelPath(value) {
 }
 
 // Devuelve null si la ruta sirve; si no, el motivo en español.
-function validateModelFile(value) {
+function validateModelFile(value, extension = 'gguf') {
   if (typeof value !== 'string' || !value.trim()) return 'La ruta del modelo está vacía';
   if (/^[\\/]{2}/.test(value)) return 'No se aceptan rutas de red (UNC)';
   if (value.split(/[\\/]/).includes('..')) return 'La ruta no puede contener ".."';
   if (!isFreeModelPath(value) || !path.isAbsolute(value)) return 'La ruta debe ser absoluta';
-  if (!/\.gguf$/i.test(value)) return 'La ruta debe apuntar a un archivo .gguf';
+  if (!value.toLowerCase().endsWith(`.${extension}`)) return `La ruta debe apuntar a un archivo .${extension}`;
   let stat;
   try { stat = fs.statSync(value); } catch { return 'El archivo no existe'; }
   if (!stat.isFile()) return 'La ruta no es un archivo';

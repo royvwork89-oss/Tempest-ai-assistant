@@ -5,13 +5,14 @@ const path = require('path');
 const net = require('net');
 const crypto = require('crypto');
 const childProcess = require('child_process');
-const { DATA_DIR } = require('../../config/appPaths');
+const { DATA_DIR, OUTPUTS_DIR } = require('../../config/appPaths');
 const runtime = require('./python.runtime');
 
 const HOST = '127.0.0.1';
 const START_TIMEOUT_MS = 90000;
 const POLL_INTERVAL_MS = 400;
 const DESCRIBE_TIMEOUT_MS = 300000;
+const GENERATE_TIMEOUT_MS = 600000;
 const PEEK_CACHE_MS = 3000;
 const OUTPUT_TAIL_LINES = 40;
 const SCRIPT_MARK = 'tempest_sidecar';
@@ -152,10 +153,10 @@ async function _waitReady(proc) {
   throw new Error(`El motor Python no respondió en ${Math.round(START_TIMEOUT_MS / 1000)} s. ${_tail()}`.trim());
 }
 
-async function _start() {
+async function _start(needsVision = true) {
   const d = _deps();
   const p = d.runtime.paths();
-  if (!d.runtime.isReady()) {
+  if (!(needsVision ? d.runtime.isReady() : d.runtime.isInstalled())) {
     const err = new Error('El motor Python no está instalado: instálalo en Configuración → Modelos → Motores');
     err.code = 'PYTHON_MISSING';
     throw err;
@@ -175,6 +176,8 @@ async function _start() {
       TEMPEST_VISION_MODEL_NAME: release.model.repo,
       TEMPEST_IDLE_SECONDS: String(release.idleSeconds),
       TEMPEST_MAX_PIXELS: String(release.maxPixels),
+      TEMPEST_SD15_CONFIG_DIR: p.imageConfigDir,
+      TEMPEST_IMAGE_OUTPUT_DIR: path.join(OUTPUTS_DIR, 'images'),
       TEMPEST_PARENT_PID: String(process.pid),
       HF_HOME: p.hfHome,
       HF_HUB_OFFLINE: '1',
@@ -210,9 +213,9 @@ async function _start() {
   }
 }
 
-async function ensureRunning() {
+async function ensureRunning(needsVision = true) {
   if (_alive() && !_starting) return;
-  if (!_starting) _starting = _start().finally(() => { _starting = null; });
+  if (!_starting) _starting = _start(needsVision).finally(() => { _starting = null; });
   return _starting;
 }
 
@@ -221,6 +224,16 @@ async function describe({ imagePath, question = '', language = 'es', maxNewToken
   const data = await _request('POST', '/v1/vision/describe', {
     image_path: imagePath, question, language, max_new_tokens: maxNewTokens
   }, DESCRIBE_TIMEOUT_MS);
+  _peek = { at: 0, value: null };
+  return data;
+}
+
+async function generateImage({ prompt, negativePrompt = '', modelPath, outputPath, steps, guidanceScale, width, height, seed, scheduler }) {
+  await ensureRunning(false);
+  const data = await _request('POST', '/v1/image/generate', {
+    prompt, negative_prompt: negativePrompt, model_path: modelPath, output_path: outputPath,
+    steps, guidance_scale: guidanceScale, width, height, seed, scheduler
+  }, GENERATE_TIMEOUT_MS);
   _peek = { at: 0, value: null };
   return data;
 }
@@ -264,4 +277,4 @@ function getStatus() {
   return { running: _alive(), pid: _alive() ? _proc.pid : null, port: _alive() ? _port : null };
 }
 
-module.exports = { ensureRunning, describe, unload, peek, stop, reapOrphan, getStatus, setDeps };
+module.exports = { ensureRunning, describe, generateImage, unload, peek, stop, reapOrphan, getStatus, setDeps };

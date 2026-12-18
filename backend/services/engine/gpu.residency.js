@@ -166,6 +166,25 @@ async function runVisionTask(task) {
   }
 }
 
+// Generar imagen siempre va en serie: libera el chat, genera y descarga el modelo de imagen del sidecar.
+async function runImageTask(task) {
+  const d = _deps();
+  _inflight++;
+  try {
+    if (!_freeing) _freeing = _freeChat(d);
+    const freed = await _freeing;
+    if (!freed.ok) return { ran: false, result: null, mode: 'serial', skipped: freed.reason, notice: freed.notice };
+    return { ran: true, result: await task(), mode: 'serial', skipped: null, notice: null };
+  } finally {
+    _inflight--;
+    if (_inflight === 0) {
+      _freeing = null;
+      _visionTouched = false;
+      await d.sidecar.unload();
+    }
+  }
+}
+
 async function _visionLoaded(d) {
   if (Date.now() - _psCache.at < PS_CACHE_MS) return _psCache.names;
   let names = [];
@@ -215,6 +234,7 @@ module.exports = {
   evaluateParallel,
   setDeps,
   runVisionTask,
+  runImageTask,
   unloadVisionModel,
   getResidencyState
 };

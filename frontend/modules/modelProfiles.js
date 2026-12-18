@@ -352,11 +352,12 @@ async function openEditor(id) {
       ...Object.fromEntries(chatKeys().map((key) => [key, p.functions[key] ? structuredClone(p.functions[key]) : null])),
       vision: p.functions.vision ? structuredClone(p.functions.vision) : null,
       recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
+      imageGen: p.functions.imageGen ? structuredClone(p.functions.imageGen) : null,
       loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
@@ -712,6 +713,63 @@ function visionSection() {
     vision ? h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest. Flash attention y KV cache no se ajustan por perfil en Ollama.' }) : null);
 }
 
+const IMAGE_PARAMS = [
+  { key: 'steps', label: 'Pasos', min: 1, max: 150, step: 1, value: 20 },
+  { key: 'guidanceScale', label: 'Guía (CFG)', min: 1, max: 30, step: 0.5, value: 7.5 },
+  { key: 'width', label: 'Ancho (múltiplo de 8)', min: 256, max: 1024, step: 8, value: 512 },
+  { key: 'height', label: 'Alto (múltiplo de 8)', min: 256, max: 1024, step: 8, value: 512 },
+  { key: 'seed', label: 'Semilla (-1 = al azar)', min: -1, max: 2147483647, step: 1, value: -1 }
+];
+const IMAGE_SCHEDULERS = [['default', 'Del modelo'], ['euler_a', 'Euler ancestral'], ['dpmpp_2m', 'DPM++ 2M']];
+
+function imageGenSection() {
+  if (readOnly()) return null;
+  const f = _functions.find((x) => x.key === 'imageGen');
+  if (!f) return null;
+  const fn = _draft.imageGen;
+  const on = isOn(fn);
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-imageGen', checked: on });
+  toggle.addEventListener('change', () => {
+    _draft.imageGen = toggle.checked
+      ? { enabled: true, engine: 'python', model: { modelId: null, path: null }, mmprojPath: null, params: {} }
+      : (fn ? { ...fn, enabled: false } : null);
+    renderEditor();
+  });
+  const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
+  if (!on) {
+    return h('div', { class: 'mp-function' }, header,
+      h('p', { class: 'settings-hint', text: 'Apagada: Tempest no crea imágenes y lo avisa en el chat.' }),
+      triggerInfo(f));
+  }
+  const python = _engines.find((e) => e.id === 'python');
+  const images = _library.filter((m) => m.type === 'image' && (m.exists || m.path === fn.model.path));
+  const select = h('select', { id: 'mpModel-imageGen', class: 'settings-select' },
+    h('option', { value: '', selected: !fn.model.path, text: '— elige el modelo (.safetensors) —' }),
+    images.map((m) => h('option', { value: m.path, selected: m.path === fn.model.path, text: m.name })));
+  select.addEventListener('change', () => {
+    const first = !fn.model.path || Object.keys(fn.params).length === 0;
+    fn.model = { modelId: null, path: select.value || null };
+    if (select.value && first) {
+      for (const def of IMAGE_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+      fn.params.scheduler = { value: 'default', origin: 'suggested', suggested: 'default' };
+    }
+    renderEditor();
+  });
+  const scheduler = fn.params.scheduler;
+  const schedulerSelect = h('select', { id: 'mpParam-imageGen-scheduler', class: 'settings-select', disabled: !fn.model.path },
+    IMAGE_SCHEDULERS.map(([value, text]) => h('option', { value, text, selected: (scheduler ? scheduler.value : 'default') === value })));
+  schedulerSelect.addEventListener('change', () => { fn.params.scheduler = { value: schedulerSelect.value, origin: 'edited' }; });
+  return h('div', { class: 'mp-function' }, header,
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('span', { text: python && python.usable ? 'Python (diffusers)' : 'Python (no instalado)' })),
+    python && python.usable ? null : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores.' }),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), select),
+    images.length ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: copia un archivo .safetensors de Stable Diffusion 1.5 a la carpeta de modelos.' }),
+    IMAGE_PARAMS.map((def) => paramRow('imageGen', def)),
+    h('div', { class: 'mp-param' }, h('label', { text: 'Muestreador' }), schedulerSelect),
+    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Stable Diffusion 1.5 entiende mejor las descripciones en inglés.' }));
+}
+
 function renderEditor() {
   const container = root();
   if (!container || !_draft) return;
@@ -734,6 +792,7 @@ function renderEditor() {
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
     visionSection(),
+    imageGenSection(),
     previewSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -864,6 +923,11 @@ async function persistDraft() {
     return showEditorError('Elige el mmproj de tu modelo de imagen.');
   }
 
+  if (isOn(_draft.imageGen) && !_draft.imageGen.model?.path) {
+    document.getElementById('mpModel-imageGen')?.classList.add('mp-invalid');
+    return showEditorError('Elige el modelo de Generar imagen o apaga la función.');
+  }
+
   const est = await runEstimate();
   if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
@@ -881,6 +945,7 @@ async function persistDraft() {
 
   const functions = draftFunctions();
   if (_draft.vision) functions.vision = _draft.vision;
+  if (_draft.imageGen) functions.imageGen = _draft.imageGen;
   const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)

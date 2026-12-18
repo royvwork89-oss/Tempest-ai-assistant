@@ -8,6 +8,13 @@ const TRIGGERS = {
   explain: /explica|explicame|qué es|cómo funciona|por qué|diferencia|compara|ventajas|desventajas|analiza|describe|resumen|resume|qué significa/i
 };
 
+const IMAGE_PHRASES = [
+  'genera una imagen', 'genera una foto', 'genérame una imagen', 'crea una imagen', 'crea una foto',
+  'créame una imagen', 'haz una imagen', 'hazme una imagen', 'hazme una foto', 'dibuja', 'dibújame', 'pinta una imagen'
+];
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+TRIGGERS.imageGen = new RegExp(IMAGE_PHRASES.map(escapeRe).join('|'), 'i');
+
 const CHAT_ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
 const words = (regex) => regex.source.split('|').map((w) => w.replace('.{0,20}', ' … ').replace('patrones?', 'patrón'));
@@ -33,7 +40,10 @@ const FUNCTIONS = [
     triggers: [], signals: ['Documentos en el chat', 'Adjunto que no cabe en la ventana normal'] },
   { key: 'vision', label: 'Imagen', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
     taskProfiles: ['visual'], aliases: ['visual'],
-    triggers: [], signals: ['Imagen adjunta'] }
+    triggers: [], signals: ['Imagen adjunta'] },
+  { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice',
+    taskProfiles: ['image-gen'], aliases: [],
+    triggers: IMAGE_PHRASES, signals: ['Mensaje sin adjuntos que pide crear una imagen'] }
 ];
 
 const FUNCTION_KEYS = FUNCTIONS.map((f) => f.key);

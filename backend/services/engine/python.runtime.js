@@ -56,6 +56,7 @@ function paths(release = RELEASE) {
     cache: path.join(root, 'cache'),
     hfHome: path.join(models, 'hf-home'),
     modelDir: path.join(models, release.model.dirName),
+    imageConfigDir: path.join(models, release.imageConfig.dirName),
     venvPython: process.platform === 'win32' ? path.join(venv, 'Scripts', 'python.exe') : path.join(venv, 'bin', 'python'),
     marker: path.join(venv, MARKER),
     sidecarScript: path.join(CODE_DIR, 'sidecar', 'tempest_sidecar.py'),
@@ -97,6 +98,12 @@ function isInstalled(p = paths()) {
 
 function modelReady(p = paths(), release = RELEASE) {
   return release.model.files.every((f) => _size(path.join(p.modelDir, f.name)) === f.size);
+}
+
+// Archivos de configuración de Stable Diffusion (JSON y tokenizer) que pide from_single_file sin conexión.
+function imageConfigReady(p = paths(), release = RELEASE) {
+  const files = release.imageConfig.files;
+  return files.length > 0 && files.every((f) => _size(path.join(p.imageConfigDir, f.name)) === f.size);
 }
 
 function isReady(release = RELEASE) {
@@ -305,13 +312,17 @@ async function downloadFile(url, entry, dest, onBytes, signal) {
 }
 
 async function _downloadModel(p, release, base, signal) {
-  fs.mkdirSync(p.modelDir, { recursive: true });
+  return _downloadSet(p.modelDir, release.model, base, signal);
+}
+
+async function _downloadSet(dir, spec, base, signal) {
+  fs.mkdirSync(dir, { recursive: true });
   let done = base;
-  for (const entry of release.model.files) {
-    const dest = path.join(p.modelDir, entry.name);
+  for (const entry of spec.files) {
+    const dest = path.join(dir, entry.name);
     if (_size(dest) === entry.size && await verifyFile(dest, entry)) continue;
     fs.rmSync(dest, { force: true });
-    await downloadFile(fileUrl(release.model, entry.name), entry, dest, (bytes) => _set({ downloadedBytes: done + bytes }), signal);
+    await downloadFile(fileUrl(spec, entry.name), entry, dest, (bytes) => _set({ downloadedBytes: done + bytes }), signal);
     done += entry.size;
     _set({ downloadedBytes: done });
   }
@@ -355,6 +366,11 @@ async function _install(release, signal) {
 
   _set({ step: 'model' });
   await _downloadModel(p, release, base, signal);
+
+  if (release.imageConfig.files.length > 0) {
+    _set({ step: 'image-config' });
+    await _downloadSet(p.imageConfigDir, release.imageConfig, base + release.model.files.reduce((sum, f) => sum + f.size, 0), signal);
+  }
 }
 
 function start(release = RELEASE) {
@@ -398,6 +414,7 @@ module.exports = {
   parseProbe,
   isInstalled,
   modelReady,
+  imageConfigReady,
   isReady,
   plannedBytes,
   requirementsHash,

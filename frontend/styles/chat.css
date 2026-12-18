@@ -673,3 +673,12 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.generated-image {
+  display: block;
+  max-width: min(100%, 512px);
+  height: auto;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+}

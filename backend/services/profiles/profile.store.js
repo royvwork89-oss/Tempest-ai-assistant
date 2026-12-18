@@ -95,8 +95,15 @@ const PARAM_RULES = {
   temperature:   { min: 0,   max: 2,      integer: false },
   repeatPenalty: { min: 0.5, max: 2,      integer: false },
   flashAttention: { options: [true, false] },
-  kvCacheType:    { options: ['F16', 'Q8_0', 'Q4_0'] }
+  kvCacheType:    { options: ['F16', 'Q8_0', 'Q4_0'] },
+  steps:         { min: 1,   max: 150,    integer: true },
+  guidanceScale: { min: 1,   max: 30,     integer: false },
+  width:         { min: 256, max: 1024,   integer: true, multipleOf: 8 },
+  height:        { min: 256, max: 1024,   integer: true, multipleOf: 8 },
+  seed:          { min: -1,  max: 2147483647, integer: true },
+  scheduler:     { options: ['default', 'euler_a', 'dpmpp_2m'] }
 };
+const IMAGE_PARAMS = ['steps', 'guidanceScale', 'width', 'height', 'seed', 'scheduler'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
 function _validateFunction(key, fn, knownModelIds, errors) {
@@ -105,17 +112,19 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
   const def = FUNCTIONS.find((f) => f.key === key);
   if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
+  if (key === 'imageGen' && fn.engine !== 'python') errors.push(`${key}: solo funciona con el motor Python`);
   if (fn.ownEngine !== undefined && typeof fn.ownEngine !== 'boolean') errors.push(`${key}: "ownEngine" debe ser verdadero o falso`);
 
   const model = fn.model || {};
   const hasId = typeof model.modelId === 'string' && model.modelId.length > 0;
   const hasPath = typeof model.path === 'string' && model.path.length > 0;
-  if (fn.enabled && fn.engine !== 'python' && !hasId && !hasPath) errors.push(`${key}: falta el modelo`);
+  if (fn.enabled && (key === 'imageGen' || fn.engine !== 'python') && !hasId && !hasPath) errors.push(`${key}: falta el modelo`);
+  if (key === 'imageGen' && hasId && !hasPath) errors.push(`${key}: el modelo debe ser un archivo .safetensors`);
   if (hasId && knownModelIds && !knownModelIds.includes(model.modelId)) {
     errors.push(`${key}: modelo desconocido "${model.modelId}"`);
   }
   if (hasPath) {
-    const reason = validateModelFile(model.path);
+    const reason = validateModelFile(model.path, key === 'imageGen' ? 'safetensors' : 'gguf');
     if (reason) errors.push(`${key}: ${reason}`);
   }
   if (fn.mmprojPath != null) {
@@ -131,12 +140,13 @@ function _validateFunction(key, fn, knownModelIds, errors) {
 
   for (const [name, param] of Object.entries(fn.params || {})) {
     const rule = PARAM_RULES[name];
+    if (rule && IMAGE_PARAMS.includes(name) !== (key === 'imageGen')) { errors.push(`${key}: parámetro no válido para esta función "${name}"`); continue; }
     if (!rule) { errors.push(`${key}: parámetro desconocido "${name}"`); continue; }
     const value = param && param.value;
     if (rule.options) {
       if (!rule.options.includes(value)) errors.push(`${key}.${name}: valor inválido (${rule.options.join(', ')})`);
-    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
-      errors.push(`${key}.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''})`);
+    } else if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value)) || (rule.multipleOf && value % rule.multipleOf !== 0)) {
+      errors.push(`${key}.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''}${rule.multipleOf ? `, múltiplo de ${rule.multipleOf}` : ''})`);
     }
     if (param && !['read', 'suggested', 'edited'].includes(param.origin)) {
       errors.push(`${key}.${name}: origen inválido "${param.origin}"`);
@@ -183,5 +193,6 @@ module.exports = {
   backupLegacySettings,
   backupBeforeUpgrade,
   peekActiveHardwareClass,
-  validateProfile
+  validateProfile,
+  IMAGE_PARAMS
 };
