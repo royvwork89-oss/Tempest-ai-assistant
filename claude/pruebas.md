@@ -56,6 +56,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev · sin documento · cambio aplicado antes: `git pull --ff-only` a `fb5666a` · resultado: pasó · datos: `node --test` 138/138; simulación con carpeta vacía: obligatorios que faltan qwen2.5-3b-q4, whisper y nomic; no se descargaría ninguno · conclusión: sin probar el arranque real de la app.
 
+- 2026-12-18 · NEXUS (laptop), script suelto fuera de la app · sin documento · consulta: "A red fox walking through fresh snow in a forest, cinematic, natural light" · cambio aplicado antes: ninguno · resultado: falló · datos: `NotImplementedError mul_cpu_reduced_float` al codificar el texto (la capa FP8 exponía `weight` en fp8 y transformers convertía la entrada a ese tipo) · siguiente: exponer `weight` como bfloat16.
+- 2026-12-18 · NEXUS (laptop), script suelto, Tempest abierto en reposo · sin documento · misma consulta · cambio aplicado antes: corrección de la capa FP8 · resultado: pasó · datos: Wan 2.1 1.3B, 512×288, 17 fotogramas, 10 pasos, semilla 7; 55 s en total (texto 21 s, carga 12 s, denoise 15 s, VAE 7 s); VRAM pico 2.80 GiB; MP4 de 64 KB; zorro caminando en la nieve, estilo de dibujo · conclusión: viable en 6 GB; sin probar más fotogramas, más pasos, desktop ni integración en la app.
+
+- 2026-12-18 · NEXUS (laptop), script suelto · sin documento · misma consulta del zorro · cambio aplicado antes: ninguno · resultado: pasó · datos: 512×288, 33 fotogramas, 25 pasos, semilla 7; 125 s en total (texto 24 s, carga 11 s, denoise 77 s, VAE 14 s); VRAM pico 2.91 GiB; MP4 de 48 KB; aspecto fotográfico, mejor que con 10 pasos · conclusión: buen valor inicial para 6 GB; sin probar más resolución.
+
+- 2026-12-18 · NEXUS (laptop), dev, motor Python lanzado desde Node (sin la app) · sin documento · consulta del zorro · cambio aplicado antes: fase 2 de video · resultado: pasó · datos: 512×288, 17 fotogramas, 10 pasos, 68 s con progreso por etapa; VRAM pico 2.80 GiB; segundo video a la vez 409; unload durante video no descarga; cancelar en el paso 3 de 25 detuvo en el 4 y no dejó archivo; GPU vuelve a 1909 MiB al cerrar el motor; 20 fotogramas 422; pieza inexistente 400; ruta en otro disco daba 500 y tras corregir da 400; `node --test` 138/138 · conclusión: sin probar la descarga de la configuración desde el instalador del motor, el desktop y la app empaquetada.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

@@ -13,6 +13,8 @@ const START_TIMEOUT_MS = 90000;
 const POLL_INTERVAL_MS = 400;
 const DESCRIBE_TIMEOUT_MS = 300000;
 const GENERATE_TIMEOUT_MS = 600000;
+const VIDEO_REQUEST_TIMEOUT_MS = 15000;
+const FFMPEG_BIN = path.join(__dirname, '..', '..', '..', 'ffmpeg-bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 const PEEK_CACHE_MS = 3000;
 const OUTPUT_TAIL_LINES = 40;
 const SCRIPT_MARK = 'tempest_sidecar';
@@ -178,6 +180,9 @@ async function _start(needsVision = true) {
       TEMPEST_MAX_PIXELS: String(release.maxPixels),
       TEMPEST_SD15_CONFIG_DIR: p.imageConfigDir,
       TEMPEST_IMAGE_OUTPUT_DIR: path.join(OUTPUTS_DIR, 'images'),
+      TEMPEST_WAN_CONFIG_DIR: p.videoConfigDir,
+      TEMPEST_VIDEO_OUTPUT_DIR: path.join(OUTPUTS_DIR, 'videos'),
+      TEMPEST_FFMPEG: FFMPEG_BIN,
       TEMPEST_PARENT_PID: String(process.pid),
       HF_HOME: p.hfHome,
       HF_HUB_OFFLINE: '1',
@@ -240,6 +245,28 @@ async function generateImage({ prompt, negativePrompt = '', modelPath, outputPat
   return data;
 }
 
+async function startVideo({ prompt, negativePrompt = '', transformerPath, textEncoderPath, vaePath, outputPath, width, height, frames, fps, steps, guidanceScale, flowShift, seed }) {
+  await ensureRunning(false);
+  const data = await _request('POST', '/v1/video/jobs', {
+    prompt, negative_prompt: negativePrompt, transformer_path: transformerPath, text_encoder_path: textEncoderPath,
+    vae_path: vaePath, output_path: outputPath, width, height, frames, fps, steps,
+    guidance_scale: guidanceScale, flow_shift: flowShift, seed
+  }, VIDEO_REQUEST_TIMEOUT_MS);
+  _peek = { at: 0, value: null };
+  return data.job_id;
+}
+
+function videoStatus(jobId) {
+  if (!_alive()) return Promise.reject(new Error('El motor Python se cerró mientras generaba el video'));
+  return _request('GET', `/v1/video/jobs/${encodeURIComponent(jobId)}`, undefined, VIDEO_REQUEST_TIMEOUT_MS);
+}
+
+async function cancelVideo(jobId) {
+  if (!_alive()) return false;
+  await _request('POST', `/v1/video/jobs/${encodeURIComponent(jobId)}/cancel`, {}, VIDEO_REQUEST_TIMEOUT_MS);
+  return true;
+}
+
 async function unload() {
   if (!_alive()) return false;
   try {
@@ -279,4 +306,4 @@ function getStatus() {
   return { running: _alive(), pid: _alive() ? _proc.pid : null, port: _alive() ? _port : null };
 }
 
-module.exports = { ensureRunning, describe, generateImage, unload, peek, stop, reapOrphan, getStatus, setDeps };
+module.exports = { ensureRunning, describe, generateImage, startVideo, videoStatus, cancelVideo, unload, peek, stop, reapOrphan, getStatus, setDeps };
