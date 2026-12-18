@@ -24,7 +24,7 @@ const LEVEL_TEXT = {
   unknown: 'Sin estimación',
   off: 'Desactivada'
 };
-const FN_LABELS = { general: 'General', vision: 'Analizar imagen' };
+const FN_LABELS = { general: 'General', vision: 'Visión' };
 const CONTEXT_PARAMS = [
   { key: 'flashAttention', label: 'Flash attention', options: [[true, 'Activado'], [false, 'Desactivado']] },
   { key: 'kvCacheType', label: 'Tipo de KV cache', options: [['F16', 'F16 (normal)'], ['Q8_0', 'Q8_0 (menos VRAM)'], ['Q4_0', 'Q4_0 (mínima VRAM)']] }
@@ -41,6 +41,7 @@ let _showAllAuto = false;
 let _options = [];
 let _library = [];
 let _libraryCatalog = [];
+let _libraryImages = [];
 let _engines = [];
 let _functions = [];
 const chatKeys = () => _functions.filter((f) => f.kind === 'chat').map((f) => f.key);
@@ -336,6 +337,7 @@ async function openEditor(id) {
   const library = _isAdmin ? await fetchLibrary() : [];
   _library = library.filter((m) => !m.catalogId);
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
+  _libraryImages = library.filter((m) => m.type === 'image');
   const engineList = await api('GET', '/engine/list');
   _engines = engineList.ok ? (engineList.json.engines || []) : [];
   if (!_functions.length) {
@@ -641,7 +643,7 @@ function visionSection() {
     && !_libraryCatalog.some((m) => m.catalogId === recommended && m.type === 'vision' && m.exists)) {
     const off = h('input', { type: 'checkbox', id: 'mpOn-vision', checked: false, disabled: true });
     return h('div', { class: 'mp-function' },
-      h('label', { class: 'mp-checkrow mp-function-title' }, off, ' Imagen'),
+      h('label', { class: 'mp-checkrow mp-function-title' }, off, ' Visión'),
       h('p', { class: 'settings-hint', text: 'Modelo no descargado: descárgalo en la pestaña Modelos para activarla. Mientras tanto Tempest solo lee el texto de las imágenes.' }),
       triggerInfo(_functions.find((f) => f.key === 'vision')));
   }
@@ -688,8 +690,8 @@ function visionSection() {
   if (onPython) {
     return h('div', { class: 'mp-function' },
       readOnly()
-        ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
-        : h('div', { class: 'mp-function-title', text: 'Analizar imagen' }),
+        ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión')
+        : h('div', { class: 'mp-function-title', text: 'Visión' }),
       engineRow,
       python && python.usable
         ? h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Qwen3-VL 2B en el motor Python. Mientras analiza, el modelo de chat sale de la GPU y vuelve después.' })
@@ -699,8 +701,8 @@ function visionSection() {
 
   return h('div', { class: 'mp-function' },
     readOnly() && vision
-      ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
-      : h('div', { class: 'mp-function-title', text: 'Analizar imagen' }),
+      ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión')
+      : h('div', { class: 'mp-function-title', text: 'Visión' }),
     readOnly() ? null : engineRow,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de visión' }), modelField),
     projectorRow,
@@ -723,13 +725,22 @@ const IMAGE_PARAMS = [
 const IMAGE_SCHEDULERS = [['default', 'Del modelo'], ['euler_a', 'Euler ancestral'], ['dpmpp_2m', 'DPM++ 2M']];
 
 function imageGenSection() {
-  if (readOnly()) return null;
   const f = _functions.find((x) => x.key === 'imageGen');
   if (!f) return null;
   const fn = _draft.imageGen;
-  const on = isOn(fn);
-  const toggle = h('input', { type: 'checkbox', id: 'mpOn-imageGen', checked: on });
+  const locked = readOnly();
+  if (locked && !fn) {
+    const none = h('input', { type: 'checkbox', id: 'mpOn-imageGen', checked: false, disabled: true });
+    return h('div', { class: 'mp-function' },
+      h('label', { class: 'mp-checkrow mp-function-title' }, none, ' ', f.label),
+      h('p', { class: 'settings-hint', text: 'Este perfil recomendado no la incluye. Clónalo y actívala en el clon para elegir el modelo de imagen. Mientras tanto Tempest no crea imágenes y lo avisa en el chat.' }),
+      triggerInfo(f));
+  }
+  const downloaded = !locked || (Boolean(fn.model?.modelId) && _libraryImages.some((m) => m.catalogId === fn.model.modelId && m.exists));
+  const on = isOn(fn) && downloaded;
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-imageGen', checked: on, disabled: locked && !downloaded });
   toggle.addEventListener('change', () => {
+    if (locked) return toggleFunction('imageGen', toggle.checked);
     _draft.imageGen = toggle.checked
       ? { enabled: true, engine: 'python', model: { modelId: null, path: null }, mmprojPath: null, params: {} }
       : (fn ? { ...fn, enabled: false } : null);
@@ -737,15 +748,16 @@ function imageGenSection() {
   });
   const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
   if (!on) {
-    return h('div', { class: 'mp-function' }, header,
-      h('p', { class: 'settings-hint', text: 'Apagada: Tempest no crea imágenes y lo avisa en el chat.' }),
-      triggerInfo(f));
+    const note = locked && !downloaded
+      ? 'Modelo no descargado: descárgalo en la pestaña Modelos para activarla. Mientras tanto Tempest no crea imágenes y lo avisa en el chat.'
+      : 'Apagada: Tempest no crea imágenes y lo avisa en el chat.';
+    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: note }), triggerInfo(f));
   }
   const python = _engines.find((e) => e.id === 'python');
-  const images = _library.filter((m) => m.type === 'image' && (m.exists || m.path === fn.model.path));
-  const select = h('select', { id: 'mpModel-imageGen', class: 'settings-select' },
-    h('option', { value: '', selected: !fn.model.path, text: '— elige el modelo (.safetensors) —' }),
-    images.map((m) => h('option', { value: m.path, selected: m.path === fn.model.path, text: m.name })));
+  const images = _libraryImages.filter((m) => m.exists || m.path === fn.model.path);
+  const select = h('select', { id: 'mpModel-imageGen', class: 'settings-select', disabled: locked },
+    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo (.safetensors) —' }),
+    images.map((m) => h('option', { value: m.path, selected: m.path === fn.model.path || Boolean(fn.model.modelId && m.catalogId === fn.model.modelId), text: m.catalogId ? `${m.name} (recomendado)` : m.name })));
   select.addEventListener('change', () => {
     const first = !fn.model.path || Object.keys(fn.params).length === 0;
     fn.model = { modelId: null, path: select.value || null };
@@ -756,7 +768,7 @@ function imageGenSection() {
     renderEditor();
   });
   const scheduler = fn.params.scheduler;
-  const schedulerSelect = h('select', { id: 'mpParam-imageGen-scheduler', class: 'settings-select', disabled: !fn.model.path },
+  const schedulerSelect = h('select', { id: 'mpParam-imageGen-scheduler', class: 'settings-select', disabled: locked || !hasModel(fn) },
     IMAGE_SCHEDULERS.map(([value, text]) => h('option', { value, text, selected: (scheduler ? scheduler.value : 'default') === value })));
   schedulerSelect.addEventListener('change', () => { fn.params.scheduler = { value: schedulerSelect.value, origin: 'edited' }; });
   return h('div', { class: 'mp-function' }, header,
@@ -764,10 +776,11 @@ function imageGenSection() {
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('span', { text: python && python.usable ? 'Python (diffusers)' : 'Python (no instalado)' })),
     python && python.usable ? null : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), select),
-    images.length ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: copia un archivo .safetensors de Stable Diffusion 1.5 a la carpeta de modelos.' }),
+    images.length || locked ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: copia un archivo .safetensors de Stable Diffusion 1.5 a la carpeta de modelos.' }),
     IMAGE_PARAMS.map((def) => paramRow('imageGen', def)),
     h('div', { class: 'mp-param' }, h('label', { text: 'Muestreador' }), schedulerSelect),
-    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Stable Diffusion 1.5 entiende mejor las descripciones en inglés.' }));
+    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Stable Diffusion 1.5 entiende mejor las descripciones en inglés.' }),
+    locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otro modelo de imagen o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
 function renderEditor() {

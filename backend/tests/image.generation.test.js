@@ -38,6 +38,13 @@ test('los disparadores reconocen pedidos de imagen y extraen la descripción', (
   assert.ok(imageGen.matches('Dibuja un gato astronauta'));
   assert.ok(imageGen.matches('genera una imagen de un faro'));
   assert.ok(!imageGen.matches('explica cómo funciona un faro'));
+  for (const ok of ['crea imagen de un eco', 'Realiza una imagen de un faro', 'pinta una imagen de un bosque', 'genera 3 imágenes de gatos', 'créame una nueva foto de un faro', 'haz una ilustración de un dragón', 'Genérame una imagen']) {
+    assert.ok(imageGen.matches(ok), ok);
+  }
+  for (const no of ['explica esta imagen', 'crea un texto sobre una imagen adjunta', 'regenera una imagen', 'realiza un análisis de la foto del informe', 'haz un resumen de la imagen']) {
+    assert.ok(!imageGen.matches(no), no);
+  }
+  assert.strictEqual(imageGen.extractPrompt('realiza una imagen de un faro'), 'un faro');
   assert.strictEqual(imageGen.extractPrompt('genera una imagen de un faro al atardecer'), 'un faro al atardecer');
   assert.strictEqual(imageGen.extractPrompt('Dibuja un gato astronauta'), 'un gato astronauta');
   assert.strictEqual(imageGen.extractPrompt('dibuja'), 'dibuja');
@@ -211,4 +218,61 @@ test('generateImage arranca el sidecar sin exigir el modelo de visión y envía 
   assert.deepStrictEqual(body, { prompt: 'p', negative_prompt: '', model_path: MODEL, output_path: out, steps: 10, guidance_scale: 7, width: 512, height: 512, seed: 5, scheduler: 'default' });
   assert.ok(spawnOpts.env.TEMPEST_SD15_CONFIG_DIR.endsWith('sd15-config'));
   assert.ok(spawnOpts.env.TEMPEST_IMAGE_OUTPUT_DIR.endsWith(path.join('outputs', 'images')));
+});
+
+test('Breeze y Storm traen Generar imagen apagada con el modelo de la matriz', () => {
+  const profiles = require('../services/profiles/profile.service');
+  const { MATRIX } = require('../services/model.router/capability.matrix');
+  for (const hardwareClass of ['laptop', 'desktop']) {
+    const fn = profiles.buildAutoProfile(hardwareClass).functions.imageGen;
+    assert.deepStrictEqual(
+      { enabled: fn.enabled, engine: fn.engine, modelId: fn.model.modelId, path: fn.model.path },
+      { enabled: false, engine: 'python', modelId: MATRIX[hardwareClass]['image-gen'].modelId, path: null }
+    );
+    assert.deepStrictEqual(Object.keys(fn.params).sort(), ['guidanceScale', 'height', 'scheduler', 'seed', 'steps', 'width']);
+    assert.strictEqual(fn.params.steps.value, 20);
+  }
+});
+
+test('el modelo de imagen de la matriz no se elige como modelo de chat de último recurso', () => {
+  const { resolve, MATRIX } = require('../services/model.router/capability.matrix');
+  const everyChat = Object.values(MATRIX.laptop).filter((e) => e.provider !== 'python').map((e) => e.modelId);
+  assert.throws(() => resolve('inexistente', 'laptop', everyChat), /No hay modelos disponibles/);
+});
+
+test('un clon de Breeze nace sin Generar imagen: apagada y sin modelo', () => {
+  const profiles = require('../services/profiles/profile.service');
+  const general = profiles.buildAutoProfile('laptop').functions.general.model.modelId;
+  const clone = profiles.duplicateProfile('auto-breeze', new Map([[general, true], ['sd15-fp16', true]]), 'Clon sin imagen');
+  assert.strictEqual(clone.functions.imageGen, undefined);
+});
+
+test('un perfil recomendado guardado sin Generar imagen la recibe apagada y conserva lo que el usuario encendió', () => {
+  const profiles = require('../services/profiles/profile.service');
+  const data = store.read();
+  store.write({ ...data, profiles: data.profiles.map((p) => {
+    if (p.id !== 'auto-breeze') return p;
+    const { imageGen, ...rest } = p.functions;
+    return { ...p, functions: rest };
+  }) });
+  assert.strictEqual(store.read().profiles.find((p) => p.id === 'auto-breeze').functions.imageGen, undefined);
+  profiles.ensureStore();
+  assert.strictEqual(store.read().profiles.find((p) => p.id === 'auto-breeze').functions.imageGen.enabled, false);
+  profiles.setAutoFunction('auto-breeze', 'imageGen', true);
+  assert.strictEqual(profiles.getProfile('auto-breeze').functions.imageGen.enabled, true);
+  profiles.setAutoFunction('auto-breeze', 'imageGen', false);
+  assert.strictEqual(profiles.getProfile('auto-breeze').functions.imageGen.enabled, false);
+});
+
+test('getStatus avisa que el modelo del perfil recomendado no está descargado y lo usa si existe', (t) => {
+  t.after(() => imageGen.setDeps(null));
+  const recommended = { enabled: true, engine: 'python', model: { modelId: 'sd15-fp16', path: null }, params: {} };
+  imageGen.setDeps({ ...statusDeps({ profile: profileWith(recommended) }), catalogPath: () => MODEL, fileExists: () => false });
+  const missing = imageGen.getStatus();
+  assert.strictEqual(missing.state, 'model-missing');
+  assert.match(imageGen.noticeFor(missing), /no está descargado/);
+  imageGen.setDeps({ ...statusDeps({ profile: profileWith(recommended) }), catalogPath: () => MODEL, fileExists: () => true });
+  const ready = imageGen.getStatus();
+  assert.strictEqual(ready.state, 'ready');
+  assert.strictEqual(ready.modelPath, MODEL);
 });

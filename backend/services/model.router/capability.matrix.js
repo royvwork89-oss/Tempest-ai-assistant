@@ -28,6 +28,7 @@ const MATRIX = {
     'coder-patch':      { modelId: 'deepseek-coder-6.7b-q6', provider: 'localai' },
     'coder-heavy':      { modelId: 'hermes-q5',              provider: 'localai' },
     'visual':           { modelId: 'qwen2.5-vl-7b-q4',       provider: 'localai' },
+    'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
     'fallback':         { modelId: 'hermes-q5',              provider: 'localai' },
   },
   laptop: {
@@ -39,6 +40,7 @@ const MATRIX = {
     'coder-heavy':      { modelId: 'qwen2.5-coder-3b-q8',    provider: 'localai' },
     'coder-patch':      { modelId: 'qwen2.5-coder-3b-q8',    provider: 'localai' },
     'visual':           { modelId: 'llava-1.6',              provider: 'localai' },
+    'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
     'fallback':         { modelId: 'qwen2.5-3b-q4',          provider: 'localai' },
     'large-context':    { modelId: 'qwen2.5-3b-q5',          provider: 'localai' },
   },
@@ -83,7 +85,7 @@ function resolve(alias, hardware = 'desktop', exclude = []) {
 
   // Último recurso: primer modelo disponible que no esté excluido
   for (const [key, entry] of Object.entries(pool)) {
-    if (!exclude.includes(entry.modelId)) {
+    if (entry.provider !== 'python' && !exclude.includes(entry.modelId)) {
       return { ...entry, alias: key };
     }
   }

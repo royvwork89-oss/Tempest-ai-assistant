@@ -8,12 +8,21 @@ const TRIGGERS = {
   explain: /explica|explicame|qué es|cómo funciona|por qué|diferencia|compara|ventajas|desventajas|analiza|describe|resumen|resume|qué significa/i
 };
 
+const IMAGE_VERBS = [
+  'crea', 'créame', 'crear', 'genera', 'genérame', 'generar', 'realiza', 'realízame', 'realizar',
+  'pinta', 'píntame', 'pintar', 'haz', 'hazme', 'hacer', 'produce', 'prodúceme'
+];
+const IMAGE_NOUNS = ['imagen', 'imágenes', 'imagenes', 'foto', 'fotos', 'fotografía', 'fotografías', 'ilustración', 'ilustraciones'];
+const IMAGE_FIXED = ['dibuja', 'dibújame'];
 const IMAGE_PHRASES = [
-  'genera una imagen', 'genera una foto', 'genérame una imagen', 'crea una imagen', 'crea una foto',
-  'créame una imagen', 'haz una imagen', 'hazme una imagen', 'hazme una foto', 'dibuja', 'dibújame', 'pinta una imagen'
+  `${IMAGE_VERBS.filter((v) => !/[áéíóú]|(ar|er)$/.test(v)).join(' / ')} + imagen, foto o ilustración`,
+  ...IMAGE_FIXED
 ];
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-TRIGGERS.imageGen = new RegExp(IMAGE_PHRASES.map(escapeRe).join('|'), 'i');
+TRIGGERS.imageGen = new RegExp(
+  `(?<![\\p{L}])(?:(?:${IMAGE_VERBS.map(escapeRe).join('|')})(?:\\s+[^\\s]+){0,2}?\\s+(?:${IMAGE_NOUNS.map(escapeRe).join('|')})|${IMAGE_FIXED.map(escapeRe).join('|')})(?![\\p{L}])`,
+  'iu'
+);
 
 const CHAT_ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
@@ -38,7 +47,7 @@ const FUNCTIONS = [
   { key: 'documents', label: 'Documentos', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['doc-read', 'large-context'], aliases: ['doc-read', 'large-context'],
     triggers: [], signals: ['Documentos en el chat', 'Adjunto que no cabe en la ventana normal'] },
-  { key: 'vision', label: 'Analizar imagen', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
+  { key: 'vision', label: 'Visión', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
     taskProfiles: ['visual'], aliases: ['visual'],
     triggers: [], signals: ['Imagen adjunta'] },
   { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice',

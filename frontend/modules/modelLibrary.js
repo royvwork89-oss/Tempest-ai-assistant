@@ -1,7 +1,7 @@
 import { BASE_URL } from '../config.js';
 import { fetchWithAuth } from './login.js';
 
-const TYPE_LABELS = { chat: 'Chat', vision: 'Imagen', mmproj: 'mmproj' };
+const TYPE_LABELS = { chat: 'Chat', vision: 'Visión', mmproj: 'mmproj' };
 
 let _isAdmin = false;
 let _notice = null;

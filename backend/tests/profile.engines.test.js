@@ -31,10 +31,10 @@ test('cambiar el motor de General al actualizar no mueve a las demás', () => {
   assert.strictEqual(updated.functions.codeFast.engine, 'node-llama-cpp');
 });
 
-test('los perfiles recomendados siguen con un solo motor', () => {
+test('los perfiles recomendados usan llama.cpp u Ollama, salvo Generar imagen que usa Python', () => {
   const auto = profiles.getState().profiles.filter((p) => p.origin === 'auto');
   assert.ok(auto.length > 0);
   for (const p of auto) {
-    for (const f of Object.values(p.functions)) if (f && f.engine) assert.ok(['node-llama-cpp', 'ollama'].includes(f.engine));
+    for (const [key, f] of Object.entries(p.functions)) if (f && f.engine) assert.ok((key === 'imageGen' ? ['python'] : ['node-llama-cpp', 'ollama']).includes(f.engine), key);
   }
 });

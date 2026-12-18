@@ -34,6 +34,12 @@ function _defaultParams(modelId) {
   };
 }
 
+function _autoImageGen(modelId) {
+  const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
+  const params = { steps: suggested(20), guidanceScale: suggested(7.5), width: suggested(512), height: suggested(512), seed: suggested(-1), scheduler: suggested('default') };
+  return { enabled: false, engine: 'python', model: { modelId, path: null }, mmprojPath: null, params };
+}
+
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
   const fn = (alias, engine) => {
@@ -54,7 +60,8 @@ function buildAutoProfile(hardwareClass) {
       patch: fn('coder-patch', 'node-llama-cpp'),
       explain: fn('explain-deep', 'node-llama-cpp'),
       documents: fn('doc-read', 'node-llama-cpp'),
-      vision: fn('visual', 'ollama')
+      vision: fn('visual', 'ollama'),
+      imageGen: _autoImageGen(table['image-gen'].modelId)
     }
   };
 }
@@ -119,7 +126,9 @@ function _upgrade(data) {
 // En un recomendado solo se puede apagar o encender cada función.
 function _keepSwitches(fresh, previous) {
   for (const [key, fn] of Object.entries(fresh.functions)) {
-    if (key !== 'general' && previous.functions?.[key]?.enabled === false) fn.enabled = false;
+    if (key === 'imageGen') {
+      if (previous.functions?.imageGen) fn.enabled = previous.functions.imageGen.enabled === true;
+    } else if (key !== 'general' && previous.functions?.[key]?.enabled === false) fn.enabled = false;
   }
   return fresh;
 }
@@ -134,7 +143,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : current;
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoImageGen(current);
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -151,6 +160,20 @@ function ensureStore() {
   store.write(data);
   console.log(`[profiles] Perfiles creados: activo ${AUTO_NAMES[hardwareClass]} (${data.hardwareChoice})${backedUp ? ' · copia de app-settings.json guardada' : ''}`);
   return data;
+}
+
+// Los perfiles recomendados guardados antes de existir «Generar imagen» la reciben apagada.
+function _withAutoImageGen(data) {
+  const lacks = (p) => p.origin === 'auto'
+    && !(p.functions && p.functions.imageGen && Object.keys(p.functions.imageGen.params || {}).length);
+  if (!data.profiles.some(lacks)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles.filter(lacks)) {
+      const kept = p.functions.imageGen;
+      p.functions.imageGen = { ...buildAutoProfile(p.hardwareClass).functions.imageGen, enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
 }
 
 // Crea el archivo si falta y registra la tabla del router. Síncrono, se llama al arrancar.
@@ -321,7 +344,7 @@ function duplicateProfile(id, existsByModelId, name) {
   };
   for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
-    if (fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
+    if (key !== 'imageGen' && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
   }
   return createProfile(
     { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
@@ -457,7 +480,7 @@ function autoGeneralModelId() {
   return buildAutoProfile(_detectedClass(ensureStore())).functions.general.model.modelId;
 }
 
-// Las funciones cuyo modelo no está descargado se crean desactivadas; General es obligatoria.
+// Las funciones cuyo modelo no está descargado se crean desactivadas; General es obligatoria. Generar imagen no se copia: en un perfil de usuario nace apagada y sin modelo.
 function createAutoFromDownloads(existsByModelId) {
   const d = ensureStore();
   const hardwareClass = _detectedClass(d);
@@ -468,6 +491,7 @@ function createAutoFromDownloads(existsByModelId) {
   }
   const functions = {};
   for (const [key, fn] of Object.entries(base.functions)) {
+    if (key === 'imageGen') continue;
     functions[key] = existsByModelId.get(fn.model.modelId) ? fn : { ...fn, enabled: false };
   }
   return createProfile({ name: _uniqueName(`Automático ${AUTO_NAMES[hardwareClass]}`, d.profiles), parallel: false, functions });

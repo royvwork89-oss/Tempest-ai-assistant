@@ -51,7 +51,11 @@ function getStatus() {
   const profile = d.profiles.getActiveProfile();
   const fn = profile && profile.functions && profile.functions.imageGen;
   if (!fn || fn.enabled !== true) return { state: 'off', profileName: profile ? profile.name : null };
-  const modelPath = fn.model && fn.model.path;
+  let modelPath = fn.model && fn.model.path;
+  if (!modelPath && fn.model && fn.model.modelId) {
+    modelPath = d.catalogPath ? d.catalogPath(fn.model.modelId) : require('./localai/models.catalog').resolveCatalogPath(fn.model.modelId);
+    if (!modelPath || !(d.fileExists || require('fs').existsSync)(modelPath)) return { state: 'model-missing', profileName: profile.name };
+  }
   if (!modelPath) return { state: 'no-model', profileName: profile.name };
   const p = d.runtime.paths();
   if (!d.runtime.isInstalled(p)) return { state: 'python-missing', profileName: profile.name };
@@ -60,7 +64,8 @@ function getStatus() {
 }
 
 const NOTICES = {
-  off: (s) => `La generación de imágenes está desactivada${s.profileName ? ` en el perfil «${s.profileName}»` : ''}. Los perfiles recomendados no la incluyen: clona uno y activa «Generar imagen» en Configuración → Modelos → Perfiles. Mientras tanto no puedo crear imágenes.`,
+  off: (s) => `La generación de imágenes está desactivada${s.profileName ? ` en el perfil «${s.profileName}»` : ''}. Actívala con la casilla «Generar imagen» en Configuración → Modelos → Perfiles; si el perfil no la trae, clónalo y actívala en el clon. Mientras tanto no puedo crear imágenes.`,
+  'model-missing': () => 'El modelo de «Generar imagen» no está descargado. Descárgalo en Configuración → Modelos.',
   'no-model': () => 'La función «Generar imagen» no tiene modelo. Elige un archivo .safetensors en Configuración → Modelos → Perfiles.',
   'python-missing': () => 'La generación de imágenes usa el motor Python y no está instalado. Instálalo en Configuración → Modelos → Motores.',
   'config-missing': () => 'Faltan los archivos de configuración de Stable Diffusion. Reinstala o actualiza el motor Python en Configuración → Modelos → Motores.'

@@ -82,6 +82,9 @@ const EXTRA_MODELS = {
   },
   'nomic-embed': {
     resolvePath: () => path.join(getModelsDir(), 'nomic-embed-text-v1.5.Q4_K_M.gguf')
+  },
+  'sd15-fp16': {
+    resolvePath: () => path.join(getModelsDir(), 'v1-5-pruned-emaonly-fp16.safetensors')
   }
 };
 
@@ -309,6 +312,12 @@ const DOWNLOAD_INFO = {
     sha256: 'd4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac',
     sizeBytes: 84106624,
     required: true
+  },
+  'sd15-fp16': {
+    url: 'https://huggingface.co/Comfy-Org/stable-diffusion-1.5/resolve/9cfd069101959ca3828bf9c04a4419870832b74f/v1-5-pruned-emaonly-fp16.safetensors',
+    sha256: 'e9476a13728cd75d8279f6ec8bad753a66a1957ca375a1464dc63b37db6e3916',
+    sizeBytes: 2132696762,
+    required: false
   }
 };
 
@@ -407,6 +416,7 @@ function isRequiredForProfile(modelId, profile = 'desktop') {
 const MODEL_LABELS = {
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
   'nomic-embed': 'nomic-embed (búsqueda por significado en los archivos del proyecto)',
+  'sd15-fp16': 'Stable Diffusion 1.5 (crea imágenes con «Generar imagen»)',
   'llava-1.6-mmproj': 'Complemento de visión para llava-1.6 (se suma al modelo, no lo reemplaza)',
   'qwen2.5-vl-7b-q4-mmproj': 'Complemento de visión para qwen2.5-vl-7b-q4 (se suma al modelo, no lo reemplaza)'
 };
