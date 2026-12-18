@@ -39,6 +39,14 @@ binario real de NeMo Speech.
 - **Por decidir (motor por función):** pasar el contexto a Ollama y LocalAI, títulos con cualquier motor,
   aviso de motor no disponible e Imagen con LocalAI.
 - **Abiertos sin reproducir:** "CUDA error" con KV cache Q8_0 (una de ocho) y estado "Error · Breeze".
+- **Ofertas sin respuesta del usuario (17/12), sin mover a ninguna versión:** (1) que `npm test`
+  ejecute las 110 pruebas de `backend/tests` (hoy imprime «no test specified»); (2) sumar a
+  `esperados.json` tres preguntas más sobre el podcast y el documento largo; (3) renombrar la cabecera
+  «Inactivo» a «En espera» tras analizar una imagen; (4) incluir los datos de idioma de Tesseract
+  (`eng.traineddata`, `spa.traineddata`) de forma ordenada en vez de depender de la carpeta de
+  trabajo; (5) aviso de actualización del motor (falta elegir versión); (6) fusionar
+  `chat-docs.pending.test.js` en `chat-docs.test.js`; (7) la descarga a medias
+  `llava-v1.6-mistral-7b.Q4_K_M.gguf.part` en la carpeta de modelos instalada, que puede sobrar.
 - **Menores:** el log muestra parámetros que LocalAI no usa; el log imprime
   `[CONFIG] hardwareProfile: 'desktop'` en la laptop (sin investigar); la nota de Imagen sin modelo en
   los recomendados solo sale con sesión de administrador; la respuesta visual se rotula con el modelo
