@@ -56,6 +56,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev · sin documento · cambio aplicado antes: `git pull --ff-only` a `fb5666a` · resultado: pasó · datos: `node --test` 138/138; simulación con carpeta vacía: obligatorios que faltan qwen2.5-3b-q4, whisper y nomic; no se descargaría ninguno · conclusión: sin probar el arranque real de la app.
 
+- 2026-12-18 · indomita (desktop, RTX 4070), dev · sin documento · instalación del motor Python desde Configuración → Modelos → Motores, hecha por el usuario · cambio aplicado antes: ninguno · pasó · queda `backend/motores/python` con su marca de instalación, torch 2.14.1+cu130 y diffusers 0.43.0. Después se instalaron a mano `gguf` 0.19.0, `accelerate` 1.16.0 y `psutil` 7.2.2 (`pip check` sin errores), fuera de `requirements.txt`, solo para probar Z-Image. Siguiente: generar una imagen con Tempest cerrado.
+
+- 2026-12-18 · indomita (desktop, RTX 4070), venv del motor Python, guion suelto fuera del repo (sin Tempest) · sin documento · consulta: «a lighthouse at sunrise, photo», 1024x1024, 9 pasos, guía 0, semilla 1 · cambio aplicado antes: `gguf` 0.19.0 y `accelerate` 1.16.0 instalados a mano; Tempest cerrado, Ollama abierto · pasó · Z-Image Turbo Q8 (transformer GGUF, `ZImagePipeline`, descarga a CPU por turnos): carga 39,8 s, generación 160,9 s (primer paso 118 s, los otros ocho ~1,5 s cada uno), VRAM pico 7,75 GiB; RAM libre antes 7,0 GB. Conclusión: diffusers 0.43.0 carga y genera. Sin probar: segunda imagen con el modelo ya cargado y la integración en Tempest.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».
