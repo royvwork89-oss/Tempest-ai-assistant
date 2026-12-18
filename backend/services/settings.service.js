@@ -226,6 +226,14 @@ function setLocalAiPort(port) {
 // DECISIONS.md → "Trace de ejecución por request — consentimiento de log por
 // usuario".
 
+function setModelsDirSetting(dir, previous) {
+  _writeSettings({ modelsDir: dir || undefined, modelsDirPrevious: previous });
+}
+
+function clearModelsDirPrevious() {
+  _writeSettings({ modelsDirPrevious: undefined });
+}
+
 function getServerMode() {
   return _readSettings().serverMode === true;
 }
@@ -235,6 +243,8 @@ function setServerMode(enabled) {
 }
 
 module.exports = {
+  setModelsDirSetting,
+  clearModelsDirPrevious,
   getServerMode,
   setServerMode,
   VALID_PROFILES,

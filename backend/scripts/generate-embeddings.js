@@ -83,9 +83,12 @@ function chunkText(text, relPath) {
 const EMBED_MODEL_FILENAME = 'nomic-embed-text-v1.5.Q4_K_M.gguf';
 
 function resolveEmbedModelPath() {
-  const modelsDir = process.env.MODELS_DIR
-    ? path.resolve(process.env.MODELS_DIR)
-    : path.join(__dirname, '../../modelos');
+  const { resolveModelsDir } = require('../utils/modelsDirSetting');
+  const modelsDir = resolveModelsDir({
+    envDir: process.env.MODELS_DIR,
+    defaultDir: process.env.MODELS_DIR_DEFAULT || path.join(__dirname, '../../modelos'),
+    dataDir: require('../config/appPaths').DATA_DIR
+  }).dir;
   return path.join(modelsDir, EMBED_MODEL_FILENAME);
 }
 

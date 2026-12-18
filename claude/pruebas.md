@@ -51,6 +51,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · indomita (desktop, RTX 4070), dev · sin documento · consulta: ninguna (arranque: pantalla «Descargando modelo (1/1): qwen2.5-3b-q4», captura del usuario como «antes»; equipo de la captura sin confirmar) · cambio aplicado antes: `shouldDownloadDefaultModel()` pasa de `!== false` a `=== true` (`settings.service.js:127`), así el modelo de chat solo se baja si se eligió en el instalador · parcial · `node --check` bien y `node --test` 133 de 133; el arranque sin modelo queda sin probar. Siguiente: arrancar en las mismas condiciones y capturar el «después». Whisper, whisper-cli, ffmpeg y nomic-embed se siguen bajando solos (decisión pendiente del usuario).
 
+- 2026-12-18 · NEXUS (laptop), dev (`node --test`) · sin documento · cambio: carpeta de modelos movible · resultado: pasó 138/138 (5 nuevas en `models.folder.test.js`).
+- 2026-12-18 · NEXUS (laptop), dev (servidor propio en 3305 con datos aislados + Edge) · sin documento · consulta: ninguna de chat; pestaña Modelos, revisar y usar una carpeta con archivos de nombre del catálogo, reiniciar el servidor · cambio aplicado antes: carpeta movible · resultado: pasó · datos: con carpeta propia vacía no descargó nada; la vista previa listó 2 descargados y los faltantes; tras reiniciar el catálogo marcó whisper y nomic como descargados · limpieza: servidor y Edge detenidos, datos aislados borrados · conclusión: sin probar en Electron, desktop e instalador.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

@@ -2,6 +2,7 @@ import { BASE_URL } from '../config.js';
 import { fetchWithAuth } from './login.js';
 import { buildRecommendedCards } from './recommendedCards.js';
 import { fetchLibrary, renderModelLibrary } from './modelLibrary.js';
+import { renderModelsFolder } from './modelsFolder.js';
 import { onEngineStatus, getEngineStatus, describeState, refreshEngineStatusNow } from './engineStatus.js';
 
 // ─────────────────────────────────────────────
@@ -1289,7 +1290,10 @@ function showSubtab(name) {
     else loadAndRenderList();
   }
   if (name === 'motores') renderEngines();
-  if (name === 'descargados') renderModelLibrary({ isAdmin: _isAdmin });
+  if (name === 'descargados') {
+    renderModelsFolder({ isAdmin: _isAdmin });
+    renderModelLibrary({ isAdmin: _isAdmin });
+  }
 }
 
 export function setModelsPanelVisible(visible) {

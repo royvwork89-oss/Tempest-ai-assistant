@@ -55,11 +55,10 @@ function setupEnvironment() {
   // mismo problema que arriba: si el .exe está en Program Files, la descarga
   // de modelos del primer arranque fallaría con EPERM igual que uploads/data.
   // Ahora, empaquetado, vive junto a APP_DATA_DIR (misma carpeta de usuario).
-  if (!process.env.MODELS_DIR) {
-    process.env.MODELS_DIR = app.isPackaged
-      ? path.join(app.getPath('userData'), 'modelos')  // carpeta de usuario, siempre escribible
-      : path.join(__dirname, '..', 'modelos');          // desarrollo
-  }
+  process.env.MODELS_DIR_DEFAULT = app.isPackaged
+    ? path.join(app.getPath('userData'), 'modelos')  // carpeta de usuario, siempre escribible
+    : path.join(__dirname, '..', 'modelos');          // desarrollo
+  if (!process.env.MODELS_DIR) process.env.MODELS_DIR = process.env.MODELS_DIR_DEFAULT;
 
 }
 
@@ -426,6 +425,27 @@ ipcMain.handle('select-folder', async (event, defaultPath) => {
   });
   if (result.canceled || result.filePaths.length === 0) return null;
   return result.filePaths[0];
+});
+
+ipcMain.handle('select-models-folder', async (event, defaultPath) => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openDirectory', 'createDirectory'],
+    title: 'Seleccionar carpeta de modelos',
+    ...(defaultPath ? { defaultPath } : {})
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+});
+
+// El proceso nuevo hereda el entorno: se le devuelve el MODELS_DIR original
+// para que la carpeta anterior no cuente como variable de entorno.
+ipcMain.handle('relaunch-app', () => {
+  if (process.env.MODELS_DIR_ENV) process.env.MODELS_DIR = process.env.MODELS_DIR_ENV;
+  else delete process.env.MODELS_DIR;
+  delete process.env.MODELS_DIR_ENV;
+  delete process.env.MODELS_DIR_ORIGIN;
+  app.relaunch();
+  app.quit();
 });
 
 registerTranscriptionDelivery({ ipcMain, app, dialog, shell, getWindow: () => mainWindow });
