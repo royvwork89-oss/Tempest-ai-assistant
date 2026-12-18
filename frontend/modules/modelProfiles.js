@@ -43,6 +43,7 @@ let _options = [];
 let _library = [];
 let _libraryCatalog = [];
 let _libraryImages = [];
+let _libraryVideo = [];
 let _libraryAll = [];
 let _engines = [];
 let _functions = [];
@@ -339,6 +340,7 @@ async function loadLibrary(keepOnEmpty = false) {
   _library = library.filter((m) => !m.catalogId);
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
   _libraryImages = library.filter((m) => m.type === 'image');
+  _libraryVideo = library.filter((m) => String(m.type || '').startsWith('video-'));
   _libraryAll = library;
 }
 
@@ -363,11 +365,12 @@ async function openEditor(id) {
       vision: p.functions.vision ? structuredClone(p.functions.vision) : null,
       recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
       imageGen: p.functions.imageGen ? structuredClone(p.functions.imageGen) : null,
+      videoGen: p.functions.videoGen ? structuredClone(p.functions.videoGen) : null,
       loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
@@ -640,7 +643,7 @@ function visionSection() {
   const vision = _draft.vision;
   const ownPath = vision?.model?.path || null;
   const recommended = _draft.recommendedVision?.model?.modelId || null;
-  const models = _libraryAll.filter((m) => m.type !== 'mmproj' && m.type !== 'image' && m.exists);
+  const models = _libraryAll.filter((m) => m.type !== 'mmproj' && m.type !== 'image' && !String(m.type).startsWith('video-') && m.exists);
   const projectors = _libraryCatalog.concat(_library).filter((m) => m.type === 'mmproj' && m.exists);
   if (!ownPath && !recommended && readOnly()) return null;
   if (readOnly() && _isAdmin && vision?.engine === 'ollama' && recommended
@@ -782,16 +785,16 @@ const IMAGE_SCHEDULERS = [['default', 'Del modelo'], ['euler_a', 'Euler ancestra
 
 const ZIMAGE_VALUES = { steps: 9, guidanceScale: 1, width: 1024, height: 1024 };
 
-function imageDownload(modelId) {
+function imageDownload(modelId, noun = 'imagen') {
   const size = (bytes) => `${(bytes / 1073741824).toFixed(1).replace('.', ',')} GB`;
   const status = h('p', { class: 'settings-hint' });
   let total = null;
-  const button = h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpImageDownload', text: 'Descargar modelo de imagen', onClick: () => start() });
+  const button = h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpImageDownload', text: `Descargar modelo de ${noun}`, onClick: () => start() });
   api('GET', '/models/catalog').then(({ json }) => {
     const entry = (json.models || []).find((m) => m.modelId === modelId);
     if (!entry?.sizeBytes) return;
     total = entry.sizeBytes;
-    button.textContent = `Descargar modelo de imagen (${size(total)})`;
+    button.textContent = `Descargar modelo de ${noun} (${size(total)})`;
   });
   const follow = async () => {
     const { json } = await api('GET', `/models/${encodeURIComponent(modelId)}/download/status`);
@@ -804,7 +807,7 @@ function imageDownload(modelId) {
   };
   const start = async () => {
     const accepted = await askConfirm({
-      title: 'Descargar el modelo de imagen',
+      title: `Descargar el modelo de ${noun}`,
       message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.`,
       confirmText: 'Descargar'
     });
@@ -881,6 +884,79 @@ function imageGenSection() {
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otro modelo de imagen o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
+const VIDEO_PARAMS = [
+  { key: 'width', label: 'Ancho (múltiplo de 16)', min: 256, max: 1280, step: 16, value: 512 },
+  { key: 'height', label: 'Alto (múltiplo de 16)', min: 256, max: 1280, step: 16, value: 288 },
+  { key: 'frames', label: 'Fotogramas (17, 33, 49...)', min: 5, max: 121, step: 4, value: 33 },
+  { key: 'fps', label: 'Fotogramas por segundo', min: 1, max: 60, step: 1, value: 16 },
+  { key: 'steps', label: 'Pasos', min: 1, max: 100, step: 1, value: 25 },
+  { key: 'guidanceScale', label: 'Guía (CFG)', min: 1, max: 30, step: 0.5, value: 5 },
+  { key: 'flowShift', label: 'Desplazamiento de flujo', min: 0.5, max: 20, step: 0.5, value: 3 },
+  { key: 'seed', label: 'Semilla (-1 = al azar)', min: -1, max: 2147483647, step: 1, value: -1 }
+];
+const VIDEO_PIECES = [
+  { type: 'video-model', label: 'Modelo de video', id: 'mpModel-videoGen', get: (fn) => fn.model.path, set: (fn, value) => { fn.model = { modelId: null, path: value }; } },
+  { type: 'video-encoder', label: 'Codificador de texto', id: 'mpEncoder-videoGen', get: (fn) => fn.textEncoderPath, set: (fn, value) => { fn.textEncoderPath = value; } },
+  { type: 'video-vae', label: 'VAE', id: 'mpVae-videoGen', get: (fn) => fn.vaePath, set: (fn, value) => { fn.vaePath = value; } }
+];
+
+function videoGenSection() {
+  const f = _functions.find((x) => x.key === 'videoGen');
+  if (!f) return null;
+  const fn = _draft.videoGen;
+  const locked = readOnly();
+  const recommended = fn?.model?.modelId || null;
+  if (locked && !recommended) {
+    const none = h('input', { type: 'checkbox', id: 'mpOn-videoGen', checked: false, disabled: true });
+    return h('div', { class: 'mp-function' },
+      h('label', { class: 'mp-checkrow mp-function-title' }, none, ' ', f.label),
+      h('p', { class: 'settings-hint', text: 'Este perfil recomendado todavía no tiene un modelo de video. Clónalo para elegir las piezas. Mientras tanto Tempest no crea videos y lo avisa en el chat.' }),
+      triggerInfo(f));
+  }
+  const downloaded = !locked || _libraryVideo.filter((m) => m.catalogId === recommended && m.exists).length === VIDEO_PIECES.length;
+  const on = isOn(fn) && downloaded;
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-videoGen', checked: on, disabled: locked && !downloaded });
+  toggle.addEventListener('change', () => {
+    if (locked) return toggleFunction('videoGen', toggle.checked);
+    _draft.videoGen = toggle.checked
+      ? { enabled: true, engine: 'python', model: { modelId: null, path: null }, mmprojPath: null, textEncoderPath: null, vaePath: null, params: {} }
+      : (fn ? { ...fn, enabled: false } : null);
+    renderEditor();
+  });
+  const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
+  if (!on) {
+    const note = locked && !downloaded
+      ? 'Modelo no descargado: descárgalo para activarla. Mientras tanto Tempest no crea videos y lo avisa en el chat.'
+      : 'Apagada: Tempest no crea videos y lo avisa en el chat.';
+    const download = locked && !downloaded && _isAdmin ? imageDownload(recommended, 'video') : null;
+    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: note }), download, triggerInfo(f));
+  }
+  const python = _engines.find((e) => e.id === 'python');
+  const pieceRow = (piece) => {
+    const current = piece.get(fn);
+    const select = h('select', { id: piece.id, class: 'settings-select', disabled: locked },
+      h('option', { value: '', selected: !current && !recommended, text: '— elige el archivo —' }),
+      _libraryVideo.filter((m) => m.type === piece.type && (m.exists || m.path === current))
+        .map((m) => h('option', { value: m.path, selected: m.path === current || Boolean(!current && recommended && m.catalogId === recommended), text: m.catalogId ? `${m.name} (recomendado)` : m.name })));
+    select.addEventListener('change', () => {
+      piece.set(fn, select.value || null);
+      if (select.value && Object.keys(fn.params).length === 0) {
+        for (const def of VIDEO_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+      }
+      renderEditor();
+    });
+    return h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: piece.label }), select);
+  };
+  return h('div', { class: 'mp-function' }, header,
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('select', { id: 'mpEngine-videoGen', class: 'settings-select', disabled: locked }, h('option', { value: 'python', selected: true, text: python && python.usable ? 'Python (diffusers)' : 'Python (no instalado)' }))),
+    python && python.usable ? null : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores.' }),
+    VIDEO_PIECES.map(pieceRow),
+    VIDEO_PARAMS.map((def) => paramRow('videoGen', def)),
+    h('p', { class: 'settings-hint', text: 'Funciona con Wan 2.1 T2V 1.3B. Tarda varios minutos y, mientras tanto, no hay imagen ni visión. Las descripciones en inglés suelen dar mejor resultado.' }),
+    locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otras piezas o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
+}
+
 function renderEditor() {
   const container = root();
   if (!container || !_draft) return;
@@ -904,6 +980,7 @@ function renderEditor() {
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
     visionSection(),
     imageGenSection(),
+    videoGenSection(),
     previewSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -1045,6 +1122,14 @@ async function persistDraft() {
     return showEditorError('Elige el modelo de Generar imagen o apaga la función.');
   }
 
+  if (isOn(_draft.videoGen)) {
+    const missingPiece = VIDEO_PIECES.find((piece) => !piece.get(_draft.videoGen));
+    if (missingPiece) {
+      document.getElementById(missingPiece.id)?.classList.add('mp-invalid');
+      return showEditorError(`Elige el archivo de ${missingPiece.label} de Crear video o apaga la función.`);
+    }
+  }
+
   const est = await runEstimate();
   if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
@@ -1063,6 +1148,7 @@ async function persistDraft() {
   const functions = draftFunctions();
   if (_draft.vision) functions.vision = _draft.vision;
   if (_draft.imageGen) functions.imageGen = _draft.imageGen;
+  if (_draft.videoGen) functions.videoGen = _draft.videoGen;
   const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)

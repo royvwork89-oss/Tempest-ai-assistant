@@ -35,6 +35,6 @@ test('los perfiles recomendados usan llama.cpp u Ollama, salvo Generar imagen qu
   const auto = profiles.getState().profiles.filter((p) => p.origin === 'auto');
   assert.ok(auto.length > 0);
   for (const p of auto) {
-    for (const [key, f] of Object.entries(p.functions)) if (f && f.engine) assert.ok((key === 'imageGen' ? ['python'] : ['node-llama-cpp', 'ollama']).includes(f.engine), key);
+    for (const [key, f] of Object.entries(p.functions)) if (f && f.engine) assert.ok((key === 'imageGen' || key === 'videoGen' ? ['python'] : ['node-llama-cpp', 'ollama']).includes(f.engine), key);
   }
 });

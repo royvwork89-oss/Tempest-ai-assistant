@@ -41,6 +41,7 @@ const MATRIX = {
     'coder-patch':      { modelId: 'qwen2.5-coder-3b-q8',    provider: 'localai' },
     'visual':           { modelId: 'llava-1.6',              provider: 'localai' },
     'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
+    'video-gen':        { modelId: 'wan21-t2v-1.3b',         provider: 'python' },
     'fallback':         { modelId: 'qwen2.5-3b-q4',          provider: 'localai' },
     'large-context':    { modelId: 'qwen2.5-3b-q5',          provider: 'localai' },
   },

@@ -18,6 +18,7 @@ const { initProject } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS } = require('../services/model.router/function.registry');
 const imageGeneration = require('../services/image.generation.service');
+const videoGeneration = require('../services/video.generation.service');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
 const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
@@ -569,6 +570,47 @@ async function chat(req, res) {
         sent: typeof a.sentChars === 'number' ? a.sentChars : null,
         total: typeof a.originalChars === 'number' ? a.originalChars : null,
       }));
+
+    // ── Crear video: va antes que imagen y no invoca al chat ──
+    if (files.length === 0 && !String(effectiveConfigMode || '').startsWith('coder') && videoGeneration.matches(rawTrimmed)) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders();
+      let videoText;
+      let videoMeta = null;
+      try {
+        const result = await videoGeneration.generateFromMessage({
+          message: rawTrimmed,
+          chatId: memoryOptions.chatId,
+          signal: abortController.signal,
+          onProgress: (progress) => { if (!res.writableEnded) res.write(`data: [PROGRESS] ${JSON.stringify(progress)}\n\n`); }
+        });
+        if (result.ok) {
+          videoMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height, frames: result.frames, fps: result.fps };
+          const seconds = Math.round((result.elapsedMs || 0) / 1000);
+          videoText = `Video generado (semilla ${result.seed}, ${result.frames} fotogramas, ${seconds} s).\n\n[Abrir el video](http://localhost:3005${result.url})`;
+        } else {
+          videoText = result.notice || 'Se canceló la creación del video.';
+        }
+        trace.videoGen = result.ok
+          ? { model: result.model, steps: result.steps, width: result.width, height: result.height, frames: result.frames, seed: result.seed, elapsedMs: result.elapsedMs, vramPeakBytes: result.vramPeakBytes }
+          : { state: result.state };
+      } catch (err) {
+        console.error('[videoGen] Falló la generación:', err.message);
+        videoText = `No se pudo generar el video: ${err.message}`;
+        trace.videoGen = { error: err.message };
+      }
+      if (!res.writableEnded && !res.destroyed) {
+        res.write(`data: ${JSON.stringify(videoText)}\n\n`);
+        res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], videoGen: videoMeta })}\n\n`);
+        res.end();
+      }
+      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
+      memory.addChatHistoryMessage('assistant', videoText, memoryOptions);
+      logRequest({ ...trace, ok: !trace.videoGen.error, skippedGeneration: true });
+      return;
+    }
 
     // ── Generar imagen: el mensaje pide crear una imagen, no se invoca al chat ──
     if (files.length === 0 && !String(effectiveConfigMode || '').startsWith('coder') && imageGeneration.matches(rawTrimmed)) {

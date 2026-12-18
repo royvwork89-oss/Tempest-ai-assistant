@@ -43,6 +43,14 @@ function _autoImageGen(modelId) {
   return { enabled: false, engine: 'python', model: { modelId, path: null }, mmprojPath: null, params };
 }
 
+const VIDEO_DEFAULTS = { width: 512, height: 288, frames: 33, fps: 16, steps: 25, guidanceScale: 5, flowShift: 3, seed: -1 };
+
+function _autoVideoGen(modelId) {
+  const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
+  const params = Object.fromEntries(Object.entries(VIDEO_DEFAULTS).map(([key, value]) => [key, suggested(value)]));
+  return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, textEncoderPath: null, vaePath: null, params };
+}
+
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
   const fn = (alias, engine) => {
@@ -64,7 +72,8 @@ function buildAutoProfile(hardwareClass) {
       explain: fn('explain-deep', 'node-llama-cpp'),
       documents: fn('doc-read', 'node-llama-cpp'),
       vision: fn('visual', 'ollama'),
-      imageGen: _autoImageGen(table['image-gen'].modelId)
+      imageGen: _autoImageGen(table['image-gen'].modelId),
+      videoGen: _autoVideoGen(table['video-gen']?.modelId)
     }
   };
 }
@@ -129,8 +138,8 @@ function _upgrade(data) {
 // En un recomendado solo se puede apagar o encender cada función.
 function _keepSwitches(fresh, previous) {
   for (const [key, fn] of Object.entries(fresh.functions)) {
-    if (key === 'imageGen') {
-      if (previous.functions?.imageGen) fn.enabled = previous.functions.imageGen.enabled === true;
+    if (key === 'imageGen' || key === 'videoGen') {
+      if (previous.functions?.[key]) fn.enabled = previous.functions[key].enabled === true;
     } else if (key !== 'general' && previous.functions?.[key]?.enabled === false) fn.enabled = false;
   }
   return fresh;
@@ -146,7 +155,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoImageGen(current);
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoVideoGen(_withAutoImageGen(current));
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -175,6 +184,20 @@ function _withAutoImageGen(data) {
     for (const p of d.profiles.filter(lacks)) {
       const kept = p.functions.imageGen;
       p.functions.imageGen = { ...buildAutoProfile(p.hardwareClass).functions.imageGen, enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
+}
+
+// Los recomendados guardados antes de existir «Crear video», o con otro modelo, se ponen al día apagados.
+function _withAutoVideoGen(data) {
+  const expected = (p) => matrix.MATRIX[p.hardwareClass]['video-gen']?.modelId || null;
+  const stale = (p) => p.origin === 'auto' && (!p.functions?.videoGen || p.functions.videoGen.model?.modelId !== expected(p));
+  if (!data.profiles.some(stale)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles.filter(stale)) {
+      const kept = p.functions.videoGen;
+      p.functions.videoGen = { ..._autoVideoGen(expected(p)), enabled: kept ? kept.enabled === true : false };
     }
   });
   return store.read();
@@ -348,7 +371,7 @@ function duplicateProfile(id, existsByModelId, name) {
   };
   for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
-    if (key !== 'imageGen' && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
+    if (key !== 'imageGen' && key !== 'videoGen' && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
   }
   return createProfile(
     { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
@@ -416,6 +439,10 @@ function exportProfile(id) {
     if (model.modelId) out.model.modelId = model.modelId;
     else if (model.path) out.model.fileName = path.basename(model.path);
     if (mmprojPath) out.mmprojFileName = path.basename(mmprojPath);
+    for (const piece of ['textEncoder', 'vae']) {
+      if (out[`${piece}Path`]) out[`${piece}FileName`] = path.basename(out[`${piece}Path`]);
+      delete out[`${piece}Path`];
+    }
     functions[key] = out;
   }
   return { format: EXPORT_FORMAT, formatVersion: EXPORT_VERSION, name: profile.name, parallel: profile.parallel === true, functions };
@@ -424,8 +451,7 @@ function exportProfile(id) {
 function _findInModelsDir(fileName, extension = 'gguf') {
   const clean = path.basename(String(fileName || ''));
   if (!clean || clean !== fileName || !clean.toLowerCase().endsWith(`.${extension}`)) return null;
-  const full = path.join(_modelsDir(), clean);
-  return fs.existsSync(full) ? full : null;
+  return ['', 'video-wan2.1'].map((folder) => path.join(_modelsDir(), folder, clean)).find((full) => fs.existsSync(full)) || null;
 }
 
 function _uniqueName(base, others) {
@@ -453,11 +479,17 @@ function importProfile(data) {
   const functions = {};
   for (const [key, fn] of Object.entries(data.functions)) {
     if (!fn || typeof fn !== 'object') throw _fail('VALIDATION', `${key}: configuración inválida`);
-    const { model = {}, mmprojFileName, ...rest } = fn;
+    const { model = {}, mmprojFileName, textEncoderFileName, vaeFileName, ...rest } = fn;
     const out = { ...rest, model: {} };
+    for (const [piece, name] of [['textEncoder', textEncoderFileName], ['vae', vaeFileName]]) {
+      if (typeof name !== 'string' || !name) continue;
+      const found = _findInModelsDir(name, 'safetensors');
+      if (found) out[`${piece}Path`] = found;
+      else missing.push(`${key}: ${name}`);
+    }
     if (typeof model.modelId === 'string' && model.modelId) out.model.modelId = model.modelId;
     else if (typeof model.fileName === 'string' && model.fileName) {
-      const found = _findInModelsDir(model.fileName, key === 'imageGen' ? 'safetensors' : 'gguf');
+      const found = _findInModelsDir(model.fileName, key === 'imageGen' || key === 'videoGen' ? 'safetensors' : 'gguf');
       if (found) out.model.path = found;
       else missing.push(`${key}: ${model.fileName}`);
     }
@@ -495,7 +527,7 @@ function createAutoFromDownloads(existsByModelId) {
   }
   const functions = {};
   for (const [key, fn] of Object.entries(base.functions)) {
-    if (key === 'imageGen') continue;
+    if (key === 'imageGen' || key === 'videoGen') continue;
     functions[key] = existsByModelId.get(fn.model.modelId) ? fn : { ...fn, enabled: false };
   }
   return createProfile({ name: _uniqueName(`Automático ${AUTO_NAMES[hardwareClass]}`, d.profiles), parallel: false, functions });

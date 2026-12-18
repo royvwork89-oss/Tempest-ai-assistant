@@ -75,6 +75,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador de la app · sin documento · cambio aplicado antes: servicio de video, `[PROGRESS]` y reproductor · resultado: pasó · datos: el MP4 de prueba se muestra y se reproduce (512×288, 2.06 s); progreso simulado llega como «Generando el video (paso 3 de 25)... 51 s»; `node --test` 141/141 · conclusión: sin probar el flujo real desde el chat (falta la fase 3a), Electron y desktop.
 
+- 2026-12-18 · NEXUS (laptop), venv del motor, sidecar lanzado desde Node · sin documento · SD 1.5 (512×512, 20 pasos) y video (17 fotogramas, 10 pasos) · cambio aplicado antes: traer Z-Image del escritorio (bd2e9e7) · resultado: pasó · carga 19,3 s, imagen 6,0 s, video 63 s, `node --test` 141/141 · SD 1.5 y video siguen funcionando tras los cambios del sidecar.
+
+- 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador de la app · sin documento · consultas: «crea un video de a red fox walking in the snow, cinematic» y «anímame un gato saltando» · cambio aplicado antes: función «Crear video» completa · resultado: pasó (con un fallo corregido) · video 512×288, 33 fotogramas, 133 s, reproducido en el chat; función apagada avisa (también con usuario sin administrador, que recibe 403 en la biblioteca); editor de un clon: tres piezas y parámetros, guardar y exportar; importar falló porque las piezas están en `video-wan2.1/` y la búsqueda no miraba ahí: corregido y repetido, pasó · 143/143. Sin probar: Electron, instalador, desktop, descarga real, botón Detener.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

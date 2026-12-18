@@ -1,12 +1,13 @@
 import { BASE_URL } from '../config.js';
 import { fetchWithAuth } from './login.js';
 
-const TYPE_LABELS = { chat: 'Chat', vision: 'Visión', mmproj: 'mmproj', image: 'Imagen' };
+const TYPE_LABELS = { chat: 'Chat', vision: 'Visión', mmproj: 'mmproj', image: 'Imagen', 'video-model': 'Modelo de video', 'video-encoder': 'Codificador de video', 'video-vae': 'VAE de video' };
 
 const BLOCKS = [
   { title: 'Modelos GGUF (chat y visión)', types: ['chat', 'vision'], empty: 'No hay modelos GGUF en la lista.' },
   { title: 'mmproj (pareja de los modelos de visión)', types: ['mmproj'], empty: 'No hay archivos mmproj en la lista.' },
-  { title: 'Modelos de imagen (.safetensors)', types: ['image'], empty: 'No hay modelos de imagen en la lista.' }
+  { title: 'Modelos de imagen (.safetensors)', types: ['image'], empty: 'No hay modelos de imagen en la lista.' },
+  { title: 'Piezas de video (.safetensors)', types: ['video-model', 'video-encoder', 'video-vae'], empty: 'No hay archivos de video en la lista.' }
 ];
 
 let _isAdmin = false;

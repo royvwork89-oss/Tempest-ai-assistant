@@ -36,7 +36,19 @@ const ZIMAGE_FILES = require('./zimage.files.json')
   .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.path}` }));
 const zimagePath = (file) => path.join(getModelsDir(), 'Z-Image-Turbo', file);
 
+const WAN_BASE = 'https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files';
+const WAN_FILES = [
+  { path: 'wan2.1_t2v_1.3B_fp16.safetensors', sizeBytes: 2838303560, sha256: 'be531024cd9018cb5b48c40cfbb6a6191645b1c792eb8bf4f8c1c6e10f924dc5', url: `${WAN_BASE}/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` },
+  { path: 'umt5_xxl_fp8_e4m3fn_scaled.safetensors', sizeBytes: 6735906897, sha256: 'c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68', url: `${WAN_BASE}/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` },
+  { path: 'wan_2.1_vae.safetensors', sizeBytes: 253815318, sha256: '2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b', url: `${WAN_BASE}/vae/wan_2.1_vae.safetensors` }
+];
+const wanPath = (file) => path.join(getModelsDir(), 'video-wan2.1', file);
+
 const EXTRA_MODELS = {
+  'wan21-t2v-1.3b': {
+    resolvePath: () => wanPath(WAN_FILES[0].path),
+    extraPaths: () => WAN_FILES.slice(1).map((f) => wanPath(f.path))
+  },
   'whisper-large-v3': {
     resolvePath: () => path.join(getModelsDir(), 'whisper', 'ggml-large-v3.bin')
   },
@@ -111,6 +123,14 @@ function getCompanionModelIds(modelId) {
 }
 
 const DOWNLOAD_INFO = {
+  'wan21-t2v-1.3b': {
+    type: 'file-set',
+    url: 'https://huggingface.co/Comfy-Org/Wan-2.1',
+    sha256: null,
+    sizeBytes: WAN_FILES.reduce((sum, f) => sum + f.sizeBytes, 0),
+    required: false,
+    files: WAN_FILES
+  },
   // ── Requeridos en el primer arranque — fuente y checksum confirmados ──
   'hermes-q4': {
     url: 'https://huggingface.co/NousResearch/Hermes-3-Llama-3.1-8B-GGUF/resolve/main/Hermes-3-Llama-3.1-8B.Q4_K_M.gguf',
@@ -430,6 +450,7 @@ function isRequiredForProfile(modelId, profile = 'desktop') {
 // vio en pantalla. La etiqueta tiene que dejar claro las dos cosas de una:
 // que es un complemento, y que no sustituye al modelo.
 const MODEL_LABELS = {
+  'wan21-t2v-1.3b': 'Wan 2.1 T2V 1.3B (crea videos; incluye codificador de texto y VAE)',
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
   'nomic-embed': 'nomic-embed (búsqueda por significado en los archivos del proyecto)',
   'sd15-fp16': 'Stable Diffusion 1.5 (crea imágenes con «Generar imagen»)',

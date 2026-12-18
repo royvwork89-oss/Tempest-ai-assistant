@@ -105,6 +105,39 @@ const PARAM_RULES = {
   scheduler:     { options: ['default', 'euler_a', 'dpmpp_2m'] }
 };
 const IMAGE_PARAMS = ['steps', 'guidanceScale', 'width', 'height', 'seed', 'scheduler'];
+const VIDEO_RULES = {
+  width:         { min: 256, max: 1280, integer: true, multipleOf: 16 },
+  height:        { min: 256, max: 1280, integer: true, multipleOf: 16 },
+  frames:        { min: 5,   max: 121,  integer: true },
+  fps:           { min: 1,   max: 60,   integer: true },
+  steps:         { min: 1,   max: 100,  integer: true },
+  guidanceScale: { min: 1,   max: 30,   integer: false },
+  flowShift:     { min: 0.5, max: 20,   integer: false },
+  seed:          { min: -1,  max: 2147483647, integer: true }
+};
+
+function _validateVideo(fn, knownModelIds, errors) {
+  if (fn.engine !== 'python') errors.push('videoGen: solo funciona con el motor Python');
+  const model = fn.model || {};
+  if (model.modelId && knownModelIds && !knownModelIds.includes(model.modelId)) errors.push(`videoGen: modelo desconocido "${model.modelId}"`);
+  const pieces = { 'modelo de video': model.path, 'codificador de texto': fn.textEncoderPath, VAE: fn.vaePath };
+  for (const [label, value] of Object.entries(pieces)) {
+    if (value) {
+      const reason = validateModelFile(String(value), 'safetensors');
+      if (reason) errors.push(`videoGen: ${label}: ${reason}`);
+    } else if (fn.enabled && !model.modelId) errors.push(`videoGen: falta el archivo de ${label}`);
+  }
+  for (const [name, param] of Object.entries(fn.params || {})) {
+    const rule = VIDEO_RULES[name];
+    if (!rule) { errors.push(`videoGen: parámetro no válido para esta función "${name}"`); continue; }
+    const value = param && param.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value)) || (rule.multipleOf && value % rule.multipleOf !== 0)) {
+      errors.push(`videoGen.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''}${rule.multipleOf ? `, múltiplo de ${rule.multipleOf}` : ''})`);
+    } else if (name === 'frames' && (value - 1) % 4 !== 0) errors.push('videoGen.frames: debe ser 4k + 1 (17, 33, 49...)');
+    if (param && !['read', 'suggested', 'edited'].includes(param.origin)) errors.push(`videoGen.${name}: origen inválido "${param.origin}"`);
+  }
+}
+
 const PYTHON_VISION_PARAMS = ['maxNewTokens', 'temperature', 'repeatPenalty'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
@@ -112,6 +145,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (!fn || typeof fn !== 'object') { errors.push(`${key}: falta la configuración`); return; }
   if (typeof fn.enabled !== 'boolean') errors.push(`${key}: "enabled" debe ser verdadero o falso`);
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
+  if (key === 'videoGen') return _validateVideo(fn, knownModelIds, errors);
   const def = FUNCTIONS.find((f) => f.key === key);
   if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
   if (key === 'imageGen' && fn.engine !== 'python') errors.push(`${key}: solo funciona con el motor Python`);

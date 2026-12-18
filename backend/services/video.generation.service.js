@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { OUTPUTS_DIR } = require('../config/appPaths');
+const { TRIGGERS } = require('./model.router/function.registry');
 
 const DEFAULTS = {
   width: 512, height: 288, frames: 33, fps: 16, steps: 25, guidanceScale: 5, flowShift: 3, seed: -1,
@@ -15,6 +16,8 @@ const MAX_POLL_FAILURES = 5;
 const SAFE_SEGMENT = /[^A-Za-z0-9_-]/g;
 
 const NOTICES = {
+  off: (s) => `La creación de videos está desactivada${s.profileName ? ` en el perfil «${s.profileName}»` : ''}. Actívala con la casilla «Crear video» en Configuración → Modelos → Perfiles; si el perfil no la trae, clónalo y actívala en el clon. Mientras tanto no puedo crear videos.`,
+  'model-missing': 'El modelo de «Crear video» no está descargado completo. Descárgalo en Configuración → Modelos.',
   'no-model': 'A «Crear video» le falta alguna pieza del modelo: se necesitan el modelo de video, el codificador de texto y el VAE.',
   'python-missing': 'La generación de video usa el motor Python y no está instalado. Instálalo en Configuración → Modelos → Motores.',
   'config-missing': 'Faltan los archivos de configuración de video. Reinstala o actualiza el motor Python en Configuración → Modelos → Motores.'
@@ -29,6 +32,8 @@ let _overrides = null;
 
 function _deps() {
   return {
+    profiles: require('./profiles/profile.service'),
+    catalog: require('./localai/models.catalog'),
     runtime: require('./engine/python.runtime'),
     sidecar: require('./engine/python.sidecar'),
     residency: require('./engine/gpu.residency'),
@@ -50,6 +55,50 @@ function getStatus(pieces) {
   if (!d.runtime.isInstalled(p)) return { state: 'python-missing' };
   if (!d.runtime.videoConfigReady(p)) return { state: 'config-missing' };
   return { state: 'ready' };
+}
+
+// Quita la frase que dispara la función y deja la descripción del video.
+function extractPrompt(message) {
+  const text = String(message || '').trim();
+  const cleaned = text.replace(TRIGGERS.videoGen, ' ').replace(/^[\s,:;.\-–]*(?:de\s+|del\s+|que\s+)?/i, '').replace(/\s+/g, ' ').trim();
+  return cleaned || text;
+}
+
+function matches(message) {
+  return TRIGGERS.videoGen.test(String(message || ''));
+}
+
+function _noticeText(state, extra) {
+  const notice = NOTICES[state];
+  return typeof notice === 'function' ? notice(extra || {}) : notice || null;
+}
+
+// Estado de la función en el perfil activo: { state, pieces, params, profileName }.
+function getProfileStatus() {
+  const d = _deps();
+  const profile = d.profiles.getActiveProfile();
+  const fn = profile && profile.functions && profile.functions.videoGen;
+  const profileName = profile ? profile.name : null;
+  if (!fn || fn.enabled !== true) return { state: 'off', profileName };
+  let pieces = { transformer: fn.model && fn.model.path, textEncoder: fn.textEncoderPath, vae: fn.vaePath };
+  if (!pieces.transformer && fn.model && fn.model.modelId) {
+    const [textEncoder, vae] = d.catalog.resolveCatalogExtraPaths(fn.model.modelId);
+    pieces = { transformer: d.catalog.resolveCatalogPath(fn.model.modelId), textEncoder, vae };
+    if (!PIECES.every((key) => pieces[key] && d.fileExists(pieces[key]))) return { state: 'model-missing', profileName };
+  }
+  const params = {};
+  for (const key of Object.keys(DEFAULTS)) {
+    const value = fn.params && fn.params[key] && fn.params[key].value;
+    if (value !== undefined && value !== null) params[key] = value;
+  }
+  return { ...getStatus(pieces), pieces, params, profileName };
+}
+
+// Genera el video que pide el mensaje con el perfil activo.
+async function generateFromMessage({ message, chatId, onProgress, signal }) {
+  const status = getProfileStatus();
+  if (status.state !== 'ready') return { ok: false, state: status.state, notice: _noticeText(status.state, status) };
+  return generate({ prompt: extractPrompt(message), chatId, pieces: status.pieces, params: status.params, onProgress, signal });
 }
 
 function _outputFor(chatId, now) {
@@ -145,4 +194,4 @@ async function generate({ prompt, chatId, pieces, params = {}, onProgress = null
   };
 }
 
-module.exports = { DEFAULTS, getStatus, generate, setDeps };
+module.exports = { DEFAULTS, matches, extractPrompt, getStatus, getProfileStatus, generate, generateFromMessage, setDeps };

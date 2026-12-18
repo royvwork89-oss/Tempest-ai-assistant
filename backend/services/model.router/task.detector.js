@@ -17,6 +17,7 @@ const HEAVY_CODE_TRIGGERS = TRIGGERS.codeHeavy;
 const LIGHT_CODE_TRIGGERS = TRIGGERS.codeFast;
 const EXPLAIN_TRIGGERS = TRIGGERS.explain;
 const IMAGE_GEN_TRIGGERS = TRIGGERS.imageGen;
+const VIDEO_GEN_TRIGGERS = TRIGGERS.videoGen;
 
 // Umbral de contexto pesado: más de 20,000 chars totales
 const HEAVY_CONTEXT_THRESHOLD = 20000;
@@ -87,6 +88,16 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
       profile: 'coder-fast',
       isHeavyContext,
       reason: 'modo coder sin indicadores de complejidad alta',
+    };
+  }
+
+  // Crear video va antes que imagen: «crea un video de una imagen» es video
+  if (files.length === 0 && VIDEO_GEN_TRIGGERS.test(msg)) {
+    return {
+      profile: 'video-gen',
+      isHeavyContext,
+      reason: 'el mensaje pide crear un video',
+      matchedTrigger: msg.match(VIDEO_GEN_TRIGGERS)[0],
     };
   }
 

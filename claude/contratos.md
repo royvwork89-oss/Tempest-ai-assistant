@@ -257,6 +257,13 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Una ruta libre de modelo se valida en el backend (`model.paths.js`): sin `..`, sin UNC, extensión .gguf y archivo existente.
 - Cambiar `gpuLayers` recarga el modelo; el contexto es por petición y no recarga. Ollama y LocalAI no toman todos los parámetros (ver "Motores de chat").
 
+## Función «Crear video» (videoGen)
+
+- `function.registry.js` define `videoGen` (kind `video`, motor `python`, `whenOff: notice`). Frases: crear/generar/hacer + video, clip o animación, y «anímame». `task.detector.js` y `chat.controller.js` la evalúan antes que Imagen; solo sin adjuntos y, en el chat, fuera de modo código.
+- Perfil: `{ enabled, engine: 'python', model: { modelId, path }, textEncoderPath, vaePath, params }`. `params`: `width`, `height` (múltiplos de 16), `frames` (4k+1), `fps`, `steps`, `guidanceScale`, `flowShift`, `seed`. Breeze trae `wan21-t2v-1.3b` apagado; Storm no trae modelo (Wan 2.2 sin soporte). Clones y perfiles nuevos, apagada y sin modelo.
+- `wan21-t2v-1.3b` (catálogo, `file-set`): tres archivos en `<modelos>/video-wan2.1/`. `model.library.js` los distingue por sus tensores (`video-model`, `video-encoder`, `video-vae`) para que no salgan como modelos de imagen. Importar un perfil busca las piezas en la raíz y en esa subcarpeta.
+- `video.generation.service.generateFromMessage({ message, chatId, onProgress, signal })` resuelve el perfil activo; estados de aviso: `off`, `model-missing`, `no-model`, `python-missing`, `config-missing`. El chat guarda texto + enlace a `http://localhost:3005/outputs/videos/...` y añade `videoGen` al `[DONE]`.
+
 ## Motor Python: trabajos de video
 
 - `python.sidecar.js` ↔ `tempest_sidecar.py` / `video_jobs.py`. `POST /v1/video/jobs` (`prompt`, `negative_prompt`, `transformer_path`, `text_encoder_path`, `vae_path`, `output_path`, `width`, `height`, `frames` = 4k+1, `fps`, `steps`, `guidance_scale`, `flow_shift`, `seed`) devuelve `{ job_id }`. `GET /v1/video/jobs/{id}` devuelve `status` (running, done, error, cancelled), `stage` (waiting, text, loading, denoise, vae, encoding), `step`, `steps`, `elapsed_ms`, `error`, `result`. `POST /v1/video/jobs/{id}/cancel` pide cancelar; se atiende entre etapas y entre pasos.

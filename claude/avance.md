@@ -47,6 +47,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Pendiente: probar desktop e instalador, botones Instalar/Cancelar, servidor en red con IP real y un usuario sin perfil asignado; repetir en pantalla exportar e importar con «Generar imagen» (capturas del «después» del usuario); FLOW.md y MODELS.md (solo con permiso); documentos de cierre y versión (la decide el usuario).
 - Decisiones: generar siempre en serie (sin modo paralelo, 6 GB); el chat guarda texto + enlace absoluto y `messageRenderer.js` dibuja la imagen debajo de cualquier enlace a `/outputs/images/<chat>/*.png`, también al recargar el historial; `safety_checker` desactivado (uso local, modelo propio); Stable Diffusion rinde mejor con prompts en inglés (el mensaje se pasa tal cual, sin traducir).
 
+- 18/12 NEXUS: «Crear video» conectada (fases 3 a 6): disparadores, perfiles (Breeze con Wan 2.1 apagada; Storm sin modelo de video hasta que haya Wan 2.2), piezas en la biblioteca, descarga opcional de 9,8 GB, chat y editor. Probado en la app de desarrollo (navegador), 143/143. Sin probar: ventana de Electron, instalador, desktop, descarga real de las piezas, cancelar desde el botón Detener, modo cliente. ARCHITECTURE.md pendiente de permiso.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |

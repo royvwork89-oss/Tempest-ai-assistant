@@ -24,6 +24,17 @@ TRIGGERS.imageGen = new RegExp(
   'iu'
 );
 
+const VIDEO_NOUNS = ['video', 'vídeo', 'videos', 'vídeos', 'clip', 'clips', 'animación', 'animacion'];
+const VIDEO_FIXED = ['anímame', 'animame'];
+const VIDEO_PHRASES = [
+  `${IMAGE_VERBS.filter((v) => !/[áéíóú]|(ar|er)$/.test(v)).join(' / ')} + video, clip o animación`,
+  'anímame'
+];
+TRIGGERS.videoGen = new RegExp(
+  `(?<![\\p{L}])(?<!c[oó]mo\\s)(?:(?:${IMAGE_VERBS.map(escapeRe).join('|')})(?:\\s+[^\\s]+){0,2}?\\s+(?:${VIDEO_NOUNS.map(escapeRe).join('|')})|${VIDEO_FIXED.map(escapeRe).join('|')})(?![\\p{L}])`,
+  'iu'
+);
+
 const CHAT_ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
 const words = (regex) => regex.source.split('|').map((w) => w.replace('.{0,20}', ' … ').replace('patrones?', 'patrón'));
@@ -52,7 +63,10 @@ const FUNCTIONS = [
     triggers: [], signals: ['Imagen adjunta'] },
   { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice',
     taskProfiles: ['image-gen'], aliases: [],
-    triggers: IMAGE_PHRASES, signals: ['Mensaje sin adjuntos que pide crear una imagen'] }
+    triggers: IMAGE_PHRASES, signals: ['Mensaje sin adjuntos que pide crear una imagen'] },
+  { key: 'videoGen', label: 'Crear video', kind: 'video', engines: ['python'], whenOff: 'notice',
+    taskProfiles: ['video-gen'], aliases: [],
+    triggers: VIDEO_PHRASES, signals: ['Mensaje sin adjuntos que pide crear un video'] }
 ];
 
 const FUNCTION_KEYS = FUNCTIONS.map((f) => f.key);

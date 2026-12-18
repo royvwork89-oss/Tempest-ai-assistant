@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
 const { validateModelFile, validateImageModel, isMediaGguf } = require('./model.paths');
-const { getCatalog, resolveCatalogPath } = require('./models.catalog');
+const { getCatalog, resolveCatalogPath, resolveCatalogExtraPaths } = require('./models.catalog');
 
 const LIBRARY_PATH = path.join(DATA_DIR, 'model-library.json');
 const NAME_MAX = 60;
@@ -68,7 +68,7 @@ function _checkSafetensors(filePath) {
     try { header = JSON.parse(headerBytes.toString('utf8')); } catch { throw invalid(); }
     const tensors = header && typeof header === 'object' ? Object.entries(header).filter(([key]) => key !== '__metadata__') : [];
     if (!tensors.length || tensors.some(([, t]) => !t || typeof t.dtype !== 'string' || !Array.isArray(t.shape))) throw invalid();
-    return 'image';
+    return _safetensorsKind(tensors.map(([key]) => key));
   } finally {
     fs.closeSync(fd);
   }
@@ -136,14 +136,48 @@ function listModels() {
         id: `file:${file}`,
         name: catalogId || path.basename(file).replace(/\.(gguf|safetensors)$/i, ''),
         path: full,
-        type: /\.safetensors$/i.test(file) ? 'image' : /mmproj/i.test(file) ? 'mmproj' : plainType,
+        type: /\.safetensors$/i.test(file) ? _kindOfFile(full) : /mmproj/i.test(file) ? 'mmproj' : plainType,
         source: 'folder',
         exists: true,
         sizeBytes: _size(full),
         catalogId
       };
     });
-  return [...added, ...detected, ..._nestedImageModels(seen)];
+  return [...added, ...detected, ..._nestedImageModels(seen), ..._nestedVideoFiles(seen)];
+}
+
+// Las piezas de video se distinguen de los modelos de imagen por sus tensores.
+function _safetensorsKind(names) {
+  const has = (part) => names.some((name) => name.includes(part));
+  if (has('head.modulation')) return 'video-model';
+  if (has('encoder.block.0.layer.0.SelfAttention') && has('encoder.block.1.layer.0.SelfAttention.relative_attention_bias')) return 'video-encoder';
+  if (has('decoder.middle.0.residual.0.gamma')) return 'video-vae';
+  return 'image';
+}
+
+function _kindOfFile(filePath) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const lengthBytes = Buffer.alloc(8);
+    fs.readSync(fd, lengthBytes, 0, 8, 0);
+    const length = Number(lengthBytes.readBigUInt64LE(0));
+    if (!Number.isSafeInteger(length) || length < 2 || length > SAFETENSORS_HEADER_MAX) return 'image';
+    const header = Buffer.alloc(length);
+    fs.readSync(fd, header, 0, length, 8);
+    return _safetensorsKind(Object.keys(JSON.parse(header.toString('utf8'))));
+  } catch { return 'image'; } finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+// Piezas de video de la subcarpeta del catálogo.
+function _nestedVideoFiles(seen) {
+  const catalogId = 'wan21-t2v-1.3b';
+  return [resolveCatalogPath(catalogId), ...resolveCatalogExtraPaths(catalogId)]
+    .filter((full) => !seen.has(_key(full)) && fs.existsSync(full))
+    .map((full) => ({
+      id: `file:${path.basename(full)}`, name: path.basename(full).replace(/\.safetensors$/i, ''), path: full,
+      type: _kindOfFile(full), source: 'folder', exists: true, sizeBytes: _size(full), catalogId
+    }));
 }
 
 // Modelos de imagen del catálogo que viven en su propia subcarpeta.
