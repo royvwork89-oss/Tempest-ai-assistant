@@ -78,10 +78,16 @@ export function addVisionUnavailableCard(chatBox, offProfile = null, missing = n
     card.appendChild(p);
   };
 
-  if (offProfile || missing === 'python' || missing === 'failed') {
+  if (offProfile || missing === 'python' || missing === 'failed' || missing === 'registration' || missing === 'files') {
     if (offProfile) {
       title.textContent = 'El lector de imagen está deshabilitado';
       addP(`El lector de imagen está deshabilitado en el perfil «${offProfile}». Activa «Imagen» en Configuración → Modelos para analizar imágenes.`);
+    } else if (missing === 'registration') {
+      title.textContent = 'Falta registrar el modelo de imagen en Ollama';
+      addP('Ollama está instalado, pero el modelo de imagen de este perfil todavía no está registrado en Ollama. Regístralo una vez con el botón «Registrar en Ollama» (Configuración → Modelos → Perfiles, en el bloque Visión del perfil activo) y vuelve a enviar la imagen.');
+    } else if (missing === 'files') {
+      title.textContent = 'Faltan archivos del modelo de imagen';
+      addP('El perfil activo apunta a un modelo de imagen o a su mmproj que no están en el disco. Revisa en Configuración → Modelos que el modelo y el mmproj existan y vuelve a elegirlos en el perfil.');
     } else if (missing === 'failed') {
       title.textContent = 'No se pudo analizar la imagen';
       addP('El motor de imagen falló esta vez. Tempest no responde sin ver la imagen, para no inventar su contenido. Vuelve a intentarlo; si se repite, revisa el motor de imagen en Configuración → Modelos.');

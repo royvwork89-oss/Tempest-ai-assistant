@@ -720,10 +720,48 @@ function visionSection() {
     ownPath && !projectors.length
       ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en la pestaña Modelos con «+ Agregar modelo»: el modelo de visión lo necesita.' })
       : null,
+    visionRegisterBlock(),
     h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Elige el modelo y su mmproj de las listas de la pestaña Modelos: tienen que ser pareja y, si eliges mal, el análisis falla.' }),
     vision && triggerInfo(_functions.find((f) => f.key === 'vision')),
     vision ? PARAMS.map((def) => paramRow('vision', def)) : null,
     vision ? h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest. Flash attention y KV cache no se ajustan por perfil en Ollama.' }) : null);
+}
+
+let _registerPoll = null;
+
+function visionRegisterBlock() {
+  if (!_isAdmin || !_draft.id || !_draft.active) return null;
+  setTimeout(refreshVisionRegister, 0);
+  return h('div', { id: 'mpVisionRegister', class: 'mp-register' });
+}
+
+async function refreshVisionRegister() {
+  const el = document.getElementById('mpVisionRegister');
+  clearTimeout(_registerPoll);
+  if (!el) return;
+  const res = await api('GET', '/models/vision/setup');
+  const s = res.ok && res.json.setup;
+  if (!s || s.engine === 'python' || s.disabled || !s.supported) { el.replaceChildren(); return; }
+  const reg = s.registration || {};
+  let text = '';
+  let action = null;
+  if (!s.ollamaInstalled) text = 'Ollama no está instalado: las imágenes no se analizan hasta instalarlo.';
+  else if (!s.ggufReady) text = 'Faltan archivos del modelo de imagen en el disco.';
+  else if (reg.status === 'registering') text = 'Registrando en Ollama: copiando el modelo, puede tardar varios minutos…';
+  else if (s.registered) text = '✓ Registrado en Ollama: listo para analizar imágenes.';
+  else if (reg.status === 'error') { text = `El registro falló: ${reg.error || 'error desconocido'}`; action = 'Reintentar registro'; }
+  else { text = 'Sin registrar en Ollama: hay que registrarlo una vez para poder analizar imágenes.'; action = 'Registrar en Ollama'; }
+  const button = action ? h('button', { class: 'btn-secondary', text: action, onclick: async (event) => {
+    event.target.disabled = true;
+    event.target.textContent = 'Iniciando…';
+    await api('POST', '/models/vision/register');
+    refreshVisionRegister();
+  } }) : null;
+  el.replaceChildren(...[
+    h('div', { class: s.registered ? 'mp-warning mp-ok' : 'mp-warning', text }),
+    button,
+    button && !readOnly() ? h('p', { class: 'settings-hint', text: 'Se registra el modelo y el mmproj guardados del perfil activo: guarda el perfil antes si los cambiaste.' }) : null].filter(Boolean));
+  if (reg.status === 'registering') _registerPoll = setTimeout(refreshVisionRegister, 3000);
 }
 
 const PYTHON_VISION_PARAMS = [
@@ -844,7 +882,13 @@ function renderEditor() {
   }
 
   container.classList.toggle('mp-locked', Boolean(readOnly()));
+  const scroller = container.closest('.settings-content');
+  const keptTop = scroller ? scroller.scrollTop : 0;
   container.replaceChildren(...children.filter(Boolean));
+  if (scroller) {
+    scroller.scrollTop = keptTop;
+    requestAnimationFrame(() => { if (scroller.scrollTop !== keptTop) scroller.scrollTop = keptTop; });
+  }
   for (const key of chatKeys()) refreshFunctionInfo(key);
   renderEstimate(_lastEstimate);
 }

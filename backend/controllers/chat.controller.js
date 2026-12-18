@@ -654,6 +654,11 @@ async function chat(req, res) {
         : visionMissing === 'failed'
           ? 'No se pudo analizar la imagen esta vez, así que no respondí para no inventar su contenido. Vuelve a intentarlo; ' +
             'si se repite, revisa el motor de imagen en Configuración → Modelos.'
+          : visionMissing === 'registration'
+          ? 'El análisis de imágenes no está disponible: el modelo de imagen del perfil activo todavía no está registrado en Ollama. ' +
+            'Regístralo con «Registrar en Ollama» en Configuración → Modelos → Perfiles, en el bloque Visión.'
+          : visionMissing === 'files'
+          ? 'El análisis de imágenes no está disponible: faltan en el disco el modelo de imagen o su mmproj del perfil activo.'
           : visionMissing === 'python'
           ? 'El análisis de imágenes no está disponible: el perfil activo usa el motor Python para Imagen y no está instalado. ' +
             'Instálalo en Configuración → Modelos → Motores.'
