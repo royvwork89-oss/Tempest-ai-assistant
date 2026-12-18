@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · dev (`npm start`) · perfil propio «Prueba LocalAI» (General con node-llama-cpp, Código rápido con motor LocalAI) · consulta: pedir una función simple de código · cambio aplicado antes: v4.0.0.13–17 · resultado: pasó (reportado por el usuario) · datos: el router eligió modo coder → alias coder-fast → modelo de código del perfil; la respuesta salió con «Función usada: Código rápido · LocalAI»; eliminar perfil desde la lista funciona · conclusión: motores independientes por función y botón Eliminar verificados en dev. Pendiente por probar: función recién activada con modelo vacío, recomendados con modelo faltante (chat e Imagen), parámetros al cambiar de modelo con un GGUF propio, y todo en la app instalada.
+
 - 2026-12-17 · NEXUS · instalada · n/a · ninguna · resultado: pasó (reportado por el usuario): motores independientes y llenado solo con el primer modelo. Parcial: al activar una función aparecía un modelo ya elegido. Cambio posterior: modelo vacío al activar y botón Eliminar en lista y editor; sintaxis válida, sin probar en pantalla.
 
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: Imagen apagada en recomendados si falta el modelo de visión · parcial: sintaxis válida; sin probar en la ventana con el modelo presente ni ausente, ni como usuario no administrador.
