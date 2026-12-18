@@ -37,6 +37,7 @@ let _panelVisible = false;
 let _subtab = 'perfiles';
 let _view = 'list';
 let _list = null;
+let _showAllAuto = false;
 let _options = [];
 let _library = [];
 let _libraryCatalog = [];
@@ -220,8 +221,16 @@ async function renderList() {
     children.push(h('p', { class: 'settings-hint', text: 'No tienes perfiles de modelo autorizados. Pide acceso al administrador.' }));
   }
 
+  const detectedClass = _list.detected && _list.detected.hardwareClass;
+  const otherAuto = (x) => x.origin === 'auto' && detectedClass && x.hardwareClass && x.hardwareClass !== detectedClass && !x.active;
+  const hiddenCount = advanced ? _list.profiles.filter(otherAuto).length : 0;
+  if (hiddenCount || _showAllAuto) {
+    const showAll = h('input', { type: 'checkbox', id: 'mpShowAllAuto', checked: _showAllAuto });
+    showAll.addEventListener('change', () => { _showAllAuto = showAll.checked; renderList(); });
+    children.push(h('label', { class: 'mp-checkrow' }, showAll, ' Mostrar todos los recomendados (incluidos los de otro equipo)'));
+  }
   const list = h('div', { class: 'mp-list' });
-  for (const p of _list.profiles.filter((x) => advanced || x.origin !== 'auto')) {
+  for (const p of _list.profiles.filter((x) => (advanced || x.origin !== 'auto') && (_showAllAuto || !otherAuto(x)))) {
     const pending = status && status.pendingProfileId === p.id;
     const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${(!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id }, onClick: (e) => { if (!e.target.closest('button') && (!p.active || setupLocked()) && !busy) activate(p.id); } },
       h('div', { class: 'mp-row-main' },

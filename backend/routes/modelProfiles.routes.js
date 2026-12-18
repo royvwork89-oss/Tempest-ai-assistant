@@ -42,6 +42,7 @@ function summary(state, user) {
       id: p.id,
       name: p.name,
       origin: p.origin,
+      hardwareClass: p.origin === 'auto' ? p.hardwareClass : undefined,
       active: p.id === state.activeProfileId
     }))
   };
