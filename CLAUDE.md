@@ -5,7 +5,7 @@ Tempest es un asistente de IA local de escritorio. Permite conversar con modelos
 
 **Stack**
 - **Backend:** Node.js y Express 5 (`backend/server.js`), CommonJS.
-- **Motor de IA:** `node-llama-cpp`, con llama.cpp integrado en Node. No hay Docker desde la v2.10.0; el proceso externo que queda es Ollama, solo para visión (ver "Stack").
+- **Motor de IA:** `node-llama-cpp`, con llama.cpp integrado en Node. No hay Docker desde la v2.10.0. Ollama y LocalAI son motores opcionales, no obligatorios (ver "Stack").
 - **Escritorio:** Electron (`shell/main.js`), empaquetado con electron-builder (NSIS, Windows).
 - **Frontend:** web en JavaScript sin framework (`frontend/`: `index.html`, `app.js`, `api.js`, `ui.js`, `chatState.js`, `modules/`, `styles/`).
 
@@ -14,8 +14,8 @@ Tempest es un asistente de IA local de escritorio. Permite conversar con modelos
 **Scripts (en la raíz):** `npm start` (Electron), `npm run dev` (Electron con `--inspect`), `npm run build` (instalador) y `npm run embed` (genera los embeddings).
 
 ## Stack (detalle en ARCHITECTURE.md)
-- Chat con node-llama-cpp, un modelo en VRAM a la vez. localai.service.js y la carpeta localai/ se llaman así por historia: ya NO usan LocalAI.
-- Visión con Ollama (proceso externo). Transcripción con whisper-cli.exe vía execFile + VAD con ffmpeg. Embeddings locales con nomic-embed.
+- Motores (v4.0): llama.cpp (node-llama-cpp, incluido), Ollama (chat e imagen, instalador propio), LocalAI 5.2.0 (descargable desde la app a %APPDATA%\tempest\motores; en Windows corre en CPU) y Python (solo Imagen, Qwen3-VL 2B). Cada función de un perfil elige su motor, independiente del de General. Un modelo en VRAM a la vez. localai.service.js y la carpeta localai/ conservan el nombre por historia. Detalle en ARCHITECTURE.md y claude/contratos.md.
+- Visión con Ollama (proceso externo) o con el motor Python. Transcripción con whisper-cli.exe vía execFile + VAD con ffmpeg. Embeddings locales con nomic-embed.
 - Prompts por capas: global → modo → proyecto → context files. Persistencia en JSON. Auth JWT multiusuario.
 - Perfiles de hardware: Storm = 'desktop' (RTX 4070 12 GB), Breeze = 'laptop' (RTX 4050 6 GB). Las reglas están en "Perfiles de hardware".
 

@@ -2,7 +2,7 @@
 
 ## 🧩 Visión general
 
-Tempest es un asistente local de IA con arquitectura cliente-servidor, frontend web, backend Node.js/Express, motor LocalAI y persistencia basada en archivos JSON. Desde v2.8.0 puede ejecutarse como app de escritorio: un shell Electron lanza el backend como proceso hijo y carga el frontend en una `BrowserWindow`.
+Tempest es un asistente local de IA con arquitectura cliente-servidor, frontend web, backend Node.js/Express, motores de inferencia (llama.cpp incluido en node-llama-cpp; Ollama, LocalAI 5.2.0 y Python opcionales, elegibles por función desde v4.0.0; ver «Perfiles, motores y Servidor/Cliente (v4.0.0)») y persistencia basada en archivos JSON. Desde v2.8.0 puede ejecutarse como app de escritorio: un shell Electron lanza el backend como proceso hijo y carga el frontend en una `BrowserWindow`.
 
 ```text
 Usuario → Frontend → Backend → Modo Router → Sistema de Prompts → Memoria/Contexto/Servicios → LocalAI → Backend (SSE) → Frontend

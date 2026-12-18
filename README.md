@@ -343,10 +343,10 @@ POST   /search/test
 ## ⚙️ Tecnologías utilizadas
 
 - Node.js + Express
-- LocalAI `master-gpu-nvidia-cuda-12` + modelos GGUF (Hermes-3 Q4/Q5/Q6, LLaMA 3.1 8B Q5, Qwen2.5 7B Q5, Gemma 2 9B Q4, DeepSeek Coder 6.7B Q6, Qwen Coder 14B Q4, Qwen2.5-VL-7B-Q4 para desktop, Llama 3.2 3B / Qwen2.5 3B / LLaVA 1.6 para laptop)
-- Docker + docker-compose para LocalAI
+- llama.cpp (node-llama-cpp, incluido) + modelos GGUF (Hermes-3 Q4/Q5/Q6, LLaMA 3.1 8B Q5, Qwen2.5 7B Q5, Gemma 2 9B Q4, DeepSeek Coder 6.7B Q6, Qwen Coder 14B Q4, Qwen2.5-VL-7B-Q4 para desktop, Llama 3.2 3B / Qwen2.5 3B / LLaVA 1.6 para laptop)
+- Motores opcionales desde Configuración → Modelos → Motores: Ollama, LocalAI 5.2.0 (CPU en Windows) y Python (Imagen, Qwen3-VL 2B)
 - GPU: RTX 4070 (desktop) con `gpu-layers: 99`
-- Whisper vía LocalAI para transcripción
+- whisper.cpp (whisper-cli.exe) para transcripción
 - ffmpeg para procesamiento de audio
 - JavaScript vanilla en frontend
 - pdf2json, mammoth, xlsx, unzipper para extracción de documentos
@@ -364,14 +364,9 @@ cd backend
 npm install
 ```
 
-### 2. Ejecutar LocalAI
+### 2. Motores opcionales (no requeridos)
 
-```bash
-cd docker
-docker-compose up
-```
-
-Esperar a ver `INF LocalAI API is listening!` antes de continuar.
+Tempest ya incluye llama.cpp y no necesita Docker. Los motores opcionales se instalan desde Configuración → Modelos → Motores (solo administrador): LocalAI (descargable; en Windows corre en CPU), Python (para Imagen, unos 6,3 GB) y Ollama (instalador propio).
 
 ### 3. Ejecutar backend
 
@@ -400,10 +395,9 @@ Desde v2.11.0, `server.js` corre dentro del propio proceso de Electron (sin `spa
 ## ⚠️ Requisitos
 
 - Node.js v18+
-- Docker Desktop con WSL2
 - ffmpeg instalado y en PATH
 - GPU NVIDIA con drivers actualizados (para desktop)
-- Modelos GGUF en `models-localai/` — el modelo de chat default y Whisper `large-v3` se descargan solos en el primer arranque si faltan (v2.18.0); el resto se baja desde Configuración → Modelos
+- Modelos GGUF en la carpeta `modelos` — el modelo de chat default y Whisper `large-v3` se descargan solos en el primer arranque si faltan (v2.18.0); el resto se baja desde Configuración → Modelos
 
 ---
 
