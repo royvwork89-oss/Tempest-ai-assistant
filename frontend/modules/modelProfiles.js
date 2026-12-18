@@ -332,14 +332,19 @@ function emptyFunction() {
   return { enabled: true, engine: 'node-llama-cpp', model: { modelId: null, path: null }, mmprojPath: null, params: {} };
 }
 
-async function openEditor(id) {
-  const opt = await api('GET', '/model-profiles/options');
-  _options = opt.json.models || [];
+async function loadLibrary(keepOnEmpty = false) {
   const library = _isAdmin ? await fetchLibrary() : [];
+  if (keepOnEmpty && !library.length && _libraryAll.length) return;
   _library = library.filter((m) => !m.catalogId);
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
   _libraryImages = library.filter((m) => m.type === 'image');
   _libraryAll = library;
+}
+
+async function openEditor(id) {
+  const opt = await api('GET', '/model-profiles/options');
+  _options = opt.json.models || [];
+  await loadLibrary();
   const engineList = await api('GET', '/engine/list');
   _engines = engineList.ok ? (engineList.json.engines || []) : [];
   if (!_functions.length) {
@@ -1234,7 +1239,11 @@ function showSubtab(name) {
   document.querySelectorAll('[data-subpanel]').forEach((p) => p.classList.toggle('hidden', p.dataset.subpanel !== name));
   _onDownloadsVisible(_panelVisible && name === 'descargados');
   if (!_panelVisible) return;
-  if (name === 'perfiles') { _lastSignature = null; _view === 'edit' ? renderEditor() : loadAndRenderList(); }
+  if (name === 'perfiles') {
+    _lastSignature = null;
+    if (_view === 'edit') loadLibrary(true).then(renderEditor, renderEditor);
+    else loadAndRenderList();
+  }
   if (name === 'motores') renderEngines();
   if (name === 'descargados') renderModelLibrary({ isAdmin: _isAdmin });
 }
