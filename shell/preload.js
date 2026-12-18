@@ -5,7 +5,7 @@ const isClient = process.argv.includes('--tempest-client');
 // En modo cliente los archivos viven en el servidor: no se ofrecen funciones de disco.
 const LOCAL_DISK = [
   'selectFolder', 'selectModelFile', 'chooseTranscriptionDestination', 'saveTranscription',
-  'showTranscriptionInFolder', 'openDocumentsFolder', 'openModelsFolder', 'openChatFolder', 'openProjectFolder'
+  'showTranscriptionInFolder', 'openDocumentsFolder', 'openModelsFolder', 'openChatFolder', 'openProjectFolder', 'selectModelsFolder', 'relaunchApp'
 ];
 
 const api = {
@@ -19,6 +19,8 @@ const api = {
   showTranscriptionInFolder: (data) => ipcRenderer.invoke('transcription:show-in-folder', data),
   openDocumentsFolder: () => ipcRenderer.invoke('open-documents-folder'),
   openModelsFolder: () => ipcRenderer.invoke('open-models-folder'),
+  selectModelsFolder: (defaultPath) => ipcRenderer.invoke('select-models-folder', defaultPath),
+  relaunchApp: () => ipcRenderer.invoke('relaunch-app'),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
   openChatFolder: (chatId) => ipcRenderer.invoke('open-chat-folder', chatId),
   openProjectFolder: (projectId) => ipcRenderer.invoke('open-project-folder', projectId),

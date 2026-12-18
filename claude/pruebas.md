@@ -45,6 +45,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev (Edge aislado, app del usuario en 3005) · sin documento · consulta: ninguna de chat; clon de Breeze, encender Generar imagen, elegir su primer modelo, apagar/encender y cambiar modelo en Código pesado · cambio aplicado antes: conservar scroll en `renderEditor` · resultado: pasó (scroll igual tras cada acción: 3935, 4053, 1343) pero el salto nunca se reprodujo antes del cambio · limpieza: clon borrado, Edge cerrado, perfiles iguales · conclusión: cambio preventivo; sin probar en la ventana de Electron del usuario.
 
+- 2026-12-18 · NEXUS (laptop), dev (`node --test`) · sin documento · cambio: carpeta de modelos movible · resultado: pasó 138/138 (5 nuevas en `models.folder.test.js`).
+- 2026-12-18 · NEXUS (laptop), dev (servidor propio en 3305 con datos aislados + Edge) · sin documento · consulta: ninguna de chat; pestaña Modelos, revisar y usar una carpeta con archivos de nombre del catálogo, reiniciar el servidor · cambio aplicado antes: carpeta movible · resultado: pasó · datos: con carpeta propia vacía no descargó nada; la vista previa listó 2 descargados y los faltantes; tras reiniciar el catálogo marcó whisper y nomic como descargados · limpieza: servidor y Edge detenidos, datos aislados borrados · conclusión: sin probar en Electron, desktop e instalador.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

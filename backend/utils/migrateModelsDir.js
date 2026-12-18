@@ -73,4 +73,25 @@ function migrateModelsDir({ modelsDir, dataDir }) {
   return newDir;
 }
 
-module.exports = { migrateModelsDir };
+// Al cambiar de carpeta: las rutas guardadas siguen al archivo si existe en la
+// nueva; los ocultos siguen ocultos aunque el archivo todavía no esté.
+function followModelsDir({ dataDir, previousDir, newDir }) {
+  const from = path.resolve(previousDir);
+  const to = path.resolve(newDir);
+  if (from.toLowerCase() === to.toLowerCase() || !fs.existsSync(to)) return;
+  _updateStores(dataDir, from, to);
+  const file = path.join(dataDir, 'model-library.json');
+  try {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!Array.isArray(data.hidden) || !data.hidden.length) return;
+    const prefix = (from + path.sep).toLowerCase();
+    const moved = data.hidden.map((key) => (key.startsWith(prefix) ? path.join(to, key.slice(prefix.length)).toLowerCase() : key));
+    data.hidden = [...new Set([...data.hidden, ...moved])];
+    fs.writeFileSync(`${file}.tmp`, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(`${file}.tmp`, file);
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.warn(`[models] No se pudieron trasladar los ocultos: ${err.message}`);
+  }
+}
+
+module.exports = { migrateModelsDir, followModelsDir };

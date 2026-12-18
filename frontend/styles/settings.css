@@ -623,6 +623,8 @@
 .setup-locked .btn-close-settings,
 .setup-locked .settings-nav-btn:not([data-section="modelos"]) { display: none; }
 .mp-library-missing { color: #f87171; font-size: 12px; }
+.mp-folder-path { word-break: break-all; }
+.mp-folder-input { width: 100%; margin: 8px 0; }
 .mp-library-block { font-weight: 600; color: #f8fafc; margin: 14px 0 6px; }
 .mp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
 .mp-card { border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; padding: 10px; }

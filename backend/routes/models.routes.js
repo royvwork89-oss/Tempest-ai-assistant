@@ -18,6 +18,7 @@ const { getVisionSetupStatus, ensureVisionModelRegistered } = require('../servic
 // `profile` de cada entrada, mismo patrón que ya usa MODEL_PROFILES en
 // frontend/modules/models.js para el selector de chat.
 const library = require('../services/localai/model.library');
+const modelsFolder = require('../services/localai/models.folder');
 
 const LIBRARY_STATUS = { VALIDATION: 400, NOT_FOUND: 404, DUPLICATE: 409 };
 
@@ -50,6 +51,30 @@ router.delete('/model-library/:id', authMiddleware, adminMiddleware, (req, res) 
     library.removeModel(req.params.id);
     res.json({ ok: true });
   } catch (err) { libraryFail(res, err); }
+});
+
+const FOLDER_STATUS = { VALIDATION: 400, BUSY: 409 };
+
+function folderReply(res, action) {
+  try {
+    res.json({ ok: true, ...action() });
+  } catch (err) {
+    const status = FOLDER_STATUS[err.code] || 500;
+    if (status === 500) console.error('[models-folder] Error:', err);
+    res.status(status).json({ ok: false, error: err.message, code: err.code });
+  }
+}
+
+router.get('/models/folder', authMiddleware, adminMiddleware, (req, res) => {
+  folderReply(res, () => modelsFolder.getFolder());
+});
+
+router.post('/models/folder/preview', authMiddleware, adminMiddleware, (req, res) => {
+  folderReply(res, () => modelsFolder.previewFolder(req.body && req.body.path));
+});
+
+router.put('/models/folder', authMiddleware, adminMiddleware, (req, res) => {
+  folderReply(res, () => modelsFolder.setFolder(req.body && req.body.path));
 });
 
 router.get('/models/catalog', authMiddleware, (req, res) => {

@@ -21,12 +21,25 @@ process.on('unhandledRejection', (reason) => {
   console.error('[unhandledRejection]', reason);
 });
 
-const { migrateModelsDir } = require('./utils/migrateModelsDir');
-process.env.MODELS_DIR = migrateModelsDir({
-  modelsDir: process.env.MODELS_DIR || require('path').join(__dirname, '../modelos'),
-  dataDir: require('./config/appPaths').DATA_DIR
+const { migrateModelsDir, followModelsDir } = require('./utils/migrateModelsDir');
+const { resolveModelsDir } = require('./utils/modelsDirSetting');
+const { DATA_DIR: MODELS_DATA_DIR } = require('./config/appPaths');
+const modelsChoice = resolveModelsDir({
+  envDir: process.env.MODELS_DIR,
+  defaultDir: process.env.MODELS_DIR_DEFAULT || require('path').join(__dirname, '../modelos'),
+  dataDir: MODELS_DATA_DIR
 });
-console.log('[env] MODELS_DIR:', process.env.MODELS_DIR);
+process.env.MODELS_DIR_DEFAULT = modelsChoice.defaultDir;
+process.env.MODELS_DIR_ORIGIN = modelsChoice.origin;
+if (modelsChoice.envDir) process.env.MODELS_DIR_ENV = modelsChoice.envDir;
+process.env.MODELS_DIR = modelsChoice.origin === 'user'
+  ? modelsChoice.dir
+  : migrateModelsDir({ modelsDir: modelsChoice.dir, dataDir: MODELS_DATA_DIR });
+if (modelsChoice.previous && modelsChoice.available) {
+  followModelsDir({ dataDir: MODELS_DATA_DIR, previousDir: modelsChoice.previous, newDir: process.env.MODELS_DIR });
+  require('./services/settings.service').clearModelsDirPrevious();
+}
+console.log(`[env] MODELS_DIR: ${process.env.MODELS_DIR} (origen: ${modelsChoice.origin}${modelsChoice.available ? '' : ', NO DISPONIBLE'})`);
 
 // Asegurar que el PATH del sistema esté disponible (necesario para Poppler en Windows)
 if (process.platform === 'win32') {
@@ -325,7 +338,11 @@ initDefaultAdmin().then(async () => {
   const defaultChatModelId = resolveCapability('general-fast', HARDWARE_PROFILE).modelId;
 
   try {
-    if (_modelsInventory && !_modelsInventory.okRequired) {
+    if (modelsChoice.origin === 'user') {
+      if (_modelsInventory && !_modelsInventory.okRequired) {
+        console.warn('[model.downloader] Carpeta de modelos personalizada: no se descarga nada sin permiso');
+      }
+    } else if (_modelsInventory && !_modelsInventory.okRequired) {
       const chatIds = new Set(getCatalog(HARDWARE_PROFILE).filter((m) => m.group === 'general').map((m) => m.modelId));
       const toDownload = _modelsInventory.missingRequired.filter(
         (m) => !chatIds.has(m.modelId) || (m.modelId === defaultChatModelId && shouldDownloadDefaultModel())
