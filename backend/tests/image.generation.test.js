@@ -73,6 +73,35 @@ test('el perfil acepta imageGen con .safetensors y rechaza parámetros ajenos', 
   assert.match(store.validateProfile(chatEngine, { knownModelIds: ['x'] }).join(' | '), /solo funciona con el motor Python/);
 });
 
+test('exportar e importar un perfil con imageGen vuelve a encontrar el .safetensors en modelos', () => {
+  const modelsDir = path.join(TMP, 'modelos');
+  fs.mkdirSync(modelsDir, { recursive: true });
+  fs.writeFileSync(path.join(modelsDir, 'sd15.safetensors'), 'x');
+  process.env.MODELS_DIR = modelsDir;
+  const profiles = require('../services/profiles/profile.service');
+  const general = profiles.buildAutoProfile('laptop').functions.general;
+  const exported = {
+    format: 'tempest-profile',
+    formatVersion: 2,
+    name: 'Con imagen',
+    functions: {
+      general: { ...general, model: { modelId: general.model.modelId } },
+      imageGen: { enabled: true, engine: 'python', model: { fileName: 'sd15.safetensors' }, params: { steps: { value: 20, origin: 'suggested' } } }
+    }
+  };
+  const imported = profiles.importProfile(exported);
+  assert.strictEqual(imported.functions.imageGen.model.path, path.join(modelsDir, 'sd15.safetensors'));
+
+  const missing = JSON.parse(JSON.stringify(exported));
+  missing.functions.imageGen.model.fileName = 'otro.safetensors';
+  assert.throws(() => profiles.importProfile(missing), (err) => err.code === 'MODEL_MISSING');
+
+  const wrongExtension = JSON.parse(JSON.stringify(exported));
+  wrongExtension.functions.imageGen.model.fileName = 'sd15.gguf';
+  assert.throws(() => profiles.importProfile(wrongExtension), (err) => err.code === 'MODEL_MISSING');
+  delete process.env.MODELS_DIR;
+});
+
 function statusDeps({ profile, installed = true, config = true }) {
   return {
     profiles: { getActiveProfile: () => profile },

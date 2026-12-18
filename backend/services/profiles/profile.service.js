@@ -394,9 +394,9 @@ function exportProfile(id) {
   return { format: EXPORT_FORMAT, formatVersion: EXPORT_VERSION, name: profile.name, parallel: profile.parallel === true, functions };
 }
 
-function _findInModelsDir(fileName) {
+function _findInModelsDir(fileName, extension = 'gguf') {
   const clean = path.basename(String(fileName || ''));
-  if (!clean || clean !== fileName || !/\.gguf$/i.test(clean)) return null;
+  if (!clean || clean !== fileName || !clean.toLowerCase().endsWith(`.${extension}`)) return null;
   const full = path.join(_modelsDir(), clean);
   return fs.existsSync(full) ? full : null;
 }
@@ -430,7 +430,7 @@ function importProfile(data) {
     const out = { ...rest, model: {} };
     if (typeof model.modelId === 'string' && model.modelId) out.model.modelId = model.modelId;
     else if (typeof model.fileName === 'string' && model.fileName) {
-      const found = _findInModelsDir(model.fileName);
+      const found = _findInModelsDir(model.fileName, key === 'imageGen' ? 'safetensors' : 'gguf');
       if (found) out.model.path = found;
       else missing.push(`${key}: ${model.fileName}`);
     }
