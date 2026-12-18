@@ -674,6 +674,14 @@
   cursor: default;
 }
 
+.generated-video {
+  display: block;
+  max-width: min(100%, 512px);
+  height: auto;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
 .generated-image {
   display: block;
   max-width: min(100%, 512px);

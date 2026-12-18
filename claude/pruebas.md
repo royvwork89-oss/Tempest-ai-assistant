@@ -73,6 +73,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · indomita (desktop, RTX 4070), dev · sin documento · integración de Z-Image (paso 3): comprobaciones con guiones sueltos y `node --test` · cambio aplicado antes: bloqueo por cabecera GGUF, descarga por piezas (`zimage.files.json`), recomendado Storm apagado con sus parámetros y migración, botón en el editor · pasó (tras un fallo) · el bloqueo rechaza `lumina2` y `wan` y ningún `.gguf` de chat local; con las 16 piezas presentes la descarga termina sin pedir nada a la red; una prueba esperaba 20 pasos en Storm y se actualizó a 9; 138/138. Sin probar: todo en pantalla, descarga real desde la app y generación desde el chat.
 
+- 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador de la app · sin documento · cambio aplicado antes: servicio de video, `[PROGRESS]` y reproductor · resultado: pasó · datos: el MP4 de prueba se muestra y se reproduce (512×288, 2.06 s); progreso simulado llega como «Generando el video (paso 3 de 25)... 51 s»; `node --test` 141/141 · conclusión: sin probar el flujo real desde el chat (falta la fase 3a), Electron y desktop.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

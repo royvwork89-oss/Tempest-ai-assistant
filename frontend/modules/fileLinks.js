@@ -32,6 +32,19 @@ export async function privateFileUrl(href) {
   return url.href;
 }
 
+const _blobs = new Map();
+
+export async function privateBlobUrl(href) {
+  const url = _privateUrl(href);
+  if (!url) return href;
+  if (!_blobs.has(url.pathname)) {
+    const res = await fetchWithAuth(url.href);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    _blobs.set(url.pathname, URL.createObjectURL(await res.blob()));
+  }
+  return _blobs.get(url.pathname);
+}
+
 export async function openFile(href) {
   const url = _privateUrl(href);
   if (!url) return window.open(href, '_blank', 'noopener');
