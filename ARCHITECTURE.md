@@ -1157,10 +1157,11 @@ Contratos detallados en `claude/contratos.md`; el porqué, en DECISIONS.md → "
 
 1. `function.registry.js`: una entrada con clave, etiqueta, `kind`, motores, `whenOff`, `taskProfiles`, alias y disparadores (lista visible en el editor). Es el único lugar donde se define.
 2. `task.detector.js`: la tarea que devuelve su perfil (`taskProfiles`) y su disparador; `functionForTask` la relaciona con la función.
-3. `profile.store.js`: reglas de validación (motor permitido, modelo obligatorio, extensión, parámetros propios). Los recomendados no se tocan: la función queda fuera de ellos.
+3. `profile.store.js`: reglas de validación (motor permitido, modelo obligatorio, extensión, parámetros propios). Perfiles recomendados (Breeze, Storm): la función entra con su modelo recomendado (`capability.matrix.js`) y la cargan `buildAutoProfile` y `createAutoFromDownloads`; sin el modelo descargado queda apagada y General (o el aviso) la atiende. Perfiles de usuario, nuevos o clonados: la función nace apagada y sin modelo.
 4. Servicio propio que atiende la función (como `image.generation.service.js`) y su punto de entrada en `chat.controller.js` o en el router; apagada, General la atiende o Tempest avisa si General no puede (imagen, video).
-5. `modelProfiles.js`: sección en el editor con interruptor, motor, modelo, parámetros propios y «Cuándo se usa»; `[DONE]` y `api.js` llevan lo que la interfaz necesite.
-6. Registrar en el log (`trace` → `logRequest`), pruebas automáticas, y documentar aquí y en `claude/contratos.md`.
+5. `modelProfiles.js`: sección en el editor con interruptor, motor, selector de modelo (muestra el recomendado y, en perfiles de usuario o clonados, deja elegir cualquier otro compatible), parámetros propios (se rellenan solo la primera vez que se elige un modelo) y «Cuándo se usa»; `[DONE]` y `api.js` llevan lo que la interfaz necesite.
+6. Descargas: cada modelo recomendado de la función aparece como descarga opcional en la pestaña Modelos (`recommendedCards.js`, `capability.matrix.js`); nunca se descarga sin permiso del usuario.
+7. Registrar en el log (`trace` → `logRequest`), pruebas automáticas (función apagada, modelo sin descargar, perfil recomendado, clonado y usuario sin permisos) y documentar aquí y en `claude/contratos.md`.
 
 ### Motores (`backend/services/engine/`)
 
