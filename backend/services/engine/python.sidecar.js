@@ -219,10 +219,12 @@ async function ensureRunning(needsVision = true) {
   return _starting;
 }
 
-async function describe({ imagePath, question = '', language = 'es', maxNewTokens = 512 }) {
+async function describe({ imagePath, question = '', language = 'es', maxNewTokens = 512, temperature, repetitionPenalty }) {
   await ensureRunning();
   const data = await _request('POST', '/v1/vision/describe', {
-    image_path: imagePath, question, language, max_new_tokens: maxNewTokens
+    image_path: imagePath, question, language, max_new_tokens: maxNewTokens,
+    ...(temperature !== undefined ? { temperature } : {}),
+    ...(repetitionPenalty !== undefined ? { repetition_penalty: repetitionPenalty } : {})
   }, DESCRIBE_TIMEOUT_MS);
   _peek = { at: 0, value: null };
   return data;

@@ -213,6 +213,8 @@ class DescribeRequest(BaseModel):
     question: str = Field(default="", max_length=4000)
     language: str = Field(default="es", max_length=8)
     max_new_tokens: int = Field(default=512, ge=1, le=2048)
+    temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    repetition_penalty: float = Field(default=1.05, ge=0.5, le=2.0)
 
 
 class GenerateRequest(BaseModel):
@@ -276,8 +278,9 @@ def describe(body: DescribeRequest):
                 messages, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt"
             ).to(model.device)
             with torch.inference_mode():
+                sampling = {"do_sample": True, "temperature": body.temperature} if body.temperature > 0 else {"do_sample": False}
                 output = model.generate(
-                    **inputs, max_new_tokens=body.max_new_tokens, do_sample=False, repetition_penalty=1.05
+                    **inputs, max_new_tokens=body.max_new_tokens, repetition_penalty=body.repetition_penalty, **sampling
                 )
         except torch.cuda.OutOfMemoryError:
             _unload()

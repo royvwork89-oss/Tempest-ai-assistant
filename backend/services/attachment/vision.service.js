@@ -496,6 +496,19 @@ function _ownVisionOptions() {
   return out;
 }
 
+// Parámetros que el usuario escribió en la función Visión de su perfil cuando usa el motor Python.
+function _ownPythonVisionOptions() {
+  const out = {};
+  try {
+    const active = require('../profiles/profile.service').getActiveProfile();
+    const params = active?.origin === 'user' && active.functions?.vision?.params;
+    for (const name of ['maxNewTokens', 'temperature', 'repeatPenalty']) {
+      if (params?.[name]?.origin === 'edited') out[name] = params[name].value;
+    }
+  } catch { return {}; }
+  return out;
+}
+
 async function describeImage(filePath, question = '', language = 'es') {
   // Redimensionar a máximo 1024px y comprimir para no superar límite gRPC de 4MB
   const tmpPath = path.join(os.tmpdir(), `vision_${crypto.randomBytes(6).toString('hex')}.jpg`);
@@ -526,8 +539,12 @@ async function describeImage(filePath, question = '', language = 'es') {
   if (getVisionEngine() === 'python') {
     try {
       const base = getVisionParams();
+      const own = _ownPythonVisionOptions();
       const out = await require('../engine/python.sidecar').describe({
-        imagePath: effectivePath, question: prompt, language, maxNewTokens: base.num_predict || base.max_tokens
+        imagePath: effectivePath, question: prompt, language,
+        maxNewTokens: own.maxNewTokens || base.num_predict || base.max_tokens,
+        temperature: own.temperature,
+        repetitionPenalty: own.repeatPenalty
       });
       const truncated = out.truncated === true;
       let description = removeLoops(String(out.description || '').trim());

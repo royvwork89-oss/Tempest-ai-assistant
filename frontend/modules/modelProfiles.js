@@ -492,7 +492,7 @@ function paramRow(fnKey, def) {
   const shown = fnKey === 'vision' && p && p.origin !== 'edited' ? null : p;
   const input = h('input', {
     type: 'number', class: 'mp-number', min: def.min, max: def.max, step: def.step,
-    value: shown ? shown.value : '', disabled: readOnly() || !hasModel(fn), placeholder: shown ? '' : '—'
+    value: shown ? shown.value : '', disabled: readOnly() || !(hasModel(fn) || (fnKey === 'vision' && fn.engine === 'python')), placeholder: shown ? '' : '—'
   });
   input.addEventListener('input', () => {
     const value = Number(input.value);
@@ -696,10 +696,15 @@ function visionSection() {
     return h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión'),
       engineRow,
+      h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }),
+        h('select', { id: 'mpModel-vision', class: 'settings-select', disabled: readOnly() },
+          h('option', { value: '', selected: true, text: python && python.usable ? 'Qwen3-VL 2B (recomendado)' : 'Qwen3-VL 2B (recomendado, motor no instalado)' }))),
       python && python.usable
         ? h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Qwen3-VL 2B en el motor Python. Mientras analiza, el modelo de chat sale de la GPU y vuelve después.' })
         : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores. Hasta entonces las imágenes no se analizan.' }),
-      triggerInfo(_functions.find((f) => f.key === 'vision')));
+      triggerInfo(_functions.find((f) => f.key === 'vision')),
+      PYTHON_VISION_PARAMS.map((def) => paramRow('vision', def)),
+      h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest: los tokens según tu equipo, temperatura 0 y penalización 1.05. El motor Python no usa capas en GPU, contexto, flash attention ni KV cache.' }));
   }
 
   return h('div', { class: 'mp-function' },
@@ -715,6 +720,12 @@ function visionSection() {
     vision ? PARAMS.map((def) => paramRow('vision', def)) : null,
     vision ? h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest. Flash attention y KV cache no se ajustan por perfil en Ollama.' }) : null);
 }
+
+const PYTHON_VISION_PARAMS = [
+  { key: 'maxNewTokens', label: 'Tokens máximos de respuesta', min: 1, max: 2048, step: 1 },
+  { key: 'temperature', label: 'Temperatura (0 = determinista)', min: 0, max: 2, step: 0.1 },
+  { key: 'repeatPenalty', label: 'Penalización de repetición', min: 0.5, max: 2, step: 0.01 }
+];
 
 const IMAGE_PARAMS = [
   { key: 'steps', label: 'Pasos', min: 1, max: 150, step: 1, value: 20 },

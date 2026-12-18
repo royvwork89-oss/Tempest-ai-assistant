@@ -94,6 +94,7 @@ const PARAM_RULES = {
   contextSize:   { min: 512, max: 131072, integer: true },
   temperature:   { min: 0,   max: 2,      integer: false },
   repeatPenalty: { min: 0.5, max: 2,      integer: false },
+  maxNewTokens:  { min: 1,   max: 2048,   integer: true },
   flashAttention: { options: [true, false] },
   kvCacheType:    { options: ['F16', 'Q8_0', 'Q4_0'] },
   steps:         { min: 1,   max: 150,    integer: true },
@@ -104,6 +105,7 @@ const PARAM_RULES = {
   scheduler:     { options: ['default', 'euler_a', 'dpmpp_2m'] }
 };
 const IMAGE_PARAMS = ['steps', 'guidanceScale', 'width', 'height', 'seed', 'scheduler'];
+const PYTHON_VISION_PARAMS = ['maxNewTokens', 'temperature', 'repeatPenalty'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
 function _validateFunction(key, fn, knownModelIds, errors) {
@@ -140,6 +142,8 @@ function _validateFunction(key, fn, knownModelIds, errors) {
 
   for (const [name, param] of Object.entries(fn.params || {})) {
     const rule = PARAM_RULES[name];
+    const pythonVision = key === 'vision' && fn.engine === 'python';
+    if (rule && pythonVision !== PYTHON_VISION_PARAMS.includes(name) && (pythonVision || name === 'maxNewTokens')) { errors.push(`${key}: parámetro no válido para este motor "${name}"`); continue; }
     if (rule && IMAGE_PARAMS.includes(name) !== (key === 'imageGen')) { errors.push(`${key}: parámetro no válido para esta función "${name}"`); continue; }
     if (!rule) { errors.push(`${key}: parámetro desconocido "${name}"`); continue; }
     const value = param && param.value;
