@@ -63,6 +63,19 @@ Valen para las funciones actuales y para cualquiera que se añada (nueva funció
 - El usuario puede ver qué disparadores activan cada función.
 - Al añadir una función o un disparador, comprobar estos puntos y documentarlo en ARCHITECTURE.md y claude/contratos.md.
 
+### Añadir una función nueva: hay que hacer TODO, no solo el backend
+Una función nueva no está terminada hasta cumplir los cuatro bloques. Ninguna función se enlaza internamente a un modelo: el modelo siempre lo elige el perfil.
+1. Definición (un solo lugar): clave, etiqueta, disparadores, motores compatibles y qué pasa si está apagada, en backend/services/model.router/function.registry.js.
+2. Perfiles: la función entra a los perfiles con las mismas reglas que las demás. Solo los perfiles recomendados (Breeze, Storm) traen un modelo ya asignado, y la función nueva debe llevar ahí su modelo recomendado. En los perfiles de usuario, nuevos o clonados, nace apagada y sin modelo y se valida en profile.store.js y profile.service.js.
+3. Editor de perfiles (frontend/modules/modelProfiles.js): un bloque propio con interruptor, selector de motor, selector de modelo y todos sus parámetros. El selector muestra el modelo recomendado y, en perfiles de usuario o clonados, deja cambiarlo por cualquier otro compatible. Los parámetros recomendados se rellenan solo la primera vez que se elige un modelo. Los disparadores se muestran en el bloque.
+4. Descargas: cada modelo recomendado de la función aparece en capability.matrix.js y en la pestaña Modelos como descarga opcional, que nunca se hace sin permiso del usuario.
+
+Antes de dar la función por terminada:
+- Con la función apagada y con el modelo sin descargar, Tempest avisa y no inventa.
+- Probar en un perfil recomendado, en uno clonado y con un usuario sin permisos de administrador.
+- Documentar en ARCHITECTURE.md y claude/contratos.md.
+- Revisar cada punto tocado: registro, almacén de perfiles, editor, descargas, detector de tareas, etiqueta en el chat y pruebas.
+
 ## Pruebas
 - Declarar dónde se probó cada cosa (desktop, laptop, build empaquetado o dev).
 - Todo lo que no se haya probado se marca explícitamente como **"sin probar"**.
