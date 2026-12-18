@@ -1,6 +1,23 @@
 import { renderCodeBlock } from './codeRenderer.js';
 import { renderPatchBlock } from './patchRenderer.js';
 
+const VIDEO_STAGES = {
+  waiting: 'Preparando el video',
+  text: 'Leyendo tu descripción',
+  loading: 'Cargando el modelo de video',
+  denoise: 'Generando el video',
+  vae: 'Armando los fotogramas',
+  encoding: 'Guardando el video'
+};
+
+export function progressLabel(progress) {
+  if (!progress || progress.kind !== 'video') return null;
+  const stage = VIDEO_STAGES[progress.stage] || 'Generando el video';
+  const step = progress.stage === 'denoise' && progress.steps ? ` (paso ${progress.step} de ${progress.steps})` : '';
+  const seconds = Math.round((progress.elapsedMs || 0) / 1000);
+  return `${stage}${step}... ${seconds} s`;
+}
+
 const ICONS = {
   copy: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
   check: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
@@ -78,6 +95,18 @@ function renderText(text) {
           .then((src) => { img.src = src; })
           .catch((err) => console.error('[imageGen] No se pudo mostrar la imagen:', err.message));
         container.appendChild(img);
+      }
+      if (/\/outputs\/videos\/[^\s/]+\/[^\s/]+\.mp4(\?|$)/i.test(linkUrl)) {
+        const video = document.createElement('video');
+        video.className = 'generated-video';
+        video.controls = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        import('./fileLinks.js').then(({ privateBlobUrl }) => privateBlobUrl(linkUrl))
+          .then((src) => { video.src = src; })
+          .catch((err) => console.error('[videoGen] No se pudo mostrar el video:', err.message));
+        container.appendChild(video);
       }
       i++; // saltar la url ya consumida
     } else if (i % 3 === 0) {

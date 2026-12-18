@@ -32,7 +32,7 @@ function handleUnauthorized(response) {
  * onToken(token: string) → se llama con cada fragmento de texto
  * Retorna { ok, attachments } cuando termina el stream.
  */
-export async function sendChatMessage(message, config = {}, files = [], onToken = null, onModel = null, onDebug = null, onSwitching = null, onQueue = null) {
+export async function sendChatMessage(message, config = {}, files = [], onToken = null, onModel = null, onDebug = null, onSwitching = null, onQueue = null, onProgress = null) {
   const state = getChatState();
   const hasFiles = Array.isArray(files) && files.length > 0;
 
@@ -149,6 +149,14 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
         try {
           const meta = JSON.parse(payload.slice(17).trim());
           if (onSwitching) onSwitching(meta.model || null);
+        } catch { /* sin meta */ }
+        continue;
+      }
+
+      if (payload.startsWith('[PROGRESS]')) {
+        try {
+          const meta = JSON.parse(payload.slice(10).trim());
+          if (onProgress) onProgress(meta);
         } catch { /* sin meta */ }
         continue;
       }

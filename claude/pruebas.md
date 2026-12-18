@@ -63,6 +63,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev, motor Python lanzado desde Node (sin la app) · sin documento · consulta del zorro · cambio aplicado antes: fase 2 de video · resultado: pasó · datos: 512×288, 17 fotogramas, 10 pasos, 68 s con progreso por etapa; VRAM pico 2.80 GiB; segundo video a la vez 409; unload durante video no descarga; cancelar en el paso 3 de 25 detuvo en el 4 y no dejó archivo; GPU vuelve a 1909 MiB al cerrar el motor; 20 fotogramas 422; pieza inexistente 400; ruta en otro disco daba 500 y tras corregir da 400; `node --test` 138/138 · conclusión: sin probar la descarga de la configuración desde el instalador del motor, el desktop y la app empaquetada.
 
+- 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador de la app · sin documento · cambio aplicado antes: servicio de video, `[PROGRESS]` y reproductor · resultado: pasó · datos: el MP4 de prueba se muestra y se reproduce (512×288, 2.06 s); progreso simulado llega como «Generando el video (paso 3 de 25)... 51 s»; `node --test` 141/141 · conclusión: sin probar el flujo real desde el chat (falta la fase 3a), Electron y desktop.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

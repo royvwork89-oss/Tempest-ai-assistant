@@ -9,6 +9,7 @@ import { tryAutoRename } from './autoRename.js';
 import { getWebSearchConfig } from './webSearch.js';
 
 import { setActiveChat, getChatState } from '../chatState.js';
+import { progressLabel } from './messageRenderer.js';
 import {
   addMessage,
   addDocumentCard,
@@ -288,6 +289,10 @@ async function sendMessage() {
           typing.textContent = waiting
             ? 'Tempest está ocupado con otra respuesta. Tu mensaje está en cola...'
             : 'Tempest está pensando...';
+        },
+        (progress) => {
+          const label = progressLabel(progress);
+          if (label) typing.textContent = label;
         }
       );
 
