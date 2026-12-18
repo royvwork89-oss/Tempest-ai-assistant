@@ -808,7 +808,7 @@ function imageDownload(modelId, noun = 'imagen') {
   const start = async () => {
     const accepted = await askConfirm({
       title: `Descargar el modelo de ${noun}`,
-      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.`,
+      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}`,
       confirmText: 'Descargar'
     });
     if (!accepted) return;

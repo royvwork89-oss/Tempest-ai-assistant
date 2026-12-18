@@ -29,6 +29,14 @@
 - Biblioteca de modelos: los `.safetensors` sueltos de `modelos/` salen con `type: 'image'`.
 - Respuesta del chat: texto con el enlace `http://localhost:3005/outputs/images/<chat>/img-<ms>.png` (siempre localhost:3005, nunca el host de la petición: `fileLinks._privateUrl` solo redirige y da permiso a enlaces de localhost/127.0.0.1 en el puerto 3005; con otro host la imagen sale rota al abrir el chat desde otra dirección) + `[DONE].imageGen` `{ url, prompt, seed, steps, width, height }`. `messageRenderer.js` dibuja la imagen debajo de cualquier enlace a `/outputs/images/<chat>/*.png` (pide un permiso de archivo con `privateFileUrl`), tanto en vivo como al recargar el historial. El controlador solo se salta la función si el usuario fijó el modo código (`config.mode` o el predeterminado del proyecto); el modo código que detecta el router no la bloquea. `trace.imageGen` va a `requests-*.jsonl`.
 
+### Z-Image Turbo (v4.0.1.29)
+
+- Modelo de imagen: además de `.safetensors`, `validateImageModel` (`model.paths.js`) acepta el `.gguf` de Z-Image solo si a su lado están `model_index.json` y `transformer/config.json`. El sidecar (`_zimage_dir`) decide igual; con Z-Image fuerza `guidance_scale` 0, ignora `scheduler`, exige CUDA y no usa la configuración de SD 1.5.
+- Bloqueo por cabecera: `ggufArchitecture` lee `general.architecture` en los primeros 4096 bytes; las de imagen o video (`lumina2`, `wan`, `flux`, `sd1`, `sdxl`, `sd3`, `ltxv`, `hyvid`, `hidream`, `qwen_image`) no valen en funciones de chat (`validateChatModel`). Si no se puede leer, no se bloquea. En la biblioteca salen como `image` si sirven para imagen; si no, se rechazan.
+- Catálogo `z-image-turbo-q8`: descarga `type: file-set`, 16 archivos de `zimage.files.json` (revisión fija, tamaño y sha256) en `<modelos>/Z-Image-Turbo/`. Las piezas presentes con el tamaño correcto se saltan; instalado = están todas.
+- Recomendados: `capability.matrix.js` `image-gen` es `z-image-turbo-q8` en desktop (apagada, 9 pasos, guía 1, 1024×1024) y `sd15-fp16` en laptop. `_withAutoImageGen` cambia también un automático guardado cuyo modelo ya no coincide, conservando el interruptor.
+- Paquetes: `gguf`, `accelerate` y `psutil` van en `requirements-zimage.txt`, fuera de `requirementsHash`. `installZimage` los instala al terminar la descarga del modelo o la instalación del motor con el `.gguf` presente; si faltan, `getStatus` devuelve `packages-missing`. Instalación limpia sin probar.
+
 ## AVANCE DE DESCARGAS (v4.0)
 
 - `GET /models/downloads/stream` (autenticado): SSE `data: {"downloads":{modelId:{status,downloadedBytes,totalBytes,error}}}`; foto completa al abrir y luego solo cambios (muestreo de 500 ms), `: ping` cada 15 s. El cliente usa `fetchWithAuth` + `getReader()`; nunca EventSource ni token en la URL.

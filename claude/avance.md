@@ -67,6 +67,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 | Z-Image Turbo Q8 con guion suelto (18/12, fuera de Tempest) | pasó: 1024x1024, 160,9 s, VRAM pico 7,75 GiB | sin probar |
 | Z-Image por el motor Python editado (18/12, sin Tempest) | pasó: 45,2 s la primera y 26,9 s la segunda | sin probar |
 | Z-Image integrado: catálogo, recomendado Storm, editor (18/12) | `node --test` 138/138; en pantalla sin probar | sin probar |
+| Orden en desktop (18/12): 1) traer `d5b05d3` (hecho) · 2) `gguf`/`accelerate` y prueba de Z-Image en pantalla · 3) guardado · 4) Wan 2.2 fuera de Tempest | en curso | sin probar |
+| Z-Image en pantalla, Storm: botón de descarga (cancelado) e imagen desde el chat (18/12) | pasó (dev) | sin probar |
 
 Sin probar: en desktop, todo lo de pantalla y GPU; segundo equipo en red y firewall, modelo de visión distinto de llava y el
 binario real de NeMo Speech.

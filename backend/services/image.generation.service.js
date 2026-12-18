@@ -45,7 +45,7 @@ function _params(fn) {
 }
 
 // Estado de la función en el perfil activo: { state, fn, modelPath, params }.
-// state: ready | off | no-model | python-missing | config-missing
+// state: ready | off | no-model | python-missing | config-missing | packages-missing
 function getStatus() {
   const d = _deps();
   const profile = d.profiles.getActiveProfile();
@@ -60,6 +60,7 @@ function getStatus() {
   const p = d.runtime.paths();
   if (!d.runtime.isInstalled(p)) return { state: 'python-missing', profileName: profile.name };
   if (!modelPath.toLowerCase().endsWith('.gguf') && !d.runtime.imageConfigReady(p)) return { state: 'config-missing', profileName: profile.name };
+  if (modelPath.toLowerCase().endsWith('.gguf') && !d.runtime.zimageReady(p)) return { state: 'packages-missing', profileName: profile.name };
   return { state: 'ready', profileName: profile.name, modelPath, params: _params(fn) };
 }
 
@@ -68,6 +69,7 @@ const NOTICES = {
   'model-missing': () => 'El modelo de «Generar imagen» no está descargado. Descárgalo en Configuración → Modelos.',
   'no-model': () => 'La función «Generar imagen» no tiene modelo. Elige un modelo de imagen en Configuración → Modelos → Perfiles.',
   'python-missing': () => 'La generación de imágenes usa el motor Python y no está instalado. Instálalo en Configuración → Modelos → Motores.',
+  'packages-missing': () => 'Faltan los paquetes de Python que usa Z-Image. Actualiza el motor Python en Configuración → Modelos → Motores.',
   'config-missing': () => 'Faltan los archivos de configuración de Stable Diffusion. Reinstala o actualiza el motor Python en Configuración → Modelos → Motores.'
 };
 

@@ -97,6 +97,20 @@ function isInstalled(p = paths()) {
   return Boolean(marker) && fs.existsSync(p.venvPython) && marker.requirementsHash === requirementsHash(p);
 }
 
+const ZIMAGE_PACKAGES = path.join(CODE_DIR, 'requirements-zimage.txt');
+
+function zimageReady(p = paths()) {
+  const site = path.join(p.venv, 'Lib', 'site-packages');
+  return fs.readFileSync(ZIMAGE_PACKAGES, 'utf8').split(/\r?\n/).filter(Boolean)
+    .every((line) => fs.existsSync(path.join(site, `${line.replace('==', '-')}.dist-info`)));
+}
+
+async function installZimage(signal, release = RELEASE) {
+  const p = paths(release);
+  if (!isInstalled(p) || zimageReady(p)) return;
+  await _runStep(p.venvPython, pipArgs(release.pypiIndex, ZIMAGE_PACKAGES), { signal, env: { PIP_DISABLE_PIP_VERSION_CHECK: '1' } });
+}
+
 function modelReady(p = paths(), release = RELEASE) {
   return release.model.files.every((f) => _size(path.join(p.modelDir, f.name)) === f.size);
 }
@@ -384,6 +398,11 @@ async function _install(release, signal) {
     const previous = [...release.model.files, ...release.imageConfig.files].reduce((sum, f) => sum + f.size, 0);
     await _downloadSet(p.videoConfigDir, release.videoConfig, base + previous, signal);
   }
+
+  if (release === RELEASE && fs.existsSync(require('../localai/models.catalog').resolveCatalogPath('z-image-turbo-q8'))) {
+    _set({ step: 'packages' });
+    await installZimage(signal, release);
+  }
 }
 
 function start(release = RELEASE) {
@@ -429,6 +448,8 @@ module.exports = {
   modelReady,
   imageConfigReady,
   videoConfigReady,
+  zimageReady,
+  installZimage,
   isReady,
   plannedBytes,
   requirementsHash,
