@@ -320,6 +320,7 @@ async function _downloadSet(dir, spec, base, signal) {
   let done = base;
   for (const entry of spec.files) {
     const dest = path.join(dir, entry.name);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
     if (_size(dest) === entry.size && await verifyFile(dest, entry)) continue;
     fs.rmSync(dest, { force: true });
     await downloadFile(fileUrl(spec, entry.name), entry, dest, (bytes) => _set({ downloadedBytes: done + bytes }), signal);

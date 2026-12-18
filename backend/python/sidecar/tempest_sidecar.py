@@ -140,7 +140,9 @@ def _load_image(model_path: str):
         config=IMAGE_CONFIG_DIR,
         local_files_only=True,
         torch_dtype=torch.float16 if cuda else torch.float32,
-        load_safety_checker=False,
+        safety_checker=None,
+        feature_extractor=None,
+        requires_safety_checker=False,
     )
     pipe.set_progress_bar_config(disable=True)
     pipe.enable_attention_slicing()
