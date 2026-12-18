@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, dev): pasaron modelo vacío al activar y parámetros conservados al cambiar de modelo. Ajuste pedido: activar perfil pulsando cualquier parte de su fila y botón Eliminar del mismo tamaño. Siguiente: compilar e instalar.
+
 - 17/12 (NEXUS, dev): verificado por el usuario: motores independientes (la consulta de código usó Código rápido con su motor), llenado con el primer modelo y botón Eliminar. Falta: modelo vacío al activar, recomendados con modelo faltante, Imagen y la app instalada. Observación sin investigar: el log imprime `[CONFIG] hardwareProfile: 'desktop'` en la laptop.
 
 - 17/12 (NEXUS, instalada): el usuario confirmó que los motores ya no se mueven con General y que los parámetros se llenan solo con el primer modelo. Ajustes pedidos: al activar una función el modelo arranca vacío (antes conservaba el guardado) y botón «Eliminar» en la lista de perfiles y dentro del editor (deshabilitado en el perfil activo). Sin probar en pantalla.

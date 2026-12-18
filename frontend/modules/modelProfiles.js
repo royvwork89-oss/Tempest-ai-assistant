@@ -223,8 +223,8 @@ async function renderList() {
   const list = h('div', { class: 'mp-list' });
   for (const p of _list.profiles.filter((x) => advanced || x.origin !== 'auto')) {
     const pending = status && status.pendingProfileId === p.id;
-    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${(!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id } },
-      h('div', { class: 'mp-row-main', onClick: () => { if ((!p.active || setupLocked()) && !busy) activate(p.id); } },
+    const row = h('div', { class: `mp-row${p.active ? ' active' : ''}${(!p.active || setupLocked()) && !busy ? ' clickable' : ''}`, dataset: { id: p.id }, onClick: (e) => { if (!e.target.closest('button') && (!p.active || setupLocked()) && !busy) activate(p.id); } },
+      h('div', { class: 'mp-row-main' },
         h('span', { class: 'mp-row-name', text: p.name }),
         p.origin === 'auto' ? h('span', { class: 'mp-tag', text: 'Automático' }) : null,
         p.active ? h('span', { class: 'mp-badge', text: 'Activo' }) : null,
@@ -234,7 +234,7 @@ async function renderList() {
       _isAdmin ? h('button', { class: 'btn-secondary mp-edit', text: 'Clonar', onClick: () => cloneProfile(p) }) : null,
       canEdit ? h('button', { class: 'btn-secondary mp-edit', text: p.origin === 'auto' ? 'Ver' : 'Editar', onClick: () => openEditor(p.id) }) : null,
       canEdit && p.origin === 'user'
-        ? h('button', { class: 'btn-secondary mp-danger', text: 'Eliminar', disabled: p.active, title: p.active ? 'No se puede eliminar el perfil activo. Activa otro perfil primero.' : '', onClick: () => deleteProfileFromList(p) })
+        ? h('button', { class: 'btn-secondary mp-edit mp-danger', text: 'Eliminar', disabled: p.active, title: p.active ? 'No se puede eliminar el perfil activo. Activa otro perfil primero.' : '', onClick: () => deleteProfileFromList(p) })
         : null
     );
     list.append(row);
