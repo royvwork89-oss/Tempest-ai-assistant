@@ -25,4 +25,38 @@ function validateModelFile(value, extension = 'gguf') {
   return null;
 }
 
-module.exports = { isFreeModelPath, validateModelFile };
+function validateImageModel(value) {
+  if (!String(value).toLowerCase().endsWith('.gguf')) return validateModelFile(value, 'safetensors');
+  if (!isFreeModelPath(value) || /^[\\/]{2}/.test(value)) return validateModelFile(value);
+  const folder = path.dirname(value);
+  const complete = ['model_index.json', path.join('transformer', 'config.json')]
+    .every((name) => fs.existsSync(path.join(folder, name)));
+  if (!complete) return 'La ruta debe apuntar a un archivo .safetensors o al .gguf de Z-Image con sus carpetas al lado';
+  return validateModelFile(value);
+}
+
+const MEDIA_ARCHS = new Set(['lumina2', 'wan', 'flux', 'sd1', 'sdxl', 'sd3', 'ltxv', 'hyvid', 'hidream', 'qwen_image']);
+
+function ggufArchitecture(file) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const head = Buffer.alloc(4096);
+    fs.readSync(fd, head, 0, head.length, 0);
+    const key = 'general.architecture';
+    const at = head.indexOf(key);
+    if (head.toString('ascii', 0, 4) !== 'GGUF' || at < 0) return null;
+    const pos = at + key.length;
+    if (head.readUInt32LE(pos) !== 8) return null;
+    const length = Number(head.readBigUInt64LE(pos + 4));
+    return head.toString('utf8', pos + 12, pos + 12 + length);
+  } catch { return null; } finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+const isMediaGguf = (file) => MEDIA_ARCHS.has(ggufArchitecture(file));
+
+function validateChatModel(value) {
+  return validateModelFile(value) || (isMediaGguf(value) ? 'Es un modelo de imagen o video, no sirve para chat' : null);
+}
+
+module.exports = { isFreeModelPath, validateModelFile, validateImageModel, validateChatModel, ggufArchitecture, isMediaGguf };

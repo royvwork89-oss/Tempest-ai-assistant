@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
-const { validateModelFile } = require('./model.paths');
+const { validateModelFile, validateImageModel, isMediaGguf } = require('./model.paths');
 const { getCatalog, resolveCatalogPath } = require('./models.catalog');
 
 const LIBRARY_PATH = path.join(DATA_DIR, 'model-library.json');
@@ -80,6 +80,10 @@ async function _checkFile(filePath) {
   if (reason) throw _fail('VALIDATION', reason);
   if (validateModelFile(fs.realpathSync(filePath))) throw _fail('VALIDATION', 'El archivo real al que apunta la ruta no es válido');
   if (!_hasMagic(filePath)) throw _fail('VALIDATION', 'El archivo no es un GGUF');
+  if (isMediaGguf(filePath)) {
+    if (validateImageModel(filePath)) throw _fail('VALIDATION', 'Es un modelo de imagen o video que Tempest no puede usar');
+    return 'image';
+  }
   try {
     const { readGgufFileInfo } = await import('node-llama-cpp');
     const info = await readGgufFileInfo(filePath, { readTensorInfo: false, logWarnings: false });
@@ -139,7 +143,15 @@ function listModels() {
         catalogId
       };
     });
-  return [...added, ...detected];
+  return [...added, ...detected, ..._nestedImageModels(seen)];
+}
+
+// Modelos de imagen del catálogo que viven en su propia subcarpeta.
+function _nestedImageModels(seen) {
+  const catalogId = 'z-image-turbo-q8';
+  const full = resolveCatalogPath(catalogId);
+  if (seen.has(_key(full)) || validateImageModel(full)) return [];
+  return [{ id: `file:${catalogId}`, name: catalogId, path: full, type: 'image', source: 'folder', exists: true, sizeBytes: _size(full), catalogId }];
 }
 
 async function addModel({ path: filePath, name } = {}) {

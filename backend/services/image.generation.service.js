@@ -59,14 +59,14 @@ function getStatus() {
   if (!modelPath) return { state: 'no-model', profileName: profile.name };
   const p = d.runtime.paths();
   if (!d.runtime.isInstalled(p)) return { state: 'python-missing', profileName: profile.name };
-  if (!d.runtime.imageConfigReady(p)) return { state: 'config-missing', profileName: profile.name };
+  if (!modelPath.toLowerCase().endsWith('.gguf') && !d.runtime.imageConfigReady(p)) return { state: 'config-missing', profileName: profile.name };
   return { state: 'ready', profileName: profile.name, modelPath, params: _params(fn) };
 }
 
 const NOTICES = {
   off: (s) => `La generación de imágenes está desactivada${s.profileName ? ` en el perfil «${s.profileName}»` : ''}. Actívala con la casilla «Generar imagen» en Configuración → Modelos → Perfiles; si el perfil no la trae, clónalo y actívala en el clon. Mientras tanto no puedo crear imágenes.`,
   'model-missing': () => 'El modelo de «Generar imagen» no está descargado. Descárgalo en Configuración → Modelos.',
-  'no-model': () => 'La función «Generar imagen» no tiene modelo. Elige un archivo .safetensors en Configuración → Modelos → Perfiles.',
+  'no-model': () => 'La función «Generar imagen» no tiene modelo. Elige un modelo de imagen en Configuración → Modelos → Perfiles.',
   'python-missing': () => 'La generación de imágenes usa el motor Python y no está instalado. Instálalo en Configuración → Modelos → Motores.',
   'config-missing': () => 'Faltan los archivos de configuración de Stable Diffusion. Reinstala o actualiza el motor Python en Configuración → Modelos → Motores.'
 };

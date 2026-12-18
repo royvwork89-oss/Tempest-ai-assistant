@@ -230,7 +230,7 @@ test('Breeze y Storm traen Generar imagen apagada con el modelo de la matriz', (
       { enabled: false, engine: 'python', modelId: MATRIX[hardwareClass]['image-gen'].modelId, path: null }
     );
     assert.deepStrictEqual(Object.keys(fn.params).sort(), ['guidanceScale', 'height', 'scheduler', 'seed', 'steps', 'width']);
-    assert.strictEqual(fn.params.steps.value, 20);
+    assert.strictEqual(fn.params.steps.value, hardwareClass === 'desktop' ? 9 : 20);
   }
 });
 

@@ -34,9 +34,12 @@ function _defaultParams(modelId) {
   };
 }
 
+const IMAGE_DEFAULTS = { 'z-image-turbo-q8': { steps: 9, guidanceScale: 1, width: 1024, height: 1024 } };
+
 function _autoImageGen(modelId) {
   const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
-  const params = { steps: suggested(20), guidanceScale: suggested(7.5), width: suggested(512), height: suggested(512), seed: suggested(-1), scheduler: suggested('default') };
+  const values = { steps: 20, guidanceScale: 7.5, width: 512, height: 512, seed: -1, scheduler: 'default', ...IMAGE_DEFAULTS[modelId] };
+  const params = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, suggested(value)]));
   return { enabled: false, engine: 'python', model: { modelId, path: null }, mmprojPath: null, params };
 }
 
@@ -165,7 +168,8 @@ function ensureStore() {
 // Los perfiles recomendados guardados antes de existir «Generar imagen» la reciben apagada.
 function _withAutoImageGen(data) {
   const lacks = (p) => p.origin === 'auto'
-    && !(p.functions && p.functions.imageGen && Object.keys(p.functions.imageGen.params || {}).length);
+    && (!(p.functions && p.functions.imageGen && Object.keys(p.functions.imageGen.params || {}).length)
+      || p.functions.imageGen.model?.modelId !== matrix.MATRIX[p.hardwareClass]['image-gen'].modelId);
   if (!data.profiles.some(lacks)) return data;
   store.mutate((d) => {
     for (const p of d.profiles.filter(lacks)) {

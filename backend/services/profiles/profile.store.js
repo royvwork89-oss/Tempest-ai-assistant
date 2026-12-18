@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
-const { validateModelFile } = require('../localai/model.paths');
+const { validateModelFile, validateImageModel, validateChatModel } = require('../localai/model.paths');
 const { FUNCTION_KEYS, FUNCTIONS } = require('../model.router/function.registry');
 
 const STORE_PATH = path.join(DATA_DIR, 'model-profiles.json');
@@ -126,7 +126,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
     errors.push(`${key}: modelo desconocido "${model.modelId}"`);
   }
   if (hasPath) {
-    const reason = validateModelFile(model.path, key === 'imageGen' ? 'safetensors' : 'gguf');
+    const reason = key === 'imageGen' ? validateImageModel(model.path) : validateChatModel(model.path);
     if (reason) errors.push(`${key}: ${reason}`);
   }
   if (fn.mmprojPath != null) {

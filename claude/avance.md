@@ -60,6 +60,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 | Sin descarga obligada del modelo de chat al arrancar (18/12) | sin probar en pantalla (`node --test` 133 de 133) | sin probar |
 | Instalación del motor Python (18/12) | pasó (dev) | pasó (17/12, dev) |
 | Z-Image Turbo Q8 con guion suelto (18/12, fuera de Tempest) | pasó: 1024x1024, 160,9 s, VRAM pico 7,75 GiB | sin probar |
+| Z-Image por el motor Python editado (18/12, sin Tempest) | pasó: 45,2 s la primera y 26,9 s la segunda | sin probar |
+| Z-Image integrado: catálogo, recomendado Storm, editor (18/12) | `node --test` 138/138; en pantalla sin probar | sin probar |
 
 Sin probar: en desktop, todo lo de pantalla y GPU; segundo equipo en red y firewall, modelo de visión distinto de llava y el
 binario real de NeMo Speech.

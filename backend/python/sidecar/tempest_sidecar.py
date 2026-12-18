@@ -144,28 +144,54 @@ def _unload_image() -> bool:
     return True
 
 
+def _zimage_dir(model_path: str):
+    if not model_path.lower().endswith(".gguf"):
+        return None
+    folder = os.path.dirname(model_path)
+    needed = ("model_index.json", os.path.join("transformer", "config.json"))
+    return folder if all(os.path.isfile(os.path.join(folder, name)) for name in needed) else None
+
+
 def _load_image(model_path: str):
     if _img["pipe"] is not None and _img["path"] == model_path:
         return
     _unload_image()
     started = time.perf_counter()
     import torch
-    from diffusers import StableDiffusionPipeline
 
     cuda = torch.cuda.is_available()
     device = "cuda" if cuda else "cpu"
-    pipe = StableDiffusionPipeline.from_single_file(
-        model_path,
-        config=IMAGE_CONFIG_DIR,
-        local_files_only=True,
-        torch_dtype=torch.float16 if cuda else torch.float32,
-        safety_checker=None,
-        feature_extractor=None,
-        requires_safety_checker=False,
-    )
-    pipe.set_progress_bar_config(disable=True)
-    pipe.enable_attention_slicing()
-    pipe.to(device)
+    folder = _zimage_dir(model_path)
+    if folder:
+        if not cuda:
+            raise RuntimeError("Z-Image necesita una GPU NVIDIA")
+        from diffusers import GGUFQuantizationConfig, ZImagePipeline, ZImageTransformer2DModel
+
+        transformer = ZImageTransformer2DModel.from_single_file(
+            model_path, config=folder, subfolder="transformer",
+            quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
+            torch_dtype=torch.bfloat16, local_files_only=True,
+        )
+        pipe = ZImagePipeline.from_pretrained(
+            folder, transformer=transformer, torch_dtype=torch.bfloat16, local_files_only=True,
+        )
+        pipe.set_progress_bar_config(disable=True)
+        pipe.enable_model_cpu_offload()
+    else:
+        from diffusers import StableDiffusionPipeline
+
+        pipe = StableDiffusionPipeline.from_single_file(
+            model_path,
+            config=IMAGE_CONFIG_DIR,
+            local_files_only=True,
+            torch_dtype=torch.float16 if cuda else torch.float32,
+            safety_checker=None,
+            feature_extractor=None,
+            requires_safety_checker=False,
+        )
+        pipe.set_progress_bar_config(disable=True)
+        pipe.enable_attention_slicing()
+        pipe.to(device)
     _img.update(pipe=pipe, path=model_path, device=device, load_ms=int((time.perf_counter() - started) * 1000))
 
 
@@ -354,9 +380,10 @@ def generate_image(body: GenerateRequest):
     _reject_if_video()
     if body.width * body.height > MAX_IMAGE_PIXELS:
         raise HTTPException(status_code=422, detail="el tamaño de la imagen supera 1024 x 1024 píxeles")
-    if not os.path.isfile(body.model_path) or not body.model_path.lower().endswith(".safetensors"):
-        raise HTTPException(status_code=400, detail="el modelo de imagen no existe o no es .safetensors")
-    if not IMAGE_CONFIG_DIR or not os.path.isfile(os.path.join(IMAGE_CONFIG_DIR, "model_index.json")):
+    zimage = _zimage_dir(body.model_path) is not None
+    if not os.path.isfile(body.model_path) or not (zimage or body.model_path.lower().endswith(".safetensors")):
+        raise HTTPException(status_code=400, detail="el modelo de imagen no existe o no es .safetensors ni Z-Image")
+    if not zimage and (not IMAGE_CONFIG_DIR or not os.path.isfile(os.path.join(IMAGE_CONFIG_DIR, "model_index.json"))):
         raise HTTPException(status_code=400, detail="faltan los archivos de configuración de Stable Diffusion")
     target = _safe_output_path(body.output_path)
     with _lock:
@@ -376,14 +403,15 @@ def generate_image(body: GenerateRequest):
             torch.cuda.reset_peak_memory_stats()
         started = time.perf_counter()
         try:
-            _set_scheduler(pipe, body.scheduler)
+            if not zimage:
+                _set_scheduler(pipe, body.scheduler)
             generator = torch.Generator(device=device).manual_seed(seed)
             with torch.inference_mode():
                 result = pipe(
                     prompt=body.prompt,
                     negative_prompt=body.negative_prompt or None,
                     num_inference_steps=body.steps,
-                    guidance_scale=body.guidance_scale,
+                    guidance_scale=0.0 if zimage else body.guidance_scale,
                     width=body.width,
                     height=body.height,
                     generator=generator,

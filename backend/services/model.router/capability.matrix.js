@@ -28,7 +28,7 @@ const MATRIX = {
     'coder-patch':      { modelId: 'deepseek-coder-6.7b-q6', provider: 'localai' },
     'coder-heavy':      { modelId: 'hermes-q5',              provider: 'localai' },
     'visual':           { modelId: 'qwen2.5-vl-7b-q4',       provider: 'localai' },
-    'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
+    'image-gen':        { modelId: 'z-image-turbo-q8',       provider: 'python' },
     'fallback':         { modelId: 'hermes-q5',              provider: 'localai' },
   },
   laptop: {

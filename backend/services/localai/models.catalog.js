@@ -32,6 +32,10 @@ function getModelsDir() {
     : path.join(__dirname, '../../../modelos');
 }
 
+const ZIMAGE_FILES = require('./zimage.files.json')
+  .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.path}` }));
+const zimagePath = (file) => path.join(getModelsDir(), 'Z-Image-Turbo', file);
+
 const EXTRA_MODELS = {
   'whisper-large-v3': {
     resolvePath: () => path.join(getModelsDir(), 'whisper', 'ggml-large-v3.bin')
@@ -85,6 +89,10 @@ const EXTRA_MODELS = {
   },
   'sd15-fp16': {
     resolvePath: () => path.join(getModelsDir(), 'v1-5-pruned-emaonly-fp16.safetensors')
+  },
+  'z-image-turbo-q8': {
+    resolvePath: () => zimagePath('z_image_turbo-Q8_0.gguf'),
+    extraPaths: () => ZIMAGE_FILES.filter((f) => !f.path.endsWith('.gguf')).map((f) => zimagePath(f.path))
   }
 };
 
@@ -318,6 +326,14 @@ const DOWNLOAD_INFO = {
     sha256: 'e9476a13728cd75d8279f6ec8bad753a66a1957ca375a1464dc63b37db6e3916',
     sizeBytes: 2132696762,
     required: false
+  },
+  'z-image-turbo-q8': {
+    type: 'file-set',
+    url: 'https://huggingface.co/Tongyi-MAI/Z-Image-Turbo',
+    sha256: null,
+    sizeBytes: ZIMAGE_FILES.reduce((sum, f) => sum + f.sizeBytes, 0),
+    required: false,
+    files: ZIMAGE_FILES
   }
 };
 
@@ -417,6 +433,7 @@ const MODEL_LABELS = {
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
   'nomic-embed': 'nomic-embed (búsqueda por significado en los archivos del proyecto)',
   'sd15-fp16': 'Stable Diffusion 1.5 (crea imágenes con «Generar imagen»)',
+  'z-image-turbo-q8': 'Z-Image Turbo Q8 (crea imágenes en equipos de 12 GB)',
   'llava-1.6-mmproj': 'Complemento de visión para llava-1.6 (se suma al modelo, no lo reemplaza)',
   'qwen2.5-vl-7b-q4-mmproj': 'Complemento de visión para qwen2.5-vl-7b-q4 (se suma al modelo, no lo reemplaza)'
 };

@@ -780,6 +780,43 @@ const IMAGE_PARAMS = [
 ];
 const IMAGE_SCHEDULERS = [['default', 'Del modelo'], ['euler_a', 'Euler ancestral'], ['dpmpp_2m', 'DPM++ 2M']];
 
+const ZIMAGE_VALUES = { steps: 9, guidanceScale: 1, width: 1024, height: 1024 };
+
+function imageDownload(modelId) {
+  const size = (bytes) => `${(bytes / 1073741824).toFixed(1).replace('.', ',')} GB`;
+  const status = h('p', { class: 'settings-hint' });
+  let total = null;
+  const button = h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpImageDownload', text: 'Descargar modelo de imagen', onClick: () => start() });
+  api('GET', '/models/catalog').then(({ json }) => {
+    const entry = (json.models || []).find((m) => m.modelId === modelId);
+    if (!entry?.sizeBytes) return;
+    total = entry.sizeBytes;
+    button.textContent = `Descargar modelo de imagen (${size(total)})`;
+  });
+  const follow = async () => {
+    const { json } = await api('GET', `/models/${encodeURIComponent(modelId)}/download/status`);
+    const state = json.state;
+    if (!button.isConnected) return;
+    if (state?.status === 'done') { await loadLibrary(); renderEditor(); return; }
+    if (state?.status === 'error') { status.textContent = state.error || 'La descarga falló'; button.disabled = false; return; }
+    status.textContent = state?.totalBytes ? `Descargando: ${size(state.downloadedBytes)} de ${size(state.totalBytes)}` : 'Descarga en cola…';
+    setTimeout(follow, 1000);
+  };
+  const start = async () => {
+    const accepted = await askConfirm({
+      title: 'Descargar el modelo de imagen',
+      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.`,
+      confirmText: 'Descargar'
+    });
+    if (!accepted) return;
+    button.disabled = true;
+    const r = await api('POST', `/models/${encodeURIComponent(modelId)}/download`);
+    if (!r.ok) { status.textContent = r.json.error || 'No se pudo iniciar la descarga'; button.disabled = false; return; }
+    follow();
+  };
+  return h('div', {}, button, status);
+}
+
 function imageGenSection() {
   const f = _functions.find((x) => x.key === 'imageGen');
   if (!f) return null;
@@ -805,20 +842,25 @@ function imageGenSection() {
   const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
   if (!on) {
     const note = locked && !downloaded
-      ? 'Modelo no descargado: descárgalo en la pestaña Modelos para activarla. Mientras tanto Tempest no crea imágenes y lo avisa en el chat.'
+      ? 'Modelo no descargado: descárgalo para activarla. Mientras tanto Tempest no crea imágenes y lo avisa en el chat.'
       : 'Apagada: Tempest no crea imágenes y lo avisa en el chat.';
-    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: note }), triggerInfo(f));
+    const download = locked && !downloaded && _isAdmin && fn?.model?.modelId ? imageDownload(fn.model.modelId) : null;
+    return h('div', { class: 'mp-function' }, header, h('p', { class: 'settings-hint', text: note }), download, triggerInfo(f));
   }
   const python = _engines.find((e) => e.id === 'python');
   const images = _libraryImages.filter((m) => m.exists || m.path === fn.model.path);
   const select = h('select', { id: 'mpModel-imageGen', class: 'settings-select', disabled: locked },
-    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo (.safetensors) —' }),
+    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo de imagen —' }),
     images.map((m) => h('option', { value: m.path, selected: m.path === fn.model.path || Boolean(fn.model.modelId && m.catalogId === fn.model.modelId), text: m.catalogId ? `${m.name} (recomendado)` : m.name })));
   select.addEventListener('change', () => {
     const first = !fn.model.path || Object.keys(fn.params).length === 0;
     fn.model = { modelId: null, path: select.value || null };
     if (select.value && first) {
-      for (const def of IMAGE_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+      const own = select.value.toLowerCase().endsWith('.gguf') ? ZIMAGE_VALUES : {};
+      for (const def of IMAGE_PARAMS) {
+        const value = own[def.key] ?? def.value;
+        fn.params[def.key] = { value, origin: 'suggested', suggested: value };
+      }
       fn.params.scheduler = { value: 'default', origin: 'suggested', suggested: 'default' };
     }
     renderEditor();
@@ -835,7 +877,7 @@ function imageGenSection() {
     images.length || locked ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: agrégalos en la pestaña Modelos con «+ Agregar modelo».' }),
     IMAGE_PARAMS.map((def) => paramRow('imageGen', def)),
     h('div', { class: 'mp-param' }, h('label', { text: 'Muestreador' }), schedulerSelect),
-    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Solo funcionan los modelos de la familia Stable Diffusion 1.5, que entienden mejor las descripciones en inglés.' }),
+    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Funcionan Stable Diffusion 1.5 y Z-Image Turbo; las descripciones en inglés suelen dar mejor resultado. Z-Image no usa la guía ni el muestreador.' }),
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otro modelo de imagen o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 

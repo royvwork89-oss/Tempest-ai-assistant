@@ -113,6 +113,10 @@ async function _downloadModel(modelId) {
     return _downloadZipBundle(modelId, entry, info);
   }
 
+  if (info.type === 'file-set') {
+    return _downloadFileSet(modelId, entry, info);
+  }
+
   const targetPath = entry.path;
   const partPath = `${targetPath}.part`;
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
@@ -169,6 +173,47 @@ async function _downloadModel(modelId) {
     return { modelId, path: targetPath };
   } catch (err) {
     try { fs.unlinkSync(partPath); } catch { /* no existía, nada que limpiar */ }
+    _setState(modelId, { status: 'error', error: err.message });
+    throw err;
+  }
+}
+
+// Modelos de varias piezas: se saltan las que ya están completas.
+async function _downloadFileSet(modelId, entry, info) {
+  const folder = path.dirname(entry.path);
+  let done = 0;
+  _setState(modelId, { status: 'downloading', downloadedBytes: 0, totalBytes: info.sizeBytes, error: null });
+  try {
+    for (const file of info.files) {
+      const target = path.join(folder, file.path);
+      if (fs.existsSync(target) && fs.statSync(target).size === file.sizeBytes) {
+        done += file.sizeBytes;
+        _setState(modelId, { downloadedBytes: done });
+        continue;
+      }
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      const partPath = `${target}.part`;
+      const res = await fetch(file.url);
+      if (!res.ok || !res.body) throw new Error(`Descarga de ${file.path} falló: HTTP ${res.status}`);
+      const hash = crypto.createHash('sha256');
+      const stream = Readable.fromWeb(res.body);
+      stream.on('data', (chunk) => {
+        done += chunk.length;
+        hash.update(chunk);
+        _setState(modelId, { downloadedBytes: done });
+      });
+      try {
+        await pipeline(stream, fs.createWriteStream(partPath));
+        if (hash.digest('hex') !== file.sha256) throw new Error(`Checksum no coincide en ${file.path}`);
+        fs.renameSync(partPath, target);
+      } catch (err) {
+        fs.rmSync(partPath, { force: true });
+        throw err;
+      }
+    }
+    _setState(modelId, { status: 'done', downloadedBytes: info.sizeBytes });
+    return { modelId, path: entry.path };
+  } catch (err) {
     _setState(modelId, { status: 'error', error: err.message });
     throw err;
   }
