@@ -1138,6 +1138,7 @@ function transcriptionProviderBlock(voice) {
 // ── Subpestañas y arranque ─────────────────────────────────────────────────
 
 function showSubtab(name) {
+  if (!_isAdmin && (name === 'descargados' || name === 'motores')) name = 'perfiles';
   _subtab = name;
   document.querySelectorAll('.settings-subtab').forEach((b) => b.classList.toggle('active', b.dataset.subtab === name));
   document.querySelectorAll('[data-subpanel]').forEach((p) => p.classList.toggle('hidden', p.dataset.subpanel !== name));
@@ -1159,6 +1160,8 @@ export function initModelProfiles({ isAdmin, onDownloadsVisible }) {
   _onDownloadsVisible = onDownloadsVisible || (() => {});
   const motores = document.getElementById('settingsSubtabMotores');
   if (motores && isAdmin) motores.classList.remove('hidden');
+  const modelos = document.getElementById('settingsSubtabModelos');
+  if (modelos && isAdmin) modelos.classList.remove('hidden');
   document.querySelectorAll('.settings-subtab').forEach((btn) => {
     btn.addEventListener('click', () => showSubtab(btn.dataset.subtab));
   });

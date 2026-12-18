@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 17/12 (NEXUS, instalada): prueba con usuarios no administradores: ven solo sus perfiles y sin botones de gestión. Falla encontrada por el usuario: la subpestaña «Modelos» era visible para ellos. Corregido en `settings.html` y `modelProfiles.js` (queda oculta, igual que Motores). Sin probar tras el cambio.
+
 - 17/12 (NEXUS, instalada): instalada la compilación con v4.0.0.20 y verificado en pantalla: funciones sin modelo apagadas con nota en Storm (chat e Imagen), Breeze normal, Storm oculto con interruptor, Eliminar del tamaño correcto. Pendiente de probar: clic en la fila para activar un perfil y usuario no administrador. Pendiente de decidir: investigar el `[CONFIG] hardwareProfile: 'desktop'` del log.
 
 - 17/12 (NEXUS, dev): pedido del usuario: ocultar en la lista de perfiles (modo Avanzado) los recomendados de otro equipo (Storm en la laptop), con un interruptor «Mostrar todos los recomendados»; el perfil activo nunca se oculta. El resumen de `/model-profiles` ahora trae `hardwareClass` de los automáticos. Sin probar en pantalla.
