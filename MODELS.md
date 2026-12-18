@@ -61,7 +61,7 @@ El modelo visual requiere un projector adicional: `mmproj-Qwen_Qwen2.5-VL-7B-Ins
 
 ## ⚠️ Compatibilidad con node-llama-cpp (v2.10.0)
 
-Con la migración a `node-llama-cpp`, los YAMLs de LocalAI ya no se usan. Los parámetros se configuran en `Modelfiles` de Ollama (solo para visión) y directamente en `llamaProvider`.
+Con la migración a `node-llama-cpp`, los YAMLs de LocalAI ya no se usan. Los parámetros se configuran en `Modelfiles` de Ollama (los de `ollama/` son solo de visión) y directamente en `llamaProvider`.
 
 ### Estado de compatibilidad por modelo
 
@@ -91,7 +91,9 @@ Con la migración a `node-llama-cpp`, los YAMLs de LocalAI ya no se usan. Los pa
 | Gemma | `GemmaChatWrapper` | Gemma 2 (cuando se reactive) |
 | Mistral | `MistralChatWrapper` | LLaVA (Mistral base) |
 
-### Ollama — solo para visión
+### Ollama — Modelfiles de visión
+
+Desde v4.0, Ollama también puede ser el motor de chat de una función (Tempest registra en Ollama una copia del GGUF) y el motor Python atiende Imagen sin Ollama; ver `ARCHITECTURE.md` y `claude/contratos.md`. Lo de abajo describe solo los Modelfiles de visión.
 
 Los modelos visuales se registran en Ollama con Modelfiles en `ollama/`:
 
