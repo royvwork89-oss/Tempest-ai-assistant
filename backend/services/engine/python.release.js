@@ -46,6 +46,22 @@ const RELEASE = {
       { name: 'vae/config.json', size: 547, gitSha1: '55d78924fee13e4220f24320127c5f16284e13b9' }
     ]
   },
+  videoConfig: {
+    repo: 'Wan-AI/Wan2.1-T2V-1.3B-Diffusers',
+    revision: '0fad780a534b6463e45facd96134c9f345acfa5b',
+    dirName: 'wan21-config',
+    files: [
+      { name: 'model_index.json', size: 400, sha256: 'b8b28e022329acf975e027579a1d2dc3de44dba28f4c909b98a880fbf5b0de7d' },
+      { name: 'scheduler/scheduler_config.json', size: 751, sha256: '3fed2abbd9bbc301a74db01947198057ec5049808910dccab320925bf27bea6e' },
+      { name: 'text_encoder/config.json', size: 854, sha256: '4087b6192155a4643f6d29fd326c4610103130674011ef4d0a53f8bce5de967d' },
+      { name: 'tokenizer/special_tokens_map.json', size: 7079, sha256: '456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270' },
+      { name: 'tokenizer/spiece.model', size: 4548313, sha256: 'e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458' },
+      { name: 'tokenizer/tokenizer.json', size: 16837459, sha256: '20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef' },
+      { name: 'tokenizer/tokenizer_config.json', size: 61758, sha256: '1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd' },
+      { name: 'transformer/config.json', size: 465, sha256: '0b093fa072e9ff28763febe9b964ee582f566733a6d6709deb9dfba1bde16b81' },
+      { name: 'vae/config.json', size: 724, sha256: 'f0c1cc1d7decb5badc384f54691746a27a9aeff49f7ebca974e583389342d527' }
+    ]
+  },
   maxPixels: 1024 * 1024,
   idleSeconds: 300
 };

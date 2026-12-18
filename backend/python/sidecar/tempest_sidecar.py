@@ -11,6 +11,9 @@ import uvicorn
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import video_jobs
+
 SERVICE = "tempest-python-sidecar"
 API_VERSION = "1"
 
@@ -25,10 +28,26 @@ PARENT_PID = int(os.environ.get("TEMPEST_PARENT_PID", "0") or 0)
 IMAGE_CONFIG_DIR = os.environ.get("TEMPEST_SD15_CONFIG_DIR", "")
 IMAGE_OUTPUT_DIR = os.environ.get("TEMPEST_IMAGE_OUTPUT_DIR", "")
 MAX_IMAGE_PIXELS = 1024 * 1024
+VIDEO_CONFIG_DIR = os.environ.get("TEMPEST_WAN_CONFIG_DIR", "")
+VIDEO_OUTPUT_DIR = os.environ.get("TEMPEST_VIDEO_OUTPUT_DIR", "")
+FFMPEG = os.environ.get("TEMPEST_FFMPEG", "")
+MAX_VIDEO_PIXELS = 1280 * 720
 
 _lock = threading.Lock()
 _state = {"model": None, "processor": None, "device": None, "last_used": 0.0, "load_ms": None}
 _img = {"pipe": None, "path": None, "device": None, "last_used": 0.0, "load_ms": None}
+_video = {"job": None}
+_video_guard = threading.Lock()
+
+
+def _video_running() -> bool:
+    job = _video["job"]
+    return job is not None and job.status == "running"
+
+
+def _reject_if_video():
+    if _video_running():
+        raise HTTPException(status_code=409, detail="el motor está generando un video")
 
 
 def _parent_alive(pid: int) -> bool:
@@ -159,10 +178,14 @@ def _set_scheduler(pipe, name: str):
         pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
 
 
-def _safe_output_path(output_path: str) -> str:
-    root = os.path.realpath(IMAGE_OUTPUT_DIR) if IMAGE_OUTPUT_DIR else ""
+def _safe_output_path(output_path: str, base: str = IMAGE_OUTPUT_DIR, extension: str = ".png") -> str:
+    root = os.path.realpath(base) if base else ""
     target = os.path.realpath(output_path)
-    if not root or os.path.commonpath([root, target]) != root or not target.lower().endswith(".png"):
+    try:
+        inside = bool(root) and os.path.commonpath([root, target]) == root
+    except ValueError:
+        inside = False
+    if not inside or not target.lower().endswith(extension):
         raise HTTPException(status_code=400, detail="la ruta de salida no está permitida")
     return target
 
@@ -230,6 +253,23 @@ class GenerateRequest(BaseModel):
     scheduler: str = Field(default="default", pattern="^(default|euler_a|dpmpp_2m)$")
 
 
+class VideoRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    negative_prompt: str = Field(default="", max_length=2000)
+    transformer_path: str = Field(min_length=1, max_length=4096)
+    text_encoder_path: str = Field(min_length=1, max_length=4096)
+    vae_path: str = Field(min_length=1, max_length=4096)
+    output_path: str = Field(min_length=1, max_length=4096)
+    width: int = Field(default=512, ge=256, le=1280, multiple_of=16)
+    height: int = Field(default=288, ge=256, le=1280, multiple_of=16)
+    frames: int = Field(default=33, ge=5, le=121)
+    fps: int = Field(default=16, ge=1, le=60)
+    steps: int = Field(default=25, ge=1, le=100)
+    guidance_scale: float = Field(default=5.0, ge=1, le=30)
+    flow_shift: float = Field(default=3.0, ge=0.5, le=20)
+    seed: int = Field(default=-1, ge=-1, le=2147483647)
+
+
 app = FastAPI(title=SERVICE, docs_url=None, redoc_url=None, openapi_url=None)
 
 
@@ -244,6 +284,7 @@ def health():
         "model": MODEL_NAME,
         "loaded": _state["model"] is not None,
         "image_loaded": _img["pipe"] is not None,
+        "video_running": _video_running(),
         "device": _state["device"],
         "idle_seconds": IDLE_SECONDS,
         "max_pixels": MAX_PIXELS,
@@ -253,6 +294,7 @@ def health():
 
 @app.post("/v1/vision/describe", dependencies=[Depends(_check_token)])
 def describe(body: DescribeRequest):
+    _reject_if_video()
     image = _open_image(body.image_path)
     prompt = body.question.strip() or (
         "Describe this image briefly." if body.language == "en" else "Describe brevemente esta imagen en español."
@@ -309,6 +351,7 @@ def describe(body: DescribeRequest):
 
 @app.post("/v1/image/generate", dependencies=[Depends(_check_token)])
 def generate_image(body: GenerateRequest):
+    _reject_if_video()
     if body.width * body.height > MAX_IMAGE_PIXELS:
         raise HTTPException(status_code=422, detail="el tamaño de la imagen supera 1024 x 1024 píxeles")
     if not os.path.isfile(body.model_path) or not body.model_path.lower().endswith(".safetensors"):
@@ -368,10 +411,61 @@ def generate_image(body: GenerateRequest):
 
 @app.post("/v1/unload", dependencies=[Depends(_check_token)])
 def unload():
+    if _video_running():
+        return {"ok": True, "unloaded": False, "busy": True}
     with _lock:
         vision = _unload()
         image = _unload_image()
         return {"ok": True, "unloaded": vision or image}
+
+
+def _run_video(job):
+    with _lock:
+        _unload()
+        _unload_image()
+        video_jobs.run(job, VIDEO_CONFIG_DIR, FFMPEG)
+
+
+def _find_job(job_id: str):
+    job = _video["job"]
+    if job is None or job.id != job_id:
+        raise HTTPException(status_code=404, detail="ese trabajo de video no existe")
+    return job
+
+
+@app.post("/v1/video/jobs", dependencies=[Depends(_check_token)])
+def create_video(body: VideoRequest):
+    if body.width * body.height > MAX_VIDEO_PIXELS:
+        raise HTTPException(status_code=422, detail="el tamaño del video supera 1280 x 720 píxeles")
+    if (body.frames - 1) % 4:
+        raise HTTPException(status_code=422, detail="el número de fotogramas debe ser 4k + 1 (17, 33, 49...)")
+    for path in (body.transformer_path, body.text_encoder_path, body.vae_path):
+        if not os.path.isfile(path) or not path.lower().endswith(".safetensors"):
+            raise HTTPException(status_code=400, detail="falta una pieza del modelo de video o no es .safetensors")
+    if not video_jobs.config_ready(VIDEO_CONFIG_DIR):
+        raise HTTPException(status_code=400, detail="faltan los archivos de configuración de Wan")
+    if not FFMPEG or not os.path.isfile(FFMPEG):
+        raise HTTPException(status_code=400, detail="no se encontró ffmpeg")
+    params = body.model_dump()
+    params["output_path"] = _safe_output_path(body.output_path, VIDEO_OUTPUT_DIR, ".mp4")
+    with _video_guard:
+        _reject_if_video()
+        job = video_jobs.VideoJob(params)
+        _video["job"] = job
+        threading.Thread(target=_run_video, args=(job,), daemon=True).start()
+    return {"ok": True, "job_id": job.id}
+
+
+@app.get("/v1/video/jobs/{job_id}", dependencies=[Depends(_check_token)])
+def video_status(job_id: str):
+    return {"ok": True, **_find_job(job_id).view()}
+
+
+@app.post("/v1/video/jobs/{job_id}/cancel", dependencies=[Depends(_check_token)])
+def cancel_video(job_id: str):
+    job = _find_job(job_id)
+    job.cancel_requested.set()
+    return {"ok": True, **job.view()}
 
 
 def main():

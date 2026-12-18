@@ -256,3 +256,9 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 
 - Una ruta libre de modelo se valida en el backend (`model.paths.js`): sin `..`, sin UNC, extensión .gguf y archivo existente.
 - Cambiar `gpuLayers` recarga el modelo; el contexto es por petición y no recarga. Ollama y LocalAI no toman todos los parámetros (ver "Motores de chat").
+
+## Motor Python: trabajos de video
+
+- `python.sidecar.js` ↔ `tempest_sidecar.py` / `video_jobs.py`. `POST /v1/video/jobs` (`prompt`, `negative_prompt`, `transformer_path`, `text_encoder_path`, `vae_path`, `output_path`, `width`, `height`, `frames` = 4k+1, `fps`, `steps`, `guidance_scale`, `flow_shift`, `seed`) devuelve `{ job_id }`. `GET /v1/video/jobs/{id}` devuelve `status` (running, done, error, cancelled), `stage` (waiting, text, loading, denoise, vae, encoding), `step`, `steps`, `elapsed_ms`, `error`, `result`. `POST /v1/video/jobs/{id}/cancel` pide cancelar; se atiende entre etapas y entre pasos.
+- Un solo trabajo a la vez. Con un video en curso, crear otro, visión e imagen responden 409, y `/v1/unload` responde `busy: true` sin descargar. Solo se conserva el último trabajo.
+- La salida debe ser `.mp4` dentro de `OUTPUTS_DIR/videos`. La configuración de Wan (`videoConfig` de `python.release.js`) se descarga al instalar el motor; `videoConfigReady()` la comprueba. Los motores instalados antes necesitan repetir la instalación para tenerla.
