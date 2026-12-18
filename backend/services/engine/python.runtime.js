@@ -399,7 +399,8 @@ async function _install(release, signal) {
     await _downloadSet(p.videoConfigDir, release.videoConfig, base + previous, signal);
   }
 
-  if (release === RELEASE && fs.existsSync(require('../localai/models.catalog').resolveCatalogPath('z-image-turbo-q8'))) {
+  const { resolveCatalogPath } = require('../localai/models.catalog');
+  if (release === RELEASE && ['z-image-turbo-q8', 'wan22-ti2v-5b-q8'].some((id) => fs.existsSync(resolveCatalogPath(id)))) {
     _set({ step: 'packages' });
     await installZimage(signal, release);
   }

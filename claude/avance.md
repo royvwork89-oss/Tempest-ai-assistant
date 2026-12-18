@@ -69,6 +69,9 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 | Z-Image integrado: catálogo, recomendado Storm, editor (18/12) | `node --test` 138/138; en pantalla sin probar | sin probar |
 | Orden en desktop (18/12): 1) traer `d5b05d3` (hecho) · 2) `gguf`/`accelerate` y prueba de Z-Image en pantalla · 3) guardado · 4) Wan 2.2 fuera de Tempest | en curso | sin probar |
 | Z-Image en pantalla, Storm: botón de descarga (cancelado) e imagen desde el chat (18/12) | pasó (dev) | sin probar |
+| Wan 2.2 TI2V-5B fuera de Tempest, 832×480×49: 201 s, 6,81 GiB (18/12) | pasó (guion suelto) | no aplica |
+| Wan 2.2 TI2V-5B fuera de Tempest, 1280×704×49: 391 s, 7,97 GiB (18/12) | pasó (guion suelto) | no aplica |
+| Wan 2.2 integrado, Storm: botón de descarga (cancelado) y video desde el chat, 372 s (18/12) | pasó (dev) | Wan 2.1 sin probar tras el cambio |
 
 Sin probar: en desktop, todo lo de pantalla y GPU; segundo equipo en red y firewall, modelo de visión distinto de llava y el
 binario real de NeMo Speech.

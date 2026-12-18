@@ -211,7 +211,7 @@ async function _downloadFileSet(modelId, entry, info) {
         throw err;
       }
     }
-    if (modelId === 'z-image-turbo-q8') await require('../engine/python.runtime').installZimage();
+    if (modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8') await require('../engine/python.runtime').installZimage();
     _setState(modelId, { status: 'done', downloadedBytes: info.sizeBytes });
     return { modelId, path: entry.path };
   } catch (err) {

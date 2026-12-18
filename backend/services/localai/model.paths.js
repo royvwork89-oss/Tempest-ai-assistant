@@ -31,7 +31,7 @@ function validateImageModel(value) {
   const folder = path.dirname(value);
   const complete = ['model_index.json', path.join('transformer', 'config.json')]
     .every((name) => fs.existsSync(path.join(folder, name)));
-  if (!complete) return 'La ruta debe apuntar a un archivo .safetensors o al .gguf de Z-Image con sus carpetas al lado';
+  if (!complete || ggufArchitecture(value) !== 'lumina2') return 'La ruta debe apuntar a un archivo .safetensors o al .gguf de Z-Image con sus carpetas al lado';
   return validateModelFile(value);
 }
 
@@ -53,10 +53,20 @@ function ggufArchitecture(file) {
   } catch { return null; } finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 
+function validateVideoModel(value) {
+  if (!String(value).toLowerCase().endsWith('.gguf')) return validateModelFile(value, 'safetensors');
+  const reason = validateModelFile(value);
+  if (reason) return reason;
+  const folder = path.dirname(value);
+  const complete = ['model_index.json', path.join('text_encoder', 'config.json'), path.join('tokenizer', 'tokenizer.json')]
+    .every((name) => fs.existsSync(path.join(folder, name)));
+  return complete && ggufArchitecture(value) === 'wan' ? null : 'El .gguf de video debe ser de Wan y tener sus carpetas al lado';
+}
+
 const isMediaGguf = (file) => MEDIA_ARCHS.has(ggufArchitecture(file));
 
 function validateChatModel(value) {
   return validateModelFile(value) || (isMediaGguf(value) ? 'Es un modelo de imagen o video, no sirve para chat' : null);
 }
 
-module.exports = { isFreeModelPath, validateModelFile, validateImageModel, validateChatModel, ggufArchitecture, isMediaGguf };
+module.exports = { isFreeModelPath, validateModelFile, validateImageModel, validateChatModel, validateVideoModel, ggufArchitecture, isMediaGguf };

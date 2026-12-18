@@ -45,9 +45,11 @@ function _autoImageGen(modelId) {
 
 const VIDEO_DEFAULTS = { width: 512, height: 288, frames: 33, fps: 16, steps: 25, guidanceScale: 5, flowShift: 3, seed: -1 };
 
+const VIDEO_MODEL_DEFAULTS = { 'wan22-ti2v-5b-q8': { width: 1280, height: 704, frames: 49, fps: 24, steps: 30, flowShift: 5 } };
+
 function _autoVideoGen(modelId) {
   const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
-  const params = Object.fromEntries(Object.entries(VIDEO_DEFAULTS).map(([key, value]) => [key, suggested(value)]));
+  const params = Object.fromEntries(Object.entries({ ...VIDEO_DEFAULTS, ...VIDEO_MODEL_DEFAULTS[modelId] }).map(([key, value]) => [key, suggested(value)]));
   return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, textEncoderPath: null, vaePath: null, params };
 }
 
@@ -451,7 +453,7 @@ function exportProfile(id) {
 function _findInModelsDir(fileName, extension = 'gguf') {
   const clean = path.basename(String(fileName || ''));
   if (!clean || clean !== fileName || !clean.toLowerCase().endsWith(`.${extension}`)) return null;
-  return ['', 'video-wan2.1'].map((folder) => path.join(_modelsDir(), folder, clean)).find((full) => fs.existsSync(full)) || null;
+  return ['', 'video-wan2.1', 'video-wan2.2', 'video-wan2.2/text_encoder', 'video-wan2.2/vae', 'Z-Image-Turbo'].map((folder) => path.join(_modelsDir(), folder, clean)).find((full) => fs.existsSync(full)) || null;
 }
 
 function _uniqueName(base, others) {
@@ -489,7 +491,8 @@ function importProfile(data) {
     }
     if (typeof model.modelId === 'string' && model.modelId) out.model.modelId = model.modelId;
     else if (typeof model.fileName === 'string' && model.fileName) {
-      const found = _findInModelsDir(model.fileName, key === 'imageGen' || key === 'videoGen' ? 'safetensors' : 'gguf');
+      const media = (key === 'imageGen' || key === 'videoGen') && !model.fileName.toLowerCase().endsWith('.gguf');
+      const found = _findInModelsDir(model.fileName, media ? 'safetensors' : 'gguf');
       if (found) out.model.path = found;
       else missing.push(`${key}: ${model.fileName}`);
     }

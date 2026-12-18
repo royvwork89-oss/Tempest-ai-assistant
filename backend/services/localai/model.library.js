@@ -4,8 +4,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
-const { validateModelFile, validateImageModel, isMediaGguf } = require('./model.paths');
-const { getCatalog, resolveCatalogPath, resolveCatalogExtraPaths } = require('./models.catalog');
+const { validateModelFile, validateImageModel, validateVideoModel, isMediaGguf } = require('./model.paths');
+const { getCatalog, resolveCatalogPath, resolveCatalogExtraPaths, resolveVideoPieces } = require('./models.catalog');
 
 const LIBRARY_PATH = path.join(DATA_DIR, 'model-library.json');
 const NAME_MAX = 60;
@@ -81,6 +81,7 @@ async function _checkFile(filePath) {
   if (validateModelFile(fs.realpathSync(filePath))) throw _fail('VALIDATION', 'El archivo real al que apunta la ruta no es válido');
   if (!_hasMagic(filePath)) throw _fail('VALIDATION', 'El archivo no es un GGUF');
   if (isMediaGguf(filePath)) {
+    if (!validateVideoModel(filePath)) return 'video-model';
     if (validateImageModel(filePath)) throw _fail('VALIDATION', 'Es un modelo de imagen o video que Tempest no puede usar');
     return 'image';
   }
@@ -143,7 +144,7 @@ function listModels() {
         catalogId
       };
     });
-  return [...added, ...detected, ..._nestedImageModels(seen), ..._nestedVideoFiles(seen)];
+  return [...added, ...detected, ..._nestedImageModels(seen), ..._nestedVideoFiles(seen), ..._nestedWan22(seen)];
 }
 
 // Las piezas de video se distinguen de los modelos de imagen por sus tensores.
@@ -178,6 +179,18 @@ function _nestedVideoFiles(seen) {
       id: `file:${path.basename(full)}`, name: path.basename(full).replace(/\.safetensors$/i, ''), path: full,
       type: _kindOfFile(full), source: 'folder', exists: true, sizeBytes: _size(full), catalogId
     }));
+}
+
+function _nestedWan22(seen) {
+  const catalogId = 'wan22-ti2v-5b-q8';
+  const pieces = resolveVideoPieces(catalogId);
+  if (validateVideoModel(pieces.transformer)) return [];
+  return [
+    ['transformer', 'video-model', catalogId],
+    ['textEncoder', 'video-encoder', 'Wan 2.2 codificador de texto'],
+    ['vae', 'video-vae', 'Wan 2.2 VAE']
+  ].filter(([key]) => !seen.has(_key(pieces[key])) && fs.existsSync(pieces[key]))
+    .map(([key, type, name]) => ({ id: `file:${catalogId}:${key}`, name, path: pieces[key], type, source: 'folder', exists: true, sizeBytes: _size(pieces[key]), catalogId }));
 }
 
 // Modelos de imagen del catálogo que viven en su propia subcarpeta.

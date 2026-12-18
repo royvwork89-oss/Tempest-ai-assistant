@@ -44,7 +44,28 @@ const WAN_FILES = [
 ];
 const wanPath = (file) => path.join(getModelsDir(), 'video-wan2.1', file);
 
+const WAN22_FILES = require('./wan22.files.json')
+  .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.path}` }));
+const wan22Path = (file) => path.join(getModelsDir(), 'video-wan2.2', file);
+
+const VIDEO_PIECE_PATHS = {
+  'wan21-t2v-1.3b': () => ({ transformer: wanPath(WAN_FILES[0].path), textEncoder: wanPath(WAN_FILES[1].path), vae: wanPath(WAN_FILES[2].path) }),
+  'wan22-ti2v-5b-q8': () => ({
+    transformer: wan22Path('Wan2.2-TI2V-5B-Q8_0.gguf'),
+    textEncoder: wan22Path('text_encoder/model-00001-of-00003.safetensors'),
+    vae: wan22Path('vae/diffusion_pytorch_model.safetensors')
+  })
+};
+
+function resolveVideoPieces(modelId) {
+  return VIDEO_PIECE_PATHS[modelId] ? VIDEO_PIECE_PATHS[modelId]() : null;
+}
+
 const EXTRA_MODELS = {
+  'wan22-ti2v-5b-q8': {
+    resolvePath: () => resolveVideoPieces('wan22-ti2v-5b-q8').transformer,
+    extraPaths: () => WAN22_FILES.filter((f) => !f.path.endsWith('.gguf')).map((f) => wan22Path(f.path))
+  },
   'wan21-t2v-1.3b': {
     resolvePath: () => wanPath(WAN_FILES[0].path),
     extraPaths: () => WAN_FILES.slice(1).map((f) => wanPath(f.path))
@@ -123,6 +144,14 @@ function getCompanionModelIds(modelId) {
 }
 
 const DOWNLOAD_INFO = {
+  'wan22-ti2v-5b-q8': {
+    type: 'file-set',
+    url: 'https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers',
+    sha256: null,
+    sizeBytes: WAN22_FILES.reduce((sum, f) => sum + f.sizeBytes, 0),
+    required: false,
+    files: WAN22_FILES
+  },
   'wan21-t2v-1.3b': {
     type: 'file-set',
     url: 'https://huggingface.co/Comfy-Org/Wan-2.1',
@@ -451,6 +480,7 @@ function isRequiredForProfile(modelId, profile = 'desktop') {
 // que es un complemento, y que no sustituye al modelo.
 const MODEL_LABELS = {
   'wan21-t2v-1.3b': 'Wan 2.1 T2V 1.3B (crea videos; incluye codificador de texto y VAE)',
+  'wan22-ti2v-5b-q8': 'Wan 2.2 TI2V 5B Q8 (crea videos en equipos de 12 GB; incluye codificador de texto y VAE)',
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
   'nomic-embed': 'nomic-embed (búsqueda por significado en los archivos del proyecto)',
   'sd15-fp16': 'Stable Diffusion 1.5 (crea imágenes con «Generar imagen»)',
@@ -501,5 +531,6 @@ module.exports = {
   getModelProfile,
   resolveCatalogPath,
   resolveCatalogExtraPaths,
+  resolveVideoPieces,
   getAllModelIds
 };

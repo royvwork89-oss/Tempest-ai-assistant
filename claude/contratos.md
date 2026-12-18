@@ -268,9 +268,11 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 ## Función «Crear video» (videoGen)
 
 - `function.registry.js` define `videoGen` (kind `video`, motor `python`, `whenOff: notice`). Frases: crear/generar/hacer + video, clip o animación, y «anímame». `task.detector.js` y `chat.controller.js` la evalúan antes que Imagen; solo sin adjuntos y, en el chat, fuera de modo código.
-- Perfil: `{ enabled, engine: 'python', model: { modelId, path }, textEncoderPath, vaePath, params }`. `params`: `width`, `height` (múltiplos de 16), `frames` (4k+1), `fps`, `steps`, `guidanceScale`, `flowShift`, `seed`. Breeze trae `wan21-t2v-1.3b` apagado; Storm no trae modelo (Wan 2.2 sin soporte). Clones y perfiles nuevos, apagada y sin modelo.
+- Perfil: `{ enabled, engine: 'python', model: { modelId, path }, textEncoderPath, vaePath, params }`. `params`: `width`, `height` (múltiplos de 16), `frames` (4k+1), `fps`, `steps`, `guidanceScale`, `flowShift`, `seed`. Breeze trae `wan21-t2v-1.3b` apagado y Storm `wan22-ti2v-5b-q8` apagado (1280×704, 49 fotogramas, 24 fps, 30 pasos, guía 5, flowShift 5). Clones y perfiles nuevos, apagada y sin modelo.
 - `wan21-t2v-1.3b` (catálogo, `file-set`): tres archivos en `<modelos>/video-wan2.1/`. `model.library.js` los distingue por sus tensores (`video-model`, `video-encoder`, `video-vae`) para que no salgan como modelos de imagen. Importar un perfil busca las piezas en la raíz y en esa subcarpeta.
 - `video.generation.service.generateFromMessage({ message, chatId, onProgress, signal })` resuelve el perfil activo; estados de aviso: `off`, `model-missing`, `no-model`, `python-missing`, `config-missing`. El chat guarda texto + enlace a `http://localhost:3005/outputs/videos/...` y añade `videoGen` al `[DONE]`.
+- `wan22-ti2v-5b-q8` (catálogo, `file-set`, `wan22.files.json`, 15 archivos en `<modelos>/video-wan2.2/`): GGUF, umt5 en 3 piezas, tokenizer, VAE, scheduler y configs. `resolveVideoPieces(modelId)` da `{ transformer, textEncoder, vae }` por nombre; `extraPaths` solo sirve para inventario y descarga. Con transformer `.gguf` (arquitectura `wan` y carpetas al lado, `validateVideoModel`) el sidecar usa la carpeta del modelo como configuración, exige ancho y alto múltiplos de 32 y no necesita `videoConfigReady`; si faltan `gguf`/`accelerate` el aviso es `packages-missing`. Solo texto a video.
+- Imagen y video en `.gguf` se distinguen por cabecera: Z-Image solo `lumina2`, video solo `wan`.
 
 ## Motor Python: trabajos de video
 

@@ -1,4 +1,5 @@
 import gc
+import json
 import os
 import subprocess
 import sys
@@ -48,6 +49,13 @@ class VideoJob:
             "error": self.error,
             "result": self.result,
         }
+
+
+def model_folder(transformer_path: str):
+    if not transformer_path.lower().endswith(".gguf"):
+        return None
+    folder = os.path.dirname(transformer_path)
+    return folder if config_ready(folder) else None
 
 
 def config_ready(config_dir: str) -> bool:
@@ -136,7 +144,16 @@ def _encode_prompts(job: VideoJob, config_dir: str):
     job.enter("text")
     params = job.params
     tokenizer = AutoTokenizer.from_pretrained(os.path.join(config_dir, "tokenizer"), local_files_only=True)
-    encoder = _load_text_encoder(params["text_encoder_path"], config_dir)
+    encoder_path = params["text_encoder_path"]
+    if os.path.normcase(os.path.dirname(encoder_path)) == os.path.normcase(os.path.join(config_dir, "text_encoder")):
+        import torch
+        from transformers import UMT5EncoderModel
+
+        encoder = UMT5EncoderModel.from_pretrained(
+            os.path.dirname(encoder_path), dtype=torch.bfloat16, low_cpu_mem_usage=True, local_files_only=True
+        ).eval()
+    else:
+        encoder = _load_text_encoder(encoder_path, config_dir)
     job.check()
     positive = _encode(encoder, tokenizer, params["prompt"])
     job.check()
@@ -152,13 +169,28 @@ def _denoise(job: VideoJob, config_dir: str, positive, negative, seed: int):
     cuda = torch.cuda.is_available()
     device = "cuda" if cuda else "cpu"
     dtype = torch.float16 if cuda else torch.float32
+    extra = {}
+    if model_folder(params["transformer_path"]):
+        from diffusers import GGUFQuantizationConfig
+
+        dtype = torch.bfloat16
+        extra["quantization_config"] = GGUFQuantizationConfig(compute_dtype=dtype)
     transformer = WanTransformer3DModel.from_single_file(
-        params["transformer_path"], config=config_dir, subfolder="transformer", local_files_only=True, torch_dtype=dtype
+        params["transformer_path"], config=config_dir, subfolder="transformer", local_files_only=True, torch_dtype=dtype, **extra
     ).to(device)
     scheduler = UniPCMultistepScheduler.from_pretrained(
         config_dir, subfolder="scheduler", local_files_only=True, flow_shift=params["flow_shift"]
     )
-    pipe = WanPipeline(tokenizer=None, text_encoder=None, vae=None, scheduler=scheduler, transformer=transformer)
+    with open(os.path.join(config_dir, "model_index.json"), encoding="utf-8") as handle:
+        expand = bool(json.load(handle).get("expand_timesteps"))
+    pipe = WanPipeline(
+        tokenizer=None, text_encoder=None, vae=None, scheduler=scheduler, transformer=transformer, expand_timesteps=expand
+    )
+    if expand:
+        with open(os.path.join(config_dir, "vae", "config.json"), encoding="utf-8") as handle:
+            vae_config = json.load(handle)
+        pipe.vae_scale_factor_spatial = vae_config["scale_factor_spatial"]
+        pipe.vae_scale_factor_temporal = vae_config["scale_factor_temporal"]
     pipe.set_progress_bar_config(disable=True)
 
     def on_step(_pipe, index, _timestep, kwargs):
@@ -181,9 +213,16 @@ def _decode(job: VideoJob, config_dir: str, latents):
 
     job.enter("vae")
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    vae = AutoencoderKLWan.from_single_file(
-        job.params["vae_path"], config=config_dir, subfolder="vae", local_files_only=True, torch_dtype=torch.float32
-    ).to(device)
+    vae_path = job.params["vae_path"]
+    if model_folder(job.params["transformer_path"]):
+        if os.path.basename(vae_path) != "diffusion_pytorch_model.safetensors":
+            raise ValueError("el VAE elegido no es el de Wan 2.2")
+        vae = AutoencoderKLWan.from_pretrained(os.path.dirname(vae_path), local_files_only=True, torch_dtype=torch.float32)
+    else:
+        vae = AutoencoderKLWan.from_single_file(
+            vae_path, config=config_dir, subfolder="vae", local_files_only=True, torch_dtype=torch.float32
+        )
+    vae = vae.to(device)
     vae.enable_tiling()
     mean = torch.tensor(vae.config.latents_mean, device=device).view(1, -1, 1, 1, 1)
     std = torch.tensor(vae.config.latents_std, device=device).view(1, -1, 1, 1, 1)
@@ -220,6 +259,7 @@ def _generate(job: VideoJob, config_dir: str, ffmpeg: str) -> dict:
     seed = params["seed"] if params["seed"] >= 0 else int.from_bytes(os.urandom(4), "big") & 0x7FFFFFFF
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
+    config_dir = model_folder(params["transformer_path"]) or config_dir
     positive, negative = _encode_prompts(job, config_dir)
     _free()
     latents = _denoise(job, config_dir, positive, negative, seed)

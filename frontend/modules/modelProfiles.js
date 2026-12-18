@@ -808,7 +808,7 @@ function imageDownload(modelId, noun = 'imagen') {
   const start = async () => {
     const accepted = await askConfirm({
       title: `Descargar el modelo de ${noun}`,
-      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}`,
+      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}`,
       confirmText: 'Descargar'
     });
     if (!accepted) return;
@@ -885,8 +885,8 @@ function imageGenSection() {
 }
 
 const VIDEO_PARAMS = [
-  { key: 'width', label: 'Ancho (múltiplo de 16)', min: 256, max: 1280, step: 16, value: 512 },
-  { key: 'height', label: 'Alto (múltiplo de 16)', min: 256, max: 1280, step: 16, value: 288 },
+  { key: 'width', label: 'Ancho (múltiplo de 16; Wan 2.2: de 32)', min: 256, max: 1280, step: 16, value: 512 },
+  { key: 'height', label: 'Alto (múltiplo de 16; Wan 2.2: de 32)', min: 256, max: 1280, step: 16, value: 288 },
   { key: 'frames', label: 'Fotogramas (17, 33, 49...)', min: 5, max: 121, step: 4, value: 33 },
   { key: 'fps', label: 'Fotogramas por segundo', min: 1, max: 60, step: 1, value: 16 },
   { key: 'steps', label: 'Pasos', min: 1, max: 100, step: 1, value: 25 },
@@ -894,6 +894,7 @@ const VIDEO_PARAMS = [
   { key: 'flowShift', label: 'Desplazamiento de flujo', min: 0.5, max: 20, step: 0.5, value: 3 },
   { key: 'seed', label: 'Semilla (-1 = al azar)', min: -1, max: 2147483647, step: 1, value: -1 }
 ];
+const WAN22_VALUES = { width: 1280, height: 704, frames: 49, fps: 24, steps: 30, flowShift: 5 };
 const VIDEO_PIECES = [
   { type: 'video-model', label: 'Modelo de video', id: 'mpModel-videoGen', get: (fn) => fn.model.path, set: (fn, value) => { fn.model = { modelId: null, path: value }; } },
   { type: 'video-encoder', label: 'Codificador de texto', id: 'mpEncoder-videoGen', get: (fn) => fn.textEncoderPath, set: (fn, value) => { fn.textEncoderPath = value; } },
@@ -941,7 +942,11 @@ function videoGenSection() {
     select.addEventListener('change', () => {
       piece.set(fn, select.value || null);
       if (select.value && Object.keys(fn.params).length === 0) {
-        for (const def of VIDEO_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+        const own = String(fn.model.path || '').toLowerCase().endsWith('.gguf') ? WAN22_VALUES : {};
+        for (const def of VIDEO_PARAMS) {
+          const value = own[def.key] ?? def.value;
+          fn.params[def.key] = { value, origin: 'suggested', suggested: value };
+        }
       }
       renderEditor();
     });
@@ -953,7 +958,7 @@ function videoGenSection() {
     python && python.usable ? null : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores.' }),
     VIDEO_PIECES.map(pieceRow),
     VIDEO_PARAMS.map((def) => paramRow('videoGen', def)),
-    h('p', { class: 'settings-hint', text: 'Funciona con Wan 2.1 T2V 1.3B. Tarda varios minutos y, mientras tanto, no hay imagen ni visión. Las descripciones en inglés suelen dar mejor resultado.' }),
+    h('p', { class: 'settings-hint', text: 'Funciona con Wan 2.1 T2V 1.3B y Wan 2.2 TI2V 5B (solo texto a video). Tarda varios minutos y, mientras tanto, no hay imagen ni visión. Las descripciones en inglés suelen dar mejor resultado.' }),
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otras piezas o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 

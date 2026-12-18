@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../../config/appPaths');
-const { validateModelFile, validateImageModel, validateChatModel } = require('../localai/model.paths');
+const { validateModelFile, validateImageModel, validateChatModel, validateVideoModel } = require('../localai/model.paths');
 const { FUNCTION_KEYS, FUNCTIONS } = require('../model.router/function.registry');
 
 const STORE_PATH = path.join(DATA_DIR, 'model-profiles.json');
@@ -123,7 +123,7 @@ function _validateVideo(fn, knownModelIds, errors) {
   const pieces = { 'modelo de video': model.path, 'codificador de texto': fn.textEncoderPath, VAE: fn.vaePath };
   for (const [label, value] of Object.entries(pieces)) {
     if (value) {
-      const reason = validateModelFile(String(value), 'safetensors');
+      const reason = value === model.path ? validateVideoModel(String(value)) : validateModelFile(String(value), 'safetensors');
       if (reason) errors.push(`videoGen: ${label}: ${reason}`);
     } else if (fn.enabled && !model.modelId) errors.push(`videoGen: falta el archivo de ${label}`);
   }

@@ -20,6 +20,7 @@ const NOTICES = {
   'model-missing': 'El modelo de «Crear video» no está descargado completo. Descárgalo en Configuración → Modelos.',
   'no-model': 'A «Crear video» le falta alguna pieza del modelo: se necesitan el modelo de video, el codificador de texto y el VAE.',
   'python-missing': 'La generación de video usa el motor Python y no está instalado. Instálalo en Configuración → Modelos → Motores.',
+  'packages-missing': 'Faltan los paquetes de Python que usa este modelo de video. Actualiza el motor Python en Configuración → Modelos → Motores.',
   'config-missing': 'Faltan los archivos de configuración de video. Reinstala o actualiza el motor Python en Configuración → Modelos → Motores.'
 };
 const SKIP_NOTICES = {
@@ -53,7 +54,9 @@ function getStatus(pieces) {
   if (!PIECES.every((key) => pieces && pieces[key] && d.fileExists(pieces[key]))) return { state: 'no-model' };
   const p = d.runtime.paths();
   if (!d.runtime.isInstalled(p)) return { state: 'python-missing' };
-  if (!d.runtime.videoConfigReady(p)) return { state: 'config-missing' };
+  if (pieces.transformer.toLowerCase().endsWith('.gguf')) {
+    if (!d.runtime.zimageReady(p)) return { state: 'packages-missing' };
+  } else if (!d.runtime.videoConfigReady(p)) return { state: 'config-missing' };
   return { state: 'ready' };
 }
 
@@ -82,9 +85,9 @@ function getProfileStatus() {
   if (!fn || fn.enabled !== true) return { state: 'off', profileName };
   let pieces = { transformer: fn.model && fn.model.path, textEncoder: fn.textEncoderPath, vae: fn.vaePath };
   if (!pieces.transformer && fn.model && fn.model.modelId) {
-    const [textEncoder, vae] = d.catalog.resolveCatalogExtraPaths(fn.model.modelId);
-    pieces = { transformer: d.catalog.resolveCatalogPath(fn.model.modelId), textEncoder, vae };
-    if (!PIECES.every((key) => pieces[key] && d.fileExists(pieces[key]))) return { state: 'model-missing', profileName };
+    pieces = d.catalog.resolveVideoPieces(fn.model.modelId) || {};
+    const files = [...PIECES.map((key) => pieces[key]), ...d.catalog.resolveCatalogExtraPaths(fn.model.modelId)];
+    if (!files.every((file) => file && d.fileExists(file))) return { state: 'model-missing', profileName };
   }
   const params = {};
   for (const key of Object.keys(DEFAULTS)) {

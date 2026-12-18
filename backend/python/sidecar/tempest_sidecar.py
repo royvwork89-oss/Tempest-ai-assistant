@@ -144,8 +144,25 @@ def _unload_image() -> bool:
     return True
 
 
+def _gguf_architecture(path: str):
+    key = b"general.architecture"
+    try:
+        with open(path, "rb") as handle:
+            head = handle.read(4096)
+    except OSError:
+        return None
+    at = head.find(key)
+    if not head.startswith(b"GGUF") or at < 0:
+        return None
+    pos = at + len(key)
+    if int.from_bytes(head[pos:pos + 4], "little") != 8:
+        return None
+    length = int.from_bytes(head[pos + 4:pos + 12], "little")
+    return head[pos + 12:pos + 12 + length].decode("utf-8", "replace")
+
+
 def _zimage_dir(model_path: str):
-    if not model_path.lower().endswith(".gguf"):
+    if not model_path.lower().endswith(".gguf") or _gguf_architecture(model_path) != "lumina2":
         return None
     folder = os.path.dirname(model_path)
     needed = ("model_index.json", os.path.join("transformer", "config.json"))
@@ -467,10 +484,16 @@ def create_video(body: VideoRequest):
         raise HTTPException(status_code=422, detail="el tamaño del video supera 1280 x 720 píxeles")
     if (body.frames - 1) % 4:
         raise HTTPException(status_code=422, detail="el número de fotogramas debe ser 4k + 1 (17, 33, 49...)")
+    gguf_folder = None
+    if _gguf_architecture(body.transformer_path) == "wan":
+        gguf_folder = video_jobs.model_folder(body.transformer_path)
+    if gguf_folder and (body.width % 32 or body.height % 32):
+        raise HTTPException(status_code=422, detail="Wan 2.2 necesita ancho y alto múltiplos de 32")
     for path in (body.transformer_path, body.text_encoder_path, body.vae_path):
-        if not os.path.isfile(path) or not path.lower().endswith(".safetensors"):
-            raise HTTPException(status_code=400, detail="falta una pieza del modelo de video o no es .safetensors")
-    if not video_jobs.config_ready(VIDEO_CONFIG_DIR):
+        valid = path.lower().endswith(".safetensors") or (gguf_folder and path == body.transformer_path)
+        if not os.path.isfile(path) or not valid:
+            raise HTTPException(status_code=400, detail="falta una pieza del modelo de video o no es compatible")
+    if not gguf_folder and not video_jobs.config_ready(VIDEO_CONFIG_DIR):
         raise HTTPException(status_code=400, detail="faltan los archivos de configuración de Wan")
     if not FFMPEG or not os.path.isfile(FFMPEG):
         raise HTTPException(status_code=400, detail="no se encontró ffmpeg")
