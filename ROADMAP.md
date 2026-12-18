@@ -2,10 +2,16 @@
 
 ## 🚧 Estado actual
 
-Versión actual: **v4.0.0**
+Versión actual: **v4.0.1**
 
 Sistema funcional con:
 
+- **Motor Python para imágenes y perfiles más claros (v4.0.1)** — Imagen con Qwen3-VL 2B en un
+  motor Python instalable desde la app (sin Ollama); motor propio por función, parámetros
+  automáticos con el primer modelo, funciones sin modelo apagadas en los recomendados, recomendados
+  de otro equipo ocultos y pestañas Modelos y Motores solo para administrador; troceo de
+  documentos corregido y `npm run probar`. Probado en laptop, versión instalada; sin probar
+  desktop. Ver DECISIONS.md → "v4.0.1"
 - **Perfiles de modelo, multi-motor y servidor/cliente (v4.0.0)** — siete funciones con modelo,
   parámetros y disparadores propios; recomendados Breeze y Storm; motores llama.cpp, Ollama y
   LocalAI (CPU en Windows); permisos por usuario; modo servidor y cliente sin cifrado; idioma de
@@ -1360,6 +1366,22 @@ Sin probar: cancelar y abrir ubicación en la app, desktop y versión instalada.
 
 ---
 
+## v4.0.1 — Motor Python para imágenes y perfiles más claros ✅
+
+- [x] Motor Python de visión sin Ollama: Qwen3-VL 2B en un servidor local FastAPI, instalable desde
+      Configuración → Motores (solo administrador); si el análisis falla, no se inventa la respuesta
+- [x] Motor propio por función en los perfiles de usuario, parámetros automáticos con el primer
+      modelo de cada función y función recién activada sin modelo elegido
+- [x] Recomendados: funciones sin modelo descargado apagadas con nota; los de otro equipo ocultos
+      con interruptor «Mostrar todos los recomendados»
+- [x] Botón «Eliminar» en la lista de perfiles y activación pulsando la fila; pestañas Modelos y
+      Motores solo para administrador
+- [x] Documentos del chat: troceo que perdía texto sin líneas en blanco, «analiza estos
+      documentos», «guarda este documento», sin nombre fijo en el saludo
+- [x] `npm run probar`: 11 pruebas contra la app abierta, sin gastar tokens
+- Probado en laptop, versión instalada; sin probar desktop, Instalar/Cancelar/Quitar del motor
+  Python y modo paralelo. Ver DECISIONS.md → "v4.0.1"
+
 ## v4.0.0 — Perfiles de modelo, multi-motor y servidor/cliente ✅
 
 **Perfiles de modelo**
@@ -1487,19 +1509,6 @@ resolverse por más de un Motor.
 - [ ] Decisión de empaquetado del runtime Python para motores no-nativos (ver también
       "Motor Python alternativo" arriba)
 - [ ] Motor Transformers + TrOCR para Capability=OCR
-- [ ] **Motor Python de visión sin Ollama para Capability=Visión** — modelo multimodal chico
-      (ej. Moondream, SmolVLM, Qwen2-VL) corriendo vía `execFile`/subprocess en Python, mismo
-      patrón que `whisper-cli.exe` (transcripción) — proceso local propio, sin depender de un
-      servidor HTTP externo tipo Ollama. Resuelve un gap real encontrado y confirmado en
-      pruebas de v2.18.1 (ver DECISIONS.md → "Confirmado: modo visual sin Ollama no hace
-      análisis visual real"): si el usuario no corre Ollama, el único camino de "visión"
-      activo es `modo visual` → `llava-1.6`/`qwen2.5-vl-7b-q4` vía `node-llama-cpp`, que no
-      soporta multimodal en la v3.18 usada hoy (ver `MODELS.md`) — para imágenes sin texto
-      (diagramas, fotos, capturas) el modelo no ve nada, solo repite el prompt de
-      instrucciones. Distinto de "Motor Transformers + TrOCR" de arriba (ese es solo texto) y
-      del pendiente en 🔮 vX.x de esperar a que `node-llama-cpp` saque soporte multimodal
-      nativo (sin fecha, fuera del control del proyecto) — este punto es una solución que se
-      puede construir ya, sin depender de terceros
 - [ ] Unificar con el pendiente existente de `capability.matrix.js` soportando providers
       remotos (`localai` | `groq` | `openai` | `claude`, sección "🤖 Integración IA")
       bajo el mismo concepto de Motor, en vez de dos sistemas separados

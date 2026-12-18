@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».
+
 - 2026-12-17 · NEXUS · app instalada · usuarios no administradores (pedro y karina) con perfiles asignados desde Servicios · consulta: iniciar sesión y abrir Configuración → Modelos · cambio aplicado antes: ninguno · resultado: parcial (reportado por el usuario con capturas) · datos: cada usuario solo ve los perfiles que se le asignaron, sin botones de editar, clonar ni eliminar, y el selector del chat muestra solo los suyos; pero la subpestaña «Modelos» (lista de modelos locales con «Abrir carpeta» y «Descargar todos») era visible para un no administrador · conclusión: se oculta esa subpestaña para no administradores (como ya estaba Motores); sin probar tras el cambio.
 
 - 2026-12-17 · NEXUS · app instalada (build con v4.0.0.20, perfil Breeze activo, sesión de administrador vía navegador interno) · perfiles recomendados con modelos faltantes · consulta: abrir «Ver» en Storm y en Breeze · cambio aplicado antes: ninguno · resultado: pasó · datos: en Storm, Código pesado, Parche, Explicación, Documentos e Imagen salen apagadas, con el interruptor bloqueado y la nota «Modelo no descargado…»; Código rápido (modelo presente) sale activa; en Breeze las funciones se ven normales, sin nota, e Imagen activa. Modo Avanzado: Storm queda oculto en la laptop y reaparece con «Mostrar todos los recomendados»; «Eliminar» con el tamaño de los otros botones · conclusión: probado en la instalada. Sin probar: clic en la fila para activar un perfil, y usuario no administrador.

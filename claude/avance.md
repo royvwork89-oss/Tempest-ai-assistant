@@ -5,110 +5,44 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 ## Estado
 
 - **Versión en curso:** v4.x (lo que queda del bloque 4.0 de ROADMAP.md).
-- **Último cierre:** v4.0.0, perfiles de modelo, multi-motor y servidor/cliente (17/12/2026).
-  Documentación en DECISIONS.md → "v4.0.0", ROADMAP.md, README.md, FLOW.md, ARCHITECTURE.md,
-  MODELS.md y `claude/contratos.md`.
+- **Último cierre:** v4.0.1, motor Python para imágenes y perfiles más claros (17/12/2026).
+  Documentación en DECISIONS.md → "v4.0.1", ROADMAP.md, README.md, ARCHITECTURE.md y
+  `claude/contratos.md`. Antes: v4.0.0, perfiles de modelo, multi-motor y servidor/cliente.
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
 
-- 17/12 (NEXUS, instalada): prueba con usuarios no administradores: ven solo sus perfiles y sin botones de gestión. Falla encontrada por el usuario: la subpestaña «Modelos» era visible para ellos. Corregido en `settings.html` y `modelProfiles.js` (queda oculta, igual que Motores). Sin probar tras el cambio.
+(Sin trabajo nuevo desde el cierre de v4.0.1.)
 
-- 17/12 (NEXUS, instalada): instalada la compilación con v4.0.0.20 y verificado en pantalla: funciones sin modelo apagadas con nota en Storm (chat e Imagen), Breeze normal, Storm oculto con interruptor, Eliminar del tamaño correcto. Pendiente de probar: clic en la fila para activar un perfil y usuario no administrador. Pendiente de decidir: investigar el `[CONFIG] hardwareProfile: 'desktop'` del log.
-
-- 17/12 (NEXUS, dev): pedido del usuario: ocultar en la lista de perfiles (modo Avanzado) los recomendados de otro equipo (Storm en la laptop), con un interruptor «Mostrar todos los recomendados»; el perfil activo nunca se oculta. El resumen de `/model-profiles` ahora trae `hardwareClass` de los automáticos. Sin probar en pantalla.
-
-- 17/12 (NEXUS, dev): pasaron modelo vacío al activar y parámetros conservados al cambiar de modelo. Ajuste pedido: activar perfil pulsando cualquier parte de su fila y botón Eliminar del mismo tamaño. Siguiente: compilar e instalar.
-
-- 17/12 (NEXUS, dev): verificado por el usuario: motores independientes (la consulta de código usó Código rápido con su motor), llenado con el primer modelo y botón Eliminar. Falta: modelo vacío al activar, recomendados con modelo faltante, Imagen y la app instalada. Observación sin investigar: el log imprime `[CONFIG] hardwareProfile: 'desktop'` en la laptop.
-
-- 17/12 (NEXUS, instalada): el usuario confirmó que los motores ya no se mueven con General y que los parámetros se llenan solo con el primer modelo. Ajustes pedidos: al activar una función el modelo arranca vacío (antes conservaba el guardado) y botón «Eliminar» en la lista de perfiles y dentro del editor (deshabilitado en el perfil activo). Sin probar en pantalla.
-
-- 17/12 (NEXUS, dev): Imagen en los recomendados aparece apagada, con interruptor deshabilitado y nota, cuando el modelo de visión del perfil (Ollama) no está en la biblioteca; solo se aplica para administrador, porque la biblioteca solo se carga para él. Sin probar en pantalla.
-
-- 17/12 (NEXUS, dev): en los perfiles recomendados, una función de chat cuyo modelo no está descargado se muestra apagada, con el interruptor deshabilitado y la nota «Modelo no descargado… la atiende General» (solo frontend, `functionSection`). Imagen no se tocó. Decisión del usuario: activar una función sin modelo en perfil propio se queda como está (pide elegir modelo).
-
-- 17/12 (NEXUS, dev): ajuste del usuario: los parámetros se llenan solo la primera vez que una función recibe modelo; al cambiar de modelo después se conservan (sustituye el llenado en cada cambio). Sin probar en pantalla.
-
-- 17/12 (NEXUS, dev): decisión del usuario: motores independientes por función en perfiles propios (sin avisos) y llenado automático de parámetros al elegir modelo, también propios, reemplazando lo editado; los recomendados no cambian. 110/110; falta probar el editor en la app.
-
-- 17/12 (NEXUS, app instalada con Breeze clon): `npm run probar` 11/11.
-
-- 17/12 (NEXUS): compilada e instalada la app local con los arreglos de documentos y el fragmentado; sin abrir ni probar todavía.
-
-- 17/12 (NEXUS, app dev con «Prueba LocalAI»): `npm run probar` 10 pasan, 1 omitida (imagen).
-
-- 17/12 (NEXUS, dev): `npm run probar` suma 5 pruebas con archivos reales leídos de la carpeta indicada en TEMPEST_PRUEBAS y sus esperados en `esperados.json` (fuera del repo); 11/11 en dev.
-
-- 17/12 (NEXUS, dev): comando `npm run probar` (backend/scripts/probar.js, fuera del instalador) para correr 6 pruebas contra la app abierta, sin gastar tokens; 6/6 en dev.
-
-- 17/12 (NEXUS, dev): arreglados cinco pendientes chicos de v3.2.1 («fue», alias en el log, nombre fijo, «guarda este documento», «analiza estos documentos»); falta probarlos en la app. «Inactivo» tras una imagen es el comportamiento esperado; observado: la respuesta visual se rotula con el modelo de chat aunque la escribe el modelo de visión.
-- 17/12 (NEXUS, instalado): LocalAI y Python viven en `%APPDATA%\tempest\motores`; venv y modelo copiados sin descargar y probados. La app instalada es un build local (dice 4.0.0 pero trae Python; el release publicado no).
-- 17/12 (NEXUS, dev): pasan el aviso de Python no instalado, el cierre sin procesos de Python y el contenido del paquete. Falta: Instalar/Cancelar/Quitar (gastan datos) y la app empaquetada. Revisar la cabecera «Inactivo» tras analizar una imagen.
-- 17/12: v4.0.0 cerrada, con tag y release «Latest» publicado (instalador, blockmap y latest.yml). Desktop sin probar.
-- **Motor Python, primer incremento (17/12, sección `## v4.0.1` de `claude/pruebas.md`):** visión sin
-  Ollama con Qwen3-VL-2B-Instruct en un sidecar FastAPI (127.0.0.1, puerto libre, token Bearer).
-  Nuevos: `engine/python.runtime.js`, `engine/python.release.js`, `engine/python.sidecar.js`,
-  `backend/python/sidecar/tempest_sidecar.py`, `backend/python/requirements*.txt` y 3 tests. Fila
-  «Python» en Motores con instalar/cancelar/quitar (solo admin), selector de motor en Imagen del
-  editor de perfiles, rama Python en `vision.service.js` y en `gpu.residency.js`, tarjeta del chat
-  «El motor Python no está instalado». Los perfiles existentes siguen con Ollama. Contrato en
-  `claude/contratos.md` → "MOTOR PYTHON Y VISIÓN SIN OLLAMA"; módulos en ARCHITECTURE.md.
-- **Test aislado:** `vision.request.test.js` escribía en `backend/data` de dev; ahora usa una carpeta
-  temporal.
-- **Visión fallida no inventa (Ollama y Python):** si el análisis de una imagen visual/híbrida falla,
-  no se genera respuesta y sale la tarjeta «No se pudo analizar la imagen» (`visionMissing: 'failed'`,
-  `visionError` en el log). Antes el chat respondía con un aviso de texto y podía inventar.
-- **Probado en laptop NEXUS (dev):** instalación real (6,33 GB), descripción correcta de una imagen
-  generada en la RTX 4050, falla y recuperación, interfaz. Detalle en `claude/pruebas.md` → v4.0.1.
-
-## Dónde se probó (motor Python, v4.0.1)
+## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
 |---|---|---|
-| Instalación del motor (venv, PyPI, torch cu130, modelo verificado) | sin probar | pasó (dev, por script) |
-| Describir imagen con Qwen3-VL 2B en GPU (frío 14 s, tibio 9,5 s, pico 4,37 GB) | sin probar | pasó (dev) |
-| Visión fallida: aviso sin generar y recuperación | sin probar | pasó (dev) |
-| Sidecar: token, errores, cierre al morir el backend, PID huérfano | sin probar | pasó (dev) |
-| Motores y editor de Imagen en pantalla | sin probar | pasó (dev, navegador) |
-| Botones Instalar/Cancelar/Quitar, reanudar, modo paralelo, app empaquetada | sin probar | sin probar |
+| Motor Python: instalación, imagen en GPU, fallo y recuperación, sidecar | sin probar | pasó (dev) |
+| Perfiles: motor por función, parámetros con el primer modelo, modelo vacío al activar | sin probar | pasó (dev e instalada) |
+| Recomendados con modelo faltante (Storm), interruptor de recomendados de otro equipo, Eliminar | sin probar | pasó (instalada) |
+| Usuarios sin administrador: perfiles asignados y sin botones de gestión | sin probar | pasó (instalada) |
+| Pestaña Modelos solo para administrador; clic en la fila para activar un perfil | sin probar | sin probar (corregido, no visto en pantalla) |
+| Documentos: troceo corregido (53A → 53D) y `npm run probar` 11/11 | sin probar | pasó (dev e instalada) |
+| Botones Instalar/Cancelar/Quitar del motor Python, modo paralelo, build empaquetado con Python | sin probar | sin probar |
+
+Sin probar: todo el desktop, segundo equipo en red y firewall, modelo de visión distinto de llava y el
+binario real de NeMo Speech.
 
 ## Pendiente
 
-- 17/12: 53D guardada (fragmentado corregido, dato y repregunta pasan en «Prueba LocalAI»). Falta repetir `npm run probar` en ese perfil para ver si «Analizar dos documentos» se acepta por el aviso de documento omitido.
-
-- Corregido en código `splitIntoChunks` (17/12); falta la captura 53D: reiniciar `npm start`, correr `npm run probar` con el perfil «Prueba LocalAI». Capturas 53A guardadas.
-
-- Error de v3.1.0 hallado el 17/12: `splitIntoChunks` (chat-docs.retriever.js) descarta casi todo el texto de un documento sin líneas en blanco, así que con ventana pequeña (perfil LocalAI) no encuentra nada. Falta: captura 53A, corrección y captura 53D.
-
-- **Motor Python (siguiente):** probar en pantalla Instalar/Cancelar/reanudar/Quitar, el build
-  empaquetado (que no lleve venv ni modelos y que los `.py` sí vayan), el cierre normal de Electron
-  con el sidecar vivo y el desktop. Margen de VRAM justo en 6 GB (5,9 de 6,1 GiB usados en el pico):
-  vigilar imágenes grandes. OCR alternativo en Python, fuera de este incremento.
-- **Encargo del usuario (17/12):** después del cierre de 4.0.0, trabajar el motor Python (descargas
-  de menos de 10 GB, solo de fuentes oficiales). Las pruebas del desktop las hace él al volver.
-- **Lista del bloque 4.0:** ROADMAP.md → "v4.0" (motor Python y visión sin Ollama, OCR alternativo,
-  TLS, Tempest Cliente, app para celular, perfiles por especialidad, Vendaval y Tempestad, y demás).
-- **Por decidir (motor por función):** pasar el contexto a Ollama y LocalAI, títulos con cualquier
-  motor, aviso de motor no disponible e Imagen con LocalAI.
+- **Motor Python (siguiente):** probar en pantalla Instalar/Cancelar/reanudar/Quitar, el cierre normal de
+  Electron con el sidecar vivo y el desktop. Margen de VRAM justo en 6 GB (5,9 de 6,1 GiB usados en el
+  pico): vigilar imágenes grandes. OCR alternativo en Python, fuera de este incremento.
+- **Lista del bloque 4.0:** ROADMAP.md → "v4.0" (OCR alternativo, TLS, Tempest Cliente, app para
+  celular, perfiles por especialidad, Vendaval y Tempestad, y demás).
+- **Por decidir (motor por función):** pasar el contexto a Ollama y LocalAI, títulos con cualquier motor,
+  aviso de motor no disponible e Imagen con LocalAI.
 - **Abiertos sin reproducir:** "CUDA error" con KV cache Q8_0 (una de ocho) y estado "Error · Breeze".
-- **Menores:** el log muestra parámetros que LocalAI no usa; en Modelos, un usuario sin admin ve el
-  botón "Abrir carpeta".
-
-## Dónde se probó (v4.0.0)
-
-| Prueba | Desktop (indomita) | Laptop (NEXUS) |
-|---|---|---|
-| Perfiles, editor, clonar, activar y desactivar funciones | sin probar | pasó (instalado) |
-| LocalAI (descarga y uso) y Ollama como motor | sin probar | pasó (instalado) |
-| Aviso de lector de imagen deshabilitado | sin probar | pasó (instalado) |
-| Usuario sin administrador y documento adjunto | sin probar | pasó (instalado) |
-| Transcripción: vocabulario, cancelar, destino y abrir ubicación | sin probar | pasó (instalado) |
-| Instalación limpia y actualización | sin probar | pasó |
-| Servidor/cliente | sin probar | pasó en un solo equipo |
-
-Sin probar: todo el desktop, segundo equipo en red y firewall, un modelo de visión distinto de
-llava, modo paralelo conviviendo de verdad y el binario real de NeMo Speech.
+- **Menores:** el log muestra parámetros que LocalAI no usa; el log imprime
+  `[CONFIG] hardwareProfile: 'desktop'` en la laptop (sin investigar); la nota de Imagen sin modelo en
+  los recomendados solo sale con sesión de administrador; la respuesta visual se rotula con el modelo
+  de chat y la cabecera dice «Inactivo» tras analizar una imagen.
 
 ## v4.1 — Rerank en Node y sidecar FastAPI (plan aprobado por el usuario el 15/12/2026; se trabaja después de cerrar la v4.0)
 - **Decisión del usuario:** el plan del FastAPI va en la v4.1, no dentro de la 4.0. Sin código escrito todavía. Ya está en ROADMAP.md → "v4.1".
@@ -215,29 +149,4 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
-- **Carpeta `motores`:** elegida para lo que Tempest descarga y administra (LocalAI, Python), en datos de usuario y no en la carpeta del programa (se reemplaza al actualizar). Descartado mover llama.cpp (viene con la app) y Ollama (instalador propio). Error: la ruta absoluta del ejecutable de LocalAI guardada en ajustes quedaba vieja; se traduce al leerla.
-### Motor Python: visión sin Ollama (primer incremento)
-
-- **Opciones evaluadas:** seguir solo con Ollama; llama.cpp multimodal dentro de Node; un sidecar
-  Python con transformers.
-- **Elegida:** sidecar FastAPI con Qwen3-VL-2B-Instruct (transformers 5.27.1, torch 2.14.1+cu130),
-  bajo demanda, en 127.0.0.1 con puerto libre y token aleatorio por variable de entorno. Por qué:
-  abre la puerta a modelos que solo existen en Python sin instalar programas externos; el modelo de
-  2B cabe en 6 GB junto con el turno del chat (el chat sale de la GPU mientras analiza).
-- **Instalación:** venv con el Python del sistema (3.12 a 3.14), solo ruedas (`--only-binary=:all:`),
-  45 versiones fijas de PyPI y luego torch/torchvision con `--no-deps` desde el índice CUDA 13.0 de
-  PyTorch (así ningún paquete que no sea torch sale de otro índice); `pip check` al final. El modelo
-  se baja con Node desde huggingface.co, revisión fija, con Range y verificación por sha256 (pesos)
-  o sha1 de git (archivos chicos). Sin `trust_remote_code`; el sidecar corre con `HF_HUB_OFFLINE=1`.
-- **Descartadas:** `snapshot_download` de huggingface_hub (progreso difícil de leer y la caché de
-  xet podía duplicar espacio); `--extra-index-url` para torch (mezcla índices); pins puestos a mano
-  sin resolver.
-- **Errores y cómo se resolvieron:** la primera lista fijaba tokenizers 1.0.0 y transformers 5.27.1
-  pide <0.24 (`ResolutionImpossible`): se resolvió con `pip install --dry-run --report` y se fijaron
-  todas las dependencias resueltas. El test `vision.request.test.js` tocaba `backend/data` de dev:
-  se aisló con `APP_DATA_DIR` temporal. `from_pretrained(..., device_map=...)` exige `accelerate`:
-  se carga en CPU y se mueve con `.to(device)` (un paquete menos). Con la visión fallida el chat
-  inventaba el contenido de la imagen: ahora se corta la respuesta y se avisa, igual que cuando falta
-  un requisito (cambia también el camino de Ollama).
-- **Medido (laptop NEXUS, RTX 4050):** descarga 6,33 GB (torch 2,0, PyPI 0,06, modelo 4,27); frío
-  14 s y tibio 9,5 s de punta a punta; carga 5,3 a 8,9 s, generación ~2,6 s; pico de torch 4,37 GB.
+(Vacío: el de v4.0.1 pasó a DECISIONS.md.)

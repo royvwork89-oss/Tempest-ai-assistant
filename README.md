@@ -415,10 +415,23 @@ Leer `MODELS.md` primero. Contiene los problemas conocidos con Hermes-3 Q4 y lo 
 
 ## 🧠 Estado del proyecto
 
-Versión actual: **v4.0.0**
+Versión actual: **v4.0.1**
 
 Tempest cuenta con:
 
+- ✅ **Motor Python para imágenes (v4.0.1)** — Imagen puede analizarse con Qwen3-VL 2B en un motor
+  Python, sin Ollama; se instala desde Configuración → Motores (unos 6,3 GB, solo administrador).
+  Si el análisis falla, Tempest avisa y no inventa el contenido. Probado en laptop. Sin probar:
+  Instalar, Cancelar y Quitar desde la app, modo paralelo y desktop.
+- ✅ **Perfiles más claros (v4.0.1)** — cada función de un perfil propio tiene su motor, los
+  parámetros se llenan al poner el primer modelo, las funciones sin modelo descargado salen
+  apagadas en los recomendados, los recomendados de otro equipo se ocultan (con interruptor),
+  botón Eliminar en la lista, y las pestañas Modelos y Motores solo para administrador. Probado en
+  laptop, versión instalada.
+- ✅ **Documentos del chat más fiables (v4.0.1)** — corregido el troceo que perdía texto en
+  documentos sin líneas en blanco, y reconocimiento de «analiza estos documentos» y «guarda este
+  documento». Nuevo `npm run probar` con 11 pruebas contra la app abierta. Ver DECISIONS.md →
+  "v4.0.1"
 - ✅ **Perfiles de modelo (v4.0.0)** — cada función (General, Código rápido, Código pesado,
   Parche, Explicación, Documentos, Imagen) tiene su modelo, sus parámetros y sus disparadores a la
   vista. Perfiles recomendados Breeze y Storm (bloqueados, con funciones que se pueden apagar),

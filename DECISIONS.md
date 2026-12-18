@@ -11698,3 +11698,85 @@ instalación limpia y actualización. Servidor/cliente, en un solo equipo. Sin p
 `claude/pruebas.md`, sección `## v4.0`.
 
 ---
+
+### v4.0.1 — Motor Python para imágenes y perfiles más claros
+
+**Contexto:** v4.0.0 dejó los perfiles y los motores. Esta versión suma el motor Python para Imagen y
+corrige lo que apareció al probar los perfiles y los documentos del chat en la laptop NEXUS (RTX 4050).
+Se trabajó con guardados intermedios 4.0.0.1 a 4.0.0.22.
+
+**Motor Python: visión sin Ollama**
+- **Opciones evaluadas:** seguir solo con Ollama; llama.cpp multimodal dentro de Node; un sidecar
+  Python con transformers.
+- **Elegida:** sidecar FastAPI con Qwen3-VL-2B-Instruct (transformers 5.27.1, torch 2.14.1+cu130), bajo
+  demanda, en 127.0.0.1 con puerto libre y token aleatorio por variable de entorno. Abre la puerta a
+  modelos que solo existen en Python sin instalar programas externos; el modelo de 2B cabe en 6 GB
+  porque el chat sale de la GPU mientras analiza.
+- **Instalación:** venv con el Python del sistema (3.12 a 3.14), solo ruedas (`--only-binary=:all:`),
+  45 versiones fijas de PyPI y luego torch/torchvision con `--no-deps` desde el índice CUDA 13.0; `pip
+  check` al final. El modelo se baja con Node desde huggingface.co, revisión fija, con Range y
+  verificación por sha256 o sha1 de git. Sin `trust_remote_code`; el sidecar corre con
+  `HF_HUB_OFFLINE=1`.
+- **Descartadas:** `snapshot_download` de huggingface_hub (progreso difícil de leer y la caché de xet
+  podía duplicar espacio); `--extra-index-url` para torch (mezcla índices); versiones puestas a mano
+  sin resolver.
+- **Errores y cómo se resolvieron:** la primera lista fijaba tokenizers 1.0.0 y transformers 5.27.1 pide
+  <0.24 (`ResolutionImpossible`): se resolvió con `pip install --dry-run --report` y se fijaron las
+  dependencias resueltas. `vision.request.test.js` escribía en `backend/data` de dev: se aisló con
+  `APP_DATA_DIR` temporal. `from_pretrained(..., device_map=...)` exige `accelerate`: se carga en CPU y
+  se mueve con `.to(device)`. Con la visión fallida el chat inventaba el contenido de la imagen: ahora
+  se corta la respuesta y se avisa (también en el camino de Ollama).
+- **Medido (laptop NEXUS):** descarga 6,33 GB; frío 14 s y tibio 9,5 s de punta a punta; pico de torch
+  4,37 GB de 6 GB (margen justo con imágenes grandes).
+- **Carpeta `motores`:** elegida para lo que Tempest descarga y administra (LocalAI, Python), en datos
+  de usuario y no en la carpeta del programa (que se reemplaza al actualizar). Descartado mover
+  llama.cpp (viene con la app) y Ollama (instalador propio). Error: la ruta absoluta del ejecutable de
+  LocalAI guardada en ajustes quedaba vieja; se traduce al leerla.
+- **Limitación:** el motor Python solo atiende Imagen; no hay camino para modelos de chat.
+
+**Perfiles**
+- **Motor por función:** elegido que cada función de un perfil propio guarde su propio motor, sin que
+  cambiar el de General mueva los demás y sin avisos (decisión del usuario: quien configura motores
+  distintos sabe lo que hace). Descartado: seguir al de General con `ownEngine` y avisar del costo de
+  cambiar de motor. Se quitó `_followGeneralEngine` del servidor porque pisaba el motor al guardar; los
+  perfiles viejos siguen igual y `ownEngine` se acepta y se ignora.
+- **Parámetros automáticos:** se llenan solo la primera vez que una función recibe modelo, también con
+  GGUF propio; al cambiar de modelo después se conservan los del usuario. Descartado: llenar en cada
+  cambio (pisaba lo editado). Una función recién activada arranca sin modelo elegido, y con modelo vacío
+  el servidor sigue rechazando guardar.
+- **Recomendados con modelo faltante:** la función se muestra apagada, con el interruptor bloqueado y la
+  nota «Modelo no descargado», y la atiende General. Descartado: botones de descarga en la tarjeta
+  (no se baja nada sin permiso y la pestaña Modelos ya lo hace). Limitación: la nota de Imagen solo sale
+  con sesión de administrador, porque la biblioteca de modelos solo se carga para ese rol.
+- **Recomendados de otro equipo:** se ocultan en la lista (modo Avanzado) con el interruptor «Mostrar
+  todos los recomendados»; el perfil activo nunca se oculta. Se añadió `hardwareClass` a los
+  automáticos del resumen de `/model-profiles`. Descartado: borrarlos (son de solo lectura y se
+  restauran).
+- **Interfaz:** botón «Eliminar» en la lista (deshabilitado en el activo) y en el editor; un perfil se
+  activa pulsando cualquier parte de su fila (antes solo el nombre, y fallaba al pulsar el contenedor).
+  La subpestaña Modelos pasó a solo administrador, igual que Motores: un usuario sin permisos veía
+  «Abrir carpeta» y «Descargar todos». La lista de modelos instalados (`GET /models/catalog`) sigue
+  consultable con cualquier sesión, sin permitir descargar ni cambiar nada.
+
+**Documentos del chat y pruebas**
+- **Error de v3.1.0:** `splitIntoChunks` descartaba casi todo el texto de un documento sin líneas en
+  blanco (46.470 caracteres, 107 cubiertos) por la expresión `/[^\n]*(?:\n\s*\n|$)/g`; con ventana de
+  8192 tokens no encontraba la respuesta. Corregida con `/[\s\S]*?(?:\n\s*\n|$)/g`. Pasó inadvertido
+  porque con ventana grande se manda el documento entero. Evidencia antes y después: capturas 53A y 53D.
+- **Cinco arreglos chicos de v3.2.1:** palabras vacías `fue/era/ser…`, «estos/esos/los» + plural en
+  preguntas globales, «analiza estos documentos», «guarda este documento» sin compuerta de «sin
+  coincidencia», alias del router en el log y saludo sin nombre fijo.
+- **`npm run probar`:** script contra la app abierta (11 pruebas, 5 con archivos reales leídos de una
+  carpeta externa indicada en `TEMPEST_PRUEBAS`), fuera del instalador. Elegido porque encontró el error
+  del troceo que las 107 pruebas unitarias no veían. Error propio: el criterio del documento sin
+  relación marcaba fallo cuando el modelo decía «no contiene»; se amplió.
+- **Límite conocido:** con ventana pequeña, dos documentos largos juntos no caben y la app avisa que
+  uno quedó fuera.
+
+**Probado:** laptop NEXUS (RTX 4050), versión instalada y de desarrollo; 110 pruebas automáticas y
+`npm run probar` 11 de 11. **Sin probar:** desktop (RTX 4070), Instalar/Cancelar/Quitar del motor Python
+desde la app, modo paralelo, binario real de NeMo y el clic en la fila para activar un perfil. Sin
+investigar: el log imprime `[CONFIG] hardwareProfile: 'desktop'` en la laptop. Ver `claude/pruebas.md`,
+sección `## v4.0.1`.
+
+---

@@ -111,9 +111,11 @@ backend/services/context/
 ├── providers/
 │   └── snapshot.provider.js  ← modo semántico si hay embeddings, fallback por mtime si no
 backend/scripts/
-└── generate-embeddings.js    ← proceso standalone sin imports de Tempest
-                                 lanzado por context.controller.js como child process
-                                 al regenerar snapshot
+├── generate-embeddings.js    ← proceso standalone sin imports de Tempest
+│                                lanzado por context.controller.js como child process
+│                                al regenerar snapshot
+└── probar.js                 ← `npm run probar` (v4.0.1): pruebas contra la app abierta,
+                                 fuera del instalador; sin importar módulos de Tempest
 ```
 
 **Decisión clave:** los embeddings se generan en un child process `node` independiente — sin `node-llama-cpp` en el stack — para evitar el límite de heap V8 de ~3.8GB de Electron. Ollama sirve `nomic-embed-text` via HTTP sin tocar el heap de JavaScript.
