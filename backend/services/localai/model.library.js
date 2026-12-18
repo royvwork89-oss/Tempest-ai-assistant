@@ -48,7 +48,34 @@ function _hasMagic(filePath) {
   return buffer.toString('latin1') === 'GGUF';
 }
 
+const SAFETENSORS_HEADER_MAX = 64 * 1024 * 1024;
+
+function _checkSafetensors(filePath) {
+  const reason = validateModelFile(filePath, 'safetensors');
+  if (reason) throw _fail('VALIDATION', reason);
+  if (validateModelFile(fs.realpathSync(filePath), 'safetensors')) throw _fail('VALIDATION', 'El archivo real al que apunta la ruta no es válido');
+  const invalid = () => _fail('VALIDATION', 'El archivo no es un safetensors válido');
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const lengthBytes = Buffer.alloc(8);
+    if (fs.readSync(fd, lengthBytes, 0, 8, 0) !== 8) throw invalid();
+    const headerLength = Number(lengthBytes.readBigUInt64LE(0));
+    if (!Number.isSafeInteger(headerLength) || headerLength < 2 || headerLength > SAFETENSORS_HEADER_MAX || 8 + headerLength > size) throw invalid();
+    const headerBytes = Buffer.alloc(headerLength);
+    if (fs.readSync(fd, headerBytes, 0, headerLength, 8) !== headerLength) throw invalid();
+    let header;
+    try { header = JSON.parse(headerBytes.toString('utf8')); } catch { throw invalid(); }
+    const tensors = header && typeof header === 'object' ? Object.entries(header).filter(([key]) => key !== '__metadata__') : [];
+    if (!tensors.length || tensors.some(([, t]) => !t || typeof t.dtype !== 'string' || !Array.isArray(t.shape))) throw invalid();
+    return 'image';
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 async function _checkFile(filePath) {
+  if (typeof filePath === 'string' && /\.safetensors$/i.test(filePath)) return _checkSafetensors(filePath);
   const reason = validateModelFile(filePath);
   if (reason) throw _fail('VALIDATION', reason);
   if (validateModelFile(fs.realpathSync(filePath))) throw _fail('VALIDATION', 'El archivo real al que apunta la ruta no es válido');
@@ -64,7 +91,7 @@ async function _checkFile(filePath) {
 }
 
 function _cleanName(name, filePath) {
-  const clean = String(name || '').trim() || path.basename(filePath, '.gguf');
+  const clean = String(name || '').trim() || path.basename(filePath).replace(/\.(gguf|safetensors)$/i, '');
   return clean.slice(0, NAME_MAX);
 }
 

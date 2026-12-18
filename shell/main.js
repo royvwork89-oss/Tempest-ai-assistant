@@ -410,8 +410,8 @@ app.on('activate', () => {
 ipcMain.handle('select-model-file', async (event, defaultPath) => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    title: 'Seleccionar modelo GGUF',
-    filters: [{ name: 'Modelos GGUF', extensions: ['gguf'] }],
+    title: 'Seleccionar modelo',
+    filters: [{ name: 'Modelos (GGUF, mmproj y safetensors)', extensions: ['gguf', 'safetensors'] }],
     ...(defaultPath ? { defaultPath } : {})
   });
   if (result.canceled || result.filePaths.length === 0) return null;

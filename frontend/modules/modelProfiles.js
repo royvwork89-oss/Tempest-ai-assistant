@@ -42,6 +42,7 @@ let _options = [];
 let _library = [];
 let _libraryCatalog = [];
 let _libraryImages = [];
+let _libraryAll = [];
 let _engines = [];
 let _functions = [];
 const chatKeys = () => _functions.filter((f) => f.kind === 'chat').map((f) => f.key);
@@ -338,6 +339,7 @@ async function openEditor(id) {
   _library = library.filter((m) => !m.catalogId);
   _libraryCatalog = library.filter((m) => m.catalogId && (m.type === 'vision' || m.type === 'mmproj'));
   _libraryImages = library.filter((m) => m.type === 'image');
+  _libraryAll = library;
   const engineList = await api('GET', '/engine/list');
   _engines = engineList.ok ? (engineList.json.engines || []) : [];
   if (!_functions.length) {
@@ -614,21 +616,17 @@ function functionSection(f) {
   );
 }
 
-function visionModelGroups(models, current, options) {
-  const known = models.filter((m) => m.catalogId && m.type === 'vision');
-  const own = models.filter((m) => !known.includes(m));
-  const isKnown = known.some((m) => m.path === current);
-  return [
-    h('optgroup', { label: 'Modelos de imagen' }, options(known, isKnown ? current : null)),
-    own.length || (current && !isKnown)
-      ? h('optgroup', { label: 'Tus modelos (solo si ven imágenes)' }, options(own, isKnown ? null : current))
-      : null
-  ];
-}
-
 function visionSwitch() {
   const toggle = h('input', { type: 'checkbox', id: 'mpOn-vision', checked: isOn(_draft.vision) });
-  toggle.addEventListener('change', () => toggleFunction('vision', toggle.checked));
+  toggle.addEventListener('change', () => {
+    if (readOnly()) return toggleFunction('vision', toggle.checked);
+    const current = _draft.vision;
+    _draft.vision = toggle.checked
+      ? { ...(current || { engine: 'ollama', model: { modelId: null, path: null }, mmprojPath: null, params: {} }), enabled: true }
+      : (current && { ...current, enabled: false });
+    renderEditor();
+    scheduleEstimate();
+  });
   return toggle;
 }
 
@@ -636,7 +634,7 @@ function visionSection() {
   const vision = _draft.vision;
   const ownPath = vision?.model?.path || null;
   const recommended = _draft.recommendedVision?.model?.modelId || null;
-  const models = _library.concat(_libraryCatalog).filter((m) => m.type !== 'mmproj' && m.exists);
+  const models = _libraryAll.filter((m) => m.type !== 'mmproj' && m.type !== 'image' && m.exists);
   const projectors = _libraryCatalog.concat(_library).filter((m) => m.type === 'mmproj' && m.exists);
   if (!ownPath && !recommended && readOnly()) return null;
   if (readOnly() && _isAdmin && vision?.engine === 'ollama' && recommended
@@ -648,25 +646,34 @@ function visionSection() {
       triggerInfo(_functions.find((f) => f.key === 'vision')));
   }
 
+  if (!isOn(vision)) {
+    return h('div', { class: 'mp-function' },
+      h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión'),
+      h('p', { class: 'settings-hint', text: 'Apagada: Tempest solo lee el texto de las imágenes.' }),
+      triggerInfo(_functions.find((f) => f.key === 'vision')));
+  }
+
   const options = (items, current) => {
-    const list = items.map((m) => h('option', { value: m.path, selected: m.path === current, text: m.name }));
+    const list = items.map((m) => h('option', { value: m.path, selected: m.path === current, text: m.catalogId && m.catalogId === recommended ? `${m.name} (recomendado)` : m.name }));
     if (current && !items.some((m) => m.path === current)) list.push(h('option', { value: current, selected: true, text: current.split(/[\\/]/).pop() }));
     return list;
   };
+  const profileId = vision.model?.modelId || null;
+  const currentModel = ownPath || (profileId ? (_libraryCatalog.find((m) => m.catalogId === profileId && m.exists)?.path || null) : null);
   const modelField = h('select', { id: 'mpModel-vision', class: 'settings-select', disabled: readOnly() },
-    h('option', { value: '', selected: !vision, text: 'Sin modelo de imagen (solo leer el texto)' }),
-    recommended ? h('option', { value: '__profile', selected: !!vision && !ownPath, text: `Del perfil (${recommended})` }) : null,
-    visionModelGroups(models, ownPath, options));
+    h('option', { value: '', selected: !currentModel && !profileId, text: '— elige un modelo —' }),
+    profileId && !currentModel ? h('option', { value: '__profile', selected: true, text: `${profileId} (no descargado)` }) : null,
+    options(models, currentModel));
   modelField.addEventListener('change', () => {
-    if (modelField.value === '__profile') _draft.vision = _draft.recommendedVision;
-    else _draft.vision = modelField.value
-      ? { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value }, mmprojPath: vision?.mmprojPath || null, params: {} }
-      : null;
+    const picked = models.find((m) => m.path === modelField.value);
+    if (modelField.value === '__profile') return;
+    if (picked && picked.catalogId && picked.catalogId === recommended) _draft.vision = { ...structuredClone(_draft.recommendedVision), enabled: true };
+    else _draft.vision = { enabled: true, engine: 'ollama', model: { modelId: null, path: modelField.value || null }, mmprojPath: profileId ? null : (vision.mmprojPath || null), params: {} };
     renderEditor();
     scheduleEstimate();
   });
 
-  const paired = !vision ? 'Sin modelo de imagen' : ownPath ? null : `El de ${recommended} (su pareja)`;
+  const paired = profileId ? `El de ${profileId} (su pareja)` : null;
   const projector = h('select', { id: 'mpMmproj', class: 'settings-select', disabled: readOnly() || !!paired },
     h('option', { value: '', selected: !vision?.mmprojPath, text: paired || '— elige el mmproj —' }),
     paired ? null : options(projectors, vision.mmprojPath));
@@ -679,9 +686,7 @@ function visionSection() {
     h('option', { value: 'ollama', selected: !onPython, text: 'Ollama' }),
     h('option', { value: 'python', selected: onPython, text: python && python.usable ? 'Python (Qwen3-VL 2B)' : 'Python (no instalado)' }));
   engineField.addEventListener('change', () => {
-    _draft.vision = engineField.value === 'python'
-      ? { enabled: true, engine: 'python', model: { modelId: null, path: null }, mmprojPath: null, params: {} }
-      : null;
+    _draft.vision = { enabled: true, engine: engineField.value, model: { modelId: null, path: null }, mmprojPath: null, params: {} };
     renderEditor();
     scheduleEstimate();
   });
@@ -689,9 +694,7 @@ function visionSection() {
 
   if (onPython) {
     return h('div', { class: 'mp-function' },
-      readOnly()
-        ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión')
-        : h('div', { class: 'mp-function-title', text: 'Visión' }),
+      h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión'),
       engineRow,
       python && python.usable
         ? h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Qwen3-VL 2B en el motor Python. Mientras analiza, el modelo de chat sale de la GPU y vuelve después.' })
@@ -700,16 +703,14 @@ function visionSection() {
   }
 
   return h('div', { class: 'mp-function' },
-    readOnly() && vision
-      ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión')
-      : h('div', { class: 'mp-function-title', text: 'Visión' }),
-    readOnly() ? null : engineRow,
-    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de visión' }), modelField),
+    h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Visión'),
+    engineRow,
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), modelField),
     projectorRow,
     ownPath && !projectors.length
-      ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en «Agregar mi modelo»: el modelo de imagen lo necesita.' })
+      ? h('div', { class: 'mp-warning', text: 'No hay ningún archivo mmproj. Agrégalo en la pestaña Modelos con «+ Agregar modelo»: el modelo de visión lo necesita.' })
       : null,
-    h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Con un modelo propio, activa el perfil y regístralo en la pestaña Modelos. El modelo y su mmproj tienen que ser pareja.' }),
+    h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Ollama. Elige el modelo y su mmproj de las listas de la pestaña Modelos: tienen que ser pareja y, si eliges mal, el análisis falla.' }),
     vision && triggerInfo(_functions.find((f) => f.key === 'vision')),
     vision ? PARAMS.map((def) => paramRow('vision', def)) : null,
     vision ? h('p', { class: 'settings-hint', text: 'Lo que dejes vacío lo decide Tempest. Flash attention y KV cache no se ajustan por perfil en Ollama.' }) : null);
@@ -773,13 +774,13 @@ function imageGenSection() {
   schedulerSelect.addEventListener('change', () => { fn.params.scheduler = { value: schedulerSelect.value, origin: 'edited' }; });
   return h('div', { class: 'mp-function' }, header,
     triggerInfo(f),
-    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('span', { text: python && python.usable ? 'Python (diffusers)' : 'Python (no instalado)' })),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('select', { id: 'mpEngine-imageGen', class: 'settings-select', disabled: locked }, h('option', { value: 'python', selected: true, text: python && python.usable ? 'Python (diffusers)' : 'Python (no instalado)' }))),
     python && python.usable ? null : h('div', { class: 'mp-warning', text: 'El motor Python no está instalado: instálalo en la pestaña Motores.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), select),
-    images.length || locked ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: copia un archivo .safetensors de Stable Diffusion 1.5 a la carpeta de modelos.' }),
+    images.length || locked ? null : h('p', { class: 'settings-hint', text: 'No hay modelos de imagen: agrégalos en la pestaña Modelos con «+ Agregar modelo».' }),
     IMAGE_PARAMS.map((def) => paramRow('imageGen', def)),
     h('div', { class: 'mp-param' }, h('label', { text: 'Muestreador' }), schedulerSelect),
-    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Stable Diffusion 1.5 entiende mejor las descripciones en inglés.' }),
+    h('p', { class: 'settings-hint', text: 'Mientras genera, el modelo de chat sale de la GPU y vuelve después. Solo funcionan los modelos de la familia Stable Diffusion 1.5, que entienden mejor las descripciones en inglés.' }),
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otro modelo de imagen o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
@@ -931,7 +932,7 @@ async function persistDraft() {
   if (missing.includes('general')) return showEditorError('Elige el modelo de la función General.');
   if (missing.length) return showEditorError(`Elige el modelo de ${FN_LABELS[missing[0]]} o apaga la función.`);
 
-  if (_draft.vision?.model?.path && !_draft.vision.mmprojPath) {
+  if (isOn(_draft.vision) && _draft.vision.model?.path && !_draft.vision.mmprojPath) {
     document.getElementById('mpMmproj')?.classList.add('mp-invalid');
     return showEditorError('Elige el mmproj de tu modelo de imagen.');
   }

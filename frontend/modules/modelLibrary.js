@@ -1,7 +1,13 @@
 import { BASE_URL } from '../config.js';
 import { fetchWithAuth } from './login.js';
 
-const TYPE_LABELS = { chat: 'Chat', vision: 'Visión', mmproj: 'mmproj' };
+const TYPE_LABELS = { chat: 'Chat', vision: 'Visión', mmproj: 'mmproj', image: 'Imagen' };
+
+const BLOCKS = [
+  { title: 'Modelos GGUF (chat y visión)', types: ['chat', 'vision'], empty: 'No hay modelos GGUF en la lista.' },
+  { title: 'mmproj (pareja de los modelos de visión)', types: ['mmproj'], empty: 'No hay archivos mmproj en la lista.' },
+  { title: 'Modelos de imagen (.safetensors)', types: ['image'], empty: 'No hay modelos de imagen en la lista.' }
+];
 
 let _isAdmin = false;
 let _notice = null;
@@ -54,7 +60,7 @@ async function _run(action) {
 function _pathForm({ submitText, withName, onSubmit }) {
   const form = _el('div', 'mp-voice mp-library-form hidden');
   const pathInput = _el('input', 'settings-input mp-voice-input mp-library-path');
-  pathInput.placeholder = 'C:\\ruta\\modelo.gguf';
+  pathInput.placeholder = 'C:\\ruta\\modelo.gguf, mmproj.gguf o modelo.safetensors';
   const nameInput = _el('input', 'settings-input mp-voice-input mp-library-name');
   nameInput.placeholder = 'Nombre visible (opcional)';
   nameInput.maxLength = 60;
@@ -62,7 +68,7 @@ function _pathForm({ submitText, withName, onSubmit }) {
   if (window.electronAPI?.selectModelFile) row.append(_button('Examinar…', () => _browse(pathInput)));
   row.append(_button('Cancelar', () => form.classList.add('hidden')));
   row.append(_button(submitText, () => _run(() => onSubmit(pathInput.value.trim().replace(/^"|"$/g, ''), nameInput.value.trim())), true));
-  form.append(_el('div', 'settings-hint', 'Archivo .gguf (no se copia ni se renombra)'), pathInput);
+  form.append(_el('div', 'settings-hint', 'Archivo .gguf, mmproj (.gguf) o .safetensors; la app reconoce el tipo (no se copia ni se renombra)'), pathInput);
   if (withName) form.append(nameInput);
   form.append(row);
 
@@ -124,8 +130,12 @@ export async function renderModelLibrary(options = {}) {
       _notice = { text: `Modelo agregado: ${model.name}` };
     }
   });
-  const list = _el('div', 'mp-list');
-  list.append(...models.map(_row));
+  const blocks = BLOCKS.flatMap((block) => {
+    const items = models.filter((m) => block.types.includes(m.type || 'chat'));
+    const list = _el('div', 'mp-list');
+    list.append(...items.map(_row));
+    return [_el('div', 'settings-hint mp-library-block', block.title), items.length ? list : _el('p', 'settings-hint', block.empty)];
+  });
 
   const children = [_el('div', 'settings-section-title', 'Mis modelos')];
   if (window.electronAPI?.isClient) {
@@ -137,6 +147,6 @@ export async function renderModelLibrary(options = {}) {
     children.push(_el('div', `mp-warning ${_notice.error ? 'mp-error' : 'mp-ok'}`, _notice.text));
     _notice = null;
   }
-  children.push(models.length ? list : _el('p', 'settings-hint', 'Todavía no hay modelos en la lista.'));
+  children.push(...blocks);
   root.replaceChildren(...children);
 }
