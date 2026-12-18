@@ -54,6 +54,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 2026-12-18 · NEXUS (laptop), dev (`node --test`) · sin documento · cambio: carpeta de modelos movible · resultado: pasó 138/138 (5 nuevas en `models.folder.test.js`).
 - 2026-12-18 · NEXUS (laptop), dev (servidor propio en 3305 con datos aislados + Edge) · sin documento · consulta: ninguna de chat; pestaña Modelos, revisar y usar una carpeta con archivos de nombre del catálogo, reiniciar el servidor · cambio aplicado antes: carpeta movible · resultado: pasó · datos: con carpeta propia vacía no descargó nada; la vista previa listó 2 descargados y los faltantes; tras reiniciar el catálogo marcó whisper y nomic como descargados · limpieza: servidor y Edge detenidos, datos aislados borrados · conclusión: sin probar en Electron, desktop e instalador.
 
+- 2026-12-18 · NEXUS (laptop), dev · sin documento · cambio aplicado antes: `git pull --ff-only` a `fb5666a` · resultado: pasó · datos: `node --test` 138/138; simulación con carpeta vacía: obligatorios que faltan qwen2.5-3b-q4, whisper y nomic; no se descargaría ninguno · conclusión: sin probar el arranque real de la app.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».
