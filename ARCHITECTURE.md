@@ -1149,8 +1149,18 @@ Contratos detallados en `claude/contratos.md`; el porqué, en DECISIONS.md → "
 | `profile.estimate.js` | Semáforo de VRAM (asesora, no bloquea) |
 | `model.router/function.registry.js` | Único sitio con las funciones, sus disparadores, motores y alias |
 | `model.router/installed.fallback.js` | En automático, usa un modelo instalado si falta el elegido |
-| `localai/model.library.js`, `model.paths.js` | Modelos GGUF propios y validación de rutas |
+| `localai/model.library.js`, `model.paths.js` | Modelos GGUF propios (y .safetensors de imagen sueltos en `modelos/`) y validación de rutas |
 | `modelAccess.service.js` | Qué perfiles puede usar cada usuario |
+| `image.generation.service.js` | Generar imagen: detecta el pedido, valida el estado de la función, llama al sidecar Python y devuelve la URL en `/outputs/images/` |
+
+**Cómo añadir una función de modelo (paso a paso)**
+
+1. `function.registry.js`: una entrada con clave, etiqueta, `kind`, motores, `whenOff`, `taskProfiles`, alias y disparadores (lista visible en el editor). Es el único lugar donde se define.
+2. `task.detector.js`: la tarea que devuelve su perfil (`taskProfiles`) y su disparador; `functionForTask` la relaciona con la función.
+3. `profile.store.js`: reglas de validación (motor permitido, modelo obligatorio, extensión, parámetros propios). Los recomendados no se tocan: la función queda fuera de ellos.
+4. Servicio propio que atiende la función (como `image.generation.service.js`) y su punto de entrada en `chat.controller.js` o en el router; apagada, General la atiende o Tempest avisa si General no puede (imagen, video).
+5. `modelProfiles.js`: sección en el editor con interruptor, motor, modelo, parámetros propios y «Cuándo se usa»; `[DONE]` y `api.js` llevan lo que la interfaz necesite.
+6. Registrar en el log (`trace` → `logRequest`), pruebas automáticas, y documentar aquí y en `claude/contratos.md`.
 
 ### Motores (`backend/services/engine/`)
 
