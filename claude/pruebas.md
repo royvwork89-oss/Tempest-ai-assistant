@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · app instalada (build con v4.0.0.20, perfil Breeze activo, sesión de administrador vía navegador interno) · perfiles recomendados con modelos faltantes · consulta: abrir «Ver» en Storm y en Breeze · cambio aplicado antes: ninguno · resultado: pasó · datos: en Storm, Código pesado, Parche, Explicación, Documentos e Imagen salen apagadas, con el interruptor bloqueado y la nota «Modelo no descargado…»; Código rápido (modelo presente) sale activa; en Breeze las funciones se ven normales, sin nota, e Imagen activa. Modo Avanzado: Storm queda oculto en la laptop y reaparece con «Mostrar todos los recomendados»; «Eliminar» con el tamaño de los otros botones · conclusión: probado en la instalada. Sin probar: clic en la fila para activar un perfil, y usuario no administrador.
+
 - 2026-12-17 · NEXUS · dev (pruebas automáticas) · n/a · ninguna · cambio: lista de perfiles oculta los recomendados de otra clase de equipo, con interruptor · pasó 110/110 y sintaxis válida; sin probar en pantalla (ni como usuario no administrador).
 
 - 2026-12-17 · NEXUS · dev · perfil propio · activar una función apagada y cambiar de modelo · resultado: pasó (reportado por el usuario con capturas): al activar una función sale «— elige un modelo —» con parámetros vacíos, y al cambiar de modelo se conservan los parámetros. Sin reportar aún: Breeze con modelo faltante (chat e Imagen). Cambio posterior: toda la fila del perfil activa al pulsarla (antes solo el nombre) y «Eliminar» con el tamaño de los demás botones.
