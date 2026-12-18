@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.0.1
 
+- 2026-12-17 · NEXUS · instalada · n/a · ninguna · resultado: pasó (reportado por el usuario): motores independientes y llenado solo con el primer modelo. Parcial: al activar una función aparecía un modelo ya elegido. Cambio posterior: modelo vacío al activar y botón Eliminar en lista y editor; sintaxis válida, sin probar en pantalla.
+
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: Imagen apagada en recomendados si falta el modelo de visión · parcial: sintaxis válida; sin probar en la ventana con el modelo presente ni ausente, ni como usuario no administrador.
 
 - 2026-12-17 · NEXUS · dev (sintaxis) · n/a · ninguna · cambio: etiqueta y interruptor deshabilitado para funciones sin modelo descargado en recomendados · parcial: sintaxis válida; sin probar en la ventana ni con un modelo faltante real. Sin probar: Imagen en recomendados.

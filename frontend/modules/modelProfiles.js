@@ -232,7 +232,10 @@ async function renderList() {
       ),
       canEdit ? h('button', { class: 'btn-secondary mp-export', text: 'Exportar', onClick: () => exportProfileFile(p) }) : null,
       _isAdmin ? h('button', { class: 'btn-secondary mp-edit', text: 'Clonar', onClick: () => cloneProfile(p) }) : null,
-      canEdit ? h('button', { class: 'btn-secondary mp-edit', text: p.origin === 'auto' ? 'Ver' : 'Editar', onClick: () => openEditor(p.id) }) : null
+      canEdit ? h('button', { class: 'btn-secondary mp-edit', text: p.origin === 'auto' ? 'Ver' : 'Editar', onClick: () => openEditor(p.id) }) : null,
+      canEdit && p.origin === 'user'
+        ? h('button', { class: 'btn-secondary mp-danger', text: 'Eliminar', disabled: p.active, title: p.active ? 'No se puede eliminar el perfil activo. Activa otro perfil primero.' : '', onClick: () => deleteProfileFromList(p) })
+        : null
     );
     list.append(row);
   }
@@ -245,6 +248,19 @@ async function renderList() {
 async function setMode(mode) {
   const { ok, json } = await api('PUT', '/model-profiles/mode', { mode });
   if (!ok) { _notice = json.error || 'No se pudo cambiar el modo'; }
+  await loadAndRenderList();
+}
+
+async function deleteProfileFromList(p) {
+  const accepted = await askConfirm({
+    title: `Eliminar «${p.name}»`,
+    message: 'Se eliminará el perfil. No se borra ningún archivo de modelo.',
+    confirmText: 'Eliminar perfil',
+    danger: true
+  });
+  if (!accepted) return;
+  const res = await api('DELETE', `/model-profiles/${encodeURIComponent(p.id)}`);
+  _notice = res.ok ? `Perfil «${p.name}» eliminado.` : (res.json.error || 'No se pudo eliminar el perfil');
   await loadAndRenderList();
 }
 
@@ -549,8 +565,9 @@ async function toggleFunction(key, on) {
     }
     return scheduleEstimate();
   }
+  if (on) _draft.info[key] = null;
   _draft[key] = on
-    ? { ...(_draft[key] || emptyFunction()), enabled: true, engine: _draft[key]?.engine || _draft.general.engine }
+    ? { ...emptyFunction(), enabled: true, engine: _draft[key]?.engine || _draft.general.engine }
     : _draft[key] && { ..._draft[key], enabled: false };
   renderEditor();
   scheduleEstimate();
@@ -722,9 +739,8 @@ function renderEditor() {
 
   if (!isNew && _draft.origin === 'user') {
     children.push(h('div', { class: 'mp-delete-zone' },
-      _draft.active
-        ? h('p', { class: 'settings-hint', text: 'No se puede eliminar el perfil activo. Activa otro perfil primero.' })
-        : h('button', { class: 'btn-secondary mp-danger', text: 'Eliminar perfil', onClick: deleteDraft }),
+      h('button', { class: 'btn-secondary mp-danger', text: 'Eliminar perfil', disabled: _draft.active, onClick: deleteDraft }),
+      _draft.active ? h('p', { class: 'settings-hint', text: 'No se puede eliminar el perfil activo. Activa otro perfil primero.' }) : null,
       h('p', { class: 'settings-hint', text: 'Eliminar un perfil no borra los archivos de los modelos.' })
     ));
   }
