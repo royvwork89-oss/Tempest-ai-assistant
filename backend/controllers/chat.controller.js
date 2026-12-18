@@ -579,7 +579,7 @@ async function chat(req, res) {
         if (result.ok) {
           imageMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height };
           const seconds = Math.round((result.timings?.generate_ms || 0) / 100) / 10;
-          imageText = `Imagen generada (semilla ${result.seed}, ${result.steps} pasos, ${seconds} s).\n\n[Abrir la imagen](${req.protocol}://${req.get('host')}${result.url})`;
+          imageText = `Imagen generada (semilla ${result.seed}, ${result.steps} pasos, ${seconds} s).\n\n[Abrir la imagen](http://localhost:3005${result.url})`;
         } else {
           imageText = result.notice;
         }

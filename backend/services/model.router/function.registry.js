@@ -38,7 +38,7 @@ const FUNCTIONS = [
   { key: 'documents', label: 'Documentos', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['doc-read', 'large-context'], aliases: ['doc-read', 'large-context'],
     triggers: [], signals: ['Documentos en el chat', 'Adjunto que no cabe en la ventana normal'] },
-  { key: 'vision', label: 'Imagen', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
+  { key: 'vision', label: 'Analizar imagen', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
     taskProfiles: ['visual'], aliases: ['visual'],
     triggers: [], signals: ['Imagen adjunta'] },
   { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice',

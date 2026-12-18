@@ -24,7 +24,7 @@ const LEVEL_TEXT = {
   unknown: 'Sin estimación',
   off: 'Desactivada'
 };
-const FN_LABELS = { general: 'General', vision: 'Imagen' };
+const FN_LABELS = { general: 'General', vision: 'Analizar imagen' };
 const CONTEXT_PARAMS = [
   { key: 'flashAttention', label: 'Flash attention', options: [[true, 'Activado'], [false, 'Desactivado']] },
   { key: 'kvCacheType', label: 'Tipo de KV cache', options: [['F16', 'F16 (normal)'], ['Q8_0', 'Q8_0 (menos VRAM)'], ['Q4_0', 'Q4_0 (mínima VRAM)']] }
@@ -689,7 +689,7 @@ function visionSection() {
     return h('div', { class: 'mp-function' },
       readOnly()
         ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
-        : h('div', { class: 'mp-function-title', text: 'Imagen' }),
+        : h('div', { class: 'mp-function-title', text: 'Analizar imagen' }),
       engineRow,
       python && python.usable
         ? h('p', { class: 'settings-hint', text: 'Las imágenes se analizan con Qwen3-VL 2B en el motor Python. Mientras analiza, el modelo de chat sale de la GPU y vuelve después.' })
@@ -700,7 +700,7 @@ function visionSection() {
   return h('div', { class: 'mp-function' },
     readOnly() && vision
       ? h('label', { class: 'mp-checkrow mp-function-title' }, visionSwitch(), ' Imagen')
-      : h('div', { class: 'mp-function-title', text: 'Imagen' }),
+      : h('div', { class: 'mp-function-title', text: 'Analizar imagen' }),
     readOnly() ? null : engineRow,
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de visión' }), modelField),
     projectorRow,
