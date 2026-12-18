@@ -50,8 +50,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 | Pestaña Modelos solo para administrador; clic en la fila para activar un perfil | sin probar | sin probar (corregido, no visto en pantalla) |
 | Documentos: troceo corregido (53A → 53D) y `npm run probar` 11/11 | sin probar | pasó (dev e instalada) |
 | Botones Instalar/Cancelar/Quitar del motor Python, modo paralelo, build empaquetado con Python | sin probar | sin probar |
+| Pruebas automáticas (`node --test` en backend, 18/12, v4.0.1.22) | pasó, 133 de 133 (dev) | sin dato en esta tabla |
+| Arranque y migración de `models-localai/` a `modelos/` (18/12, `npm start`) | parcial: arranca; no migra porque `.env` fija `MODELS_DIR` a la carpeta vieja | sin dato en esta tabla |
+| Sin descarga obligada del modelo de chat al arrancar (18/12) | sin probar en pantalla (`node --test` 133 de 133) | sin probar |
 
-Sin probar: todo el desktop, segundo equipo en red y firewall, modelo de visión distinto de llava y el
+Sin probar: en desktop, todo lo de pantalla y GPU; segundo equipo en red y firewall, modelo de visión distinto de llava y el
 binario real de NeMo Speech.
 
 ## Pendiente

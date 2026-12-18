@@ -124,7 +124,7 @@ function skipsRecommendedProfile() {
 }
 
 function shouldDownloadDefaultModel() {
-  return _readSettings().downloadDefaultModel !== false;
+  return _readSettings().downloadDefaultModel === true;
 }
 
 const VALID_TRANSCRIPTION_PROVIDERS = ['whisper', 'nemo'];
