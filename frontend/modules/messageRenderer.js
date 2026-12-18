@@ -69,6 +69,16 @@ function renderText(text) {
       }
 
       container.appendChild(link);
+      const linkUrl = parts[i + 1];
+      if (/\/outputs\/images\/[^\s/]+\/[^\s/]+\.png(\?|$)/i.test(linkUrl)) {
+        const img = document.createElement('img');
+        img.className = 'generated-image';
+        img.alt = 'Imagen generada';
+        import('./fileLinks.js').then(({ privateFileUrl }) => privateFileUrl(linkUrl))
+          .then((src) => { img.src = src; })
+          .catch((err) => console.error('[imageGen] No se pudo mostrar la imagen:', err.message));
+        container.appendChild(img);
+      }
       i++; // saltar la url ya consumida
     } else if (i % 3 === 0) {
       // texto plano — buscar URLs crudas dentro, excluyendo puntuación de cierre

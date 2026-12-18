@@ -27,7 +27,7 @@
 - Configuración de SD 1.5: `python.release.js → imageConfig` (repo `stable-diffusion-v1-5/stable-diffusion-v1-5`, revisión `451f4fe`, 11 JSON/txt de unos 1,6 MB con sha1 de git). `python.runtime.imageConfigReady()` y el paso `image-config` del instalador los dejan en `models/sd15-config`; sin ellos la función responde `config-missing`. `from_single_file` se llama con `safety_checker=None`, `feature_extractor=None` y `requires_safety_checker=False` (con solo `load_safety_checker=False` intentaba bajar el procesador de `CompVis/stable-diffusion-safety-checker`).
 - `requirements.txt` suma diffusers 0.43.0 y 7 dependencias pequeñas: cambia el hash y obliga a reinstalar el motor Python (pip sobre el venv existente).
 - Biblioteca de modelos: los `.safetensors` sueltos de `modelos/` salen con `type: 'image'`.
-- Respuesta del chat: texto con enlace + `[DONE].imageGen` `{ url, prompt, seed, steps, width, height }`; el historial guarda solo el texto y el enlace. `trace.imageGen` va a `requests-*.jsonl`.
+- Respuesta del chat: texto con el enlace absoluto `<protocolo>://<host>/outputs/images/<chat>/img-<ms>.png` (el host de la petición) + `[DONE].imageGen` `{ url, prompt, seed, steps, width, height }`. `messageRenderer.js` dibuja la imagen debajo de cualquier enlace a `/outputs/images/<chat>/*.png` (pide un permiso de archivo con `privateFileUrl`), tanto en vivo como al recargar el historial. El controlador solo se salta la función si el usuario fijó el modo código (`config.mode` o el predeterminado del proyecto); el modo código que detecta el router no la bloquea. `trace.imageGen` va a `requests-*.jsonl`.
 
 ## AVANCE DE DESCARGAS (v4.0)
 
