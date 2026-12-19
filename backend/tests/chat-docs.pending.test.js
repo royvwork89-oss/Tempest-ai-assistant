@@ -146,3 +146,26 @@ test('una comparación no se corta aunque la palabra no esté en los textos', ()
   assert.strictEqual(service.checkNoMatchGate({ selection, readText: () => long('astronomia'), message: 'compara lo que dicen del mantenimiento', fragmentTokens: 500 }), null);
   assert.ok(gate('¿qué dicen del mantenimiento?'));
 });
+
+test('comparar resume cada documento por separado y compara los resúmenes', async () => {
+  const selection = { compare: true, included: [{ id: 'a', name: 'a.txt' }, { id: 'b', name: 'b.txt' }] };
+  const texts = { a: long('astronomia'), b: long('botanica') };
+  const seen = [];
+  const progress = [];
+  const run = (generate) => service.summarizeForCompare({
+    selection,
+    readText: (id) => texts[id],
+    countTokens: (t) => Math.ceil(t.length / 4),
+    windowTokens: 16384,
+    query: 'compara lo que dicen del mantenimiento',
+    generate,
+    onProgress: (p) => progress.push(p.index || 0),
+  });
+  const result = await run(async (messages) => { seen.push(messages[1].content); return `resumen ${seen.length}`; });
+  assert.ok(seen[0].includes('astronomia') && !seen[0].includes('botanica'));
+  assert.ok(seen[1].includes('botanica') && !seen[1].includes('astronomia'));
+  assert.ok(seen[0].includes('mantenimiento'));
+  assert.ok(result.block.includes('[Documento 1: a.txt]\nresumen 1') && result.block.includes('[Documento 2: b.txt]\nresumen 2'));
+  assert.deepStrictEqual(progress, [1, 2, 0]);
+  assert.strictEqual(await run(async () => ''), null);
+});

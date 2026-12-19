@@ -639,7 +639,28 @@ function isUsefulMessage(msg) {
   return true;
 }
 
+// Generación auxiliar (resúmenes para comparar documentos): sin historial,
+// sin memoria y sin transmitirse al chat.
+async function generateSideText(messages, { primaryModel, engineId, contextSize, maxTokens, signal } = {}) {
+  const modelKey = primaryModel || 'hermes-q4';
+  const profileValues = profileParams.getParamsFor(modelKey) || {};
+  let text = '';
+  for await (const token of lifecycle.stream(messages, {
+    modelPath: resolveModelPath(modelKey),
+    gpuLayers: profileParams.getEffectiveGpuLayers(modelKey),
+    ...profileParams.contextExtras(profileValues),
+    engineId,
+    temperature: profileValues.temperature ?? 0.3,
+    repeatPenalty: profileValues.repeatPenalty ?? 1.18,
+    maxTokens,
+    contextSize,
+    signal,
+  })) text += token;
+  return text;
+}
+
 module.exports = {
+  generateSideText,
   sendToLocalAI,
   streamToLocalAI,
   generateTitleFromText,

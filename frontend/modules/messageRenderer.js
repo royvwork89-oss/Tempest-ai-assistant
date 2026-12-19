@@ -12,6 +12,9 @@ const VIDEO_STAGES = {
 };
 
 export function progressLabel(progress) {
+  if (progress?.kind === 'docs-compare') {
+    return progress.index ? `Resumiendo documento ${progress.index} de ${progress.total}...` : 'Comparando...';
+  }
   if (!progress || progress.kind !== 'video') return null;
   const stage = VIDEO_STAGES[progress.stage] || 'Generando el video';
   const step = progress.stage === 'denoise' && progress.steps ? ` (paso ${progress.step} de ${progress.steps})` : '';

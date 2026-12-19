@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { sendToLocalAI, streamToLocalAI, generateTitleFromText } = require('../services/localai.service');
+const { sendToLocalAI, streamToLocalAI, generateTitleFromText, generateSideText } = require('../services/localai.service');
 const memory = require('../services/memory.service');
 const {
   buildAttachmentContext,
@@ -971,6 +971,7 @@ async function chat(req, res) {
     // mensaje − margen). Lo que no cabe NO se recorta en silencio: el encabezado
     // le dice al modelo qué rangos recibió, y el [DONE] se lo dice al usuario.
     let chatDocsRendered = null;
+    let messageWithoutDocs = null;
     if (chatDocsPrepared?.selection?.outcome === 'select') {
       const docWindowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
       const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
@@ -992,6 +993,7 @@ async function chat(req, res) {
         previousFragments: docPreviousFragments,
         fragmentTokens: docFragmentTokens,
       });
+      messageWithoutDocs = finalMessage;
       if (chatDocsRendered.block) finalMessage = `${finalMessage}\n\n${chatDocsRendered.block}`;
       for (const u of chatDocsRendered.used) {
         if (u.completeness === 'partial') truncatedAttachments.push({ name: u.name, sent: u.sentChars, total: u.originalChars });
@@ -1246,6 +1248,43 @@ async function chat(req, res) {
     // el modelo (createContext es liviano comparado con switchModel). Solo aplica si
     // todavía no se emitió ningún token — el fallo ocurre al crear el contexto, antes
     // de generar, así que reintentar es seguro (no hay salida parcial que descartar).
+    if (chatDocsPrepared?.compareTurn && chatDocsRendered?.used?.length >= 2) {
+      const windowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
+      try {
+        const twoStep = await chatDocs.summarizeForCompare({
+          selection: chatDocsPrepared.selection,
+          readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
+          countTokens,
+          windowTokens,
+          query: rawTrimmed,
+          signal: abortController.signal,
+          onProgress: (progress) => { if (!res.writableEnded) res.write(`data: [PROGRESS] ${JSON.stringify(progress)}\n\n`); },
+          generate: (messages, { maxTokens }) => generateSideText(messages, {
+            primaryModel: selectedModel,
+            engineId: selectedEngine,
+            contextSize: windowTokens,
+            maxTokens,
+            signal: abortController.signal,
+          }),
+        });
+        if (twoStep) {
+          finalMessage = `${messageWithoutDocs}\n\n${twoStep.block}`;
+          chatDocsRendered.used = twoStep.used;
+          for (let i = truncatedAttachments.length - 1; i >= 0; i--) {
+            if (twoStep.used.some((u) => u.name === truncatedAttachments[i].name)) truncatedAttachments.splice(i, 1);
+          }
+          for (const u of twoStep.used) {
+            if (u.completeness === 'partial') truncatedAttachments.push({ name: u.name, sent: u.sentChars, total: u.originalChars });
+          }
+          trace.chatDocs = { ...trace.chatDocs, twoStep: twoStep.summaries.map((s) => ({ chars: s.text.length, ms: s.ms })) };
+          console.log(`[CHAT DOCS] comparación en dos pasos: ${twoStep.summaries.map((s) => `${Math.round(s.ms / 1000)} s`).join(' + ')}`);
+        }
+      } catch (err) {
+        trace.chatDocs = { ...trace.chatDocs, twoStepError: err.name || 'error' };
+        console.warn(`[CHAT DOCS] no se pudo resumir por separado (${err.message}); se compara en un paso`);
+      }
+    }
+
     let memoryRetried = false;
     let contextSizeOverride = largeContextSize;
     while (true) {
