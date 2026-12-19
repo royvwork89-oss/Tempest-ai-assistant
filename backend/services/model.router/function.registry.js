@@ -35,6 +35,8 @@ TRIGGERS.videoGen = new RegExp(
   'iu'
 );
 
+TRIGGERS.soundMute = /(?<![\p{L}])(?:sin\s+(?:sonido|audio)|(?<=(?:video|vídeo|clip)\s)mudo)(?![\p{L}])/iu;
+
 const CHAT_ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
 const words = (regex) => regex.source.split('|').map((w) => w.replace('.{0,20}', ' … ').replace('patrones?', 'patrón'));
@@ -66,7 +68,10 @@ const FUNCTIONS = [
     triggers: IMAGE_PHRASES, signals: ['Mensaje sin adjuntos que pide crear una imagen'] },
   { key: 'videoGen', label: 'Crear video', kind: 'video', engines: ['python'], whenOff: 'notice',
     taskProfiles: ['video-gen'], aliases: [],
-    triggers: VIDEO_PHRASES, signals: ['Mensaje sin adjuntos que pide crear un video'] }
+    triggers: VIDEO_PHRASES, signals: ['Mensaje sin adjuntos que pide crear un video'] },
+  { key: 'videoSound', label: 'Sonido para video', kind: 'audio', engines: ['python'], whenOff: 'notice',
+    taskProfiles: ['video-sound'], aliases: [],
+    triggers: [], signals: ['Todo video de «Crear video», salvo que el mensaje diga «sin sonido», «sin audio» o «video mudo»'] }
 ];
 
 const FUNCTION_KEYS = FUNCTIONS.map((f) => f.key);

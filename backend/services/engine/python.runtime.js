@@ -99,16 +99,34 @@ function isInstalled(p = paths()) {
 
 const ZIMAGE_PACKAGES = path.join(CODE_DIR, 'requirements-zimage.txt');
 
-function zimageReady(p = paths()) {
+const AUDIO_PACKAGES = path.join(CODE_DIR, 'requirements-audio.txt');
+
+function _packagesReady(requirements, p) {
   const site = path.join(p.venv, 'Lib', 'site-packages');
-  return fs.readFileSync(ZIMAGE_PACKAGES, 'utf8').split(/\r?\n/).filter(Boolean)
+  return fs.readFileSync(requirements, 'utf8').split(/\r?\n/).filter(Boolean)
     .every((line) => fs.existsSync(path.join(site, `${line.replace('==', '-')}.dist-info`)));
 }
 
-async function installZimage(signal, release = RELEASE) {
+async function _installPackages(requirements, signal, release) {
   const p = paths(release);
-  if (!isInstalled(p) || zimageReady(p)) return;
-  await _runStep(p.venvPython, pipArgs(release.pypiIndex, ZIMAGE_PACKAGES), { signal, env: { PIP_DISABLE_PIP_VERSION_CHECK: '1' } });
+  if (!isInstalled(p) || _packagesReady(requirements, p)) return;
+  await _runStep(p.venvPython, pipArgs(release.pypiIndex, requirements), { signal, env: { PIP_DISABLE_PIP_VERSION_CHECK: '1' } });
+}
+
+function zimageReady(p = paths()) {
+  return _packagesReady(ZIMAGE_PACKAGES, p);
+}
+
+function installZimage(signal, release = RELEASE) {
+  return _installPackages(ZIMAGE_PACKAGES, signal, release);
+}
+
+function audioReady(p = paths()) {
+  return _packagesReady(AUDIO_PACKAGES, p);
+}
+
+function installAudio(signal, release = RELEASE) {
+  return _installPackages(AUDIO_PACKAGES, signal, release);
 }
 
 function modelReady(p = paths(), release = RELEASE) {
@@ -403,6 +421,7 @@ async function _install(release, signal) {
   if (release === RELEASE && ['z-image-turbo-q8', 'wan22-ti2v-5b-q8'].some((id) => fs.existsSync(resolveCatalogPath(id)))) {
     _set({ step: 'packages' });
     await installZimage(signal, release);
+    if (fs.existsSync(require('../localai/models.catalog').resolveSoundPieces('mmaudio-large-44k-v2').model)) await installAudio(signal, release);
   }
 }
 
@@ -451,6 +470,8 @@ module.exports = {
   videoConfigReady,
   zimageReady,
   installZimage,
+  audioReady,
+  installAudio,
   isReady,
   plannedBytes,
   requirementsHash,

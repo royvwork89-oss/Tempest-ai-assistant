@@ -14,6 +14,9 @@ const POLL_INTERVAL_MS = 400;
 const DESCRIBE_TIMEOUT_MS = 300000;
 const GENERATE_TIMEOUT_MS = 600000;
 const VIDEO_REQUEST_TIMEOUT_MS = 15000;
+const VIDEO_START_TIMEOUT_MS = 60000;
+const VIDEO_RECOVERY_ATTEMPTS = 8;
+const VIDEO_RECOVERY_WAIT_MS = 5000;
 const FFMPEG_BIN = path.join(__dirname, '..', '..', '..', 'ffmpeg-bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 const PEEK_CACHE_MS = 3000;
 const OUTPUT_TAIL_LINES = 40;
@@ -245,15 +248,43 @@ async function generateImage({ prompt, negativePrompt = '', modelPath, outputPat
   return data;
 }
 
-async function startVideo({ prompt, negativePrompt = '', transformerPath, textEncoderPath, vaePath, outputPath, width, height, frames, fps, steps, guidanceScale, flowShift, seed }) {
+async function startVideo({ prompt, negativePrompt = '', transformerPath, textEncoderPath, vaePath, outputPath, width, height, frames, fps, steps, guidanceScale, flowShift, seed, audio = null }) {
   await ensureRunning(false);
-  const data = await _request('POST', '/v1/video/jobs', {
+  const jobId = crypto.randomBytes(16).toString('hex');
+  const body = {
+    job_id: jobId,
     prompt, negative_prompt: negativePrompt, transformer_path: transformerPath, text_encoder_path: textEncoderPath,
     vae_path: vaePath, output_path: outputPath, width, height, frames, fps, steps,
-    guidance_scale: guidanceScale, flow_shift: flowShift, seed
-  }, VIDEO_REQUEST_TIMEOUT_MS);
+    guidance_scale: guidanceScale, flow_shift: flowShift, seed,
+    audio: audio && {
+      model_path: audio.model, vae_path: audio.vae, synchformer_path: audio.synchformer,
+      clip_dir: audio.clipDir, vocoder_dir: audio.vocoderDir,
+      steps: audio.steps, cfg_strength: audio.cfgStrength, seed: audio.seed
+    }
+  };
+  let data = null;
+  try {
+    data = await _request('POST', '/v1/video/jobs', body, VIDEO_START_TIMEOUT_MS);
+  } catch (err) {
+    if (err.name !== 'TimeoutError' && err.name !== 'AbortError') throw err;
+    await _recoverVideo(jobId, err);
+  }
   _peek = { at: 0, value: null };
-  return data.job_id;
+  return (data && data.job_id) || jobId;
+}
+
+async function _recoverVideo(jobId, original) {
+  const sleep = _deps().sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  for (let attempt = 0; attempt < VIDEO_RECOVERY_ATTEMPTS; attempt++) {
+    try {
+      await videoStatus(jobId);
+      console.warn('[python] El arranque del video tardó más de lo esperado; el trabajo sí comenzó');
+      return;
+    } catch {
+      await sleep(VIDEO_RECOVERY_WAIT_MS);
+    }
+  }
+  throw original;
 }
 
 function videoStatus(jobId) {

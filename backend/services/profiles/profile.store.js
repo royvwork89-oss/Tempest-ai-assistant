@@ -138,6 +138,30 @@ function _validateVideo(fn, knownModelIds, errors) {
   }
 }
 
+const SOUND_MODELS = ['mmaudio-large-44k-v2'];
+const SOUND_RULES = {
+  steps:       { min: 1,  max: 100,        integer: true },
+  cfgStrength: { min: 1,  max: 15,         integer: false },
+  seed:        { min: -1, max: 2147483647, integer: true }
+};
+
+function _validateSound(fn, errors) {
+  if (fn.engine !== 'python') errors.push('videoSound: solo funciona con el motor Python');
+  const model = fn.model || {};
+  if (model.path) errors.push('videoSound: el modelo se elige del catálogo, no por ruta');
+  if (model.modelId && !SOUND_MODELS.includes(model.modelId)) errors.push(`videoSound: modelo desconocido "${model.modelId}"`);
+  if (fn.enabled && !model.modelId) errors.push('videoSound: falta el modelo');
+  for (const [name, param] of Object.entries(fn.params || {})) {
+    const rule = SOUND_RULES[name];
+    if (!rule) { errors.push(`videoSound: parámetro no válido para esta función "${name}"`); continue; }
+    const value = param && param.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
+      errors.push(`videoSound.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''})`);
+    }
+    if (param && !['read', 'suggested', 'edited'].includes(param.origin)) errors.push(`videoSound.${name}: origen inválido "${param.origin}"`);
+  }
+}
+
 const PYTHON_VISION_PARAMS = ['maxNewTokens', 'temperature', 'repeatPenalty'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
@@ -146,6 +170,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (typeof fn.enabled !== 'boolean') errors.push(`${key}: "enabled" debe ser verdadero o falso`);
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
   if (key === 'videoGen') return _validateVideo(fn, knownModelIds, errors);
+  if (key === 'videoSound') return _validateSound(fn, errors);
   const def = FUNCTIONS.find((f) => f.key === key);
   if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
   if (key === 'imageGen' && fn.engine !== 'python') errors.push(`${key}: solo funciona con el motor Python`);

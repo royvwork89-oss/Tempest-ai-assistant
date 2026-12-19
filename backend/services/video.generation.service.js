@@ -12,7 +12,7 @@ const DEFAULTS = {
 const PIECES = ['transformer', 'textEncoder', 'vae'];
 const POLL_INTERVAL_MS = 1500;
 const MAX_DURATION_MS = 45 * 60 * 1000;
-const MAX_POLL_FAILURES = 5;
+const MAX_POLL_FAILURES = 12;
 const SAFE_SEGMENT = /[^A-Za-z0-9_-]/g;
 
 const NOTICES = {
@@ -27,6 +27,15 @@ const SKIP_NOTICES = {
   busy: 'El modelo de chat sigue ocupado y no se pudo liberar la GPU. Vuelve a intentarlo cuando termine la respuesta en curso.',
   unsafe: 'El modelo de chat actual no se puede descargar de la GPU sin cerrar la aplicación, así que no se generó el video.',
   error: 'No se pudo liberar la GPU del modelo de chat, así que no se generó el video.'
+};
+
+const SOUND_DEFAULTS = { steps: 25, cfgStrength: 4.5, seed: -1 };
+const SOUND_NOTICES = {
+  off: 'El video salió sin sonido: la función «Sonido para video» está apagada en este perfil.',
+  'no-model': 'El video salió sin sonido: a «Sonido para video» le falta elegir el modelo.',
+  'model-missing': 'El video salió sin sonido: el modelo de sonido no está descargado completo. Descárgalo en Configuración → Modelos → Perfiles.',
+  'python-missing': 'El video salió sin sonido: el motor Python no está instalado.',
+  'packages-missing': 'El video salió sin sonido: faltan los paquetes de Python del sonido. Actualiza el motor Python en Configuración → Modelos → Motores.'
 };
 
 let _overrides = null;
@@ -97,11 +106,39 @@ function getProfileStatus() {
   return { ...getStatus(pieces), pieces, params, profileName };
 }
 
+// Estado de «Sonido para video» en el perfil activo.
+function getSoundStatus() {
+  const d = _deps();
+  const profile = d.profiles.getActiveProfile();
+  const fn = profile && profile.functions && profile.functions.videoSound;
+  if (!fn || fn.enabled !== true) return { state: 'off' };
+  const modelId = fn.model && fn.model.modelId;
+  const pieces = modelId ? d.catalog.resolveSoundPieces(modelId) : null;
+  if (!pieces) return { state: 'no-model' };
+  if (![pieces.model, ...d.catalog.resolveCatalogExtraPaths(modelId)].every((file) => d.fileExists(file))) return { state: 'model-missing' };
+  const p = d.runtime.paths();
+  if (!d.runtime.isInstalled(p)) return { state: 'python-missing' };
+  if (!d.runtime.audioReady(p)) return { state: 'packages-missing' };
+  const params = {};
+  for (const [key, fallback] of Object.entries(SOUND_DEFAULTS)) {
+    const value = fn.params && fn.params[key] && fn.params[key].value;
+    params[key] = value === undefined || value === null ? fallback : value;
+  }
+  return { state: 'ready', audio: { ...pieces, ...params } };
+}
+
 // Genera el video que pide el mensaje con el perfil activo.
 async function generateFromMessage({ message, chatId, onProgress, signal }) {
   const status = getProfileStatus();
   if (status.state !== 'ready') return { ok: false, state: status.state, notice: _noticeText(status.state, status) };
-  return generate({ prompt: extractPrompt(message), chatId, pieces: status.pieces, params: status.params, onProgress, signal });
+  const text = String(message || '');
+  const muted = TRIGGERS.soundMute.test(text);
+  const sound = muted ? { state: 'muted' } : getSoundStatus();
+  const prompt = extractPrompt(muted ? text.replace(TRIGGERS.soundMute, ' ') : text);
+  const result = await generate({ prompt, chatId, pieces: status.pieces, params: status.params, audio: sound.audio || null, onProgress, signal });
+  if (!result.ok) return result;
+  if (sound.state !== 'ready') return { ...result, sound: sound.state, soundNotice: SOUND_NOTICES[sound.state] || null };
+  return result;
 }
 
 function _outputFor(chatId, now) {
@@ -144,7 +181,7 @@ async function _follow(d, jobId, { onProgress, signal }) {
   }
 }
 
-async function generate({ prompt, chatId, pieces, params = {}, onProgress = null, signal = null }) {
+async function generate({ prompt, chatId, pieces, params = {}, audio = null, onProgress = null, signal = null }) {
   const d = _deps();
   const status = getStatus(pieces);
   if (status.state !== 'ready') return { ok: false, state: status.state, notice: NOTICES[status.state] };
@@ -169,7 +206,8 @@ async function generate({ prompt, chatId, pieces, params = {}, onProgress = null
       steps: p.steps,
       guidanceScale: p.guidanceScale,
       flowShift: p.flowShift,
-      seed: p.seed
+      seed: p.seed,
+      audio
     });
     return _follow(d, jobId, { onProgress, signal });
   });
@@ -192,9 +230,12 @@ async function generate({ prompt, chatId, pieces, params = {}, onProgress = null
     frames: r.video.frames,
     fps: r.video.fps,
     model: r.model,
+    sound: r.audio ? r.audio.status : null,
+    soundReason: r.audio && r.audio.reason ? r.audio.reason : null,
+    soundNotice: r.audio && r.audio.status === 'error' ? `El video salió sin sonido porque falló el audio: ${r.audio.reason}.` : null,
     elapsedMs: job.elapsed_ms,
     vramPeakBytes: r.vram_peak_bytes
   };
 }
 
-module.exports = { DEFAULTS, matches, extractPrompt, getStatus, getProfileStatus, generate, generateFromMessage, setDeps };
+module.exports = { DEFAULTS, matches, extractPrompt, getStatus, getProfileStatus, getSoundStatus, generate, generateFromMessage, setDeps };

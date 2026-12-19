@@ -296,7 +296,20 @@ class GenerateRequest(BaseModel):
     scheduler: str = Field(default="default", pattern="^(default|euler_a|dpmpp_2m)$")
 
 
+class AudioRequest(BaseModel):
+    model_path: str = Field(min_length=1, max_length=4096)
+    vae_path: str = Field(min_length=1, max_length=4096)
+    synchformer_path: str = Field(min_length=1, max_length=4096)
+    clip_dir: str = Field(min_length=1, max_length=4096)
+    vocoder_dir: str = Field(min_length=1, max_length=4096)
+    steps: int = Field(default=25, ge=1, le=100)
+    cfg_strength: float = Field(default=4.5, ge=1, le=15)
+    negative_prompt: str = Field(default="music, speech", max_length=2000)
+    seed: int = Field(default=-1, ge=-1, le=2147483647)
+
+
 class VideoRequest(BaseModel):
+    job_id: str = Field(default="", pattern="^([0-9a-f]{32})?$")
     prompt: str = Field(min_length=1, max_length=2000)
     negative_prompt: str = Field(default="", max_length=2000)
     transformer_path: str = Field(min_length=1, max_length=4096)
@@ -311,6 +324,7 @@ class VideoRequest(BaseModel):
     guidance_scale: float = Field(default=5.0, ge=1, le=30)
     flow_shift: float = Field(default=3.0, ge=0.5, le=20)
     seed: int = Field(default=-1, ge=-1, le=2147483647)
+    audio: Optional[AudioRequest] = None
 
 
 app = FastAPI(title=SERVICE, docs_url=None, redoc_url=None, openapi_url=None)

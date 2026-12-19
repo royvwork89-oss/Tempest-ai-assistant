@@ -72,6 +72,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 | Wan 2.2 TI2V-5B fuera de Tempest, 832×480×49: 201 s, 6,81 GiB (18/12) | pasó (guion suelto) | no aplica |
 | Wan 2.2 TI2V-5B fuera de Tempest, 1280×704×49: 391 s, 7,97 GiB (18/12) | pasó (guion suelto) | no aplica |
 | Wan 2.2 integrado, Storm: botón de descarga (cancelado) y video desde el chat, 372 s (18/12) | pasó (dev) | Wan 2.1 sin probar tras el cambio |
+| Wan 2.2, 832×480×121 desde la app: genera (694 s) pero el chat da «aborted due to timeout» y no lo muestra (18/12) | parcial · pendiente de corregir | sin probar |
+| MMAudio fuera de Tempest sobre video de 2 s: 71 s, 5,84 GB (18/12) | pasó (guion suelto; falta que el usuario lo escuche) | no aplica |
+| «Sonido para video» en la app, Storm, 49 fotogramas: video con audio, 391 s (18/12) | pasó (dev; escuchado por el usuario) | sin probar |
+| Botón de bocina (leer respuestas) (18/12) | pasó (dev; confirmado por el usuario) | sin probar |
+| Video de 121 fotogramas 832x480 con sonido, perfil clonado: 5 s, 400 s (18/12) | pasó (dev) | sin probar |
 
 Sin probar: en desktop, todo lo de pantalla y GPU; segundo equipo en red y firewall, modelo de visión distinto de llava y el
 binario real de NeMo Speech.

@@ -6,6 +6,7 @@ const VIDEO_STAGES = {
   text: 'Leyendo tu descripción',
   loading: 'Cargando el modelo de video',
   denoise: 'Generando el video',
+  audio: 'Añadiendo el sonido',
   vae: 'Armando los fotogramas',
   encoding: 'Guardando el video'
 };
@@ -23,7 +24,9 @@ const ICONS = {
   check: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
   edit: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
   share: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
-  retry: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.63"/></svg>`
+  retry: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.63"/></svg>`,
+  speak: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+  stop: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
 };
 
 function makeActionBtn(icon, tooltip, disabled = false) {
@@ -33,6 +36,39 @@ function makeActionBtn(icon, tooltip, disabled = false) {
   btn.title = tooltip;
   btn.disabled = disabled;
   return btn;
+}
+
+let speakingBtn = null;
+
+function speakableText(text) {
+  return String(text || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[*_`#>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toggleSpeech(btn, text) {
+  const wasSpeaking = speakingBtn;
+  speechSynthesis.cancel();
+  if (wasSpeaking) wasSpeaking.innerHTML = ICONS.speak;
+  speakingBtn = null;
+  if (wasSpeaking === btn) return;
+
+  const utterance = new SpeechSynthesisUtterance(speakableText(text));
+  const voices = speechSynthesis.getVoices();
+  utterance.voice = voices.find((v) => v.lang === 'es-MX') || voices.find((v) => v.lang.startsWith('es')) || null;
+  utterance.lang = utterance.voice?.lang || 'es-MX';
+  utterance.onend = utterance.onerror = () => {
+    if (speakingBtn !== btn) return;
+    btn.innerHTML = ICONS.speak;
+    speakingBtn = null;
+  };
+  speakingBtn = btn;
+  btn.innerHTML = ICONS.stop;
+  speechSynthesis.speak(utterance);
 }
 
 export function renderMessageActions(sender, text) {
@@ -50,6 +86,12 @@ export function renderMessageActions(sender, text) {
     }
   };
   actions.appendChild(copyBtn);
+
+  if (sender !== 'Tú' && window.speechSynthesis) {
+    const speakBtn = makeActionBtn(ICONS.speak, 'Leer en voz alta');
+    speakBtn.onclick = () => toggleSpeech(speakBtn, text);
+    actions.appendChild(speakBtn);
+  }
 
   if (sender === 'Tú') {
     actions.appendChild(makeActionBtn(ICONS.edit, 'Editar', true));
@@ -101,7 +143,6 @@ function renderText(text) {
         video.className = 'generated-video';
         video.controls = true;
         video.loop = true;
-        video.muted = true;
         video.playsInline = true;
         import('./fileLinks.js').then(({ privateBlobUrl }) => privateBlobUrl(linkUrl))
           .then((src) => { video.src = src; })

@@ -30,6 +30,7 @@ const MATRIX = {
     'visual':           { modelId: 'qwen2.5-vl-7b-q4',       provider: 'localai' },
     'image-gen':        { modelId: 'z-image-turbo-q8',       provider: 'python' },
     'video-gen':        { modelId: 'wan22-ti2v-5b-q8',       provider: 'python' },
+    'video-sound':      { modelId: 'mmaudio-large-44k-v2',   provider: 'python' },
     'fallback':         { modelId: 'hermes-q5',              provider: 'localai' },
   },
   laptop: {

@@ -1,0 +1,9 @@
+[
+  {"repo":"hkchengrex/MMAudio","revision":"eb13a1a98fdbec91753775c57b074ccdfc60587c","source":"weights/mmaudio_large_44k_v2.pth","path":"mmaudio_large_44k_v2.pth","sizeBytes":4122474715,"sha256":"a6bf693424fbd4ce0244fff8c412347714d5ac586e28dbeffadfa0f2b647af74"},
+  {"repo":"hkchengrex/MMAudio","revision":"eb13a1a98fdbec91753775c57b074ccdfc60587c","source":"ext_weights/v1-44.pth","path":"v1-44.pth","sizeBytes":1221942998,"sha256":"ab6cc15dc31947675f75c950c41f4dcfd0d6d1817555ac871f809ec388e4651a"},
+  {"repo":"hkchengrex/MMAudio","revision":"eb13a1a98fdbec91753775c57b074ccdfc60587c","source":"ext_weights/synchformer_state_dict.pth","path":"synchformer_state_dict.pth","sizeBytes":950058171,"sha256":"8aff082f2df5c3bc52759db0c865c7ee772ae6400b860d1b7e90413f2defb67c"},
+  {"repo":"apple/DFN5B-CLIP-ViT-H-14-384","revision":"01b771ed0d1395ca5ffdd279897d665ebe00dfd2","source":"open_clip_config.json","path":"clip/open_clip_config.json","sizeBytes":735,"sha256":"e043bd1129b97d3afc77eef2e8bfda940af588dabf2cbaacc21e956345402f67"},
+  {"repo":"apple/DFN5B-CLIP-ViT-H-14-384","revision":"01b771ed0d1395ca5ffdd279897d665ebe00dfd2","source":"open_clip_pytorch_model.bin","path":"clip/open_clip_pytorch_model.bin","sizeBytes":3947081637,"sha256":"c07a17b547d461c60a3cce5062b26bf8545b13de602c4c59d8490361eb716033"},
+  {"repo":"nvidia/bigvgan_v2_44khz_128band_512x","revision":"95a9d1dcb12906c03edd938d77b9333d6ded7dfb","source":"config.json","path":"bigvgan/config.json","sizeBytes":1403,"sha256":"65b7f487bfaf15256056a75f6667ef5f640214c981922a111927873705ea4ddb"},
+  {"repo":"nvidia/bigvgan_v2_44khz_128band_512x","revision":"95a9d1dcb12906c03edd938d77b9333d6ded7dfb","source":"bigvgan_generator.pt","path":"bigvgan/bigvgan_generator.pt","sizeBytes":489041291,"sha256":"d9fe7ec6bd0b44ed9d66973d5012d8181c1570b01e5c72df51973e241dccd357"}
+]

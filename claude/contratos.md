@@ -281,3 +281,11 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - La salida debe ser `.mp4` dentro de `OUTPUTS_DIR/videos`. La configuración de Wan (`videoConfig` de `python.release.js`) se descarga al instalar el motor; `videoConfigReady()` la comprueba. Los motores instalados antes necesitan repetir la instalación para tenerla.
 - `video.generation.service.generate({ prompt, chatId, pieces: { transformer, textEncoder, vae }, params, onProgress, signal })` no depende de perfiles. `onProgress` recibe `{ kind: "video", stage, step, steps, elapsedMs }`; con `signal` abortado cancela el trabajo. Devuelve `url` relativa `/outputs/videos/<chat>/vid-<ts>.mp4`.
 - SSE del chat: `data: [PROGRESS] {...}` → noveno argumento de `sendChatMessage`. El renderizador muestra un reproductor para enlaces `http(s)` a `/outputs/videos/**.mp4`; el archivo se baja entero con la sesión.
+
+## SONIDO PARA VIDEO (MMAudio) Y LECTURA EN VOZ ALTA
+
+- Función `videoSound` (kind `audio`, motor `python`, alias `video-sound`): acompaña a todo video de «Crear video»; el mensaje con «sin sonido», «sin audio» o «video mudo» lo deja mudo sin aviso. Apagada o no lista → video mudo con aviso (`soundNotice`). Modelo solo por `modelId` de catálogo (`mmaudio-large-44k-v2`), nunca por ruta. Parámetros: `steps`, `cfgStrength`, `seed` (-1 = la del video). Solo Storm lo trae; Breeze sin modelo.
+- `POST /v1/video/jobs` acepta `job_id` (32 hex, lo pone Node) y `audio` (null o `model_path`, `vae_path`, `synchformer_path`, `clip_dir`, `vocoder_dir`, `steps`, `cfg_strength`, `negative_prompt`, `seed`). Etapa `audio`. El resultado trae `audio: {status: ok|error|cancelled, reason}`; un fallo de audio nunca convierte el trabajo en error: el mp4 mudo se escribe antes y solo se reemplaza al terminar la mezcla.
+- Si el arranque vence (60 s), Node consulta `GET /v1/video/jobs/{job_id}` antes de dar error; el sondeo tolera 12 fallos seguidos.
+- Código de MMAudio en `backend/python/sidecar/vendor/` (ver PROCEDENCIA.txt). Paquetes: `backend/python/requirements-audio.txt`, se instalan al descargar el modelo; no pueden incluir paquetes sin rueda binaria (`--only-binary`).
+- Botón de bocina (`messageRenderer.js`): usa `speechSynthesis` del sistema, sin modelo ni backend; no lee bloques de código ni enlaces.

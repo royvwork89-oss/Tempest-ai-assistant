@@ -590,11 +590,12 @@ async function chat(req, res) {
           videoMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height, frames: result.frames, fps: result.fps };
           const seconds = Math.round((result.elapsedMs || 0) / 1000);
           videoText = `Video generado (semilla ${result.seed}, ${result.frames} fotogramas, ${seconds} s).\n\n[Abrir el video](http://localhost:3005${result.url})`;
+          if (result.soundNotice) videoText += `\n\n${result.soundNotice}`;
         } else {
           videoText = result.notice || 'Se canceló la creación del video.';
         }
         trace.videoGen = result.ok
-          ? { model: result.model, steps: result.steps, width: result.width, height: result.height, frames: result.frames, seed: result.seed, elapsedMs: result.elapsedMs, vramPeakBytes: result.vramPeakBytes }
+          ? { model: result.model, steps: result.steps, width: result.width, height: result.height, frames: result.frames, seed: result.seed, elapsedMs: result.elapsedMs, vramPeakBytes: result.vramPeakBytes, sound: result.sound, soundReason: result.soundReason }
           : { state: result.state };
       } catch (err) {
         console.error('[videoGen] Falló la generación:', err.message);

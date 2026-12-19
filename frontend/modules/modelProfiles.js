@@ -366,11 +366,12 @@ async function openEditor(id) {
       recommendedVision: p.functions.vision && p.functions.vision.model.modelId ? structuredClone(p.functions.vision) : null,
       imageGen: p.functions.imageGen ? structuredClone(p.functions.imageGen) : null,
       videoGen: p.functions.videoGen ? structuredClone(p.functions.videoGen) : null,
+      videoSound: p.functions.videoSound ? structuredClone(p.functions.videoSound) : null,
       loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, videoSound: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
@@ -808,7 +809,7 @@ function imageDownload(modelId, noun = 'imagen') {
   const start = async () => {
     const accepted = await askConfirm({
       title: `Descargar el modelo de ${noun}`,
-      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}`,
+      message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}${modelId === SOUND_MODEL ? ' Es de uso no comercial (CC BY-NC 4.0). Si el motor Python está instalado, se añaden unos 125 MB de paquetes de PyPI.' : ''}`,
       confirmText: 'Descargar'
     });
     if (!accepted) return;
@@ -962,6 +963,67 @@ function videoGenSection() {
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para usar otras piezas o cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
+const SOUND_MODEL = 'mmaudio-large-44k-v2';
+const SOUND_PARAMS = [
+  { key: 'steps', label: 'Pasos', min: 1, max: 100, step: 1, value: 25 },
+  { key: 'cfgStrength', label: 'Guía (CFG)', min: 1, max: 15, step: 0.5, value: 4.5 },
+  { key: 'seed', label: 'Semilla (-1 = la del video)', min: -1, max: 2147483647, step: 1, value: -1 }
+];
+
+function videoSoundSection() {
+  const f = _functions.find((x) => x.key === 'videoSound');
+  if (!f) return null;
+  const fn = _draft.videoSound;
+  const locked = readOnly();
+  const header = (toggle) => h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
+  const license = h('p', { class: 'settings-hint', text: 'El modelo MMAudio es solo para uso no comercial (CC BY-NC 4.0). Crea efectos y ambiente, no voces.' });
+  if (locked && !fn?.model?.modelId) {
+    const none = h('input', { type: 'checkbox', id: 'mpOn-videoSound', checked: false, disabled: true });
+    return h('div', { class: 'mp-function' }, header(none),
+      h('p', { class: 'settings-hint', text: 'Este perfil recomendado no la incluye porque el modelo de sonido no cabe con margen en su GPU. Los videos salen mudos y Tempest lo avisa en el chat.' }),
+      triggerInfo(f));
+  }
+  const on = isOn(fn);
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-videoSound', checked: on });
+  toggle.addEventListener('change', () => {
+    if (locked) return toggleFunction('videoSound', toggle.checked);
+    _draft.videoSound = toggle.checked
+      ? { enabled: true, engine: 'python', model: fn?.model || { modelId: null, path: null }, mmprojPath: null, params: fn?.params || {} }
+      : (fn ? { ...fn, enabled: false } : null);
+    renderEditor();
+  });
+  const state = h('div', {});
+  api('GET', '/models/catalog').then(({ json }) => {
+    const entry = (json.models || []).find((m) => m.modelId === SOUND_MODEL);
+    if (!entry || entry.exists || !state.isConnected) return;
+    state.append(h('p', { class: 'settings-hint', text: 'Modelo no descargado: mientras tanto los videos salen mudos y Tempest lo avisa en el chat.' }));
+    if (_isAdmin) state.append(imageDownload(SOUND_MODEL, 'sonido'));
+  });
+  if (!on) {
+    return h('div', { class: 'mp-function' }, header(toggle),
+      h('p', { class: 'settings-hint', text: 'Apagada: los videos salen mudos y Tempest lo avisa en el chat.' }),
+      license, state, triggerInfo(f));
+  }
+  const select = h('select', { id: 'mpModel-videoSound', class: 'settings-select', disabled: locked },
+    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo de sonido —' }),
+    h('option', { value: SOUND_MODEL, selected: fn.model.modelId === SOUND_MODEL, text: 'MMAudio large 44k v2 (recomendado)' }));
+  select.addEventListener('change', () => {
+    fn.model = { modelId: select.value || null, path: null };
+    if (select.value && Object.keys(fn.params).length === 0) {
+      for (const def of SOUND_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+    }
+    renderEditor();
+  });
+  return h('div', { class: 'mp-function' }, header(toggle),
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('select', { id: 'mpEngine-videoSound', class: 'settings-select', disabled: locked }, h('option', { value: 'python', selected: true, text: 'Python (MMAudio)' }))),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), select),
+    state,
+    SOUND_PARAMS.map((def) => paramRow('videoSound', def)),
+    license,
+    locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
+}
+
 function renderEditor() {
   const container = root();
   if (!container || !_draft) return;
@@ -986,6 +1048,7 @@ function renderEditor() {
     visionSection(),
     imageGenSection(),
     videoGenSection(),
+    videoSoundSection(),
     previewSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -1135,6 +1198,11 @@ async function persistDraft() {
     }
   }
 
+  if (isOn(_draft.videoSound) && !_draft.videoSound.model?.modelId) {
+    document.getElementById('mpModel-videoSound')?.classList.add('mp-invalid');
+    return showEditorError('Elige el modelo de Sonido para video o apaga la función.');
+  }
+
   const est = await runEstimate();
   if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
@@ -1154,6 +1222,7 @@ async function persistDraft() {
   if (_draft.vision) functions.vision = _draft.vision;
   if (_draft.imageGen) functions.imageGen = _draft.imageGen;
   if (_draft.videoGen) functions.videoGen = _draft.videoGen;
+  if (_draft.videoSound) functions.videoSound = _draft.videoSound;
   const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)

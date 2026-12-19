@@ -53,6 +53,14 @@ function _autoVideoGen(modelId) {
   return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, textEncoderPath: null, vaePath: null, params };
 }
 
+function _autoVideoSound(modelId) {
+  const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
+  const params = modelId ? { steps: suggested(25), cfgStrength: suggested(4.5), seed: suggested(-1) } : {};
+  return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, params };
+}
+
+const MEDIA_FUNCTIONS = ['imageGen', 'videoGen', 'videoSound'];
+
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
   const fn = (alias, engine) => {
@@ -75,7 +83,8 @@ function buildAutoProfile(hardwareClass) {
       documents: fn('doc-read', 'node-llama-cpp'),
       vision: fn('visual', 'ollama'),
       imageGen: _autoImageGen(table['image-gen'].modelId),
-      videoGen: _autoVideoGen(table['video-gen']?.modelId)
+      videoGen: _autoVideoGen(table['video-gen']?.modelId),
+      videoSound: _autoVideoSound(table['video-sound']?.modelId)
     }
   };
 }
@@ -140,7 +149,7 @@ function _upgrade(data) {
 // En un recomendado solo se puede apagar o encender cada función.
 function _keepSwitches(fresh, previous) {
   for (const [key, fn] of Object.entries(fresh.functions)) {
-    if (key === 'imageGen' || key === 'videoGen') {
+    if (MEDIA_FUNCTIONS.includes(key)) {
       if (previous.functions?.[key]) fn.enabled = previous.functions[key].enabled === true;
     } else if (key !== 'general' && previous.functions?.[key]?.enabled === false) fn.enabled = false;
   }
@@ -157,7 +166,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoVideoGen(_withAutoImageGen(current));
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current)));
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -200,6 +209,19 @@ function _withAutoVideoGen(data) {
     for (const p of d.profiles.filter(stale)) {
       const kept = p.functions.videoGen;
       p.functions.videoGen = { ..._autoVideoGen(expected(p)), enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
+}
+
+function _withAutoVideoSound(data) {
+  const expected = (p) => matrix.MATRIX[p.hardwareClass]['video-sound']?.modelId || null;
+  const stale = (p) => p.origin === 'auto' && (!p.functions?.videoSound || p.functions.videoSound.model?.modelId !== expected(p));
+  if (!data.profiles.some(stale)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles.filter(stale)) {
+      const kept = p.functions.videoSound;
+      p.functions.videoSound = { ..._autoVideoSound(expected(p)), enabled: kept ? kept.enabled === true : false };
     }
   });
   return store.read();
@@ -373,7 +395,7 @@ function duplicateProfile(id, existsByModelId, name) {
   };
   for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
-    if (key !== 'imageGen' && key !== 'videoGen' && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
+    if (!MEDIA_FUNCTIONS.includes(key) && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
   }
   return createProfile(
     { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
@@ -530,7 +552,7 @@ function createAutoFromDownloads(existsByModelId) {
   }
   const functions = {};
   for (const [key, fn] of Object.entries(base.functions)) {
-    if (key === 'imageGen' || key === 'videoGen') continue;
+    if (MEDIA_FUNCTIONS.includes(key)) continue;
     functions[key] = existsByModelId.get(fn.model.modelId) ? fn : { ...fn, enabled: false };
   }
   return createProfile({ name: _uniqueName(`Automático ${AUTO_NAMES[hardwareClass]}`, d.profiles), parallel: false, functions });

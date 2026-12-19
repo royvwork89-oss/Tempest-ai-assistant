@@ -61,7 +61,26 @@ function resolveVideoPieces(modelId) {
   return VIDEO_PIECE_PATHS[modelId] ? VIDEO_PIECE_PATHS[modelId]() : null;
 }
 
+const SOUND_FILES = require('./mmaudio.files.json')
+  .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.source}` }));
+const soundPath = (file) => path.join(getModelsDir(), 'audio-mmaudio', file);
+
+function resolveSoundPieces(modelId) {
+  if (modelId !== 'mmaudio-large-44k-v2') return null;
+  return {
+    model: soundPath('mmaudio_large_44k_v2.pth'),
+    vae: soundPath('v1-44.pth'),
+    synchformer: soundPath('synchformer_state_dict.pth'),
+    clipDir: soundPath('clip'),
+    vocoderDir: soundPath('bigvgan')
+  };
+}
+
 const EXTRA_MODELS = {
+  'mmaudio-large-44k-v2': {
+    resolvePath: () => resolveSoundPieces('mmaudio-large-44k-v2').model,
+    extraPaths: () => SOUND_FILES.slice(1).map((f) => soundPath(f.path))
+  },
   'wan22-ti2v-5b-q8': {
     resolvePath: () => resolveVideoPieces('wan22-ti2v-5b-q8').transformer,
     extraPaths: () => WAN22_FILES.filter((f) => !f.path.endsWith('.gguf')).map((f) => wan22Path(f.path))
@@ -144,6 +163,14 @@ function getCompanionModelIds(modelId) {
 }
 
 const DOWNLOAD_INFO = {
+  'mmaudio-large-44k-v2': {
+    type: 'file-set',
+    url: 'https://huggingface.co/hkchengrex/MMAudio',
+    sha256: null,
+    sizeBytes: SOUND_FILES.reduce((sum, f) => sum + f.sizeBytes, 0),
+    required: false,
+    files: SOUND_FILES
+  },
   'wan22-ti2v-5b-q8': {
     type: 'file-set',
     url: 'https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers',
@@ -479,6 +506,7 @@ function isRequiredForProfile(modelId, profile = 'desktop') {
 // vio en pantalla. La etiqueta tiene que dejar claro las dos cosas de una:
 // que es un complemento, y que no sustituye al modelo.
 const MODEL_LABELS = {
+  'mmaudio-large-44k-v2': 'MMAudio large 44k v2 (sonido para los videos; solo uso no comercial, CC BY-NC 4.0)',
   'wan21-t2v-1.3b': 'Wan 2.1 T2V 1.3B (crea videos; incluye codificador de texto y VAE)',
   'wan22-ti2v-5b-q8': 'Wan 2.2 TI2V 5B Q8 (crea videos en equipos de 12 GB; incluye codificador de texto y VAE)',
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
@@ -532,5 +560,6 @@ module.exports = {
   resolveCatalogPath,
   resolveCatalogExtraPaths,
   resolveVideoPieces,
+  resolveSoundPieces,
   getAllModelIds
 };

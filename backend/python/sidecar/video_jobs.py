@@ -18,7 +18,7 @@ class Cancelled(Exception):
 
 class VideoJob:
     def __init__(self, params: dict):
-        self.id = uuid.uuid4().hex
+        self.id = params.get("job_id") or uuid.uuid4().hex
         self.params = params
         self.status = "running"
         self.stage = "waiting"
@@ -252,6 +252,23 @@ def _write_mp4(job: VideoJob, ffmpeg: str, frames):
             os.remove(partial)
 
 
+def _add_audio(job: VideoJob, ffmpeg: str, seed: int) -> dict:
+    job.stage = "audio"
+    job.step = 0
+    try:
+        import audio_mmaudio
+
+        audio_mmaudio.add_audio(job, ffmpeg, seed)
+        return {"status": "ok"}
+    except Cancelled:
+        return {"status": "cancelled"}
+    except Exception as err:
+        out_of_memory = "torch" in sys.modules and isinstance(err, sys.modules["torch"].cuda.OutOfMemoryError)
+        reason = "la GPU no tiene memoria suficiente" if out_of_memory else str(err)[:300]
+        print(f"[sidecar] el sonido falló: {type(err).__name__}: {reason}", flush=True)
+        return {"status": "error", "reason": reason}
+
+
 def _generate(job: VideoJob, config_dir: str, ffmpeg: str) -> dict:
     import torch
 
@@ -267,13 +284,20 @@ def _generate(job: VideoJob, config_dir: str, ffmpeg: str) -> dict:
     frames = _decode(job, config_dir, latents)
     _free()
     _write_mp4(job, ffmpeg, frames)
+    del frames
+    vram_peak = int(torch.cuda.max_memory_allocated()) if torch.cuda.is_available() else None
+    audio = None
+    if params.get("audio"):
+        _free()
+        audio = _add_audio(job, ffmpeg, seed)
     return {
+        "audio": audio,
         "output_path": params["output_path"],
         "seed": seed,
         "steps": params["steps"],
         "video": {"width": params["width"], "height": params["height"], "frames": params["frames"], "fps": params["fps"]},
         "model": os.path.basename(params["transformer_path"]),
-        "vram_peak_bytes": int(torch.cuda.max_memory_allocated()) if torch.cuda.is_available() else None,
+        "vram_peak_bytes": vram_peak,
     }
 
 
