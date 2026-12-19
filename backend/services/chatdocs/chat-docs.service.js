@@ -251,7 +251,7 @@ function checkNoMatchGate({ selection, readText, message, fragmentTokens = null 
   if (!fragmentTokens || selection?.outcome !== 'select') return null;
   const docs = selection.included || [];
   if (docs.length === 0) return null;
-  if (retriever.isGlobalQuestion(message) || retriever.isSaveRequest(message) || !retriever.looksLikeDocQuestion(message)) return null;
+  if (selection.compare || retriever.isGlobalQuestion(message) || retriever.isSaveRequest(message) || !retriever.looksLikeDocQuestion(message)) return null;
 
   const words = new Map();
   for (const doc of docs) {

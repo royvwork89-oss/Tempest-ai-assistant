@@ -140,3 +140,9 @@ test('al comparar entran los dos documentos largos y cada uno recibe su parte', 
   assert.ok(rendered.used.every((u) => u.sentChars > 3000));
   assert.ok(rendered.block.includes('pide COMPARAR'));
 });
+
+test('una comparación no se corta aunque la palabra no esté en los textos', () => {
+  const selection = { outcome: 'select', compare: true, included: [{ id: 'a', name: 'a.txt' }, { id: 'b', name: 'b.txt' }] };
+  assert.strictEqual(service.checkNoMatchGate({ selection, readText: () => long('astronomia'), message: 'compara lo que dicen del mantenimiento', fragmentTokens: 500 }), null);
+  assert.ok(gate('¿qué dicen del mantenimiento?'));
+});
