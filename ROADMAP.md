@@ -2395,6 +2395,39 @@ La parte principal (generación de texto) ya se implementó en v3.0.0 — ver el
 
 ## 🔮 vX.x
 
+### 🏢 Uso profesional — ideas de comparar con otras apps (sin versión asignada)
+Referencia: AnythingLLM, Open WebUI, GPT4All y RAGFlow. Khoj y Locally Uncensored son AGPL: solo
+ideas, sin copiar código.
+
+**Seguridad**
+- [ ] Validar `userId`, `projectId` y `chatId` antes de usarlos como rutas de archivo
+      (`chat.controller.js` → `buildMemoryOptions`, `memory.service.js` → `getPaths`, y
+      `getProjectDataPath`). Visto en el código, sin reproducir: en modo servidor un usuario podría
+      leer o sobrescribir datos de otro
+- [ ] Cambiar `xlsx` 0.18.5 (vulnerabilidades públicas) por una versión corregida o alternativa
+- [ ] Cerrar sesión debe invalidar el token (`revokeToken` existe pero no se llama)
+- [ ] Longitud mínima de contraseña
+- [ ] Grupos y permisos por función, además de `admin` y `user`
+
+**Monitoreo y auditoría**
+- [ ] Registro de auditoría aparte del diagnóstico: accesos, cambios de rol, borrados, patches
+      aplicados y descargas
+- [ ] Tablero de uso para el administrador: tokens y tiempos por usuario, día y función
+- [ ] Retención de logs configurable (hoy fija en 30 días)
+
+**Documentos y datos**
+- [ ] Mostrar en la respuesta las fuentes usadas (archivo y fragmento)
+- [ ] Base de conocimiento compartida entre chats y usuarios, por proyecto o grupo
+- [ ] PDF y DOCX en los documentos persistentes del chat (hoy solo TXT)
+- [ ] Análisis de Excel/CSV calculado por código (filtrar, agrupar, sumar), no por el modelo
+- [ ] Gráficas a partir de esos resultados
+
+**Automatización e integraciones**
+- [ ] Tareas programadas (requiere antes las herramientas de «Tool use»)
+- [ ] API compatible con OpenAI (`/v1/chat/completions`) con claves de API (requiere antes la
+      seguridad)
+- [ ] Soporte de MCP
+
 ### 🔌 Git Integration
 - [ ] Comparar commits automáticamente con `simple-git`
 - [ ] Detectar regresiones entre versiones
