@@ -79,6 +79,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador de la app · sin documento · consultas: «crea un video de a red fox walking in the snow, cinematic» y «anímame un gato saltando» · cambio aplicado antes: función «Crear video» completa · resultado: pasó (con un fallo corregido) · video 512×288, 33 fotogramas, 133 s, reproducido en el chat; función apagada avisa (también con usuario sin administrador, que recibe 403 en la biblioteca); editor de un clon: tres piezas y parámetros, guardar y exportar; importar falló porque las piezas están en `video-wan2.1/` y la búsqueda no miraba ahí: corregido y repetido, pasó · 143/143. Sin probar: Electron, instalador, desktop, descarga real, botón Detener.
 
+- 2026-12-18 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados, peticiones al chat por HTTP (sin pantalla) · sin documento · consultas: «crea un video de a red fox walking in the snow, cinematic» y «genera una imagen de a red fox in the snow, photo» · cambio aplicado antes: traer v4.0.1.31 a .34 del escritorio (aebf624) · resultado: pasó · Wan 2.1, 512×288, 33 fotogramas, 25 pasos: 164 s (antes 133 s, una sola medición, causa sin investigar); SD 1.5 512×512, 20 pasos: 4,9 s; `node --test` 147/147 · con «Sonido para video» apagado el chat añade el aviso de video sin sonido.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

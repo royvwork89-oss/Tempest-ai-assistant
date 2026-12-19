@@ -48,6 +48,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Decisiones: generar siempre en serie (sin modo paralelo, 6 GB); el chat guarda texto + enlace absoluto y `messageRenderer.js` dibuja la imagen debajo de cualquier enlace a `/outputs/images/<chat>/*.png`, también al recargar el historial; `safety_checker` desactivado (uso local, modelo propio); Stable Diffusion rinde mejor con prompts en inglés (el mensaje se pasa tal cual, sin traducir).
 
 - 18/12 NEXUS: «Crear video» conectada (fases 3 a 6): disparadores, perfiles (Breeze con Wan 2.1 apagada; Storm sin modelo de video hasta que haya Wan 2.2), piezas en la biblioteca, descarga opcional de 9,8 GB, chat y editor. Probado en la app de desarrollo (navegador), 143/143. Sin probar: ventana de Electron, instalador, desktop, descarga real de las piezas, cancelar desde el botón Detener, modo cliente. ARCHITECTURE.md pendiente de permiso.
+- 18/12 NEXUS: tras traer v4.0.1.31 a .34, Wan 2.1 y SD 1.5 siguen generando desde el chat (dev, sin pantalla): video 164 s, imagen 4,9 s, 147/147.
 
 ## Dónde se probó (v4.0.1)
 
