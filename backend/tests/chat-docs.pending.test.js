@@ -51,3 +51,17 @@ test('un texto largo sin líneas en blanco se parte sin perder nada', () => {
   assert.strictEqual(chunks.reduce((sum, c) => sum + c.text.length, 0), text.length);
   assert.ok(chunks.some((c) => c.text.includes('1907')));
 });
+
+test('pedir que lea o revise el documento entero es global y no activa la compuerta', () => {
+  for (const q of ['lee el documento y analisalo', 'analisa el documento que te di', 'revisa el archivo y dime lo importante', 'explícame el pdf que te mandé', 'analízalo', 'haz un análisis del documento', 'analiza los documentos y dime que de trata cada uno', 'hazme una lista de los nombres']) {
+    assert.strictEqual(retriever.isGlobalQuestion(q), true, q);
+    assert.strictEqual(gate(q), null, q);
+  }
+});
+
+test('una petición con tema concreto no es global', () => {
+  for (const q of ['revisa en qué año se inauguró el faro', 'explícame el riego', 'revisa el documento y dime en qué año se inauguró el faro', 'revísalo y dime qué dice del faro', 'analiza el documento, ¿habla de riego?', '¿qué dice la lista de precios?', 'explícame el pdf que te mandé sobre el riego', 'lee el documento y dime quién era Belcher']) {
+    assert.strictEqual(retriever.isGlobalQuestion(q), false, q);
+  }
+  assert.ok(gate('revisa el documento y dime dónde se guarda la llave'));
+});

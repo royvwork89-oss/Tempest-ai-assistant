@@ -29,12 +29,29 @@ const STOPWORDS = new Set((
 // búsqueda devolvería fragmentos al azar. Para estas no se usan fragmentos y
 // sigue el comportamiento de antes (completo si cabe, principio y final si no).
 // Se resuelven bien con la "ficha" de la Etapa 2 (pendiente).
-const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|list[aeo]\w*|temas?|puntos? (principales|clave)|de que (trata|habla|va)|todo el (documento|texto|archivo)|en general|analiza (ese|este|el|estos|esos|los) (documentos?|textos?|archivos?))\b/i;
+const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|(?<!\b(?:la|las|esa|esta|mi|tu|su|de) )list(?:a|ar|e|en|ado)(?:me|nos|lo|los|la|las)?|temas?|puntos? (principales|clave)|de que (trata|habla|va)|todo el (documento|texto|archivo)|en general)\b/i;
 const ALL_DOCS_RE = /\b(estos|esos|los|ambos) (documentos|textos|archivos)\b/;
 const SAVE_REQUEST_RE = /^\W*(por favor,? )?(guarda|guardar|guardame|almacena|conserva)(lo|la)? (este |ese |el )?(documento|archivo|texto|pdf)(,? por favor)?\W*$/;
 
+// Peticiones de trabajar el documento entero («lee el documento y analízalo»). Solo cuentan
+// como globales si, quitando la petición, no queda ninguna palabra con contenido.
+const DOC_VERB = '(?:lee|leer|revisa|revisar|checa|checar|chequea|chequear|analiza|analisa|analizar|analisar|explica|explicar|examina|examinar|estudia|estudiar|evalua|evaluar)';
+const DOC_REF = '(?:(?:el|los|ese|esos|este|estos|mi|mis|tu|tus|dicho)\\s+)?(?:documentos?|archivos?|textos?|pdfs?|adjuntos?|escritos?)\\b|lo que te (?:mande|pase|di|envie|adjunte|comparti)\\b';
+const DOC_ACTION_RE = new RegExp(
+  `\\b(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisis)\\s+(?:(?:de|del)\\s+)?(?:${DOC_REF})` +
+  `|\\b${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)\\b`, 'g');
+const DOC_ACTION_FILLER_RE = new RegExp(
+  `^(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisi|haz|hazme|dame|importante|principal|mande|pase|envie|adjunte|comparti|subi|completo|entero|detalle|general|cada|uno|opinion)$`);
+
+function isWholeDocumentRequest(normalized) {
+  const rest = normalized.replace(DOC_ACTION_RE, ' ');
+  if (rest === normalized) return false;
+  return tokenize(rest).every((t) => DOC_ACTION_FILLER_RE.test(t));
+}
+
 function isGlobalQuestion(query) {
-  return GLOBAL_QUESTION_RE.test(normalize(query || ''));
+  const n = normalize(query || '');
+  return GLOBAL_QUESTION_RE.test(n) || isWholeDocumentRequest(n);
 }
 
 function isAllDocumentsQuestion(query) {
