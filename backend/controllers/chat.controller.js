@@ -975,7 +975,8 @@ async function chat(req, res) {
       const docWindowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
       const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
       const previousTurns = memory.getChatHistory(memoryOptions).slice(0, -1); // el mensaje actual ya se guardó
-      const docHistoryTokens = countTokens(previousTurns.slice(-6).map((m) => m.content).join('\n'));
+      const docSkipHistory = !!(chatDocsPrepared.newDocsThisTurn || chatDocsPrepared.compareTurn);
+      const docHistoryTokens = docSkipHistory ? 0 : countTokens(previousTurns.slice(-6).map((m) => m.content).join('\n'));
       const docBudgetTokens = chatDocs.computeDocBudgetTokens({
         windowTokens: docWindowTokens,
         replyTokens: docReplyTokens,
@@ -1001,6 +1002,7 @@ async function chat(req, res) {
         budgetTokens: docBudgetTokens,
         used: chatDocsRendered.used.map((u) => ({ completeness: u.completeness, sentChars: u.sentChars, originalChars: u.originalChars, fragments: u.fragmentCount ? `${u.fragmentCount}/${u.totalFragments}` : null, absentWords: u.absentWords || null })),
         omitted: chatDocsRendered.omitted.map((o) => o.reason),
+        historySkipped: docSkipHistory,
       };
       console.log(`[CHAT DOCS] ventana=${docWindowTokens} presupuesto=${docBudgetTokens}tok usados=${chatDocsRendered.used.length} omitidos=${chatDocsRendered.omitted.length}`);
     } else if (chatDocsEligible && !chatDocsPrepared?.shortCircuit && chatDocsPrepared?.selection?.outcome === 'none') {
@@ -1037,6 +1039,7 @@ async function chat(req, res) {
       mode: effectiveMode,
       variant,
       skipContextFiles: (mode === 'coder' && variant === 'patch') || mode === 'visual',
+      skipHistory: !!chatDocsRendered?.used?.length && !!(chatDocsPrepared?.newDocsThisTurn || chatDocsPrepared?.compareTurn),
       maxTokens: webSearchContext ? 650 : null,
       dynamicMaxChars,
       signal: abortController.signal,

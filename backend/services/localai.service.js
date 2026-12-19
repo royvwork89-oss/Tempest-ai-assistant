@@ -131,7 +131,7 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
   // assistant_anterior] — el emparejamiento en llama.provider.js nunca
   // encontraba un par válido y el modelo veía CERO mensajes previos, siempre
   // (no 2, como documentaban ARCHITECTURE.md/README.md). Ver DECISIONS.md.
-  const rawChatHistory = (options.mode === 'coder' && options.variant === 'patch')
+  const rawChatHistory = (options.skipHistory || (options.mode === 'coder' && options.variant === 'patch'))
     ? []
     : memory.getChatHistory(options)
       .slice(0, -1)
@@ -426,7 +426,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   // assistant_anterior] — el emparejamiento en llama.provider.js nunca
   // encontraba un par válido y el modelo veía CERO mensajes previos, siempre
   // (no 2, como documentaban ARCHITECTURE.md/README.md). Ver DECISIONS.md.
-  const rawChatHistory = (options.mode === 'coder' && options.variant === 'patch')
+  const rawChatHistory = (options.skipHistory || (options.mode === 'coder' && options.variant === 'patch'))
     ? []
     : memory.getChatHistory(options)
       .slice(0, -1)

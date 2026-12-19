@@ -65,3 +65,78 @@ test('una petición con tema concreto no es global', () => {
   }
   assert.ok(gate('revisa el documento y dime dónde se guarda la llave'));
 });
+
+test('"que habla este documento" sin «de» es global; con un tema, no', () => {
+  for (const q of ['ahora explícame que habla este documento', 'explícame qué habla', 'dime que trata el archivo']) {
+    assert.strictEqual(retriever.isGlobalQuestion(q), true, q);
+    assert.strictEqual(gate(q), null, q);
+  }
+  for (const q of ['¿el documento que habla del faro dice algo de riego?', '¿qué habla el capitán sobre la tormenta?']) {
+    assert.strictEqual(retriever.isGlobalQuestion(q), false, q);
+  }
+});
+
+test('"ahora" no cuenta como palabra buscada', () => {
+  assert.strictEqual(gate('¿y ahora qué dice?'), null);
+});
+
+test('un documento nuevo tras otro ya usado se marca para enviar sin historial', async () => {
+  const dirInfo = { projectDir: fs.mkdtempSync(path.join(os.tmpdir(), 'chatdocs-')), chatId: 'c1' };
+  const turn = async (message, docFiles) => {
+    const prepared = await service.prepareTurn({
+      dirInfo,
+      message,
+      docFiles,
+      extractFull: async (word) => ({ name: `${word}.txt`, type: 'txt', content: long(word) }),
+      provisionalBudgetChars: 12000,
+      fragmentTokens: 500,
+    });
+    service.finalizeTurn({ dirInfo, usedIds: prepared.selection.included.map((d) => d.id) });
+    return prepared.newDocsThisTurn;
+  };
+  assert.strictEqual(await turn('resume el documento', ['uno']), false);
+  assert.strictEqual(await turn('¿y qué más dice?', []), false);
+  assert.strictEqual(await turn('ahora explícame que habla este documento', ['dos']), true);
+  assert.strictEqual(await turn('resume el documento', ['dos']), false);
+});
+
+test('solo las peticiones de comparar documentos activan la comparación', () => {
+  for (const q of ['compáralo con el anterior', 'compáralo con lo anterior', 'compara con el anterior y dime las diferencias', '¿qué diferencias hay con el otro?', 'compara los dos documentos', 'compara lo que dicen de la inflación', '¿en qué se parecen ambos textos?']) {
+    assert.strictEqual(retriever.isCompareRequest(q), true, q);
+  }
+  for (const q of ['¿cuál es la diferencia entre inflación y reheating?', 'compara el precio anterior con el actual', 'compara la inflación con el reheating', 'resume el documento']) {
+    assert.strictEqual(retriever.isCompareRequest(q), false, q);
+  }
+});
+
+test('al comparar entran los dos documentos largos y cada uno recibe su parte', async () => {
+  const dirInfo = { projectDir: fs.mkdtempSync(path.join(os.tmpdir(), 'chatdocs-')), chatId: 'c1' };
+  const texts = new Map();
+  const turn = async (message, docFiles) => {
+    const prepared = await service.prepareTurn({
+      dirInfo,
+      message,
+      docFiles,
+      extractFull: async (word) => ({ name: `${word}.txt`, type: 'txt', content: long(word) }),
+      provisionalBudgetChars: 12000,
+      fragmentTokens: 500,
+    });
+    for (const d of prepared.attachedNow) texts.set(d.id, long(d.name.replace('.txt', '')));
+    service.finalizeTurn({ dirInfo, usedIds: prepared.selection.included.map((d) => d.id) });
+    return prepared;
+  };
+  await turn('resume el documento', ['astronomia']);
+  const prepared = await turn('compáralo con el anterior', ['botanica']);
+  assert.strictEqual(prepared.compareTurn, true);
+  const rendered = service.renderForModel({
+    selection: prepared.selection,
+    readText: (id) => texts.get(id),
+    countTokens: (t) => Math.ceil(t.length / 4),
+    budgetTokens: 4000,
+    query: 'compáralo con el anterior',
+    fragmentTokens: 500,
+  });
+  assert.strictEqual(rendered.used.length, 2);
+  assert.ok(rendered.used.every((u) => u.sentChars > 3000));
+  assert.ok(rendered.block.includes('pide COMPARAR'));
+});

@@ -95,6 +95,18 @@ function estimateCharsForBudget(doc, message, fragmentTokens, longShareCount = 1
   return Math.min(real, share);
 }
 
+const MAX_COMPARE_DOCS = 3;
+
+// «El anterior» son los usados en el turno anterior que no se adjuntaron ahora;
+// si no alcanza, los agregados más recientemente.
+function pickCompareIds({ message, activeDocs, attachedNowIds, previousUsedIds }) {
+  const ids = activeDocs.map((d) => d.id);
+  if (/\b(todos|todas|tres)\b/i.test(message)) return ids.slice(-MAX_COMPARE_DOCS);
+  const named = selector.findNamedDocument(message, activeDocs);
+  const order = [...attachedNowIds, ...(named ? [named.id] : []), ...previousUsedIds, ...ids.slice().reverse()];
+  return [...new Set(order)].filter((id) => ids.includes(id)).slice(0, 2).sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
+}
+
 /**
  * @param {Object} p
  * @param {{projectDir:string, chatId:string}} p.dirInfo
@@ -198,12 +210,17 @@ async function prepareTurn({ dirInfo, message, docFiles = [], extractFull, provi
     : 0;
   const longShareCount = Math.max(longCandidateCount, 1);
 
+  const compareIds = activeDocs.length >= 2 && retriever.isCompareRequest(message)
+    ? pickCompareIds({ message, activeDocs, attachedNowIds, previousUsedIds })
+    : [];
+
   const selection = selector.selectDocuments({
     message,
     documents: activeDocs.map((d) => ({ ...d, chars: estimateCharsForBudget(d, message, fragmentTokens, longShareCount) })),
     attachedNowIds,
     previousUsedIds,
     budgetChars: provisionalBudgetChars,
+    compareIds,
   });
 
   // (c) no caben y no se puede decidir
@@ -212,7 +229,8 @@ async function prepareTurn({ dirInfo, message, docFiles = [], extractFull, provi
   // El tamaño real, no el estimado que se usó para el presupuesto.
   const realChars = new Map(activeDocs.map((d) => [d.id, d.chars || 0]));
   const selectedTotalChars = selection.included.reduce((sum, d) => sum + (realChars.get(d.id) || 0), 0);
-  return { ...base, shortCircuit: null, selection, selectedTotalChars };
+  const newDocsThisTurn = previousUsedIds.length > 0 && attachedNowIds.some((id) => !previousUsedIds.includes(id));
+  return { ...base, shortCircuit: null, selection, selectedTotalChars, newDocsThisTurn, compareTurn: !!selection.compare };
 }
 
 function skipDocumentsForSmallTalk(prepared, message) {
@@ -368,8 +386,11 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
   const parts = [];
   let remaining = Math.max(budgetTokens, 0);
   let index = 0;
+  const compare = !!selection?.compare;
+  let left = (selection?.included || []).length;
 
   for (const doc of selection?.included || []) {
+    const cap = compare ? Math.floor(remaining / Math.max(left--, 1)) : remaining;
     const text = readText(doc.id);
     if (text == null) {
       omitted.push({ id: doc.id, name: doc.name, reason: 'missing' });
@@ -381,8 +402,8 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
 
     if (fragmentTokens && tokens > fragmentTokens) {
       const frag = buildFragmentPart({
-        doc, text, total, tokens, query, previous: previousFragments?.[doc.id],
-        allowedTokens: Math.min(fragmentTokens, remaining), countTokens,
+        doc, text, total, tokens, query, previous: compare ? undefined : previousFragments?.[doc.id],
+        allowedTokens: Math.min(fragmentTokens, cap), countTokens,
       });
       if (frag) {
         index += 1;
@@ -393,7 +414,7 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
       }
     }
 
-    if (tokens <= remaining) {
+    if (tokens <= cap) {
       index += 1;
       parts.push(`[Documento ${index}: ${doc.name} — completo, ${total} caracteres]\n<<<DOC>>>\n${neutralize(text)}\n<<<FIN DOC>>>`);
       used.push({ id: doc.id, name: doc.name, completeness: 'full', sentChars: total, originalChars: total, storageTruncated: !!doc.storageTruncated });
@@ -401,12 +422,12 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
       continue;
     }
 
-    if (remaining < MIN_USEFUL_TOKENS) {
+    if (cap < MIN_USEFUL_TOKENS) {
       omitted.push({ id: doc.id, name: doc.name, reason: 'budget_exceeded' });
       continue;
     }
 
-    let allowedChars = Math.floor(remaining * (total / tokens) * 0.95);
+    let allowedChars = Math.floor(cap * (total / tokens) * 0.95);
     let head, tail, headText, tailText, sentTokens;
     for (let attempt = 0; attempt < 4; attempt++) {
       head = Math.floor(allowedChars * HEAD_SHARE);
@@ -414,10 +435,10 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
       headText = text.slice(0, head);
       tailText = text.slice(total - tail);
       sentTokens = countTokens(headText) + countTokens(tailText);
-      if (sentTokens <= remaining) break;
+      if (sentTokens <= cap) break;
       allowedChars = Math.floor(allowedChars * 0.9);
     }
-    if (sentTokens > remaining) {
+    if (sentTokens > cap) {
       omitted.push({ id: doc.id, name: doc.name, reason: 'budget_exceeded' });
       continue;
     }
@@ -460,7 +481,9 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
     lines.push('', 'En este mensaje no recibiste el contenido de ningún documento. No afirmes qué dicen.');
   }
   if (query) {
-    if (used.length >= 2) {
+    if (compare && used.length >= 2) {
+      lines.push('', `El usuario pide COMPARAR ${used.map((u, i) => `el Documento ${i + 1} (${u.name})`).join(' con ')}. Di primero lo que dice cada uno por separado y después en qué coinciden y en qué difieren. No atribuyas a uno lo que dice el otro.`);
+    } else if (used.length >= 2) {
       lines.push('', `Hay ${used.length} documentos: ${used.map((u, i) => `${i + 1}. ${u.name}`).join('; ')}. Usa el que corresponda a la pregunta; si pide analizarlos o compararlos, responde con una sección por cada documento.`);
     }
     lines.push('', `Responde ahora a esto: «${query}»`);

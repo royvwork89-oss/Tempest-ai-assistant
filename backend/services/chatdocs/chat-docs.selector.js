@@ -95,12 +95,17 @@ function buildResult(outcome, included, allActive, reason, overflow = []) {
  * @param {number} params.budgetChars
  * @returns {{outcome:'none'|'select'|'ask', included:Array, excluded:Array, reason:string, question?:string}}
  */
-function selectDocuments({ message, documents = [], attachedNowIds = [], previousUsedIds = [], budgetChars = 0 }) {
+function selectDocuments({ message, documents = [], attachedNowIds = [], previousUsedIds = [], budgetChars = 0, compareIds = [] }) {
   if (documents.length === 0) {
     return { outcome: 'none', included: [], excluded: [], reason: 'sin documentos activos en el chat' };
   }
 
   const named = findNamedDocument(message, documents);
+
+  if (compareIds.length >= 2) {
+    const docs = compareIds.map((id) => documents.find((d) => d.id === id)).filter(Boolean);
+    if (docs.length >= 2) return { ...buildResult('select', docs, documents, 'comparación pedida'), compare: true };
+  }
 
   // 1. Adjuntado en este mensaje
   const attachedNow = documents.filter((d) => attachedNowIds.includes(d.id));

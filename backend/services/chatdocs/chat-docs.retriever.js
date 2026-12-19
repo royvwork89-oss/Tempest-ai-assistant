@@ -22,7 +22,9 @@ const STOPWORDS = new Set((
   'tambien también donde dónde cuando cuándo cual cuál quien quién algo todo todos ' +
   'menciona mencionan dime dinos explica explicame pasa paso ocurre ocurren trata tratan significa ' +
   'existe existen aparece aparecen cosa cosas ademas segun puedes puedo favor entonces ' +
-  'fue fueron era eran ser sido estaba estaban'
+  'fue fueron era eran ser sido estaba estaban ahora ' +
+  'compara comparar comparalo comparalos comparacion diferencia diferencias difieren semejanza semejanzas ' +
+  'similitud similitudes parecen diferencian anterior otro otra ambos ambas dos tres'
 ).split(/\s+/));
 
 // Preguntas sobre el documento ENTERO: no hay palabras que buscar, así que la
@@ -49,9 +51,24 @@ function isWholeDocumentRequest(normalized) {
   return tokenize(rest).every((t) => DOC_ACTION_FILLER_RE.test(t));
 }
 
+const WHAT_ABOUT_RE = /(?:^|[\s¿])que (?:trata|habla|va)(?: (?:el|este|ese|esta|esa|la|mi) (?:documento|archivo|texto|transcripcion|pdf|adjunto)s?)?\W*$/;
+
 function isGlobalQuestion(query) {
   const n = normalize(query || '');
-  return GLOBAL_QUESTION_RE.test(n) || isWholeDocumentRequest(n);
+  return GLOBAL_QUESTION_RE.test(n) || WHAT_ABOUT_RE.test(n) || isWholeDocumentRequest(n);
+}
+
+const DOC_N = '(?:documentos?|archivos?|textos?|pdfs?|transcripcion(?:es)?|adjuntos?)';
+const COMPARE_VERB_RE = /\b(?:compar\w*|diferencias?|difieren|semejanzas?|similitud(?:es)?|en que se (?:parecen|diferencian))\b/;
+const COMPARE_REF_RE = new RegExp(
+  `\\b(?:ambos|ambas|los dos|las dos|los tres|todos los|estos|esos|los)\\s+${DOC_N}` +
+  `|\\b(?:ambos|ambas|los dos|las dos)\\b|\\bcompar\\w*(?:los|las)\\b|lo que (?:dicen|plantean|cuentan)\\b` +
+  `|\\b(?:el|la)\\s+(?:anterior|otro|otra|previo|primer)\\s+${DOC_N}` +
+  `|\\b(?:el|la|lo)\\s+(?:anterior|otro|otra|previo|de antes)(?=\\W*$|\\s*[,.;?!]|\\s+y\\s)`);
+
+function isCompareRequest(query) {
+  const n = normalize(query || '');
+  return COMPARE_VERB_RE.test(n) && COMPARE_REF_RE.test(n);
 }
 
 function isAllDocumentsQuestion(query) {
@@ -279,6 +296,7 @@ module.exports = {
   tokenize,
   isGlobalQuestion,
   isAllDocumentsQuestion,
+  isCompareRequest,
   isSaveRequest,
   looksLikeDocQuestion,
   isSmallTalk,
