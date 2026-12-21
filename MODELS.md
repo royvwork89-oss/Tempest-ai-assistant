@@ -12,7 +12,7 @@ Hermes-3-Llama-3.1-8B es un modelo híbrido — fue entrenado con Llama 3.1 Inst
 
 ## 🧩 Motores y perfiles (v4.0.0)
 
-Desde la v4.0.0 el modelo y sus parámetros salen del perfil activo (Configuración → Modelos), no de YAML. La carpeta de modelos se llama `modelos` (antes `models-localai`; se migra sola al arrancar), así que las menciones antiguas a `models-localai/` en este documento se leen como `modelos/`.
+Desde la v4.0.0 el modelo y sus parámetros salen del perfil activo (Configuración → Modelos), no de YAML. La carpeta de modelos se llama `modelos` (antes `models-localai`; se migra sola al arrancar), así que las menciones antiguas a `models-localai/` en este documento se leen como `modelos/`. Cada modelo de datos puede tener su propia carpeta (Configuración → Modelos → «Ubicación…», o el cuadro que sale en cada «Descargar»); Whisper y los programas no se mueven. MMAudio (sonido para video) es opcional fuera del escritorio: se descarga desde «Opcionales para probar en este equipo» y exige un perfil de usuario con «Sonido para video» activado (licencia CC BY-NC 4.0, solo uso no comercial). Prueba de humo: sin probar en pantalla (solo pruebas automáticas, NEXUS, 21/12/2026).
 
 ### Pruebas de humo (laptop, RTX 4050 6 GB; desktop sin probar)
 

@@ -230,6 +230,13 @@ function setModelsDirSetting(dir, previous) {
   _writeSettings({ modelsDir: dir || undefined, modelsDirPrevious: previous });
 }
 
+function setModelLocation(modelId, dir) {
+  const next = { ...(_readSettings().modelLocations || {}) };
+  if (dir) next[modelId] = dir;
+  else delete next[modelId];
+  _writeSettings({ modelLocations: Object.keys(next).length ? next : undefined });
+}
+
 function clearModelsDirPrevious() {
   _writeSettings({ modelsDirPrevious: undefined });
 }
@@ -244,6 +251,7 @@ function setServerMode(enabled) {
 
 module.exports = {
   setModelsDirSetting,
+  setModelLocation,
   clearModelsDirPrevious,
   getServerMode,
   setServerMode,

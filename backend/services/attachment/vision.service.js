@@ -129,20 +129,20 @@ function getModelsDir() {
 // la setea shell/main.js en startBackend(), y este módulo podría cargarse
 // antes según el orden de requires.
 function getOllamaVisionSetup(baseName) {
-  const modelsDir = getModelsDir();
+  const baseDir = (modelId) => require('../localai/model.locations').getModelBaseDir(modelId);
   const setups = {
     'llava-1.6': {
       modelfile: path.join(PROJECT_ROOT, 'ollama', 'llava.Modelfile'),
       ggufFiles: [
-        path.join(modelsDir, 'llava-v1.6-mistral-7b.Q4_K_M.gguf'),
-        path.join(modelsDir, 'mmproj-model-f16.gguf')
+        path.join(baseDir('llava-1.6'), 'llava-v1.6-mistral-7b.Q4_K_M.gguf'),
+        path.join(baseDir('llava-1.6'), 'mmproj-model-f16.gguf')
       ]
     },
     'qwen2.5-vl-7b-q4': {
       modelfile: path.join(PROJECT_ROOT, 'ollama', 'qwen2.5-vl-7b-q4.Modelfile'),
       ggufFiles: [
-        path.join(modelsDir, 'Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf'),
-        path.join(modelsDir, 'mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf')
+        path.join(baseDir('qwen2.5-vl-7b-q4'), 'Qwen_Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf'),
+        path.join(baseDir('qwen2.5-vl-7b-q4'), 'mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf')
       ]
     }
   };

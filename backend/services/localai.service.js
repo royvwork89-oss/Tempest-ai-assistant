@@ -79,7 +79,7 @@ function resolveModelPath(modelName) {
     console.warn(`[llama] Modelo desconocido: "${modelName}", usando hermes-q4`);
     return path.join(modelsDir, MODEL_FILES['hermes-q4']);
   }
-  return path.join(modelsDir, filename);
+  return path.join(require('./localai/model.locations').getModelBaseDir(modelName), filename);
 }
 
 function getKnownModelFiles() {

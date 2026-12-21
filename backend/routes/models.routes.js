@@ -3,6 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
+const locations = require('../services/localai/model.locations');
 const { getCatalog, getCompanionModelIds, isDownloadAllCandidate } = require('../services/localai/models.catalog');
 const { checkModelsInventory } = require('../services/localai/models.inventory');
 const { getDownloadState, getAllDownloadStates, queueDownload } = require('../services/localai/model.downloader.service');
@@ -101,8 +102,23 @@ router.get('/models/catalog', authMiddleware, (req, res) => {
 // este modelo queda "en cola" hasta que le toque. El cliente sigue el
 // progreso con GET /models/downloads/stream (panel de Modelos) o con
 // GET /models/:id/download/status (bloqueo sin perfil y tarjetas).
+const LOCATION_STATUS = { VALIDATION: 400, FIXED: 400 };
+
+function locationFail(res, err) {
+  res.status(LOCATION_STATUS[err.code] || 500).json({ ok: false, error: err.message, code: err.code });
+}
+
 router.post('/models/:id/download', authMiddleware, adminMiddleware, (req, res) => {
   const modelId = req.params.id;
+  const requested = req.body && req.body.dir;
+  if (requested && locations.isDownloadActive(getDownloadState(modelId))) {
+    return res.status(409).json({ ok: false, error: 'Este modelo se está descargando; espera a que termine para cambiar su ubicación.', code: 'DOWNLOADING' });
+  }
+  if (requested) {
+    try { locations.applyLocation(modelId, requested); } catch (err) { return locationFail(res, err); }
+  }
+  const blocked = locations.checkReadyToDownload(modelId);
+  if (blocked) return res.status(409).json({ ok: false, error: blocked.message, ...blocked });
   queueDownload(modelId);
   const companions = getCompanionModelIds(modelId);
   companions.forEach((id) => queueDownload(id));
@@ -124,16 +140,22 @@ router.post('/models/download-all', authMiddleware, adminMiddleware, (req, res) 
   // en una laptop encole también los modelos de 5-9GB de desktop que ni
   // siquiera se muestran en el panel filtrado.
   const queued = [];
+  const skipped = [];
   catalog.forEach((entry) => {
     const exists = existsByModelId.get(entry.modelId) ?? false;
     const relevant = isDownloadAllCandidate(entry, profile);
     if (!exists && entry.hasSource && relevant) {
+      const blocked = locations.checkReadyToDownload(entry.modelId);
+      if (blocked) {
+        skipped.push({ modelId: entry.modelId, code: blocked.code, message: blocked.message });
+        return;
+      }
       queueDownload(entry.modelId);
       queued.push(entry.modelId);
     }
   });
 
-  res.json({ ok: true, queued });
+  res.json({ ok: true, queued, skipped });
 });
 
 // ─── GET /models/vision/setup — estado del análisis de imágenes: si Ollama
@@ -146,6 +168,26 @@ router.post('/models/download-all', authMiddleware, adminMiddleware, (req, res) 
 // ser literalmente "download"), así que el orden acá no es crítico. Vale
 // tenerlo presente igual si se agregan rutas más genéricas: Express matchea
 // por orden de declaración.
+// ─── Ubicación propia de cada modelo (ver model.locations.js): solo cambia a
+// dónde mira Tempest y dónde se descarga; no mueve archivos.
+router.get('/models/:id/location', authMiddleware, (req, res) => {
+  const modelId = req.params.id;
+  const info = locations.getLocationInfo(modelId);
+  res.json({ ok: true, location: info, freeBytes: locations.freeBytes(info.path), needBytes: locations.pendingBytes(modelId) + locations.FREE_MARGIN_BYTES });
+});
+
+router.post('/models/:id/location/preview', authMiddleware, adminMiddleware, (req, res) => {
+  try { res.json({ ok: true, ...locations.previewLocation(req.params.id, req.body && req.body.dir) }); } catch (err) { locationFail(res, err); }
+});
+
+router.put('/models/:id/location', authMiddleware, adminMiddleware, (req, res) => {
+  const modelId = req.params.id;
+  if (locations.isDownloadActive(getDownloadState(modelId))) {
+    return res.status(409).json({ ok: false, error: 'Este modelo se está descargando; espera a que termine para cambiar su ubicación.', code: 'DOWNLOADING' });
+  }
+  try { res.json({ ok: true, location: locations.applyLocation(modelId, req.body ? req.body.dir : null) }); } catch (err) { locationFail(res, err); }
+});
+
 router.get('/models/vision/setup', authMiddleware, async (req, res) => {
   try {
     res.json({ ok: true, setup: await getVisionSetupStatus() });

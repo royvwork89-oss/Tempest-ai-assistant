@@ -452,6 +452,11 @@ function _modelsDir() {
     : path.join(__dirname, '../../../modelos');
 }
 
+function _searchDirs() {
+  const own = Object.values(require('../../utils/modelsDirSetting').readModelLocations(require('../../config/appPaths').DATA_DIR));
+  return [_modelsDir(), ...own];
+}
+
 // Sin rutas absolutas: solo el nombre del archivo, para no filtrar carpetas del equipo.
 function exportProfile(id) {
   const profile = getProfile(id);
@@ -475,7 +480,7 @@ function exportProfile(id) {
 function _findInModelsDir(fileName, extension = 'gguf') {
   const clean = path.basename(String(fileName || ''));
   if (!clean || clean !== fileName || !clean.toLowerCase().endsWith(`.${extension}`)) return null;
-  return ['', 'video-wan2.1', 'video-wan2.2', 'video-wan2.2/text_encoder', 'video-wan2.2/vae', 'Z-Image-Turbo'].map((folder) => path.join(_modelsDir(), folder, clean)).find((full) => fs.existsSync(full)) || null;
+  return ['', 'video-wan2.1', 'video-wan2.2', 'video-wan2.2/text_encoder', 'video-wan2.2/vae', 'Z-Image-Turbo'].flatMap((folder) => _searchDirs().map((dir) => path.join(dir, folder, clean))).find((full) => fs.existsSync(full)) || null;
 }
 
 function _uniqueName(base, others) {

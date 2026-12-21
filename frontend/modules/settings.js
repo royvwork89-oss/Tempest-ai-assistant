@@ -3,6 +3,7 @@ import { fetchWithAuth, logout } from './login.js';
 import { HARDWARE_PROFILE, initHardwareProfile } from './models.js';
 import { initModelProfiles, setModelsPanelVisible } from './modelProfiles.js';
 import { watchDownloads } from './downloadStream.js';
+import { canChangeModelLocation, openLocationDialog, changeLocationRequest, startDownloadRequest } from './modelLocation.js';
 
 let _isAdmin = false;
 // Formato: "profile:<id>" (incluye "profile:global") o "user:<username>".
@@ -560,8 +561,10 @@ function _buildModelRow(m) {
       <div style="flex:1; min-width:0;">
         <div class="settings-model-name" style="font-size:13px;">${m.label || m.modelId}${m.required ? ' <em style="opacity:.6;">(requerido)</em>' : ''}</div>
         <div class="settings-model-size settings-hint" style="margin:0;">${_formatBytes(m.sizeBytes)}</div>
+        <div class="settings-model-where settings-hint" style="margin:0; display:none; word-break:break-all;"></div>
       </div>
       <span class="settings-model-status" style="font-size:12px; white-space:nowrap; text-align:right;"></span>
+      <span class="settings-model-where-btn"></span>
       <span class="settings-model-action"></span>
     </div>
     <div class="settings-model-bar-slot"></div>
@@ -576,6 +579,40 @@ function _setIfChanged(el, prop, value) {
   if (el[prop] !== value) el[prop] = value;
 }
 
+function _applyModelLocation(row, m) {
+  const where = row.querySelector('.settings-model-where');
+  const slot = row.querySelector('.settings-model-where-btn');
+  const loc = m.location;
+  const text = loc?.custom ? `Ubicación propia: ${loc.path}${loc.available ? '' : ' — no disponible'}` : '';
+  _setIfChanged(where, 'textContent', text);
+  const display = text ? '' : 'none';
+  if (where.style.display !== display) where.style.display = display;
+
+  const busy = ['queued', 'downloading', 'verifying', 'extracting'].includes(m.download?.status);
+  const show = canChangeModelLocation(m, _isAdmin) && !busy && (m.exists || loc?.custom);
+  if (!show) {
+    if (slot.firstChild) slot.textContent = '';
+    return;
+  }
+  let btn = slot.querySelector('button');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.className = 'btn-secondary';
+    btn.style.cssText = 'padding:4px 10px; font-size:12px; white-space:nowrap;';
+    btn.textContent = 'Ubicación…';
+    btn.addEventListener('click', async () => {
+      await openLocationDialog({
+        modelId: m.modelId,
+        label: m.label || m.modelId,
+        mode: 'change',
+        onConfirm: async (choice) => { await changeLocationRequest(m.modelId, choice); }
+      });
+      await _renderModelsList();
+    });
+    slot.appendChild(btn);
+  }
+}
+
 function _applyModelRowState(row, m) {
   const status = _modelStatusMeta(m);
 
@@ -585,6 +622,8 @@ function _applyModelRowState(row, m) {
     statusEl.style.color = status.color;
     statusEl.dataset.color = status.color;
   }
+
+  _applyModelLocation(row, m);
 
   // Botón: se crea, se actualiza o se saca, sin recrear la fila entera.
   const actionSlot = row.querySelector('.settings-model-action');
@@ -599,6 +638,16 @@ function _applyModelRowState(row, m) {
       btn.dataset.modelId = m.modelId;
       btn.style.cssText = 'padding:4px 10px; font-size:12px; white-space:nowrap;';
       btn.addEventListener('click', async () => {
+        if (canChangeModelLocation(m, _isAdmin)) {
+          await openLocationDialog({
+            modelId: m.modelId,
+            label: m.label || m.modelId,
+            mode: 'download',
+            onConfirm: async (choice) => { await startDownloadRequest(m.modelId, choice); }
+          });
+          await _renderModelsList();
+          return;
+        }
         btn.disabled = true;
         btn.textContent = 'Iniciando…';
         try {

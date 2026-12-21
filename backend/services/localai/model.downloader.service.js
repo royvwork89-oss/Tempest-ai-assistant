@@ -100,6 +100,12 @@ async function _downloadModel(modelId) {
   const entry = getCatalogEntry(modelId);
   const info = getDownloadInfo(modelId);
 
+  const blocked = require('./model.locations').checkReadyToDownload(modelId);
+  if (blocked) {
+    _setState(modelId, { status: 'error', error: blocked.message });
+    throw Object.assign(new Error(blocked.message), { code: blocked.code });
+  }
+
   if (!info.url) {
     const err = new Error(`Sin fuente de descarga configurada para "${modelId}"`);
     _setState(modelId, { status: 'error', error: err.message });

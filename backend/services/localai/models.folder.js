@@ -32,7 +32,7 @@ function getFolder() {
   };
 }
 
-function _validate(value) {
+function validateFolder(value) {
   const raw = typeof value === 'string' ? value.trim().replace(/^"|"$/g, '') : '';
   if (!raw || !path.isAbsolute(raw)) throw _fail('VALIDATION', 'Escribe la ruta completa de la carpeta');
   const dir = path.resolve(raw);
@@ -51,7 +51,7 @@ function _validate(value) {
 }
 
 function previewFolder(value) {
-  const dir = _validate(value);
+  const dir = validateFolder(value);
   const current = _currentDir();
   const hardware = settings.getHardwareProfile();
   const found = [];
@@ -74,10 +74,10 @@ function setFolder(value) {
   if (busy) throw _fail('BUSY', 'Hay una descarga en curso. Espera a que termine para cambiar la carpeta');
   const current = _currentDir();
   const reset = value === null || value === undefined || value === '';
-  const dir = reset ? null : _validate(value);
+  const dir = reset ? null : validateFolder(value);
   const chosen = dir && !_same(dir, _defaultDir()) ? dir : null;
   settings.setModelsDirSetting(chosen, current);
   return getFolder();
 }
 
-module.exports = { getFolder, previewFolder, setFolder };
+module.exports = { getFolder, previewFolder, setFolder, validateFolder };

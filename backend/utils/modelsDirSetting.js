@@ -15,6 +15,16 @@ function readModelsDirSettings(dataDir) {
   }
 }
 
+function readModelLocations(dataDir) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(dataDir, SETTINGS_FILE), 'utf8'));
+    const raw = data && typeof data.modelLocations === 'object' && data.modelLocations ? data.modelLocations : {};
+    return Object.fromEntries(Object.entries(raw).filter(([, dir]) => typeof dir === 'string' && path.isAbsolute(dir)).map(([id, dir]) => [id, path.resolve(dir)]));
+  } catch {
+    return {};
+  }
+}
+
 function isDirectory(dir) {
   try { return fs.statSync(dir).isDirectory(); } catch { return false; }
 }
@@ -29,4 +39,4 @@ function resolveModelsDir({ envDir, defaultDir, dataDir }) {
   return { dir, origin, envDir: fromEnv, defaultDir: fallback, previous: modelsDirPrevious, available: origin !== 'user' || isDirectory(dir) };
 }
 
-module.exports = { readModelsDirSettings, resolveModelsDir, isDirectory };
+module.exports = { readModelsDirSettings, readModelLocations, resolveModelsDir, isDirectory };

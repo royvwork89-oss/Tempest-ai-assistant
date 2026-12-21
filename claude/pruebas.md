@@ -195,6 +195,14 @@ Motor Python y visión sin Ollama (Qwen3-VL-2B-Instruct en un sidecar FastAPI). 
 - 2026-12-18 · indomita (desktop, RTX 4070), dev (navegador integrado) · sin documento · «crea una imagen estilo cómic de un mago leyendo un grimorio, lleva una túnica negra» y después la misma escena con «comic book illustration, flat colors, bold black ink outlines, cel shading, halftone dots» · cambio aplicado antes: ninguno · parcial / pasó · la primera genera bien (22,8 s, 9 pasos, 1024x1024) pero con acabado realista, no de cómic; la segunda, con los rasgos de estilo en inglés, sí sale como cómic. Conclusión: para estilo cómic conviene describir los rasgos en inglés.
 - 2026-12-18 · indomita (desktop, RTX 4070), dev (navegador integrado) · sin documento · Ajustes → Modelos → Motores: rutas de nemo-speech 0.3.1 CUDA y Parakeet q8 en I:\Herramientas\NeMoSpeech, proveedor NeMo · cambio aplicado antes: descarga de ambos (hashes verificados) · pasó solo la configuración («Proveedor de transcripción guardado»; antes estaba Whisper) · transcripción sin probar. En curso: video «sin sonido» y video con la función apagada.
 
+### 21/12/2026 · NEXUS (laptop) · dev · Ubicación propia por modelo
+- Documento: ninguno (sin descargas).
+- Consulta: ninguna; pruebas automáticas `cd backend && node --test`.
+- Cambio aplicado antes: módulo `model.locations.js`, `modelLocations` en app-settings.json, catálogo y cuatro sitios de lectura por la función común, descargador con `LOCATION_MISSING` y `NO_SPACE`, rutas `/models/:id/location`, diálogo de ruta en cada «Descargar» y botón «Ubicación…».
+- Resultado: pasó (170/170; 9 pruebas nuevas en `model.locations.test.js`: prioridad, mmproj heredan, Whisper fijo, rutas inválidas y de red, disco desconectado, sin espacio, vista previa).
+- Datos técnicos: carpetas temporales y statfs simulado; sintaxis del frontend y de Electron verificada con `node --check`.
+- Conclusión: **sin probar en pantalla** (diálogo, botón Ubicación…, disco externo real, descarga a otra carpeta) ni en el escritorio ni en build empaquetado. Siguiente paso: recargar la ventana, reiniciar `npm start` y probar con una carpeta vacía.
+
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
 **Sección cerrada con la v4.0.0 (17/12/2026, laptop NEXUS).** Quedan sin probar: desktop (indomita, RTX 4070), segundo equipo en red y firewall, y un modelo de visión distinto de llava.

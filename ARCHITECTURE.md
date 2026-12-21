@@ -87,7 +87,7 @@ El motor original usaba LocalAI corriendo en Docker con imagen `localai/localai:
 - `streamToLocalAI` — AsyncGenerator que consume `llamaProvider.stream()` y aplica detección de loops, startup buffer y metadata
 - Chat wrapper automático por familia de modelo: ChatML (Hermes, DeepSeek, Qwen, Phi), Llama3 (Llama 3.x), Gemma, Mistral
 - **Cambio dinámico de modelos** — cuando el router elige un modelo diferente al activo, `switchModel()` lo carga antes del stream; el frontend recibe evento SSE `[SWITCHING_MODEL]` y muestra "Cambiando a {modelo}..."
-- `resolveModelPath(modelName)` — mapea alias de modelo a ruta GGUF; usa `process.env.MODELS_DIR` para soportar instalaciones fuera del directorio del proyecto
+- `resolveModelPath(modelName)` — mapea alias de modelo a ruta GGUF; la carpeta base sale de `model.locations.js` (ubicación propia del modelo > `process.env.MODELS_DIR` > fábrica)
 - **Motor Whisper (v2.15.0)** — transcripción de audio migrada de LocalAI+Docker a `whisper.cpp` standalone via `execFile`. Binario: `whisper-bin/whisper-cli.exe` (CUDA 12.4, RTX 4070). Modelo activo: `ggml-large-v3.bin` (3 GB VRAM). VAD con ffmpeg `silencedetect` en `vad.detector.js` (interfaz reemplazable). Mismo patrón arquitectónico que ffmpeg — binario externo, sin dependencias npm. Chunks son `{ path, startTime }` para timestamps precisos.
 - **Transcriptor (v3.2.0)** — `output.naming.js`, `progress.js`, `text.cleanup.js`,
   `vocabulary.provider.js` (interfaz reemplazable) y `whisper.argument.js` en
@@ -767,6 +767,8 @@ Tempest/
 │   │   │   ├── llama.provider.js        ← provider node-llama-cpp: init, switchModel, generate, stream (v2.10.0); progreso de carga (_progress) agregado en v2.17.0
 │   │   │   ├── models.catalog.js        ← v2.18.0, actualizado — required y profile por modelo ya no son fijos: getRequiredModelIdsForProfile(profile) vía capability.matrix.resolve('general-fast', profile); getModelProfile(modelId) tag 'laptop'/'desktop'/'both' para que el panel de Configuración filtre
 │   │   │   ├── model.downloader.service.js ← NUEVO v2.18.0 — interfaz reemplazable de descarga: fetch + streaming sha256 + rename atómico .part→final
+│   │   │   ├── model.locations.js        ← v4.0.1.43 — ubicación propia por modelo: prioridad, validación, espacio libre y vista previa
+│   │   │   ├── (frontend/modules/modelLocation.js ← v4.0.1.43 — cuadro de ruta en cada «Descargar» y botón «Ubicación…»)
 │   │   │   ├── models.inventory.js      ← v2.17.0/v2.18.0, actualizado — checkModelsInventory(profile) recibe el perfil de hardware activo, ya no fija 'required' a hermes-q4
 │   │   │   ├── memory.answers.js
 │   │   │   ├── response.validator.js

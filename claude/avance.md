@@ -58,6 +58,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
   - Comparación en dos pasos (resumen por documento y luego comparar) para que el 3B no mezcle: probado en dev sin pantalla, 156/156, 29–36 s. Sin probar en la ventana.
 - 18/12: comparación de Tempest con las 7 funciones «empresariales» y con otras apps (análisis con Claude Opus 5.5). Con permiso del usuario, las ideas nuevas pasaron a `ROADMAP.md` → vX.x «Uso profesional», sin versión asignada. Hallazgo sin reproducir: `userId`, `projectId` y `chatId` se usan como rutas sin validar (riesgo en modo servidor). Sin código tocado.
 
+- Ubicación propia por modelo (21/12, NEXUS, dev): implementada con las respuestas 1A 2A 3A 4A (todos los modelos de datos, sin rutas de red, aviso en cada «Descargar», la ubicación se conserva al cancelar; margen libre 1 GB). 170/170 pruebas automáticas; en pantalla **sin probar**.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -217,6 +219,12 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Ubicación propia por modelo (v4.0.1.43)
+- Elegida: mapa `modelLocations` en `app-settings.json`, resuelto en un solo módulo (`model.locations.js`). Prioridad propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper y los programas no se mueven.
+- Descartadas: reutilizar `model-library` (mezcla modelos libres con los del catálogo) y enlaces de Windows (junction), porque requieren permisos y ocultan dónde están los archivos.
+- Decisiones del usuario: todos los modelos de datos, sin rutas de red, aviso en cada «Descargar», ubicación conservada al cancelar; margen de 1 GB libre.
+- Límites: cambiar la ubicación solo afecta a lecturas nuevas (no a un modelo ya cargado o registrado en Ollama); un disco desconectado deja el modelo «no disponible»; un perfil clonado de Breeze nace sin modelo de sonido.
 
 ### Generar imagen con Stable Diffusion 1.5 (sin versión asignada)
 

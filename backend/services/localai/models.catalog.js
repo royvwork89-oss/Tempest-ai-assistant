@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getModelBaseDir, getLocationInfo } = require('./model.locations');
 const { resolveModelPath, getKnownModelIds } = require('../localai.service');
 const { resolve: resolveCapability, getAvailableModelIds } = require('../model.router/capability.matrix');
 
@@ -43,7 +44,7 @@ function getWhisperModelPath() {
 
 const ZIMAGE_FILES = require('./zimage.files.json')
   .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.path}` }));
-const zimagePath = (file) => path.join(getModelsDir(), 'Z-Image-Turbo', file);
+const zimagePath = (file) => path.join(getModelBaseDir('z-image-turbo-q8'), 'Z-Image-Turbo', file);
 
 const WAN_BASE = 'https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files';
 const WAN_FILES = [
@@ -51,11 +52,11 @@ const WAN_FILES = [
   { path: 'umt5_xxl_fp8_e4m3fn_scaled.safetensors', sizeBytes: 6735906897, sha256: 'c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68', url: `${WAN_BASE}/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` },
   { path: 'wan_2.1_vae.safetensors', sizeBytes: 253815318, sha256: '2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b', url: `${WAN_BASE}/vae/wan_2.1_vae.safetensors` }
 ];
-const wanPath = (file) => path.join(getModelsDir(), 'video-wan2.1', file);
+const wanPath = (file) => path.join(getModelBaseDir('wan21-t2v-1.3b'), 'video-wan2.1', file);
 
 const WAN22_FILES = require('./wan22.files.json')
   .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.path}` }));
-const wan22Path = (file) => path.join(getModelsDir(), 'video-wan2.2', file);
+const wan22Path = (file) => path.join(getModelBaseDir('wan22-ti2v-5b-q8'), 'video-wan2.2', file);
 
 const VIDEO_PIECE_PATHS = {
   'wan21-t2v-1.3b': () => ({ transformer: wanPath(WAN_FILES[0].path), textEncoder: wanPath(WAN_FILES[1].path), vae: wanPath(WAN_FILES[2].path) }),
@@ -72,7 +73,7 @@ function resolveVideoPieces(modelId) {
 
 const SOUND_FILES = require('./mmaudio.files.json')
   .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.source}` }));
-const soundPath = (file) => path.join(getModelsDir(), 'audio-mmaudio', file);
+const soundPath = (file) => path.join(getModelBaseDir('mmaudio-large-44k-v2'), 'audio-mmaudio', file);
 
 function resolveSoundPieces(modelId) {
   if (modelId !== 'mmaudio-large-44k-v2') return null;
@@ -140,16 +141,16 @@ const EXTRA_MODELS = {
   // una instalación limpia. Se agregan acá (y no en MODEL_FILES) por la misma
   // razón que Whisper: no son modelos de chat, no pasan por el router.
   'llava-1.6-mmproj': {
-    resolvePath: () => path.join(getModelsDir(), 'mmproj-model-f16.gguf')
+    resolvePath: () => path.join(getModelBaseDir('llava-1.6-mmproj'), 'mmproj-model-f16.gguf')
   },
   'qwen2.5-vl-7b-q4-mmproj': {
-    resolvePath: () => path.join(getModelsDir(), 'mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf')
+    resolvePath: () => path.join(getModelBaseDir('qwen2.5-vl-7b-q4-mmproj'), 'mmproj-Qwen_Qwen2.5-VL-7B-Instruct-f16.gguf')
   },
   'nomic-embed': {
-    resolvePath: () => path.join(getModelsDir(), 'nomic-embed-text-v1.5.Q4_K_M.gguf')
+    resolvePath: () => path.join(getModelBaseDir('nomic-embed'), 'nomic-embed-text-v1.5.Q4_K_M.gguf')
   },
   'sd15-fp16': {
-    resolvePath: () => path.join(getModelsDir(), 'v1-5-pruned-emaonly-fp16.safetensors')
+    resolvePath: () => path.join(getModelBaseDir('sd15-fp16'), 'v1-5-pruned-emaonly-fp16.safetensors')
   },
   'z-image-turbo-q8': {
     resolvePath: () => zimagePath('z_image_turbo-Q8_0.gguf'),
@@ -166,6 +167,10 @@ const COMPANION_MODELS = {
   'llava-1.6': ['llava-1.6-mmproj'],
   'qwen2.5-vl-7b-q4': ['qwen2.5-vl-7b-q4-mmproj']
 };
+
+function getCompanionParent(modelId) {
+  return Object.keys(COMPANION_MODELS).find((parent) => COMPANION_MODELS[parent].includes(modelId)) || null;
+}
 
 function getCompanionModelIds(modelId) {
   return COMPANION_MODELS[modelId] || [];
@@ -557,7 +562,8 @@ function getCatalogEntry(modelId, profile = 'desktop') {
     sizeBytes: info.sizeBytes,
     hasSource: !!info.url,
     profile: ownProfile,
-    optional: OPTIONAL_ELSEWHERE.has(modelId) && ownProfile !== profile && ownProfile !== 'both'
+    optional: OPTIONAL_ELSEWHERE.has(modelId) && ownProfile !== profile && ownProfile !== 'both',
+    location: getLocationInfo(modelId)
   };
 }
 
@@ -572,6 +578,7 @@ module.exports = {
   isDownloadAllCandidate,
   getCatalog,
   getCatalogEntry,
+  getCompanionParent,
   getCompanionModelIds,
   getDownloadInfo,
   getRequiredModelIds,

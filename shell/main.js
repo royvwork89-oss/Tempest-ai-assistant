@@ -427,10 +427,10 @@ ipcMain.handle('select-folder', async (event, defaultPath) => {
   return result.filePaths[0];
 });
 
-ipcMain.handle('select-models-folder', async (event, defaultPath) => {
+ipcMain.handle('select-models-folder', async (event, defaultPath, title) => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory', 'createDirectory'],
-    title: 'Seleccionar carpeta de modelos',
+    title: typeof title === 'string' && title ? title : 'Seleccionar carpeta de modelos',
     ...(defaultPath ? { defaultPath } : {})
   });
   if (result.canceled || result.filePaths.length === 0) return null;

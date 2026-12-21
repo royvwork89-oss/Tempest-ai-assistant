@@ -3,6 +3,7 @@ import { fetchWithAuth } from './login.js';
 import { buildRecommendedCards } from './recommendedCards.js';
 import { fetchLibrary, renderModelLibrary } from './modelLibrary.js';
 import { renderModelsFolder } from './modelsFolder.js';
+import { canChangeModelLocation, openLocationDialog, startDownloadRequest } from './modelLocation.js';
 import { onEngineStatus, getEngineStatus, describeState, refreshEngineStatusNow } from './engineStatus.js';
 
 // ─────────────────────────────────────────────
@@ -790,9 +791,11 @@ function imageDownload(modelId, noun = 'imagen') {
   const size = (bytes) => `${(bytes / 1073741824).toFixed(1).replace('.', ',')} GB`;
   const status = h('p', { class: 'settings-hint' });
   let total = null;
+  let entryInfo = null;
   const button = h('button', { class: 'btn-secondary mp-primary', type: 'button', id: 'mpImageDownload', text: `Descargar modelo de ${noun}`, onClick: () => start() });
   api('GET', '/models/catalog').then(({ json }) => {
     const entry = (json.models || []).find((m) => m.modelId === modelId);
+    entryInfo = entry || null;
     if (!entry?.sizeBytes) return;
     total = entry.sizeBytes;
     button.textContent = `Descargar modelo de ${noun} (${size(total)})`;
@@ -807,6 +810,20 @@ function imageDownload(modelId, noun = 'imagen') {
     setTimeout(follow, 1000);
   };
   const start = async () => {
+    if (entryInfo && canChangeModelLocation(entryInfo, _isAdmin)) {
+      const done = await openLocationDialog({
+        modelId,
+        label: entryInfo.label || modelId,
+        mode: 'download',
+        note: [
+          modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? 'Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : '',
+          modelId === SOUND_MODEL ? 'Es de uso no comercial (CC BY-NC 4.0). Si el motor Python está instalado, se añaden unos 125 MB de paquetes de PyPI.' : ''
+        ].filter(Boolean).join(' '),
+        onConfirm: async (choice) => { await startDownloadRequest(modelId, choice); }
+      });
+      if (done) { button.disabled = true; follow(); }
+      return;
+    }
     const accepted = await askConfirm({
       title: `Descargar el modelo de ${noun}`,
       message: `Se descargarán ${total ? size(total) : 'varios GB'} desde huggingface.co a la carpeta de modelos del equipo donde corre Tempest.${modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? ' Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : ''}${modelId === SOUND_MODEL ? ' Es de uso no comercial (CC BY-NC 4.0). Si el motor Python está instalado, se añaden unos 125 MB de paquetes de PyPI.' : ''}`,
