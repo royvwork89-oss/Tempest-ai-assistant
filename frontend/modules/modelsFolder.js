@@ -80,7 +80,7 @@ export async function renderModelsFolder(options = {}) {
   }
 
   const origin = { user: 'elegida por ti', env: 'variable MODELS_DIR', default: 'carpeta de fábrica' }[folder.origin];
-  const children = [title, _el('div', 'mp-row-name mp-folder-path', folder.path), _el('p', 'settings-hint', `Aquí se descargan y se buscan los modelos (${origin}).`)];
+  const children = [title, _el('div', 'mp-row-name mp-folder-path', folder.path), _el('p', 'settings-hint', `Aquí se descargan y se buscan los modelos (${origin}).`), _el('p', 'settings-hint', 'El modelo de voz (Whisper) se guarda siempre en la carpeta de fábrica y no cambia al elegir otra.')];
   if (!folder.available) {
     children.push(_el('div', 'mp-warning mp-error', 'Esa carpeta no está disponible (¿disco desconectado?). No se descarga nada: conéctalo y reinicia, o elige otra.'));
   }

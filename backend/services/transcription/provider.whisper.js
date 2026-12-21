@@ -7,12 +7,12 @@ const { createPercentReader } = require('./progress');
 const { toWhisperArgument } = require('./whisper.argument');
 
 const WHISPER_BIN = path.join(__dirname, '../../../whisper-bin/whisper-cli.exe');
-const WHISPER_MODEL = path.join(process.env.MODELS_DIR, 'whisper', 'ggml-large-v3.bin');
+const { getWhisperModelPath } = require('../localai/models.catalog');
 
 function getMissingComponents() {
   const missing = [];
   if (!fs.existsSync(WHISPER_BIN)) missing.push('whisper-cli');
-  if (!fs.existsSync(WHISPER_MODEL)) missing.push('whisper-large-v3');
+  if (!fs.existsSync(getWhisperModelPath())) missing.push('whisper-large-v3');
   return missing;
 }
 
@@ -26,7 +26,7 @@ async function transcribeChunk(wavPath, { language = 'es', signal, onPercent, pr
   const outputBase = filePath.replace(/\.wav$/i, '');
 
   const running = promisify(childProcess.execFile)(WHISPER_BIN, [
-    '-m', WHISPER_MODEL,
+    '-m', getWhisperModelPath(),
     '-f', filePath,
     '-l', language,
     '--no-prints',
@@ -49,7 +49,7 @@ async function transcribeChunk(wavPath, { language = 'es', signal, onPercent, pr
 module.exports = {
   id: 'whisper',
   WHISPER_BIN,
-  WHISPER_MODEL,
+  getWhisperModelPath,
   getMissingComponents,
   buildPromptArgs,
   transcribeChunk

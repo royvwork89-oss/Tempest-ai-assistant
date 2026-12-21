@@ -630,15 +630,16 @@ async function _renderModelsList() {
     // El backend ya manda `required` correcto para este perfil (ver
     // models.routes.js), acá solo se oculta lo que no aplica a esta máquina.
     const visibleModels = data.models.filter(
-      (m) => m.profile === HARDWARE_PROFILE || m.profile === 'both'
+      (m) => m.profile === HARDWARE_PROFILE || m.profile === 'both' || m.optional
     );
 
     // Los de visión al final, en su propio grupo (campo `group` del catálogo).
     // Son opcionales y son varios pasos encadenados; mezclados entre los de
     // chat parecían más de lo mismo y no se entendía que van juntos.
-    const generalModels = visibleModels.filter((m) => m.group !== 'vision');
-    const visionModels = visibleModels.filter((m) => m.group === 'vision');
-    const ordered = [...generalModels, ...visionModels];
+    const optionalModels = visibleModels.filter((m) => m.optional);
+    const generalModels = visibleModels.filter((m) => m.group !== 'vision' && !m.optional);
+    const visionModels = visibleModels.filter((m) => m.group === 'vision' && !m.optional);
+    const ordered = [...generalModels, ...visionModels, ...optionalModels];
     const signature = ordered.map((m) => m.modelId).join('|');
 
     if (signature !== _modelsRowsSignature) {
@@ -662,12 +663,23 @@ async function _renderModelsList() {
         ` : ''}
         <div id="settingsModelsVision"></div>
         <div id="settingsVisionBlock"></div>
+        ${optionalModels.length ? `
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div class="settings-model-name" style="font-size:13px;">Opcionales para probar en este equipo</div>
+            <div class="settings-hint" style="margin:2px 0 8px;">
+              No son los recomendados para esta máquina y no se bajan con «Descargar todos». Pueden fallar por falta de memoria de la tarjeta.
+            </div>
+          </div>
+        ` : ''}
+        <div id="settingsModelsOptional"></div>
         <div id="settingsModelsAutoProfile" class="hidden" style="margin-top:14px; display:flex; justify-content:flex-end; align-items:center; gap:10px;"></div>
       `;
       const generalSlot = container.querySelector('#settingsModelsGeneral');
       const visionSlot = container.querySelector('#settingsModelsVision');
       generalModels.forEach((m) => generalSlot.appendChild(_buildModelRow(m)));
       visionModels.forEach((m) => visionSlot.appendChild(_buildModelRow(m)));
+      const optionalSlot = container.querySelector('#settingsModelsOptional');
+      optionalModels.forEach((m) => optionalSlot.appendChild(_buildModelRow(m)));
       _modelsRowsSignature = signature;
     }
 

@@ -58,6 +58,7 @@ function previewFolder(value) {
   const missing = [];
   for (const entry of getCatalog(hardware)) {
     if (entry.profile !== hardware && entry.profile !== 'both') continue;
+    if (entry.modelId === 'whisper-large-v3') continue;
     const files = [resolveCatalogPath(entry.modelId), ...resolveCatalogExtraPaths(entry.modelId)];
     const relative = files.map((file) => path.relative(current, file));
     if (relative.some((rel) => rel.startsWith('..') || path.isAbsolute(rel))) continue;

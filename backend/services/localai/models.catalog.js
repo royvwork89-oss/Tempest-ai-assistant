@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { resolveModelPath, getKnownModelIds } = require('../localai.service');
 const { resolve: resolveCapability, getAvailableModelIds } = require('../model.router/capability.matrix');
@@ -30,6 +31,14 @@ function getModelsDir() {
   return process.env.MODELS_DIR
     ? path.resolve(process.env.MODELS_DIR)
     : path.join(__dirname, '../../../modelos');
+}
+
+// Whisper no sigue la carpeta de modelos movible: se descarga y se busca primero
+// en la carpeta de fábrica; la carpeta elegida solo sirve de respaldo si ya lo tenía.
+function getWhisperModelPath() {
+  const factory = path.join(process.env.MODELS_DIR_DEFAULT || getModelsDir(), 'whisper', 'ggml-large-v3.bin');
+  const chosen = path.join(getModelsDir(), 'whisper', 'ggml-large-v3.bin');
+  return !fs.existsSync(factory) && fs.existsSync(chosen) ? chosen : factory;
 }
 
 const ZIMAGE_FILES = require('./zimage.files.json')
@@ -90,7 +99,7 @@ const EXTRA_MODELS = {
     extraPaths: () => WAN_FILES.slice(1).map((f) => wanPath(f.path))
   },
   'whisper-large-v3': {
-    resolvePath: () => path.join(getModelsDir(), 'whisper', 'ggml-large-v3.bin')
+    resolvePath: getWhisperModelPath
   },
   // ─── whisper-cli: NO es un modelo de datos, es el ejecutable que corre el
   // modelo de arriba (whisper.cpp compilado con soporte CUDA). Va en
@@ -527,8 +536,17 @@ const VISION_MODEL_IDS = new Set([
   'qwen2.5-vl-7b-q4', 'qwen2.5-vl-7b-q4-mmproj'
 ]);
 
+// Modelos que se ofrecen como descarga opcional en equipos donde no son el
+// recomendado: se ven en Modelos, pero no entran en «Descargar todos».
+const OPTIONAL_ELSEWHERE = new Set(['mmaudio-large-44k-v2']);
+
+function isDownloadAllCandidate(entry, profile) {
+  return !entry.optional && (entry.profile === profile || entry.profile === 'both');
+}
+
 function getCatalogEntry(modelId, profile = 'desktop') {
   const info = getDownloadInfo(modelId);
+  const ownProfile = getModelProfile(modelId);
   return {
     modelId,
     label: MODEL_LABELS[modelId] || modelId,
@@ -538,7 +556,8 @@ function getCatalogEntry(modelId, profile = 'desktop') {
     required: isRequiredForProfile(modelId, profile),
     sizeBytes: info.sizeBytes,
     hasSource: !!info.url,
-    profile: getModelProfile(modelId)
+    profile: ownProfile,
+    optional: OPTIONAL_ELSEWHERE.has(modelId) && ownProfile !== profile && ownProfile !== 'both'
   };
 }
 
@@ -549,6 +568,8 @@ function getCatalog(profile = 'desktop') {
 }
 
 module.exports = {
+  getWhisperModelPath,
+  isDownloadAllCandidate,
   getCatalog,
   getCatalogEntry,
   getCompanionModelIds,

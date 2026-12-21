@@ -101,7 +101,7 @@ const MAX_COMPARE_DOCS = 3;
 // si no alcanza, los agregados más recientemente.
 function pickCompareIds({ message, activeDocs, attachedNowIds, previousUsedIds }) {
   const ids = activeDocs.map((d) => d.id);
-  if (/\b(todos|todas|tres)\b/i.test(message)) return ids.slice(-MAX_COMPARE_DOCS);
+  if (/\b(todos|todas|tres)\b|\b(?:los|las)\s+3\b|\b3\s+(?:documentos?|archivos?|textos?|pdfs?)\b/i.test(message)) return ids.slice(-MAX_COMPARE_DOCS);
   const named = selector.findNamedDocument(message, activeDocs);
   const order = [...attachedNowIds, ...(named ? [named.id] : []), ...previousUsedIds, ...ids.slice().reverse()];
   return [...new Set(order)].filter((id) => ids.includes(id)).slice(0, 2).sort((a, b) => ids.indexOf(a) - ids.indexOf(b));

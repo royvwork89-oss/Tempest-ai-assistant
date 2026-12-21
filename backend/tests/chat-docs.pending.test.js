@@ -169,3 +169,8 @@ test('comparar resume cada documento por separado y compara los resúmenes', asy
   assert.deepStrictEqual(progress, [1, 2, 0]);
   assert.strictEqual(await run(async () => ''), null);
 });
+
+test('comparar entiende la cantidad escrita con número', () => {
+  for (const q of ['compara los 3 documentos', 'compara os 3 documentos', 'compara los 3', 'compara los tres']) assert.ok(retriever.isCompareRequest(q), q);
+  assert.ok(!retriever.isCompareRequest('compara los 3 lenguajes de programación'));
+});

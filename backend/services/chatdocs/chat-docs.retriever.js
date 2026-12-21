@@ -62,7 +62,7 @@ const DOC_N = '(?:documentos?|archivos?|textos?|pdfs?|transcripcion(?:es)?|adjun
 const COMPARE_VERB_RE = /\b(?:compar\w*|diferencias?|difieren|semejanzas?|similitud(?:es)?|en que se (?:parecen|diferencian))\b/;
 const COMPARE_REF_RE = new RegExp(
   `\\b(?:ambos|ambas|los dos|las dos|los tres|todos los|estos|esos|los)\\s+${DOC_N}` +
-  `|\\b(?:ambos|ambas|los dos|las dos)\\b|\\bcompar\\w*(?:los|las)\\b|lo que (?:dicen|plantean|cuentan)\\b` +
+  `|\\b(?:ambos|ambas|los dos|las dos)\\b|\\b(?:tres|3)\\s+${DOC_N}|\\b(?:los|las)\\s+(?:tres|2|3)(?:\\s+${DOC_N}|(?=\\W*$|\\s*[,.;?!]))|\\bcompar\\w*(?:los|las)\\b|lo que (?:dicen|plantean|cuentan)\\b` +
   `|\\b(?:el|la)\\s+(?:anterior|otro|otra|previo|primer)\\s+${DOC_N}` +
   `|\\b(?:el|la|lo)\\s+(?:anterior|otro|otra|previo|de antes)(?=\\W*$|\\s*[,.;?!]|\\s+y\\s)`);
 

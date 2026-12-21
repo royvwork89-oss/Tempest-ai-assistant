@@ -3,7 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
-const { getCatalog, getCompanionModelIds } = require('../services/localai/models.catalog');
+const { getCatalog, getCompanionModelIds, isDownloadAllCandidate } = require('../services/localai/models.catalog');
 const { checkModelsInventory } = require('../services/localai/models.inventory');
 const { getDownloadState, getAllDownloadStates, queueDownload } = require('../services/localai/model.downloader.service');
 const { getHardwareProfile } = require('../services/settings.service');
@@ -126,7 +126,7 @@ router.post('/models/download-all', authMiddleware, adminMiddleware, (req, res) 
   const queued = [];
   catalog.forEach((entry) => {
     const exists = existsByModelId.get(entry.modelId) ?? false;
-    const relevant = entry.profile === profile || entry.profile === 'both';
+    const relevant = isDownloadAllCandidate(entry, profile);
     if (!exists && entry.hasSource && relevant) {
       queueDownload(entry.modelId);
       queued.push(entry.modelId);
