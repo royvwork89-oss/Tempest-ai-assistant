@@ -409,10 +409,31 @@ Leer `MODELS.md` primero. Contiene los problemas conocidos con Hermes-3 Q4 y lo 
 
 ## 🧠 Estado del proyecto
 
-Versión actual: **v4.0.1**
+Versión actual: **v4.1.0**
 
 Tempest cuenta con:
 
+- ✅ **Generar imagen y Crear video (v4.1.0)** — dos funciones con su bloque en los perfiles y su
+  motor Python. Imagen: Stable Diffusion 1.5 en Breeze; video: Wan 2.1 1.3B en Breeze. Storm trae
+  Z-Image Turbo y Wan 2.2 TI2V-5B como recomendados. Se piden con una frase («crea una imagen
+  de…») o con los botones del menú «+», que activan un modo con etiqueta y siempre se pueden
+  pulsar: si la función está apagada o sin modelo, Tempest avisa y no inventa. El tamaño, los
+  pasos y los fotogramas salen del perfil activo, no del prompt. Probado en laptop, desarrollo.
+  Sin probar: escritorio, instalador y cliente contra servidor viejo.
+- ✅ **Sonido para video (v4.1.0)** — MMAudio genera el sonido del video. En la laptop es una
+  descarga opcional (unos 10,7 GB) y exige un perfil clonado con la función activa; si está
+  apagada, falta el modelo o no cabe en memoria, el video sale mudo y Tempest lo avisa. Licencia
+  CC BY-NC 4.0 (solo uso no comercial). Probado en laptop: el aviso de sonido apagado. Sin
+  probar: video con audio.
+- ✅ **Ubicación propia por modelo (v4.1.0)** — cada modelo de datos puede tener su carpeta; el
+  cuadro de «Descargar» muestra la ruta, el espacio libre y el necesario. No se mueven archivos
+  y se rechazan las rutas de red. Whisper y los programas no se pueden mover. Sin probar en
+  pantalla.
+- ✅ **Comparar documentos del chat (v4.1.0)** — la comparación se hace en dos pasos (un resumen
+  por documento y luego la comparación), con un máximo de 3 documentos por consulta. Probado en
+  desarrollo, sin la ventana de Electron.
+- ✅ **Descargas más claras (v4.1.0)** — aviso cuando una descarga se queda sin avance, refresco
+  del panel de Modelos al reabrir Configuración y Whisper siempre en la carpeta de fábrica.
 - ✅ **Motor Python para imágenes (v4.0.1)** — Imagen puede analizarse con Qwen3-VL 2B en un motor
   Python, sin Ollama; se instala desde Configuración → Motores (unos 6,3 GB, solo administrador).
   Si el análisis falla, Tempest avisa y no inventa el contenido. Probado en laptop. Sin probar:
@@ -733,6 +754,21 @@ resuelve**.
 Para contenido que ya conocés y solo querés formatear, el riesgo es bajo. Para temas que no podés
 verificar, tratá el resultado como un borrador. El plan de corrección (inyectar resultados de
 búsqueda antes de generar) está en `ROADMAP.md`.
+
+---
+
+### Imagen, video, sonido y comparación de documentos
+
+- La calidad de imagen y video sale del perfil activo, no del prompt. Los topes del editor son
+  fijos (imagen hasta 1024 px; video hasta 1280 px y 121 fotogramas) y limitan a equipos con más
+  memoria de video que Storm.
+- Stable Diffusion 1.5 y Wan 2.1 con 6 GB rinden poco: los detalles salen deformados y los
+  movimientos rápidos fallan. En imagen, el prompt en inglés suele funcionar mejor.
+- Detener una imagen en curso no la cancela de verdad (el video sí se cancela).
+- «Sonido para video» no cabe con margen en 6 GB: en Breeze viene apagado y puede salir mudo.
+- Comparar documentos admite 3 como máximo, y un modelo de 3B aún puede inventar detalles en los
+  resúmenes.
+- Cliente y servidor deben actualizarse a la vez: la versión de la API pasó de 1 a 2.
 
 ---
 

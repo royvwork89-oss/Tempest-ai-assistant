@@ -768,6 +768,7 @@ Tempest/
 │   │   │   ├── models.catalog.js        ← v2.18.0, actualizado — required y profile por modelo ya no son fijos: getRequiredModelIdsForProfile(profile) vía capability.matrix.resolve('general-fast', profile); getModelProfile(modelId) tag 'laptop'/'desktop'/'both' para que el panel de Configuración filtre
 │   │   │   ├── model.downloader.service.js ← NUEVO v2.18.0 — interfaz reemplazable de descarga: fetch + streaming sha256 + rename atómico .part→final
 │   │   │   ├── model.locations.js        ← v4.0.1.43 — ubicación propia por modelo: prioridad, validación, espacio libre y vista previa
+│   │   │   ├── (frontend/modules/createMode.js ← v4.0.1.44 — modo «Crear imagen» / «Crear video» del menú «+»: etiqueta, estado y limpieza tras enviar)
 │   │   │   ├── (frontend/modules/modelLocation.js ← v4.0.1.43 — cuadro de ruta en cada «Descargar» y botón «Ubicación…»)
 │   │   │   ├── models.inventory.js      ← v2.17.0/v2.18.0, actualizado — checkModelsInventory(profile) recibe el perfil de hardware activo, ya no fija 'required' a hermes-q4
 │   │   │   ├── memory.answers.js
@@ -1153,6 +1154,7 @@ Contratos detallados en `claude/contratos.md`; el porqué, en DECISIONS.md → "
 | `model.router/installed.fallback.js` | En automático, usa un modelo instalado si falta el elegido |
 | `localai/model.library.js`, `model.paths.js` | Modelos GGUF propios (y .safetensors de imagen sueltos en `modelos/`) y validación de rutas |
 | `modelAccess.service.js` | Qué perfiles puede usar cada usuario |
+| `video.generation.service.js` | Crear video y Sonido para video: detecta el pedido, valida el estado de ambas funciones, encarga el trabajo al sidecar Python (progreso y cancelación) y devuelve la URL en `/outputs/videos/`; si el sonido falla o no está listo, el video sale mudo con aviso (`getSoundStatus`) |
 | `image.generation.service.js` | Generar imagen: detecta el pedido, valida el estado de la función, llama al sidecar Python y devuelve la URL en `/outputs/images/` |
 
 **Cómo añadir una función de modelo (paso a paso)**
@@ -1189,6 +1191,8 @@ La voz es aparte: `transcription/provider.selector.js` elige `provider.whisper.j
 
 - Idioma de respuesta: `language.service.js` y `config/language.js`.
 - Interfaz: `modelProfiles.js`, `recommendedCards.js`, `modelLibrary.js`, `engineStatus.js`, `setupLock.js`, `downloadStream.js`, `fileLinks.js`.
+- Modo forzado (v4.1.0): los botones «Crear imagen» y «Crear video» del menú «+» activan un modo con etiqueta (`frontend/modules/createMode.js`) que manda `config.forceFunction`; el servidor lo resuelve en `pickMediaFunction` antes de las frases y del modo código. Contrato en `claude/contratos.md`.
+- Comparar documentos del chat (v4.1.0): en `chat-docs.service.js`, con 2 o más documentos y una pregunta de comparación, se hace un resumen por documento (`summarizeForCompare`, hasta 3 documentos, 450 tokens) y luego se compara con los resúmenes; avisa el progreso con el evento `docs-compare`.
 
 ---
 

@@ -64,6 +64,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Crear video con el botón (21/12, NEXUS, dev): generó el video y avisó que «Sonido para video» está apagada en Breeze (comportamiento esperado). Falta probar el video con audio en un perfil clonado con MMAudio.
 
+- Doblaje de voz (21/12, NEXUS, solo diseño, sin código): será la siguiente función tras el cierre. Decisiones del usuario sobre la interfaz: entrada «Doblar audio» en el menú «+»; panel en tres pasos (configurar, revisar traducción opcional, resultado) como el del transcriptor; varios idiomas destino a la vez, limitados a los que habla el modelo de voz; voz original (clonada) como predeterminada, más voz de biblioteca y muestra subida, con «Escuchar muestra» antes de elegir; al pulsar «Continuar» se abre el explorador para elegir el destino; salida video con la pista nueva o solo audio; nombre igual al original y, si existe, número estilo Windows « (2)»; con varios idiomas, una subcarpeta por idioma; el trabajo sigue en segundo plano con barra, minimizar y cancelar. Sin decidir: si el chat queda usable con cola mientras dobla (recomendado) y si la revisión es una pestaña por idioma. Riesgo anotado: clonar voces sin permiso.
+
+- Modelos para el doblaje (21/12, NEXUS): Chatterbox Multilingual V3 (MIT) descargado por el usuario en `D:\Descargas\voz\chatterbox-v3\` (8 archivos, 3,1 GB; tamaños y sha256 de los 4 grandes verificados contra Hugging Face); no se verificó que `s3gen_v3` sea el par del T3 v3. Candidato de traducción: TranslateGemma 4B Q4_K_M de `42ailab` (2375 MB, licencia Gemma, sha256 `7f7357c14abd…`), aún sin descargar ni integrar. Qwen3-TTS 0.6B queda como alternativa. Todo sin probar con `node-llama-cpp` ni con Python.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -229,6 +233,30 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Descartadas: reutilizar `model-library` (mezcla modelos libres con los del catálogo) y enlaces de Windows (junction), porque requieren permisos y ocultan dónde están los archivos.
 - Decisiones del usuario: todos los modelos de datos, sin rutas de red, aviso en cada «Descargar», ubicación conservada al cancelar; margen de 1 GB libre.
 - Límites: cambiar la ubicación solo afecta a lecturas nuevas (no a un modelo ya cargado o registrado en Ollama); un disco desconectado deja el modelo «no disponible»; un perfil clonado de Breeze nace sin modelo de sonido.
+
+### Botones Crear imagen y Crear video: modo forzado (v4.0.1.44)
+- Contexto: los dos botones del menú «+» eran marcadores desactivados; imagen y video solo salían con la frase disparadora.
+- Elegida (análisis con Claude Opus 5.6): campo opcional `config.forceFunction: imageGen | videoGen` en `POST /chat`, validado en `FORCEABLE_KEYS` (`function.registry.js`) y resuelto en `pickMediaFunction` (`task.detector.js`) desde `chat.controller.js`. Gana al modo código, salta memoria de datos, parches de proyecto y documentos del chat, y respeta los avisos de función apagada o sin modelo (nunca cae en General). Botones siempre pulsables (decisión del usuario): el aviso sale del servidor al enviar. Con el modo activo el texto va literal: la frase disparadora solo se quita si está al inicio. `API_VERSION` pasa de 1 a 2 para que un cliente nuevo no use un servidor viejo que ignoraría el campo.
+- Descartadas: anteponer «crea una imagen de» desde el frontend (altera el historial y falla en modo código), campo suelto en el cuerpo (obliga a tocar las dos ramas de `api.js`), endpoint propio (duplica SSE, historial y cancelación), forzar dentro de `detect()` (el controlador decide antes) y botones grises según el estado (el usuario eligió pulsables con aviso).
+- Límites: 400 `force_function_invalid` y `force_function_files` (solo texto); usuarios sin administrador ven «Actívala…» aunque solo un administrador puede; Reintentar y Editar siguen desactivados; detener la generación de imagen no la cancela de verdad. La calidad (tamaño, pasos, fotogramas) sale del perfil activo, no del prompt; sus topes del editor son fijos (imagen hasta 1024, video hasta 1280 y 121 fotogramas) y limitan a equipos mayores: pendiente de backlog.
+- Prueba (21/12, NEXUS, dev): el botón de video generó con el perfil Breeze y avisó que «Sonido para video» estaba apagada. Sin probar: video con audio, escritorio, instalador y cliente contra servidor viejo.
+
+### Comparación de documentos en dos pasos (v4.0.1.40 a .42)
+- Elegida: un resumen por documento (`summarizeForCompare`, sin historial ni memoria, 450 tokens) y luego la comparación de los resúmenes, con eventos de progreso `docs-compare`. Si un resumen falla, se compara en un paso. Reconoce «los 3» y «tres».
+- Motivo: un modelo de 3B mezclaba los documentos al compararlos de una vez. Límite actual: `MAX_COMPARE_DOCS=3`, fijo; pendiente decidir si se calcula desde el contexto real del equipo. El 3B aún inventa detalles en los resúmenes.
+- Sin probar: Ollama y LocalAI, botón de detener durante los resúmenes y comparar 3 escribiendo «los 3» en ventana.
+
+### Whisper en carpeta fija y MMAudio opcional (v4.0.1.41)
+- Elegida: `getWhisperModelPath()` busca primero en la carpeta de fábrica y luego en la elegida; Whisper no sigue la ubicación propia. MMAudio pasa a descarga opcional fuera del escritorio (`OPTIONAL_ELSEWHERE`, `isDownloadAllCandidate`), fuera de «Descargar todos»; se usa en un perfil clonado con «Sonido para video». Licencia CC BY-NC 4.0 (solo uso no comercial).
+- Error resuelto: se supuso que Whisper dejó de leerse por un cambio de nombre; en realidad la laptop leía otra carpeta.
+
+### Aviso de descarga parada y refresco del panel de Modelos (v4.0.1.42)
+- Elegida: tras 20 s sin avance se muestra «sin avance desde hace N s, comprobando…» en amarillo y se re-consulta el catálogo cada 5 s; al reabrir Configuración con Modelos visible se reactiva el refresco. Causa del «congelado»: al cerrar se detenía el refresco y al reabrir nadie lo reactivaba. Sin probar cortando la red.
+
+### Crear video y Sonido para video (v4.0.1.26 a .35; completar contra el código al cerrar)
+- Elegida: Wan 2.1 1.3B en el motor Python (trabajos con progreso y cancelación en el sidecar), función `videoGen` con perfiles, editor, descarga opcional de 9,8 GB y reproductor en el chat; Wan 2.2 TI2V-5B recomendado de Storm; «Sonido para video» con MMAudio (5,84 GB de VRAM medidos en el escritorio; la laptop tiene 6).
+- Decisión del usuario: cada equipo usa solo sus modelos. Medido en la laptop: 512×288, 17 fotogramas, 10 pasos, 55 s y VRAM pico 2,80 GiB; en pantalla 33 fotogramas en 129 s y 164 s en otra prueba.
+- Sin probar: video con audio en la laptop, escritorio con Wan 2.2 y sonido en el instalador.
 
 ### Generar imagen con Stable Diffusion 1.5 (sin versión asignada)
 

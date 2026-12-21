@@ -11780,3 +11780,102 @@ investigar: el log imprime `[CONFIG] hardwareProfile: 'desktop'` en la laptop. V
 sección `## v4.0.1`.
 
 ---
+
+### v4.1.0 — Imagen, video con sonido y ubicación por modelo
+
+**Contexto:** v4.0.1 dejó los perfiles y el motor Python. Esta versión añade a ese esquema Generar
+imagen, Crear video y Sonido para video, los botones del menú «+», la ubicación propia por modelo y
+mejoras de documentos y descargas. Se trabajó en la laptop NEXUS (RTX 4050) con guardados
+intermedios 4.0.1.26 a 4.0.1.44. El alcance lo decidió el usuario.
+
+**Generar imagen con Stable Diffusion 1.5**
+- **Elegida:** función `imageGen` en `function.registry.js` (`kind: 'image'`, solo motor Python, sin
+  alias, `whenOff: 'notice'`); el sidecar FastAPI genera con `diffusers` 0.43.0
+  (`StableDiffusionPipeline.from_single_file`, fp16, attention slicing, sin safety checker).
+  Disparador por frases (decisión del usuario). Los 11 archivos de configuración de SD 1.5 (~1,6 MB)
+  se bajan de huggingface.co con revisión fija y sha. Siempre en serie: el chat sale de la GPU
+  mientras se genera (`gpu.residency.runImageTask`).
+- **Descartado:** modo paralelo (6 GB no alcanza); traducir el prompt al inglés (se pasa tal cual);
+  LocalAI como motor de imagen (el 17/12 se consultó el registro `quay.io/go-skynet/local-ai-backends`,
+  solo metadatos: para Windows hay solo `llama-cpp` y `localai-proxy`; `stablediffusion-ggml` y
+  `diffusers` son solo Linux). Ollama como motor de imagen: su generación experimental no cubre
+  Windows y la v0.32.6 la quitó; la instalada es la 0.40.23. Reabrir si cambian.
+- **Modelos mayores para el desktop (cifras de la web del 17/12, sin medir ni descargar):** Z-Image
+  Turbo 6B (bf16 no cabe; fp8 o GGUF sí), FLUX.2 Klein 4B, SD 3.5 Large. Storm quedó con Z-Image
+  Turbo como recomendado. Cada descarga de 5 a 15 GB exige permiso del usuario.
+- **Errores resueltos:** (1) `load_safety_checker=False` seguía pidiendo el feature extractor a la
+  red: se carga con `safety_checker=None, feature_extractor=None, requires_safety_checker=False`.
+  (2) «genera una imagen…» caía en modo código automático: el controlador solo se salta la función si
+  el usuario fijó el modo código. (3) El enlace del chat era relativo y el renderizador solo enlaza
+  `https?://`: ahora siempre `http://localhost:3005`, como `document.service.js`. (4) La imagen no
+  se veía al reabrir el chat: el renderizador la dibuja desde el enlace. (5) `src` vacío por capturar
+  `parts[i + 1]` dentro de una promesa en un bucle: se guarda en una constante. (6) La marca de
+  requirements del venv de dev hacía `isInstalled()` falso tras añadir dependencias. (7) Importar
+  un perfil con la función daba MODEL_MISSING porque `_findInModelsDir` solo aceptaba .gguf.
+- **Limitaciones:** SD 1.5 rinde mejor con prompts en inglés; sin safety checker; un tamaño mayor a
+  1024×1024 o falta de VRAM devuelve error (422/507); detener una imagen en curso no la cancela de
+  verdad; el `.safetensors` solo se lista si está suelto en `modelos/`.
+
+**Crear video y Sonido para video**
+- **Elegida:** Wan 2.1 1.3B en el motor Python (trabajos con progreso y cancelación en el sidecar),
+  función `videoGen` con perfiles, editor, descarga opcional de 9,8 GB y reproductor en el chat;
+  Wan 2.2 TI2V-5B recomendado de Storm. «Sonido para video» con MMAudio, función aparte y apagada en
+  Breeze (5,84 GB de VRAM medidos en el escritorio; la laptop tiene 6). Si el audio falla o no cabe,
+  el video sale mudo con aviso.
+- **Medido en la laptop (de mis notas):** 512×288, 17 fotogramas, 10 pasos, 55 s y VRAM pico
+  2,80 GiB; en pantalla 33 fotogramas en 129 s y 164 s en otra prueba.
+- **Regla del usuario:** cada equipo usa y prueba solo sus modelos.
+- **Límites:** MMAudio es CC BY-NC 4.0 (solo uso no comercial); la calidad sale del perfil activo y
+  los topes del editor son fijos (imagen hasta 1024 px; video hasta 1280 px y 121 fotogramas), lo
+  que limita a equipos mayores que Storm (pendiente de backlog del usuario).
+
+**Botones «Crear imagen» y «Crear video»: modo forzado**
+- **Contexto:** los dos botones del menú «+» eran marcadores desactivados.
+- **Elegida (análisis con Claude Opus 5.6):** campo opcional `config.forceFunction: imageGen |
+  videoGen` en `POST /chat`, validado con `FORCEABLE_KEYS` y resuelto en `pickMediaFunction`. Gana al
+  modo código y salta memoria de datos, parches de proyecto y documentos del chat; respeta los avisos
+  de función apagada o sin modelo (nunca cae en General). Botones siempre pulsables (decisión del
+  usuario): el aviso sale del servidor. Con el modo activo el texto va literal: la frase disparadora
+  solo se quita si está al inicio. `API_VERSION` pasa de 1 a 2 para que un cliente nuevo no use un
+  servidor viejo que ignoraría el campo.
+- **Descartadas:** anteponer «crea una imagen de» desde el frontend (altera el historial y falla en
+  modo código), un campo suelto en el cuerpo, un endpoint propio (duplica SSE, historial y
+  cancelación), forzar dentro de `detect()` y botones grises según el estado.
+- **Límites:** 400 `force_function_invalid` y `force_function_files` (solo texto); usuarios sin
+  administrador ven «Actívala…» aunque solo un administrador pueda; Reintentar y Editar siguen
+  desactivados; cliente y servidor deben actualizarse a la vez.
+
+**Ubicación propia por modelo**
+- **Elegida:** mapa `modelLocations` en `app-settings.json`, resuelto en `model.locations.js`.
+  Prioridad: propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper, el
+  programa de Whisper y ffmpeg no se mueven. Se rechazan rutas de red y se exige 1 GB de margen libre.
+- **Descartadas:** reutilizar `model-library` (mezcla modelos libres con los del catálogo) y enlaces
+  de Windows (requieren permisos y ocultan dónde están los archivos).
+- **Decisiones del usuario:** todos los modelos de datos, aviso en cada «Descargar», ubicación
+  conservada al cancelar.
+- **Límites:** cambiar la ubicación solo afecta a lecturas nuevas (no a un modelo ya cargado ni a
+  uno ya registrado en Ollama); un disco desconectado deja el modelo «no disponible»; un perfil
+  clonado de Breeze nace sin modelo de sonido.
+
+**Documentos del chat y descargas**
+- **Comparación en dos pasos:** un resumen por documento (`summarizeForCompare`, sin historial ni
+  memoria, 450 tokens) y luego la comparación de los resúmenes, con eventos `docs-compare`; si un
+  resumen falla se compara en un paso; reconoce «los 3» y «tres». Motivo: un 3B mezclaba los
+  documentos. Límite fijo `MAX_COMPARE_DOCS = 3`; pendiente decidir si se calcula desde el contexto
+  real del equipo. El 3B aún inventa detalles en los resúmenes.
+- **Whisper en carpeta fija y MMAudio opcional:** `getWhisperModelPath()` busca primero en la carpeta
+  de fábrica y luego en la elegida. MMAudio es descarga opcional fuera del escritorio
+  (`OPTIONAL_ELSEWHERE`), fuera de «Descargar todos». Error resuelto: se supuso que Whisper dejó de
+  leerse por un cambio de nombre; en realidad la laptop leía otra carpeta.
+- **Aviso de descarga parada:** tras 20 s sin avance sale «sin avance desde hace N s, comprobando…»
+  y se re-consulta el catálogo cada 5 s. Causa del «congelado»: al cerrar Configuración se detenía el
+  refresco y al reabrir nadie lo reactivaba.
+
+**Probado:** laptop NEXUS (RTX 4050), desarrollo; 177 pruebas automáticas; el usuario generó una
+imagen y un video con los botones, y el chat avisó que «Sonido para video» estaba apagada.
+**Sin probar:** video con audio, escritorio (RTX 4070) con Z-Image Turbo y Wan 2.2, el instalador
+4.1.0, el modo cliente contra servidor viejo, un usuario sin administrador, la ubicación por modelo
+en pantalla, Ollama y LocalAI para comparar documentos, el botón detener durante los resúmenes y el
+aviso de descarga parada cortando la red. Ver `claude/pruebas.md`.
+
+---

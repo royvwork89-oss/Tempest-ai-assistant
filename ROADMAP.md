@@ -2,10 +2,16 @@
 
 ## 🚧 Estado actual
 
-Versión actual: **v4.0.1**
+Versión actual: **v4.1.0**
 
 Sistema funcional con:
 
+- **Imagen, video con sonido y ubicación por modelo (v4.1.0)** — Generar imagen (Stable
+  Diffusion 1.5 en Breeze, Z-Image Turbo en Storm) y Crear video (Wan 2.1 en Breeze, Wan 2.2 en
+  Storm) con el motor Python, pedidos con una frase o con los botones del menú «+»; Sonido para
+  video con MMAudio (opcional en la laptop); ubicación propia por modelo con aviso de ruta en cada
+  descarga; comparar documentos del chat en dos pasos. Probado en laptop, desarrollo; sin probar
+  video con audio, escritorio, instalador ni modo cliente. Ver DECISIONS.md → "v4.1.0"
 - **Motor Python para imágenes y perfiles más claros (v4.0.1)** — Imagen con Qwen3-VL 2B en un
   motor Python instalable desde la app (sin Ollama); motor propio por función, parámetros
   automáticos con el primer modelo, funciones sin modelo apagadas en los recomendados, recomendados
@@ -1363,6 +1369,20 @@ un caso real de ~165,000 y ~11,000 caracteres). Ver DECISIONS.md.
 - [x] Primeros tests con `node:test` y carpetas de desarrollo excluidas del instalador
 
 Sin probar: cancelar y abrir ubicación en la app, desktop y versión instalada. Ver DECISIONS.md → "v3.2.0".
+
+---
+
+## v4.1.0 — Imagen, video con sonido y ubicación por modelo ✅
+
+- [x] Generar imagen con Stable Diffusion 1.5 (Breeze) y Z-Image Turbo (Storm), en el motor Python
+- [x] Crear video con Wan 2.1 1.3B (Breeze) y Wan 2.2 TI2V-5B (Storm), con progreso y cancelación
+- [x] Sonido para video con MMAudio, descarga opcional en la laptop
+- [x] Botones «Crear imagen» y «Crear video» del menú «+» con modo forzado (`config.forceFunction`,
+      `API_VERSION` 2)
+- [x] Ubicación propia por modelo y aviso de ruta en cada descarga
+- [x] Comparar documentos del chat en dos pasos; Whisper en carpeta fija; aviso de descarga parada
+- Probado en laptop, desarrollo. Sin probar: video con audio, escritorio, instalador y modo
+  cliente. Ver DECISIONS.md → "v4.1.0"
 
 ---
 
