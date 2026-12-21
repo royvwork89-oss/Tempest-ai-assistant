@@ -219,6 +219,19 @@ function _estimateSpeed(modelId, downloadedBytes) {
   return speed > 0 ? speed : null;
 }
 
+const STALL_MS = 20000;
+const _lastAdvance = new Map(); // modelId → { bytes, time }
+
+function _stalledSeconds(modelId, downloadedBytes) {
+  const now = Date.now();
+  const prev = _lastAdvance.get(modelId);
+  if (!prev || downloadedBytes !== prev.bytes) {
+    _lastAdvance.set(modelId, { bytes: downloadedBytes, time: now });
+    return 0;
+  }
+  return now - prev.time > STALL_MS ? Math.round((now - prev.time) / 1000) : 0;
+}
+
 // ─── Estado visual por modelo. Devuelve todo lo que necesita el render: color,
 // texto, si hay que mostrar barra de progreso (y en qué %), y si corresponde
 // botón de Descargar o de Reintentar.
@@ -242,9 +255,11 @@ function _modelStatusMeta(m) {
     const speed = _estimateSpeed(m.modelId, dl.downloadedBytes || 0);
     const bytesText = `${_formatBytes(dl.downloadedBytes)} / ${_formatBytes(dl.totalBytes)}`;
     const speedText = speed != null ? ` · ${_formatBytes(speed)}/s` : '';
+    const stalled = _stalledSeconds(m.modelId, dl.downloadedBytes || 0);
+    const stallText = stalled ? ` · sin avance desde hace ${stalled} s, comprobando…` : '';
     return {
-      text: `Descargando — ${bytesText}${pct != null ? ` (${pct}%)` : ''}${speedText}`,
-      color: '#60a5fa',
+      text: `Descargando — ${bytesText}${pct != null ? ` (${pct}%)` : ''}${stalled ? stallText : speedText}`,
+      color: stalled ? '#fbbf24' : '#60a5fa',
       bar: { pct: pct ?? 0, indeterminate: pct == null },
       action: null
     };
@@ -1070,8 +1085,28 @@ function _setDownloadsPolling(visible) {
   else _stopModelsPolling();
 }
 
+let _stallTimer = null;
+
+function _checkStalledDownloads() {
+  const container = document.getElementById('settingsModelsList');
+  const downloading = (_catalogModels || []).filter((m) => m.download?.status === 'downloading');
+  if (!container || downloading.length === 0) return;
+  let stalled = false;
+  downloading.forEach((m) => {
+    const row = container.querySelector(`.settings-model-row[data-model-id="${m.modelId}"]`);
+    if (row) _applyModelRowState(row, m);
+    if (_stalledSeconds(m.modelId, m.download.downloadedBytes || 0)) stalled = true;
+  });
+  if (stalled) _renderModelsList();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && _stopDownloadsStream) _renderModelsList();
+});
+
 function _startModelsPolling() {
   _stopModelsPolling();
+  _stallTimer = setInterval(_checkStalledDownloads, 5000);
   _bindDownloadAllButton();
   _bindOpenModelsFolderButton();
   _stopDownloadsStream = watchDownloads(_applyDownloadSnapshot);
@@ -1079,6 +1114,10 @@ function _startModelsPolling() {
 }
 
 function _stopModelsPolling() {
+  if (_stallTimer) {
+    clearInterval(_stallTimer);
+    _stallTimer = null;
+  }
   if (_stopDownloadsStream) {
     _stopDownloadsStream();
     _stopDownloadsStream = null;
@@ -1186,6 +1225,8 @@ export async function initSettings(isAdmin) {
   // Abrir modal
   btn.addEventListener('click', () => {
     modal.classList.remove('hidden');
+    const modelsPanel = document.querySelector('.settings-panel[data-panel="modelos"]');
+    if (modelsPanel && !modelsPanel.classList.contains('hidden')) setModelsPanelVisible(true);
   });
 
   // Cerrar modal
