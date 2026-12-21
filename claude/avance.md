@@ -60,6 +60,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Ubicación propia por modelo (21/12, NEXUS, dev): implementada con las respuestas 1A 2A 3A 4A (todos los modelos de datos, sin rutas de red, aviso en cada «Descargar», la ubicación se conserva al cancelar; margen libre 1 GB). 170/170 pruebas automáticas; en pantalla **sin probar**.
 
+- Botones Crear imagen y Crear video (21/12, NEXUS, dev): implementados con `config.forceFunction`, siempre pulsables con aviso del servidor, API_VERSION 2. 177/177 pruebas automáticas; en pantalla **sin probar**. Falta documentar en contratos.md y ARCHITECTURE.md (con permiso).
+
+- Crear video con el botón (21/12, NEXUS, dev): generó el video y avisó que «Sonido para video» está apagada en Breeze (comportamiento esperado). Falta probar el video con audio en un perfil clonado con MMAudio.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |

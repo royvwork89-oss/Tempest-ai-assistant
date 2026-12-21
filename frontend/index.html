@@ -111,6 +111,7 @@
         <div class="input-wrapper">
           <div id="chatDocsBar" class="chat-docs-bar hidden"></div>
           <div id="attachmentPreview" class="attachment-preview hidden"></div>
+          <div id="createModeBar" class="create-mode-bar hidden"></div>
           <textarea id="userInput" placeholder="Escribe tu mensaje..." autocomplete="off" spellcheck="true" rows="1"></textarea>
           <div class="input-toolbar">
             <div class="tool-menu">
@@ -127,12 +128,12 @@
                 <input type="file" id="fileInput" multiple
                   accept="image/*,.pdf,.docx,.xlsx,.txt,.md,.html,.css,.js,.ts,.jsx,.tsx,.json,.yaml,.yml,.xml,.csv,.py,.java,.c,.cpp,.h,.cs,.php,.rb,.go,.rs,.sh,.bash,.env,.ini,.toml,.sql"
                   style="display:none">
-                <button class="tool-menu-item" disabled>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;opacity:0.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <button id="createImageBtn" class="tool-menu-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                   Crear imagen
                 </button>
-                <button class="tool-menu-item" disabled>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;opacity:0.4"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.723v6.554a1 1 0 0 1-1.447.894L15 14v-4zM3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/></svg>
+                <button id="createVideoBtn" class="tool-menu-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.723v6.554a1 1 0 0 1-1.447.894L15 14v-4zM3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/></svg>
                   Crear video
                 </button>
               </div>

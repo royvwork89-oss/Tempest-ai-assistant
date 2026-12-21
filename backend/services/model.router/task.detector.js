@@ -11,7 +11,7 @@
 
 'use strict';
 
-const { TRIGGERS } = require('./function.registry');
+const { TRIGGERS, FORCEABLE_KEYS } = require('./function.registry');
 
 const HEAVY_CODE_TRIGGERS = TRIGGERS.codeHeavy;
 const LIGHT_CODE_TRIGGERS = TRIGGERS.codeFast;
@@ -187,4 +187,13 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
   };
 }
 
-module.exports = { detect };
+function pickMediaFunction({ message, hasFiles, coderMode, forced }) {
+  if (forced && FORCEABLE_KEYS.includes(forced)) return forced;
+  if (hasFiles || coderMode) return null;
+  const text = String(message || '');
+  if (VIDEO_GEN_TRIGGERS.test(text)) return 'videoGen';
+  if (IMAGE_GEN_TRIGGERS.test(text)) return 'imageGen';
+  return null;
+}
+
+module.exports = { detect, pickMediaFunction };

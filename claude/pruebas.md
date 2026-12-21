@@ -203,6 +203,21 @@ Motor Python y visión sin Ollama (Qwen3-VL-2B-Instruct en un sidecar FastAPI). 
 - Datos técnicos: carpetas temporales y statfs simulado; sintaxis del frontend y de Electron verificada con `node --check`.
 - Conclusión: **sin probar en pantalla** (diálogo, botón Ubicación…, disco externo real, descarga a otra carpeta) ni en el escritorio ni en build empaquetado. Siguiente paso: recargar la ventana, reiniciar `npm start` y probar con una carpeta vacía.
 
+### 21/12/2026 · NEXUS (laptop) · dev · Botones Crear imagen y Crear video (modo forzado)
+- Documento: ninguno.
+- Consulta: ninguna; pruebas automáticas `cd backend && node --test`.
+- Cambio aplicado antes: `config.forceFunction` en `POST /chat` (lista blanca `FORCEABLE_KEYS`, `pickMediaFunction`, 400 `force_function_invalid` y `force_function_files`, prompt literal si la frase no está al inicio), `API_VERSION` 1 → 2, botones activos con etiqueta de modo en el frontend (`createMode.js`).
+- Resultado: pasó (177/177; 7 pruebas nuevas en `force.function.test.js`).
+- Conclusión: **sin probar en pantalla** ni en el escritorio ni en el build empaquetado: botón, etiqueta, ✕, aviso con función apagada, adjunto con el modo activo, usuario sin administrador y cliente contra servidor viejo. Requiere reiniciar `npm start` y recargar la ventana.
+
+### 21/12/2026 · NEXUS (laptop) · dev · Crear video con el botón del menú «+» (perfil Breeze, sin sonido)
+- Documento: ninguno.
+- Consulta: «rain falling on a puddle in a quiet street, close up, static camera» con el modo «Crear video» (sin frase disparadora).
+- Cambio aplicado antes: botones Crear imagen y Crear video con `config.forceFunction` (sin commit).
+- Resultado: parcial. El video se generó (semilla 1342711894, 33 fotogramas, 129 s, 512×288, 16 fps, 2,06 s, solo pista de video verificada con ffprobe) y el prompt se siguió. El chat mostró el aviso esperado: «el video salió sin sonido: la función «Sonido para video» está apagada en este perfil».
+- Datos técnicos: Breeze trae «Sonido para video» apagada y sin modelo; el aviso sale del servidor, no del botón. El botón funcionó sin la frase disparadora.
+- Conclusión: el botón de video y el aviso de sonido apagado pasaron. **Sin probar:** video con audio (falta clonar Breeze, activar «Sonido para video» con MMAudio y repetir), escritorio y build empaquetado. Captura de evidencia: respuesta con el video y el aviso.
+
 ## v4.0 (parte 1, rama `v4-perfiles`)
 
 **Sección cerrada con la v4.0.0 (17/12/2026, laptop NEXUS).** Quedan sin probar: desktop (indomita, RTX 4070), segundo equipo en red y firewall, y un modelo de visión distinto de llava.

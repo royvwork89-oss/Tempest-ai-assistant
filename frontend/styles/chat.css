@@ -690,3 +690,33 @@
   border-radius: 8px;
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
 }
+
+.create-mode-bar {
+  display: flex;
+  padding: 6px 10px 0;
+}
+
+.create-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 1px solid #3b82f6;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.create-mode-bar.hidden {
+  display: none;
+}
+
+.create-mode-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+}

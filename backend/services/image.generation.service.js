@@ -25,8 +25,9 @@ function setDeps(overrides) {
 }
 
 // Quita la frase que dispara la función y deja la descripción de la imagen.
-function extractPrompt(message) {
+function extractPrompt(message, { forced = false } = {}) {
   const text = String(message || '').trim();
+  if (forced && text.search(TRIGGERS.imageGen) !== 0) return text;
   const cleaned = text.replace(TRIGGERS.imageGen, ' ').replace(/^[\s,:;.\-–]*(?:de\s+|del\s+|que\s+)?/i, '').replace(/\s+/g, ' ').trim();
   return cleaned || text;
 }
@@ -94,11 +95,11 @@ const SKIP_NOTICES = {
 };
 
 // Genera una imagen para el mensaje. Devuelve { ok, ... } o { ok: false, notice }.
-async function generate({ message, chatId }) {
+async function generate({ message, chatId, forced = false }) {
   const d = _deps();
   const status = getStatus();
   if (status.state !== 'ready') return { ok: false, state: status.state, notice: noticeFor(status) };
-  const prompt = extractPrompt(message);
+  const prompt = extractPrompt(message, { forced });
   const out = _outputFor(chatId, d.now());
   const p = status.params;
   const run = await d.residency.runImageTask(() => d.sidecar.generateImage({

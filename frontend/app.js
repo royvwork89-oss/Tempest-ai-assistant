@@ -48,6 +48,7 @@ import { initWebSearch } from './modules/webSearch.js';
 import { initLogin, getToken, getUser, logout, fetchWithAuth } from './modules/login.js';
 import { makeUniqueChatTitle } from './modules/autoRename.js';
 import { initFileLinks } from './modules/fileLinks.js';
+import { initCreateMode } from './modules/createMode.js';
 
 const chatBox = document.getElementById('chatBox');
 const userInput = document.getElementById('userInput');
@@ -357,6 +358,14 @@ onEngineStatus((status) => {
 renderWelcomeScreen();
 
 initChat(chatDeps);
+
+initCreateMode({
+  bar: document.getElementById('createModeBar'),
+  input: userInput,
+  imageBtn: document.getElementById('createImageBtn'),
+  videoBtn: document.getElementById('createVideoBtn'),
+  toolMenuPanel
+});
 
 initAttachments({
   fileInput,

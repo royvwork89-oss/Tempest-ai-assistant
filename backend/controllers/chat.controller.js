@@ -16,7 +16,8 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const { detectMode } = require('../services/mode.router');
 const { initProject } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
-const { FUNCTIONS } = require('../services/model.router/function.registry');
+const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
+const { pickMediaFunction } = require('../services/model.router/task.detector');
 const imageGeneration = require('../services/image.generation.service');
 const videoGeneration = require('../services/video.generation.service');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
@@ -366,6 +367,20 @@ async function chat(req, res) {
     }
     console.log('[CONFIG]', { primaryModel: config.primaryModel, hardwareProfile: config.hardwareProfile, mode: config.mode });
 
+    const forcedRaw = config.forceFunction;
+    const forcedFunction = forcedRaw === undefined || forcedRaw === null || forcedRaw === '' ? null : forcedRaw;
+    if (forcedFunction !== null) {
+      if (!FORCEABLE_KEYS.includes(forcedFunction)) {
+        return res.status(400).json({ ok: false, error: 'Función forzada no válida', code: 'force_function_invalid' });
+      }
+      if (files.length > 0) {
+        return res.status(400).json({ ok: false, error: 'Crear imagen y Crear video solo usan texto: quita los archivos adjuntos', code: 'force_function_files' });
+      }
+      if (!rawMessage.trim()) {
+        return res.status(400).json({ ok: false, error: 'El mensaje está vacío' });
+      }
+    }
+
     const rawTrimmed = rawMessage.trim();
     memoryOptions = buildMemoryOptions(req);
     trace.userId = memoryOptions.userId;
@@ -416,7 +431,7 @@ async function chat(req, res) {
     const hasProjectContext = projectSnapshotItems.length > 0;
 
     let semanticPatchMatch = null;
-    if (hasProjectContext) {
+    if (hasProjectContext && !forcedFunction) {
       const projectDataPath = path.join(DATA_DIR, 'users', memoryOptions.userId, 'projects', memoryOptions.projectId);
       semanticPatchMatch = await resolvePatchIntent(rawTrimmed, projectDataPath, projectSnapshotItems);
     }
@@ -437,7 +452,7 @@ async function chat(req, res) {
 
     const userMessage = buildPrefixedMessage(rawTrimmed, mode, variant);//Construir el mensaje que se enviará al modelo agregando información según el modo detectado.
 
-    memory.detectUserData(rawTrimmed, memoryOptions);//Revisa si el usuario escribió información que deba guardarse.
+    if (!forcedFunction) memory.detectUserData(rawTrimmed, memoryOptions);//Revisa si el usuario escribió información que deba guardarse.
 
     const largeContextConfig = getLargeContextConfig(hardwareProfile);
     const modelIsAuto = (config.primaryModel || projectPreferences.defaultModel || 'auto') === 'auto';
@@ -450,7 +465,7 @@ async function chat(req, res) {
     // Patch Mode, el modo visual, cualquier mensaje que lleve una imagen (esos
     // siguen por el camino temporal de siempre) y el chat provisional 'default'.
     // Ver DECISIONS.md → documentos del chat.
-    const chatDocsEligible = memoryOptions.chatId !== memory.DEFAULT_CHAT_ID &&
+    const chatDocsEligible = !forcedFunction && memoryOptions.chatId !== memory.DEFAULT_CHAT_ID &&
       !(mode === 'coder' && variant === 'patch') && mode !== 'visual' &&
       !files.some(isImageFile);
     const chatDocsDirInfo = memory.getChatDocsDirInfo(memoryOptions);
@@ -572,7 +587,10 @@ async function chat(req, res) {
       }));
 
     // ── Crear video: va antes que imagen y no invoca al chat ──
-    if (files.length === 0 && !String(effectiveConfigMode || '').startsWith('coder') && videoGeneration.matches(rawTrimmed)) {
+    const mediaFunction = pickMediaFunction({ message: rawTrimmed, hasFiles: files.length > 0, coderMode: String(effectiveConfigMode || '').startsWith('coder'), forced: forcedFunction });
+    if (forcedFunction) trace.forceFunction = forcedFunction;
+
+    if (mediaFunction === 'videoGen') {
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
@@ -583,6 +601,7 @@ async function chat(req, res) {
         const result = await videoGeneration.generateFromMessage({
           message: rawTrimmed,
           chatId: memoryOptions.chatId,
+          forced: Boolean(forcedFunction),
           signal: abortController.signal,
           onProgress: (progress) => { if (!res.writableEnded) res.write(`data: [PROGRESS] ${JSON.stringify(progress)}\n\n`); }
         });
@@ -614,11 +633,11 @@ async function chat(req, res) {
     }
 
     // ── Generar imagen: el mensaje pide crear una imagen, no se invoca al chat ──
-    if (files.length === 0 && !String(effectiveConfigMode || '').startsWith('coder') && imageGeneration.matches(rawTrimmed)) {
+    if (mediaFunction === 'imageGen') {
       let imageText;
       let imageMeta = null;
       try {
-        const result = await imageGeneration.generate({ message: rawTrimmed, chatId: memoryOptions.chatId });
+        const result = await imageGeneration.generate({ message: rawTrimmed, chatId: memoryOptions.chatId, forced: Boolean(forcedFunction) });
         if (result.ok) {
           imageMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height };
           const seconds = Math.round((result.timings?.generate_ms || 0) / 100) / 10;

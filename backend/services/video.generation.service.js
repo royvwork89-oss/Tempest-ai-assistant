@@ -70,8 +70,9 @@ function getStatus(pieces) {
 }
 
 // Quita la frase que dispara la función y deja la descripción del video.
-function extractPrompt(message) {
+function extractPrompt(message, { forced = false } = {}) {
   const text = String(message || '').trim();
+  if (forced && text.search(TRIGGERS.videoGen) !== 0) return text;
   const cleaned = text.replace(TRIGGERS.videoGen, ' ').replace(/^[\s,:;.\-–]*(?:de\s+|del\s+|que\s+)?/i, '').replace(/\s+/g, ' ').trim();
   return cleaned || text;
 }
@@ -128,13 +129,13 @@ function getSoundStatus() {
 }
 
 // Genera el video que pide el mensaje con el perfil activo.
-async function generateFromMessage({ message, chatId, onProgress, signal }) {
+async function generateFromMessage({ message, chatId, onProgress, signal, forced = false }) {
   const status = getProfileStatus();
   if (status.state !== 'ready') return { ok: false, state: status.state, notice: _noticeText(status.state, status) };
   const text = String(message || '');
   const muted = TRIGGERS.soundMute.test(text);
   const sound = muted ? { state: 'muted' } : getSoundStatus();
-  const prompt = extractPrompt(muted ? text.replace(TRIGGERS.soundMute, ' ') : text);
+  const prompt = extractPrompt(muted ? text.replace(TRIGGERS.soundMute, ' ') : text, { forced });
   const result = await generate({ prompt, chatId, pieces: status.pieces, params: status.params, audio: sound.audio || null, onProgress, signal });
   if (!result.ok) return result;
   if (sound.state !== 'ready') return { ...result, sound: sound.state, soundNotice: SOUND_NOTICES[sound.state] || null };

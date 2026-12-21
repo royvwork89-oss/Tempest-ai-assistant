@@ -63,10 +63,10 @@ const FUNCTIONS = [
   { key: 'vision', label: 'Visión', kind: 'vision', engines: ['ollama', 'python'], whenOff: 'ocr',
     taskProfiles: ['visual'], aliases: ['visual'],
     triggers: [], signals: ['Imagen adjunta'] },
-  { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice',
+  { key: 'imageGen', label: 'Generar imagen', kind: 'image', engines: ['python'], whenOff: 'notice', forceable: true,
     taskProfiles: ['image-gen'], aliases: [],
     triggers: IMAGE_PHRASES, signals: ['Mensaje sin adjuntos que pide crear una imagen'] },
-  { key: 'videoGen', label: 'Crear video', kind: 'video', engines: ['python'], whenOff: 'notice',
+  { key: 'videoGen', label: 'Crear video', kind: 'video', engines: ['python'], whenOff: 'notice', forceable: true,
     taskProfiles: ['video-gen'], aliases: [],
     triggers: VIDEO_PHRASES, signals: ['Mensaje sin adjuntos que pide crear un video'] },
   { key: 'videoSound', label: 'Sonido para video', kind: 'audio', engines: ['python'], whenOff: 'notice',
@@ -75,6 +75,7 @@ const FUNCTIONS = [
 ];
 
 const FUNCTION_KEYS = FUNCTIONS.map((f) => f.key);
+const FORCEABLE_KEYS = FUNCTIONS.filter((f) => f.forceable).map((f) => f.key);
 
 function functionForTask(taskProfile) {
   return (FUNCTIONS.find((f) => f.taskProfiles.includes(taskProfile)) || FUNCTIONS[0]).key;
@@ -90,4 +91,4 @@ function normalizeFunctions(functions) {
   return rest;
 }
 
-module.exports = { FUNCTIONS, FUNCTION_KEYS, TRIGGERS, functionForTask, normalizeFunctions };
+module.exports = { FUNCTIONS, FUNCTION_KEYS, FORCEABLE_KEYS, TRIGGERS, functionForTask, normalizeFunctions };

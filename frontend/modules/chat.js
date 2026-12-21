@@ -25,6 +25,7 @@ import {
 import { createStreamingBubble, finalizeStreamingBubble } from './streaming.js';
 import { refreshChatDocuments } from './chatDocuments.js';
 import { setSendingState } from './sidebar.js';
+import { getCreateMode, clearCreateMode } from './createMode.js';
 import { abortCurrentStream } from '../api.js';
 
 // Códigos de rechazo esperado de Patch Mode. El backend ya manda un mensaje
@@ -153,8 +154,20 @@ async function sendMessage() {
 
   const message = userInput.value.trim();
   const files = getAttachedFiles();
+  const createMode = getCreateMode();
 
   if (!message && files.length === 0) {
+    _sending = false;
+    setSendingState(false);
+    sendBtn.classList.remove('stop-mode');
+    sendBtn.innerHTML = ICON_SEND;
+    sendBtn.disabled = false;
+    userInput.disabled = false;
+    return;
+  }
+
+  if (createMode && files.length > 0) {
+    showErrorToast(`Quita los archivos adjuntos: ${createMode.label} solo usa texto.`);
     _sending = false;
     setSendingState(false);
     sendBtn.classList.remove('stop-mode');
@@ -172,6 +185,7 @@ async function sendMessage() {
     primaryModel,
     autoProfile: 'balanceado',
     hardwareProfile: HARDWARE_PROFILE,
+    ...(createMode ? { forceFunction: createMode.key } : {}),
     assistants: Object.entries(getAssistantsState()).map(([provider, s]) => ({ provider, ...s })),
     ...getWebSearchConfig()
   };
@@ -184,12 +198,13 @@ async function sendMessage() {
 
   userInput.value = '';
   autoResizeUserInput();
+  clearCreateMode();
 
-  const documentRequest = detectDocumentRequest(message);
+  const documentRequest = createMode ? null : detectDocumentRequest(message);
 
   typing.textContent = documentRequest
     ? `Generando documento ${documentRequest.format.toUpperCase()}...`
-    : 'Tempest está pensando...';
+    : (createMode ? createMode.typing : 'Tempest está pensando...');
 
   setSendingState(true);
   sendBtn.classList.add('stop-mode');
