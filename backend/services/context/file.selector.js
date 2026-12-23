@@ -163,6 +163,11 @@ function selectFiles({ blocks, question = '', maxChars }) {
   }
 
   const out = [];
+  const stale = files.filter((f) => f.legacy);
+  report.legacy = stale.map((f) => ({ name: f.name, source: f.source }));
+  if (stale.length > 0) {
+    note = [note, `Estos archivos se guardaron recortados y les falta texto: ${listNames(stale)}. Si el dato no está en lo que recibiste, di que hay que volver a cargarlos y no lo inventes.`].filter(Boolean).join('\n');
+  }
   for (const f of files) {
     if (f.ranges.length === 0) {
       if (f.alwaysInclude) report.omitted.push({ name: f.name, reason: 'budget_exceeded' });
@@ -178,7 +183,6 @@ function selectFiles({ blocks, question = '', maxChars }) {
     out.push({ ...f, label, content: ranges.map((r) => f.content.slice(r.start, r.end)).join('\n[... se omite texto ...]\n') });
     report.sentChars += sent;
     report.used.push({ name: f.name, always: !!f.alwaysInclude, completeness: full ? 'full' : 'partial', sentChars: sent, originalChars: total, ranges });
-    if (f.legacy) report.legacy.push({ name: f.name, source: f.source });
   }
   return { blocks: out, note, report };
 }

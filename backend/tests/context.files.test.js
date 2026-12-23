@@ -73,3 +73,11 @@ test('matchesFiles: solo cuando las palabras de la pregunta aparecen en los arch
   require('node:assert').strictEqual(matchesFiles(blocks, 'cada cuánto se cambia el filtro'), true);
   require('node:assert').strictEqual(matchesFiles(blocks, 'quién pintó la Mona Lisa'), false);
 });
+
+test('un archivo recortado avisa aunque no aporte fragmentos', () => {
+  const { selectFiles } = require('../services/context/file.selector');
+  const blocks = [{ name: 'viejo.txt', relPath: 'viejo.txt', source: 'upload', legacy: true, content: 'Bitácora del faro sin ese dato.', includeWhenMentioned: true }];
+  const out = selectFiles({ blocks, question: 'quién pintó la Mona Lisa', maxChars: 5000 });
+  require('node:assert').strictEqual(out.report.legacy.length, 1);
+  require('node:assert').match(out.note, /recortados/);
+});

@@ -155,6 +155,33 @@ Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depurac
 
 - 23/12 · NEXUS (laptop), dev, ventana de Electron, «Automático Breeze» · `manual-brisamar.txt` (inventado, 23.519 caracteres) subido a «Archivos de contexto» del proyecto «Prueba QA contexto», chat nuevo · «¿Cada cuánto se cambia el filtro de la bomba Kestrel?» · cambio aplicado antes: ninguno · resultado: falló, como se esperaba del «antes» · respondió que no hay información sobre ese cambio; el dato correcto es cada 17 días (76A). El proyecto se conserva para probar el «después» y la migración.
 
+### Contexto fase 1: «después»
+
+23/12 · NEXUS (laptop), dev, ventana de Electron, «Automático Breeze» · código de la fase 1 sin commit · proyecto «Prueba QA contexto».
+
+| Prueba | Resultado | Datos |
+|---|---|---|
+| Consulta de 76A sin volver a subir: debía salir «Vuelve a subirlo» | falló | sin aviso; inventó «cada 120 horas» (76D). Log `mode="none"`, `legacy=0`. Causa probable: el aviso solo se emite si el archivo aporta fragmentos (`file.selector.js:181`) y el texto viejo recortado no tenía ninguno |
+| Volver a subir y repetir la consulta | pasó | «cada 17 días» (76D); un solo ítem; `mode="query"`, 4136 caracteres. Las marcas «activo» y «siempre» estaban en su valor por defecto |
+| «hola, buenas tardes» | pasó | `mode="smalltalk"` |
+| «¿Quién pintó la Mona Lisa?» | pasó | no usó el manual; `mode="none"` |
+| El mismo texto en `.docx` desde carpeta, con el `.txt` desactivado | pasó | «cada 17 días»; `mode="query"`, `total=1` |
+| Desactivar el archivo de carpeta y reescanear | pasó | siguió desactivado |
+| «¿Qué archivos hay en la carpeta?» (2 intentos) | falló | burbuja vacía (77D). El log sí trae `Archivo: manual-brisamar-carpeta.docx`; la burbuja toma la línea como ruta (`data-grounding-filepath`) y el contenido queda vacío. Fue al modo código (`coder-fast`). No está comprobado si ya pasaba antes |
+| Parche sobre `calculo.js` en carpeta con snapshot | parcial | eligió «Parche», pero la respuesta llegó sin la línea `=======` y no se puede aplicar; `patchReconcile="no_change"`. No hay «antes» con que comparar |
+
+- Observado: con «Documentos» y «Código» sobre la misma carpeta, `calculo.js` aparece dos veces en la lista (snapshot y carpeta).
+- A media prueba la app volvió sola a la pantalla de inicio de sesión (probable 401); se inició sesión de nuevo y se siguió.
+- Sin probar: el aviso de archivo recortado en carpeta, escritorio, instalador, usuario sin administrador y perfil clonado.
+
+### Doblaje: maxTempo («antes») y doble clic en «Remezclar» («después»)
+
+- 23/12 · NEXUS (laptop), dev, ventana de Electron, «Breeze» recomendado · editor de perfil, bloque «Doblar audio», sin guardar · cambio aplicado antes: ninguno en maxTempo · resultado: falló, como se esperaba del «antes» · «Aceleración máxima» muestra 1,3 y debe ser 1,5 (78A).
+- 23/12 · NEXUS (laptop), dev · `prueba-qa-doblaje.mp4` (sintético) · dos clics seguidos en «Remezclar» (a 150 ms, por script) · cambio aplicado antes: arreglo de doblaje sin commit · resultado: pasó · sin «No existe ese doblaje»; queda «Doblaje listo» (69D). El doblaje se inició por la API de la app, sin carpeta de destino, porque la pantalla estaba bloqueada y no se podía pulsar en «Guardar doblaje»: sin probar el guardado en carpeta tras remezclar con este arreglo, ni con clics de ratón reales.
+- 23/12 · NEXUS, dev, ventana de Electron, «Automático Breeze» · proyecto «Prueba QA contexto», chat nuevo · «¿Qué archivos hay en la carpeta?» · cambio aplicado antes: `messageRenderer.js` muestra el texto si el mensaje no dibujaría nada · resultado: pasó (ya no sale vacía, 77E) · respondió «Archivo: manual-brisamar.txt», función Código rápido · siguiente paso: la lista sigue siendo pobre porque responde el modelo de código.
+- 23/12 · NEXUS (laptop), dev, ventana de Electron, «Breeze» recomendado · editor de perfil, sin guardar · cambio aplicado antes: arreglo de maxTempo de doblaje (sin commit), app reiniciada · resultado: pasó · «Aceleración máxima» muestra 1,5 y «Doblar audio» sigue activado (78D). Sin probar: que un perfil de usuario con otro valor no cambie.
+
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

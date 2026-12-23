@@ -2419,6 +2419,11 @@ La parte principal (generación de texto) ya se implementó en v3.0.0 — ver el
 - [ ] **Tokens reales en streaming** — bug conocido de llama.cpp. Revisar cuando LocalAI ≥ v2.26.x
 - [ ] **Expulsión en tiempo real con WebSockets** — notificación instantánea al cambiar rol
 - [ ] **Multi-tenant B2B** — aislamiento de datos por organización
+- [ ] **Grupos y permisos por función**, además de `admin` y `user`: permisos marcables por usuario o
+      grupo, en vez de un tercer rol fijo. Punto de partida para un moderador (idea, sin diseñar):
+      puede crear usuarios normales, restablecer su contraseña, asignarles perfiles existentes y ver
+      el uso sin leer chats; no puede cambiar roles, crear administradores, instalar motores,
+      descargar modelos, leer chats o archivos ajenos ni activar el modo servidor
 - [ ] **Revisar `npm audit` en `backend/`** — el `npm install` limpio de v2.18.1 (post-migración
       sharp→jimp) reportó 7 vulnerabilidades (1 low, 1 moderate, 4 high, 1 critical) sin
       investigar todavía — evaluar antes de un release público
@@ -2439,7 +2444,6 @@ ideas, sin copiar código.
 - [ ] Cambiar `xlsx` 0.18.5 (vulnerabilidades públicas) por una versión corregida o alternativa
 - [ ] Cerrar sesión debe invalidar el token (`revokeToken` existe pero no se llama)
 - [ ] Longitud mínima de contraseña
-- [ ] Grupos y permisos por función, además de `admin` y `user`
 
 **Monitoreo y auditoría**
 - [ ] Registro de auditoría aparte del diagnóstico: accesos, cambios de rol, borrados, patches

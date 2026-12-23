@@ -375,4 +375,5 @@ export function renderMixedContent(container, text) {
   if (insideCode) flushCode();
   if (insideFileBlock) flushFileBlock();
   flushText();
+  if (!container.hasChildNodes() && tempText.trim()) container.appendChild(renderText(tempText.trim()));
 }
