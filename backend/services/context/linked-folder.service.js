@@ -57,6 +57,9 @@ const DEFAULTS = {
 // cuelgue el escaneo. maxFiles ya filtra el resultado final; esto protege el crawl en sí.
 const HARD_VISIT_CEILING = 5000;
 
+// Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
+const EXTRACTOR_VERSION = 2;
+
 // ─── Utilidades de path ───────────────────────────────────────────────────────
 
 function globToRegExp(glob) {
@@ -154,10 +157,11 @@ async function extractFileContent(absolutePath, relPath) {
   const fakeFile = { originalname: path.basename(relPath), path: absolutePath };
   try {
     const result = await extractText(fakeFile);
-    return result?.content || '';
+    if (result?.error) return { content: '', error: result.error };
+    return { content: result?.content || '', error: null };
   } catch (err) {
     console.warn(`[linked-folder] Error extrayendo ${relPath}: ${err.message}`);
-    return `[Error al extraer contenido de ${relPath}: ${err.message}]`;
+    return { content: '', error: err.message };
   }
 }
 
@@ -239,17 +243,20 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
 
   const newFiles = {};
   let added = 0, updated = 0, totalSize = 0;
+  const failed = [];
   const hashes = [];
 
   for (const file of selected) {
     const prev = existing.files?.[file.relativePath];
-    const changed = !prev || prev.mtimeMs !== file.mtimeMs || prev.sizeBytes !== file.sizeBytes;
+    const changed = !prev || prev.mtimeMs !== file.mtimeMs || prev.sizeBytes !== file.sizeBytes
+      || !!prev.error || prev.extractor !== EXTRACTOR_VERSION;
     const contentId = contentIdFor(file.relativePath);
 
-    let content, hash, charCount;
+    let content, hash, charCount, error = null;
 
     if (changed) {
-      content = await extractFileContent(file.absolutePath, file.relativePath);
+      ({ content, error } = await extractFileContent(file.absolutePath, file.relativePath));
+      if (error) failed.push({ name: file.relativePath, error });
       hash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
       fs.writeFileSync(path.join(contentDir, `${contentId}.txt`), content, 'utf-8');
       charCount = content.length;
@@ -268,6 +275,8 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
       mtimeMs: file.mtimeMs,
       sizeBytes: file.sizeBytes,
       charCount,
+      extractor: EXTRACTOR_VERSION,
+      ...(error ? { error } : {}),
     };
 
     hashes.push(hash);
@@ -316,7 +325,7 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   }
 
   return {
-    added, updated, removed,
+    added, updated, removed, failed,
     total: manifest.totalFiles,
     totalSizeBytes: totalSize,
     contentHash,

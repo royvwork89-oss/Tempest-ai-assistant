@@ -16,6 +16,11 @@ function authH(extra = {}) {
   return headers;
 }
 
+function failedText(res) {
+  if (!res?.failed?.length) return '';
+  return ` · No se pudo leer: ${res.failed.map((f) => `${f.name} (${f.error})`).join('; ')}`;
+}
+
 export async function openContextFilesModal(projectId) {
   const modal        = document.getElementById('contextFilesModal');
   const projectName  = document.getElementById('contextFilesProjectName');
@@ -407,6 +412,8 @@ export async function openContextFilesModal(projectId) {
     if (snapOk) await refreshSnapshotStatus();
     if (lfOk)   await refreshLinkedFolderStatus();
     await renderItems();
+    const unread = lfOk ? failedText({ failed: lfResult.value.failed }) : '';
+    if (unread) uploadStatus.textContent = unread.slice(3);
 
     newFolderBtn.disabled    = false;
     newFolderBtn.textContent = '↻ Escanear carpeta';
@@ -547,19 +554,21 @@ export async function openContextFilesModal(projectId) {
     uploadStatus.textContent = 'Subiendo...';
     uploadBtn.disabled = true;
 
+    let msg;
     try {
       const res = await uploadContextFiles(projectId, toUpload);
-      let msg = res.added?.length
+      msg = res.added?.length
         ? `✓ ${res.added.length} archivo(s) agregado(s)`
         : 'Sin cambios (posibles duplicados)';
       if (skipped > 0) msg += ` · ${skipped} omitido(s) por límite`;
-      uploadStatus.textContent = msg;
+      msg += failedText(res);
     } catch (_) {
-      uploadStatus.textContent = '✗ Error al subir archivos';
+      msg = '✗ Error al subir archivos';
     }
 
     uploadBtn.disabled = false;
     await renderItems();
+    uploadStatus.textContent = msg;
   });
   // ── /Drag & drop ──────────────────────────────────────────
 
@@ -571,18 +580,21 @@ export async function openContextFilesModal(projectId) {
     uploadStatus.textContent = 'Subiendo...';
     uploadBtn.disabled = true;
 
+    let msg;
     try {
       const res = await uploadContextFiles(projectId, fileInput.files);
-      uploadStatus.textContent = res.added?.length
+      msg = res.added?.length
         ? `✓ ${res.added.length} archivo(s) subido(s)`
-        : 'Sin cambios (posibles duplicados)';
+        : (res.failed?.length ? 'No se agregó ningún archivo' : 'Sin cambios (posibles duplicados)');
+      msg += failedText(res);
     } catch (_) {
-      uploadStatus.textContent = '✗ Error al subir archivos';
+      msg = '✗ Error al subir archivos';
     }
 
     fileInput.value    = '';
     uploadBtn.disabled = false;
     await renderItems();
+    uploadStatus.textContent = msg;
   };
 
   // ── Cerrar modal ──────────────────────────────────────────

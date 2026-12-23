@@ -40,17 +40,29 @@ async function uploadFiles(req, res) {
     fs.mkdirSync(filesDir, { recursive: true });
 
     const added = [];
+    const failed = [];
 
     for (const file of tempFiles) {
       const id = makeId(index);
 
       // Reutiliza extractText de attachment.service — misma firma que adjuntos de chat
       let content = '';
+      let reason = null;
+      let readName = file.originalname;
       try {
         const extracted = await extractText(file);
         content = extracted.content || '';
+        readName = extracted.name || readName;
+        reason = extracted.error || (content.trim() ? null : 'el archivo no tiene texto');
       } catch (err) {
-        console.warn(`[ContextCtrl] No se pudo extraer texto de ${file.originalname}:`, err.message);
+        reason = err.message;
+      }
+
+      if (reason) {
+        console.warn(`[ContextCtrl] No se pudo extraer texto de ${readName}: ${reason}`);
+        failed.push({ name: readName, error: reason });
+        try { fs.unlinkSync(file.path); } catch (_) { }
+        continue;
       }
 
       const hash = crypto.createHash('sha256').update(content).digest('hex');
@@ -98,7 +110,7 @@ async function uploadFiles(req, res) {
     }
 
     saveIndex(projectId, index, userId);
-    res.json({ ok: true, added });
+    res.json({ ok: true, added, failed });
 
 
 
@@ -263,6 +275,7 @@ async function refreshLinkedFolder(req, res) {
     );
 
     for (const [relPath, meta] of Object.entries(manifest.files)) {
+      if (meta.error) continue;
       const prevItem = existingByRelPath.get(relPath);
       if (prevItem) {
         prevItem.enabled = true;
@@ -293,7 +306,8 @@ async function refreshLinkedFolder(req, res) {
 
     // Archivos que salieron del manifest (borrados, excluidos por un ignoreGlob nuevo,
     // o desplazados por maxFiles) — se quitan del index para no ofrecer items huérfanos.
-    index.items = index.items.filter(i => i.source !== 'linked-folder' || manifest.files[i.relPath]);
+    index.items = index.items.filter(i => i.source !== 'linked-folder'
+      || (manifest.files[i.relPath] && !manifest.files[i.relPath].error));
 
     saveIndex(projectId, index, userId);
 

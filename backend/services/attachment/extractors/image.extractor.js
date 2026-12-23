@@ -127,6 +127,7 @@ async function extractImage(file, question = '', language = 'es') {
           `${residencyNotice ? VISION_DEFERRED_HINT : (visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT)} ` +
           `Mientras tanto, si querés, describí la imagen con tus palabras y te ayudo con eso.]`,
         truncated: false,
+        error: residencyNotice ? 'la visión está ocupada; inténtalo de nuevo' : 'la imagen no tiene texto legible y no hubo análisis visual',
         meta: {
           confidence: ocr.confidence, wordCount: ocr.wordCount, variance, category, cached: ocr.cached,
           ocrAttempted: true, visionAttempted, residencyNotice,
@@ -233,7 +234,12 @@ async function extractImage(file, question = '', language = 'es') {
         `${deferredNotice ? VISION_DEFERRED_HINT : (visionAttempted ? VISION_FAILED_HINT : VISION_SETUP_HINT)} ` +
         `Mientras tanto, si querés, describí la imagen con tus palabras y te ayudo con eso.]`,
       truncated: false,
-      meta: { ocrAttempted: true, error: err.message, visionAttempted, residencyNotice: deferredNotice, visionUnavailable: !visionAttempted && !deferredNotice }
+      error: `no se pudo leer la imagen: ${err.message}`,
+      meta: {
+        ocrAttempted: true, error: err.message, visionAttempted, residencyNotice: deferredNotice,
+        visionUnavailable: !deferredNotice,
+        visionMissing: visionAttempted ? 'failed' : await getMissingVisionRequirement().catch(() => null)
+      }
     };
   }
 }

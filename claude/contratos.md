@@ -209,6 +209,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - En una pregunta global con documentos enviados, el cierre añade «El contenido ya está arriba: no pidas que te lo compartan; contesta con lo que dice» (`renderForModel`; sin ella el 3B pedía el documento).
 - «transcripcion», «pdf» y «adjunto» son `STOPWORDS`; también son globales las peticiones con más verbos y formas de cortesía, «de qué se trata», «qué contiene» e «idea principal» sin tema (`chat-docs.retriever.js`, `tests/chat-docs.peticiones.test.js`).
 - PPTX: las diapositivas van en el orden de `presentation.xml` («Diapositiva N» es la posición), las notas se toman de las relaciones de cada diapositiva y las imágenes de `ppt/media/` pasan por OCR (máximo 15); el texto de imágenes va al final (`pptx.extractor.js`, `docx.ocr.extractor.js`).
+- Un extractor que no puede leer un archivo devuelve `error` (texto). Quien lo consume no usa su `content`: el adjunto se sustituye por «No se pudo leer», los archivos de contexto no se guardan y `POST /context/upload` responde `{added, failed:[{name,error}]}`.
+- Carpeta vinculada: el manifest guarda `error` y `extractor` (versión). Los archivos con error se reintentan en cada escaneo, no entran en `context/items` ni los entrega `linked-folder.provider`; `POST /context/linked-folder/refresh` devuelve `failed`. Subir `EXTRACTOR_VERSION` obliga a extraer todo de nuevo.
 
 ## PERFILES DE MODELO Y MOTOR (v4.0.0)
 

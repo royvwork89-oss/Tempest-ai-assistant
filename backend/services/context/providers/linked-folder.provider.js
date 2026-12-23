@@ -21,7 +21,7 @@ async function provide({ items, projectDataPath }) {
 
   for (const item of linkedItems) {
     const fileEntry = manifest.files[item.relPath];
-    if (!fileEntry) continue; // el archivo salió del scan (borrado/excluido) — item queda huérfano en el index
+    if (!fileEntry || fileEntry.error) continue; // el archivo salió del scan (borrado/excluido) — item queda huérfano en el index
 
     const content = readLinkedFolderFileContent(projectDataPath, fileEntry.contentId);
     if (content === null) continue;

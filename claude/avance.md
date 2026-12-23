@@ -157,6 +157,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Documentos (22/12, NEXUS): probado también en la ventana de Electron, incluido el OCR de imágenes en PPTX (61D-66D). Siguen sin probar: desktop e instalador.
 
+- Documentos ilegibles, parte B (23/12, NEXUS): aplicada y probada en la ventana de Electron (contexto y carpeta vinculada); imágenes solo con pruebas automáticas. En el primer escaneo tras el cambio, la carpeta vinculada vuelve a extraer todos sus archivos. Corregido además: el mensaje de estado de la subida se borraba al refrescar la lista. Archivos de contexto contaminados antes de este cambio: hay que quitarlos y subirlos de nuevo.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
