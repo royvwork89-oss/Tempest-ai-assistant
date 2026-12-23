@@ -368,11 +368,12 @@ async function openEditor(id) {
       imageGen: p.functions.imageGen ? structuredClone(p.functions.imageGen) : null,
       videoGen: p.functions.videoGen ? structuredClone(p.functions.videoGen) : null,
       videoSound: p.functions.videoSound ? structuredClone(p.functions.videoSound) : null,
+      dubbing: p.functions.dubbing ? structuredClone(p.functions.dubbing) : null,
       loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, videoSound: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, videoSound: null, dubbing: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
@@ -817,7 +818,9 @@ function imageDownload(modelId, noun = 'imagen') {
         mode: 'download',
         note: [
           modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8' ? 'Si el motor Python está instalado, se añaden unos 0,6 MB de paquetes de PyPI.' : '',
-          modelId === SOUND_MODEL ? 'Es de uso no comercial (CC BY-NC 4.0). Si el motor Python está instalado, se añaden unos 125 MB de paquetes de PyPI.' : ''
+          modelId === SOUND_MODEL ? 'Es de uso no comercial (CC BY-NC 4.0). Si el motor Python está instalado, se añaden unos 125 MB de paquetes de PyPI.' : '',
+          modelId === DUBBING_VOICE ? 'Licencia MIT. Las voces generadas llevan una marca de agua inaudible.' : '',
+          modelId === DUBBING_TRANSLATOR_MODEL ? 'Se usa bajo los términos de uso de Gemma.' : ''
         ].filter(Boolean).join(' '),
         onConfirm: async (choice) => { await startDownloadRequest(modelId, choice); }
       });
@@ -1041,6 +1044,80 @@ function videoSoundSection() {
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
+const DUBBING_VOICE = 'chatterbox-mtl-v3';
+const DUBBING_TRANSLATOR_MODEL = 'translategemma-4b-q4';
+const DUBBING_PARAMS = [
+  { key: 'cfgWeight', label: 'Guía de la voz (0 = sin acento heredado)', min: 0, max: 1, step: 0.1, value: 0 },
+  { key: 'exaggeration', label: 'Expresividad', min: 0.25, max: 2, step: 0.05, value: 0.5 },
+  { key: 'temperature', label: 'Temperatura', min: 0.05, max: 5, step: 0.05, value: 0.8 },
+  { key: 'maxTempo', label: 'Aceleración máxima de la frase (1,5 = 50 % más rápido)', min: 1, max: 1.5, step: 0.05, value: 1.5 },
+  { key: 'backgroundDb', label: 'Bajar el audio original (dB)', min: -60, max: 0, step: 1, value: -18 },
+  { key: 'seed', label: 'Semilla (-1 = al azar)', min: -1, max: 2147483647, step: 1, value: -1 }
+];
+const DUBBING_TRANSLATORS = [['translategemma', 'TranslateGemma 4B (recomendado)'], ['general', 'El modelo de General']];
+
+function dubbingSection() {
+  const f = _functions.find((x) => x.key === 'dubbing');
+  if (!f) return null;
+  const fn = _draft.dubbing;
+  const locked = readOnly();
+  const header = (toggle) => h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
+  const license = h('p', { class: 'settings-hint', text: 'La voz es Chatterbox Multilingual V3 (licencia MIT) y TranslateGemma sigue los términos de uso de Gemma. Las voces generadas llevan una marca de agua inaudible. Úsalo solo con voces que tengas derecho a clonar.' });
+  const on = isOn(fn);
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-dubbing', checked: on });
+  toggle.addEventListener('change', () => {
+    if (locked) return toggleFunction('dubbing', toggle.checked);
+    _draft.dubbing = toggle.checked
+      ? { enabled: true, engine: 'python', model: fn?.model || { modelId: null, path: null }, mmprojPath: null, translator: fn?.translator || { source: 'translategemma' }, params: fn?.params || {} }
+      : (fn ? { ...fn, enabled: false } : null);
+    renderEditor();
+  });
+  const state = h('div', {});
+  api('GET', '/models/catalog').then(({ json }) => {
+    if (!state.isConnected) return;
+    const missing = (id) => { const entry = (json.models || []).find((m) => m.modelId === id); return entry && !entry.exists; };
+    if (missing(DUBBING_VOICE)) {
+      state.append(h('p', { class: 'settings-hint', text: 'Modelo de voz no descargado: sin él Tempest avisa y no dobla.' }));
+      if (_isAdmin) state.append(imageDownload(DUBBING_VOICE, 'voz'));
+    }
+    if (fn?.translator?.source !== 'general' && missing(DUBBING_TRANSLATOR_MODEL)) {
+      state.append(h('p', { class: 'settings-hint', text: 'Traductor no descargado: puedes descargarlo o elegir «El modelo de General».' }));
+      if (_isAdmin) state.append(imageDownload(DUBBING_TRANSLATOR_MODEL, 'traductor'));
+    }
+  });
+  if (!on) {
+    return h('div', { class: 'mp-function' }, header(toggle),
+      h('p', { class: 'settings-hint', text: 'Apagada: «Doblar audio» avisa que está desactivada y no dobla; General no puede hacerlo.' }),
+      license, state, triggerInfo(f));
+  }
+  const select = h('select', { id: 'mpModel-dubbing', class: 'settings-select', disabled: locked },
+    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo de voz —' }),
+    h('option', { value: DUBBING_VOICE, selected: fn.model.modelId === DUBBING_VOICE, text: 'Chatterbox Multilingual V3 (recomendado)' }));
+  select.addEventListener('change', () => {
+    fn.model = { modelId: select.value || null, path: null };
+    if (select.value && Object.keys(fn.params).length === 0) {
+      for (const def of DUBBING_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+    }
+    renderEditor();
+  });
+  const translator = h('select', { id: 'mpTranslator-dubbing', class: 'settings-select', disabled: locked },
+    DUBBING_TRANSLATORS.map(([value, text]) => h('option', { value, selected: (fn.translator?.source || 'translategemma') === value, text })));
+  translator.addEventListener('change', () => {
+    fn.translator = { source: translator.value };
+    renderEditor();
+  });
+  return h('div', { class: 'mp-function' }, header(toggle),
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('select', { id: 'mpEngine-dubbing', class: 'settings-select', disabled: locked }, h('option', { value: 'python', selected: true, text: 'Python (Chatterbox)' }))),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo de voz' }), select),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Traductor' }), translator),
+    state,
+    DUBBING_PARAMS.map((def) => paramRow('dubbing', def)),
+    h('p', { class: 'settings-hint', text: 'Dobla el audio o el video a 19 idiomas con la voz original clonada o una voz de muestra. Mientras dobla, la GPU queda reservada: no hay chat, imagen ni visión. «General» solo acorta frases que no caben.' }),
+    license,
+    locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para cambiar el modelo o los parámetros, clona este perfil y edita el clon.' }) : null);
+}
+
 function renderEditor() {
   const container = root();
   if (!container || !_draft) return;
@@ -1066,6 +1143,7 @@ function renderEditor() {
     imageGenSection(),
     videoGenSection(),
     videoSoundSection(),
+    dubbingSection(),
     previewSection(),
     readOnly() ? null : h('div', { class: 'mp-function' },
       h('label', { class: 'mp-checkrow' }, parallelToggle, ' Modo paralelo'),
@@ -1220,6 +1298,11 @@ async function persistDraft() {
     return showEditorError('Elige el modelo de Sonido para video o apaga la función.');
   }
 
+  if (isOn(_draft.dubbing) && !_draft.dubbing.model?.modelId) {
+    document.getElementById('mpModel-dubbing')?.classList.add('mp-invalid');
+    return showEditorError('Elige el modelo de voz de Doblar audio o apaga la función.');
+  }
+
   const est = await runEstimate();
   if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
@@ -1240,6 +1323,7 @@ async function persistDraft() {
   if (_draft.imageGen) functions.imageGen = _draft.imageGen;
   if (_draft.videoGen) functions.videoGen = _draft.videoGen;
   if (_draft.videoSound) functions.videoSound = _draft.videoSound;
+  if (_draft.dubbing) functions.dubbing = _draft.dubbing;
   const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)

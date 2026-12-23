@@ -101,16 +101,18 @@ const ZIMAGE_PACKAGES = path.join(CODE_DIR, 'requirements-zimage.txt');
 
 const AUDIO_PACKAGES = path.join(CODE_DIR, 'requirements-audio.txt');
 
+const VOICE_PACKAGES = path.join(CODE_DIR, 'requirements-voice.txt');
+
 function _packagesReady(requirements, p) {
   const site = path.join(p.venv, 'Lib', 'site-packages');
   return fs.readFileSync(requirements, 'utf8').split(/\r?\n/).filter(Boolean)
     .every((line) => fs.existsSync(path.join(site, `${line.replace('==', '-')}.dist-info`)));
 }
 
-async function _installPackages(requirements, signal, release) {
+async function _installPackages(requirements, signal, release, options = {}) {
   const p = paths(release);
   if (!isInstalled(p) || _packagesReady(requirements, p)) return;
-  await _runStep(p.venvPython, pipArgs(release.pypiIndex, requirements), { signal, env: { PIP_DISABLE_PIP_VERSION_CHECK: '1' } });
+  await _runStep(p.venvPython, pipArgs(release.pypiIndex, requirements, options), { signal, env: { PIP_DISABLE_PIP_VERSION_CHECK: '1' } });
 }
 
 function zimageReady(p = paths()) {
@@ -127,6 +129,14 @@ function audioReady(p = paths()) {
 
 function installAudio(signal, release = RELEASE) {
   return _installPackages(AUDIO_PACKAGES, signal, release);
+}
+
+function voiceReady(p = paths()) {
+  return _packagesReady(VOICE_PACKAGES, p);
+}
+
+function installVoice(signal, release = RELEASE) {
+  return _installPackages(VOICE_PACKAGES, signal, release, { noDeps: true });
 }
 
 function modelReady(p = paths(), release = RELEASE) {
@@ -423,6 +433,10 @@ async function _install(release, signal) {
     await installZimage(signal, release);
     if (fs.existsSync(require('../localai/models.catalog').resolveSoundPieces('mmaudio-large-44k-v2').model)) await installAudio(signal, release);
   }
+  if (release === RELEASE && fs.existsSync(require('../localai/models.catalog').resolveVoicePieces('chatterbox-mtl-v3').t3)) {
+    _set({ step: 'packages' });
+    await installVoice(signal, release);
+  }
 }
 
 function start(release = RELEASE) {
@@ -472,6 +486,8 @@ module.exports = {
   installZimage,
   audioReady,
   installAudio,
+  voiceReady,
+  installVoice,
   isReady,
   plannedBytes,
   requirementsHash,

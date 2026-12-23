@@ -31,6 +31,7 @@ const MATRIX = {
     'image-gen':        { modelId: 'z-image-turbo-q8',       provider: 'python' },
     'video-gen':        { modelId: 'wan22-ti2v-5b-q8',       provider: 'python' },
     'video-sound':      { modelId: 'mmaudio-large-44k-v2',   provider: 'python' },
+    'dubbing-voice':    { modelId: 'chatterbox-mtl-v3',      provider: 'python' },
     'fallback':         { modelId: 'hermes-q5',              provider: 'localai' },
   },
   laptop: {
@@ -44,6 +45,7 @@ const MATRIX = {
     'visual':           { modelId: 'llava-1.6',              provider: 'localai' },
     'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
     'video-gen':        { modelId: 'wan21-t2v-1.3b',         provider: 'python' },
+    'dubbing-voice':    { modelId: 'chatterbox-mtl-v3',      provider: 'python' },
     'fallback':         { modelId: 'qwen2.5-3b-q4',          provider: 'localai' },
     'large-context':    { modelId: 'qwen2.5-3b-q5',          provider: 'localai' },
   },

@@ -132,6 +132,25 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 23/12 · NEXUS (dev, Electron) · carpeta vinculada con un .txt bueno y un .pptx roto (68D) · primer intento parcial: avisaba pero el roto seguía en la lista · corregido: pasó, solo queda el bueno.
 - 23/12 · NEXUS · automáticas, parte B · 291 de 291. Imagen que falla en OCR y visión: solo prueba automática.
 
+### Doblaje: QA en la ventana de Electron (código sin commit)
+
+Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depuración · video sintético de 25 s (voz de Windows en inglés, texto inventado) · inglés → español, voz del archivo, glosarios del usuario cargados (4371 términos, 6 reemplazos) · cambio aplicado antes: ninguno (QA no edita código). El panel se manejó por el puerto de depuración; los cuadros «Guardar como» y «Cancelar», en la ventana.
+
+- Función apagada (perfil «Automático Breeze») · pasó · avisa y «Continuar» queda deshabilitado (71D).
+- «Guardar como» · pasó · propone el nombre del original y « (2)» si ya existe; guarda con el nombre elegido.
+- Doblaje con revisión (perfil «Breeze») · pasó · terminó, guardó y avisó en el chat; 1 frase acelerada.
+- «Copiar texto» · pasó · copia original, traducción y tiempos.
+- Agregar términos y «Aplicar y retraducir», con una frase editada a mano · pasó · 1 retraducida, 1 editada sin tocar (72D). Parcial en pantalla: las fichas de términos se enciman y los botones «Agregar», «Aplicar» y «Guardar los marcados» salen sin estilo.
+- «Remezclar» con un clic (arreglo del 22/12) · pasó · oculta selector y botón y muestra el avance (70D); guarda una copia « (2)» sin pisar la anterior.
+- «Remezclar» con doble clic · **falló** · sigue saliendo «No existe ese doblaje»: el segundo clic sale antes de que responda el primero (69A, «antes» para el arreglo). Consulta: dos clics seguidos en «Remezclar».
+- Minimizar, cancelar y reanudar · pasó (74D, 75D). Tras cancelar sigue mostrando «Tiempo restante».
+- Cerrar el panel tras un doblaje terminado · límite · no hay forma de volver a ese doblaje para remezclarlo; los terminados no se listan.
+- «Descargar» de términos · pasó · abre el cuadro de guardado (se canceló); su título es la dirección `blob:`.
+- Editor, «Automático Breeze» sin guardar · pasó · encendida nace sin modelo de voz y con parámetros bloqueados; al elegir el modelo se rellenan (73D). En «Breeze» sale bloqueada.
+- Aceleración máxima · **falló** · el perfil «Breeze» ya guardado conserva 1,3; el valor nuevo (1,5) solo aparece al elegir modelo de nuevo. Las corridas de hoy con «Breeze» usaron 1,3.
+- Sin confirmar: con el doblaje minimizado el botón «Enviar» se veía activo junto a «Doblando audio...».
+- Sin probar: usuario sin administrador, clonar un perfil, modelo sin descargar, «Cargar» y «Quitar» glosarios desde la ventana, voz de muestra, varios idiomas, solo audio, escritorio e instalador. Calidad del audio sin escuchar.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

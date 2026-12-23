@@ -71,7 +71,10 @@ const FUNCTIONS = [
     triggers: VIDEO_PHRASES, signals: ['Mensaje sin adjuntos que pide crear un video'] },
   { key: 'videoSound', label: 'Sonido para video', kind: 'audio', engines: ['python'], whenOff: 'notice',
     taskProfiles: ['video-sound'], aliases: [],
-    triggers: [], signals: ['Todo video de «Crear video», salvo que el mensaje diga «sin sonido», «sin audio» o «video mudo»'] }
+    triggers: [], signals: ['Todo video de «Crear video», salvo que el mensaje diga «sin sonido», «sin audio» o «video mudo»'] },
+  { key: 'dubbing', label: 'Doblar audio', kind: 'voice', engines: ['python'], whenOff: 'notice',
+    taskProfiles: ['dubbing'], aliases: [],
+    triggers: [], signals: ['Entrada «Doblar audio» del menú «+»'] }
 ];
 
 const FUNCTION_KEYS = FUNCTIONS.map((f) => f.key);

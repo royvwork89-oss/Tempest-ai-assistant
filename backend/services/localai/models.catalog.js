@@ -86,7 +86,26 @@ function resolveSoundPieces(modelId) {
   };
 }
 
+const VOICE_FILES = require('./chatterbox.files.json')
+  .map((f) => ({ ...f, url: `https://huggingface.co/${f.repo}/resolve/${f.revision}/${f.source}` }));
+const voicePath = (file) => path.join(getModelBaseDir('chatterbox-mtl-v3'), 'chatterbox-v3', file);
+
+function resolveVoicePieces(modelId) {
+  if (modelId !== 'chatterbox-mtl-v3') return null;
+  return { dir: voicePath(''), t3: voicePath('t3_mtl23ls_v3.safetensors'), s3gen: voicePath('s3gen_v3.safetensors') };
+}
+
+const TRANSLATOR_FILE = { repo: '42ailab/TranslateGemma-4B-GGUF', revision: '8788a6eb70b78a2f3965fd54343d6c7e64dd0ae9', path: 'translategemma-4b-it-Q4_K_M.gguf' };
+const translatorPath = () => path.join(getModelBaseDir('translategemma-4b-q4'), 'translategemma-4b', TRANSLATOR_FILE.path);
+
 const EXTRA_MODELS = {
+  'chatterbox-mtl-v3': {
+    resolvePath: () => resolveVoicePieces('chatterbox-mtl-v3').t3,
+    extraPaths: () => VOICE_FILES.filter((f) => f.path !== 't3_mtl23ls_v3.safetensors').map((f) => voicePath(f.path))
+  },
+  'translategemma-4b-q4': {
+    resolvePath: translatorPath
+  },
   'mmaudio-large-44k-v2': {
     resolvePath: () => resolveSoundPieces('mmaudio-large-44k-v2').model,
     extraPaths: () => SOUND_FILES.slice(1).map((f) => soundPath(f.path))
@@ -177,6 +196,20 @@ function getCompanionModelIds(modelId) {
 }
 
 const DOWNLOAD_INFO = {
+  'chatterbox-mtl-v3': {
+    type: 'file-set',
+    url: 'https://huggingface.co/ResembleAI/chatterbox',
+    sha256: null,
+    sizeBytes: VOICE_FILES.reduce((sum, f) => sum + f.sizeBytes, 0),
+    required: false,
+    files: VOICE_FILES
+  },
+  'translategemma-4b-q4': {
+    url: `https://huggingface.co/${TRANSLATOR_FILE.repo}/resolve/${TRANSLATOR_FILE.revision}/${TRANSLATOR_FILE.path}`,
+    sha256: '7f7357c14abd9da4eb200b38b05da502cd6e10d7e1d403fbc9f78c19f3209b72',
+    sizeBytes: 2489909312,
+    required: false
+  },
   'mmaudio-large-44k-v2': {
     type: 'file-set',
     url: 'https://huggingface.co/hkchengrex/MMAudio',
@@ -427,6 +460,15 @@ const DOWNLOAD_INFO = {
   }
 };
 
+function paramsBillions(modelId) {
+  const entry = getCatalogEntry(modelId);
+  const fileName = entry ? entry.filename || (entry.url ? decodeURIComponent(entry.url.split('/').pop()) : '') : '';
+  const fromUrl = fileName ? fileName.match(/(?:^|[-_.])(\d+(?:\.\d+)?)[bB](?=[-_.])/) : null;
+  const fromId = String(modelId || '').match(/(?:^|[-_.])(\d+(?:\.\d+)?)b(?![a-z])/i);
+  const match = fromUrl || fromId;
+  return match ? Number(match[1]) : null;
+}
+
 function resolveCatalogPath(modelId) {
   if (EXTRA_MODELS[modelId]) return EXTRA_MODELS[modelId].resolvePath();
   return resolveModelPath(modelId);
@@ -520,6 +562,8 @@ function isRequiredForProfile(modelId, profile = 'desktop') {
 // vio en pantalla. La etiqueta tiene que dejar claro las dos cosas de una:
 // que es un complemento, y que no sustituye al modelo.
 const MODEL_LABELS = {
+  'chatterbox-mtl-v3': 'Chatterbox Multilingual V3 (voz del doblaje en 19 idiomas; licencia MIT, las muestras llevan marca de agua)',
+  'translategemma-4b-q4': 'TranslateGemma 4B Q4_K_M (traduce el texto del doblaje; términos de uso de Gemma)',
   'mmaudio-large-44k-v2': 'MMAudio large 44k v2 (sonido para los videos; solo uso no comercial, CC BY-NC 4.0)',
   'wan21-t2v-1.3b': 'Wan 2.1 T2V 1.3B (crea videos; incluye codificador de texto y VAE)',
   'wan22-ti2v-5b-q8': 'Wan 2.2 TI2V 5B Q8 (crea videos en equipos de 12 GB; incluye codificador de texto y VAE)',
@@ -544,6 +588,7 @@ const VISION_MODEL_IDS = new Set([
 // Modelos que se ofrecen como descarga opcional en equipos donde no son el
 // recomendado: se ven en Modelos, pero no entran en «Descargar todos».
 const OPTIONAL_ELSEWHERE = new Set(['mmaudio-large-44k-v2']);
+const ALWAYS_OPTIONAL = new Set(['chatterbox-mtl-v3', 'translategemma-4b-q4']);
 
 function isDownloadAllCandidate(entry, profile) {
   return !entry.optional && (entry.profile === profile || entry.profile === 'both');
@@ -562,7 +607,7 @@ function getCatalogEntry(modelId, profile = 'desktop') {
     sizeBytes: info.sizeBytes,
     hasSource: !!info.url,
     profile: ownProfile,
-    optional: OPTIONAL_ELSEWHERE.has(modelId) && ownProfile !== profile && ownProfile !== 'both',
+    optional: ALWAYS_OPTIONAL.has(modelId) || (OPTIONAL_ELSEWHERE.has(modelId) && ownProfile !== profile && ownProfile !== 'both'),
     location: getLocationInfo(modelId)
   };
 }
@@ -586,8 +631,10 @@ module.exports = {
   isRequiredForProfile,
   getModelProfile,
   resolveCatalogPath,
+  paramsBillions,
   resolveCatalogExtraPaths,
   resolveVideoPieces,
   resolveSoundPieces,
+  resolveVoicePieces,
   getAllModelIds
 };

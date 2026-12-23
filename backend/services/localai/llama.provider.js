@@ -193,6 +193,7 @@ async function _createSession(messages, contextSize = 4096, maxHistoryTokens = n
     const { gpuVram } = _model.fileInsights.estimateContextResourceRequirements({ contextSize, modelGpuLayers: _model.gpuLayers });
     contextOptions.ignoreMemorySafetyChecks = gpuVram < (await _llama.getVramState()).free;
   }
+  if (_model.fileInfo?.metadata?.general?.architecture === 'gemma3') contextOptions.swaFullCache = true;
   const context  = await _model.createContext(contextOptions);
   const sequence = context.getSequence();
 

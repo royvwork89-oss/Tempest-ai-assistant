@@ -1,0 +1,10 @@
+[
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"Cangjie5_TC.json","path":"Cangjie5_TC.json","sizeBytes":1920163,"sha256":"7073fd9de919443ae88e0bd2449917a65fe54898a4413ed1edcc4b67f28bce8c"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"conds.pt","path":"conds.pt","sizeBytes":107374,"sha256":"6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"grapheme_mtl_merged_expanded_v1.json","path":"grapheme_mtl_merged_expanded_v1.json","sizeBytes":69989,"sha256":"69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"mtl_tokenizer.json","path":"mtl_tokenizer.json","sizeBytes":68125,"sha256":"e7f9364e2c279b2de19f417a83624d9887532a56daec2ddddac470cc71693253"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"s3gen_v3.safetensors","path":"s3gen_v3.safetensors","sizeBytes":1056381804,"sha256":"4a46190f3dccc2230fbb3488a930bccc925862ee68f2662433dfcfe93ce6c2cb"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"t3_mtl23ls_v3.safetensors","path":"t3_mtl23ls_v3.safetensors","sizeBytes":2143989928,"sha256":"5abca8321ede76f8e61f1cc0d19aea6c946b28871017ce8726f8a69203f05953"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"tokenizer.json","path":"tokenizer.json","sizeBytes":25470,"sha256":"d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5"},
+  {"repo":"ResembleAI/chatterbox","revision":"5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18","source":"ve.safetensors","path":"ve.safetensors","sizeBytes":5695784,"sha256":"f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c"}
+]

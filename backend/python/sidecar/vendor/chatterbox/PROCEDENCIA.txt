@@ -1,0 +1,8 @@
+Chatterbox Multilingual · https://github.com/resemble-ai/chatterbox
+commit ab55923c27757c90cfcc407baa57dc25a7d25217 · código con licencia MIT (ver LICENSE, Resemble AI)
+Los pesos (ResembleAI/chatterbox, MIT) no van aquí: se descargan desde Configuración → Modelos.
+
+Solo se copiaron mtl_tts.py y models/ (inferencia multilingüe). Sin cambios en el código.
+No se instala el paquete "chatterbox-tts" de PyPI: fija versiones que rompen torch y transformers del motor.
+Quien lo use debe registrar antes un "pkg_resources" y un "onnx" simulados y cargar los pesos con
+safetensors (ver voice_jobs.py); el __init__.py del paquete queda vacío a propósito.

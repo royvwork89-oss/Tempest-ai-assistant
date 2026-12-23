@@ -11,7 +11,8 @@ const NO_UNLOAD_ARCHITECTURES = ['nemotron_h'];
 const NOTICES = {
   busy: 'El modelo de chat sigue ocupado y no se pudo liberar la GPU a tiempo; la imagen se analizó solo con OCR. Activa el modo paralelo del perfil si cabe en memoria.',
   unsafe: 'El modelo de chat actual no se puede descargar de la GPU sin cerrar la aplicación; la imagen se analizó solo con OCR. Activa el modo paralelo del perfil si cabe en memoria.',
-  error: 'No se pudo liberar la GPU del modelo de chat; la imagen se analizó solo con OCR.'
+  error: 'No se pudo liberar la GPU del modelo de chat; la imagen se analizó solo con OCR.',
+  exclusive: 'Hay un doblaje en curso que usa la GPU; inténtalo cuando termine.'
 };
 
 const _state = { degraded: false, degradedReason: null };
@@ -19,6 +20,7 @@ let _overrides = null;
 let _inflight = 0;
 let _freeing = null;
 let _visionTouched = false;
+let _exclusive = 0;
 let _psCache = { at: 0, names: [] };
 
 async function _readArchitecture(modelPath) {
@@ -43,6 +45,7 @@ function _deps() {
 function setDeps(overrides) {
   _overrides = overrides || null;
   _inflight = 0;
+  _exclusive = 0;
   _freeing = null;
   _visionTouched = false;
   _psCache = { at: 0, names: [] };
@@ -146,6 +149,7 @@ async function unloadVisionModel(d = _deps()) {
 // Devuelve { ran, result, mode, skipped, notice }; con ran false la tarea no se ejecutó.
 async function runVisionTask(task) {
   const d = _deps();
+  if (_exclusive > 0) return { ran: false, result: null, mode: 'serial', skipped: 'exclusive', notice: NOTICES.exclusive };
   if (isParallel()) return { ran: true, result: await task(), mode: 'parallel', skipped: null, notice: null };
 
   _inflight++;
@@ -169,6 +173,7 @@ async function runVisionTask(task) {
 // Generar imagen siempre va en serie: libera el chat, genera y descarga el modelo de imagen del sidecar.
 async function runImageTask(task) {
   const d = _deps();
+  if (_exclusive > 0) return { ran: false, result: null, mode: 'serial', skipped: 'exclusive', notice: NOTICES.exclusive };
   _inflight++;
   try {
     if (!_freeing) _freeing = _freeChat(d);
@@ -182,6 +187,28 @@ async function runImageTask(task) {
       _visionTouched = false;
       await d.sidecar.unload();
     }
+  }
+}
+
+// Reserva la GPU para una tarea larga (doblaje): toma el turno del chat, libera su modelo y,
+// al terminar, descarga lo que el motor Python haya dejado cargado. Visión e imagen no entran mientras dure.
+async function runExclusiveTask(task, options = {}) {
+  const d = _deps();
+  _exclusive++;
+  try {
+    const outcome = await d.lifecycle.runExclusive(async () => {
+      const freed = await _freeChat(d);
+      if (!freed.ok) return { ran: false, result: null, skipped: freed.reason, notice: freed.notice };
+      try {
+        return { ran: true, result: await task(), skipped: null, notice: null };
+      } finally {
+        await d.sidecar.unload();
+      }
+    }, options);
+    if (!outcome.ran) return { ran: false, result: null, skipped: 'cancelled', notice: null };
+    return outcome.result;
+  } finally {
+    _exclusive--;
   }
 }
 
@@ -235,6 +262,7 @@ module.exports = {
   setDeps,
   runVisionTask,
   runImageTask,
+  runExclusiveTask,
   unloadVisionModel,
   getResidencyState
 };

@@ -59,7 +59,15 @@ function _autoVideoSound(modelId) {
   return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, params };
 }
 
-const MEDIA_FUNCTIONS = ['imageGen', 'videoGen', 'videoSound'];
+const DUBBING_DEFAULTS = { cfgWeight: 0, exaggeration: 0.5, temperature: 0.8, maxTempo: 1.5, backgroundDb: -18, seed: -1 };
+
+function _autoDubbing(modelId) {
+  const suggested = (value) => ({ value, origin: 'suggested', suggested: value });
+  const params = modelId ? Object.fromEntries(Object.entries(DUBBING_DEFAULTS).map(([key, value]) => [key, suggested(value)])) : {};
+  return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, translator: { source: 'translategemma' }, params };
+}
+
+const MEDIA_FUNCTIONS = ['imageGen', 'videoGen', 'videoSound', 'dubbing'];
 
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
@@ -84,7 +92,8 @@ function buildAutoProfile(hardwareClass) {
       vision: fn('visual', 'ollama'),
       imageGen: _autoImageGen(table['image-gen'].modelId),
       videoGen: _autoVideoGen(table['video-gen']?.modelId),
-      videoSound: _autoVideoSound(table['video-sound']?.modelId)
+      videoSound: _autoVideoSound(table['video-sound']?.modelId),
+      dubbing: _autoDubbing(table['dubbing-voice']?.modelId)
     }
   };
 }
@@ -166,7 +175,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current)));
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoDubbing(_withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current))));
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -222,6 +231,19 @@ function _withAutoVideoSound(data) {
     for (const p of d.profiles.filter(stale)) {
       const kept = p.functions.videoSound;
       p.functions.videoSound = { ..._autoVideoSound(expected(p)), enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
+}
+
+function _withAutoDubbing(data) {
+  const expected = (p) => matrix.MATRIX[p.hardwareClass]['dubbing-voice']?.modelId || null;
+  const stale = (p) => p.origin === 'auto' && (!p.functions?.dubbing || p.functions.dubbing.model?.modelId !== expected(p));
+  if (!data.profiles.some(stale)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles.filter(stale)) {
+      const kept = p.functions.dubbing;
+      p.functions.dubbing = { ..._autoDubbing(expected(p)), enabled: kept ? kept.enabled === true : false };
     }
   });
   return store.read();

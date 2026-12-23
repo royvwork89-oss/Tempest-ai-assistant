@@ -221,6 +221,19 @@ async function* stream(messages, options = {}) {
   }
 }
 
+// Retiene el turno de generación mientras dura la tarea: el chat y cualquier otra
+// respuesta esperan en cola. No se debe llamar a generate() ni stream() con modelPath
+// desde dentro de la tarea, porque tomarían el mismo turno.
+async function runExclusive(task, { signal, onQueued } = {}) {
+  const endTurn = await _takeTurn(true, signal, onQueued);
+  if (!endTurn) return { ran: false, cancelled: true, result: null };
+  try {
+    return { ran: true, cancelled: false, result: await task() };
+  } finally {
+    endTurn();
+  }
+}
+
 async function unload({ drainTimeoutMs = DRAIN_TIMEOUT_MS } = {}) {
   return _enqueue(async () => {
     await _waitDrain(drainTimeoutMs);
@@ -255,6 +268,7 @@ module.exports = {
   ensureModel,
   generate,
   stream,
+  runExclusive,
   unload,
   getState,
   getStatus: () => engine.getStatus(),

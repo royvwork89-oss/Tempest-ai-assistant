@@ -162,6 +162,36 @@ function _validateSound(fn, errors) {
   }
 }
 
+const DUBBING_MODELS = ['chatterbox-mtl-v3'];
+const DUBBING_TRANSLATORS = ['translategemma', 'general'];
+const DUBBING_RULES = {
+  cfgWeight:   { min: 0,    max: 1,          integer: false },
+  exaggeration: { min: 0.25, max: 2,         integer: false },
+  temperature: { min: 0.05, max: 5,          integer: false },
+  maxTempo:    { min: 1,    max: 1.5,        integer: false },
+  backgroundDb: { min: -60, max: 0,          integer: false },
+  seed:        { min: -1,   max: 2147483647, integer: true }
+};
+
+function _validateDubbing(fn, errors) {
+  if (fn.engine !== 'python') errors.push('dubbing: solo funciona con el motor Python');
+  const model = fn.model || {};
+  if (model.path) errors.push('dubbing: el modelo se elige del catálogo, no por ruta');
+  if (model.modelId && !DUBBING_MODELS.includes(model.modelId)) errors.push(`dubbing: modelo desconocido "${model.modelId}"`);
+  if (fn.enabled && !model.modelId) errors.push('dubbing: falta el modelo');
+  const source = fn.translator && fn.translator.source;
+  if (fn.translator !== undefined && !DUBBING_TRANSLATORS.includes(source)) errors.push(`dubbing: traductor no válido "${source}"`);
+  for (const [name, param] of Object.entries(fn.params || {})) {
+    const rule = DUBBING_RULES[name];
+    if (!rule) { errors.push(`dubbing: parámetro no válido para esta función "${name}"`); continue; }
+    const value = param && param.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
+      errors.push(`dubbing.${name}: valor fuera de rango (${rule.min} a ${rule.max}${rule.integer ? ', entero' : ''})`);
+    }
+    if (param && !['read', 'suggested', 'edited'].includes(param.origin)) errors.push(`dubbing.${name}: origen inválido "${param.origin}"`);
+  }
+}
+
 const PYTHON_VISION_PARAMS = ['maxNewTokens', 'temperature', 'repeatPenalty'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
@@ -171,6 +201,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (!ENGINES.includes(fn.engine)) errors.push(`${key}: motor inválido "${fn.engine}"`);
   if (key === 'videoGen') return _validateVideo(fn, knownModelIds, errors);
   if (key === 'videoSound') return _validateSound(fn, errors);
+  if (key === 'dubbing') return _validateDubbing(fn, errors);
   const def = FUNCTIONS.find((f) => f.key === key);
   if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
   if (key === 'imageGen' && fn.engine !== 'python') errors.push(`${key}: solo funciona con el motor Python`);

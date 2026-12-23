@@ -1,0 +1,59 @@
+# Coordinación de chats (coordina: chat «Tempest funcionalidades»)
+
+## Reglas
+- Antes de editar, comprobar la tabla de reservas. Un archivo reservado no se toca: se pide al coordinador.
+- Archivos compartidos (chat.controller.js, server.js, frontend/app.js, api.js, index.html, apiVersion.js,
+  models.catalog.js, contratos.md): anotar la reserva aquí antes de editar y liberarla al terminar.
+- avance.md y pruebas.md: solo ediciones puntuales en la propia entrada, nunca reescribir.
+- Un solo chat a la vez usa GPU, puerto 3005, la app abierta o el venv de Python. Anotar el turno.
+- Git: solo si el usuario lo pide, un chat a la vez, por ruta y solo archivos propios.
+- Datos móviles (23/12): no descargar nada pesado; 1 GB ya es pesado. Ninguna descarga sin permiso, indicando el tamaño.
+- Solo NEXUS. Lo de desktop (indomita) va a la cola hasta que el usuario avise.
+
+## Responsables
+| Chat | Área | Archivos propios |
+|---|---|---|
+| Pendientes de análisis de documento | documentos y archivos de contexto | services/chatdocs/, services/context/, context.controller.js, attachment.service.js |
+| Integración modelo generación de imágenes | doblaje | services/dubbing/, python/sidecar/, dubbing.js, profiles/, model.downloader |
+| Nuevo (sin crear) | cliente-servidor y seguridad | routes/, middleware/, network.service.js, auth, memory.service.js, shell/ |
+| Nuevo (sin crear) | QA: pruebas y capturas; no edita código | claude/pruebas.md, `captura de pruebas/` |
+
+- Usuario: decide alcance y aprueba. Coordinador: orden, reservas, turnos y conflictos.
+- Cada desarrollador entrega a QA: qué cambió, cómo probarlo y la consulta del antes/después.
+- El «antes» se captura antes de editar. Si QA falla algo, vuelve al desarrollador dueño del archivo.
+- Revisor: subagente que lanza el coordinador antes de cada guardado; informa, no edita.
+
+## Orden
+1. Guardado intermedio del doblaje (cuando el usuario lo pida); hasta entonces nadie toca sus archivos.
+2. Documentos: fase 1 de contexto.
+3. Cliente-servidor/seguridad: puede ir en paralelo con 2 desde que 1 esté hecho, sin context.controller.js.
+   Decisión del usuario (23/12): no edita código hasta el paso 1.
+
+## Reservas
+| Archivo | Chat | Desde | Liberado |
+|---|---|---|---|
+| backend/controllers/chat.controller.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
+| backend/services/localai.service.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
+| backend/config/buildSystemPrompt.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
+| frontend/ui.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
+| claude/contratos.md | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
+| backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | hasta su guardado intermedio |
+| services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | hasta su guardado intermedio |
+
+Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket TTS por CPU (function.registry.js, capability.matrix.js, profiles/, modelProfiles.js, models.catalog.js, api.js, index.html, contratos.md) y prueba de Parakeet (espera la descarga del usuario).
+
+## Turno de pruebas (laptop)
+| Chat | Recurso | Desde | Liberado |
+|---|---|---|---|
+| QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: doblaje en pantalla | 23/12 | 23/12 (app cerrada, GPU libre) |
+| QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: «antes» de documentos fase 1 (seguridad espera permiso para cuentas de prueba) | 23/12 | |
+
+## Cola de pruebas (orden que fija el coordinador, 23/12)
+El usuario autorizó de antemano a las sesiones a probar; el coordinador decide el orden. No incluye commits, descargas, borrados, leer backend/data/ ni activar el modo servidor.
+1. QA: doblaje en pantalla (turno actual).
+2. Capturas del «antes» de seguridad (cliente-servidor las pide, QA las toma).
+3. Capturas del «antes» de la fase 1 de documentos.
+Al terminar cada turno, anotar «Liberado» y avisar al coordinador.
+
+## Cola para desktop
+- Pruebas de desktop de documentos, doblaje y cliente-servidor.

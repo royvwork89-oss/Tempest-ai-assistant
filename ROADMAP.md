@@ -1553,6 +1553,18 @@ Queda:
       backend, motores ni modelos
 - [ ] App cliente para celular — se conecta al servidor de Tempest, sin modelos en el teléfono
 
+**Orden acordado (23/12):** antes de abrir Tempest a otras personas en la red, cerrar lo primero de
+esta lista; el resto puede hacerse junto con las pruebas cliente-servidor. Los tres puntos de
+seguridad salen de leer el código, sin reproducir.
+
+- [ ] (Antes) Restringir desde otro equipo la vinculación, actualización y snapshot de carpetas y la
+      aplicación de parches, que hoy solo piden sesión (`context.routes.js`). Regla sin decidir: por
+      equipo (desde otro equipo se suben archivos) o solo administrador
+- [ ] (Antes) Comprobar el dueño de los archivos de `/outputs` y `/documents`
+- [ ] (Junto con las pruebas) Probar desde un segundo equipo, con dos usuarios y el firewall
+- (Antes) La validación de `userId`, `projectId` y `chatId`, y (junto con las pruebas) el cierre de
+  sesión y el registro de accesos, siguen en vX.x → «Uso profesional», sin versión asignada
+
 ---
 
 ## 🎯 v4.1 — Rerank de documentos del chat + sidecar FastAPI opcional

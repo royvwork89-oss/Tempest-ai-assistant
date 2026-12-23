@@ -403,6 +403,39 @@ export async function transcribeAudio(audioFile, options = {}) {
   return readTranscriptionStream(response, options.onProgress);
 }
 
+async function dubbingGlossaryRequest(path, options = {}) {
+  const response = await fetch(`${BASE_URL}/dubbing/glossary${path}`, {
+    ...options,
+    headers: authHeaders(options.headers)
+  });
+
+  return handleUnauthorized(response).json();
+}
+
+export function addDubbingKeepTerms(terms) {
+  return dubbingGlossaryRequest('/keep/terms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ terms })
+  });
+}
+
+export function getDubbingGlossary() {
+  return dubbingGlossaryRequest('');
+}
+
+export function saveDubbingGlossary(kind, text) {
+  return dubbingGlossaryRequest(`/${kind}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+}
+
+export function deleteDubbingGlossary(kind) {
+  return dubbingGlossaryRequest(`/${kind}`, { method: 'DELETE' });
+}
+
 async function vocabularyRequest(options = {}) {
   const response = await fetch(`${BASE_URL}/transcribe/vocabulary`, {
     ...options,
@@ -554,4 +587,75 @@ export async function saveMessageToHistory(role, content, target = null) {
     })
   });
   return response.json();
+}
+
+async function dubbingRequest(path, options = {}) {
+  const response = await fetch(`${BASE_URL}/dubbing${path}`, {
+    ...options,
+    headers: authHeaders(options.headers)
+  });
+  return handleUnauthorized(response).json();
+}
+
+const dubbingJson = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body || {})
+});
+
+export function getDubbingStatus() {
+  return dubbingRequest('/status');
+}
+
+export function startDubbing({ media, sample, targets, sourceLanguage, outputKind, voiceMode, review, backgroundDb }) {
+  const form = new FormData();
+  form.append('media', media);
+  if (sample) form.append('sample', sample);
+  form.append('targets', JSON.stringify(targets));
+  form.append('sourceLanguage', sourceLanguage);
+  form.append('outputKind', outputKind);
+  form.append('voiceMode', voiceMode);
+  form.append('review', review ? 'true' : 'false');
+  if (backgroundDb !== undefined && backgroundDb !== '') form.append('backgroundDb', String(backgroundDb));
+  return dubbingRequest('/jobs', { method: 'POST', body: form });
+}
+
+export function remixDubbing(id, backgroundDb) {
+  return dubbingRequest(`/jobs/${id}/remix`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ backgroundDb })
+  });
+}
+
+export function getDubbingJob(id) {
+  return dubbingRequest(`/jobs/${id}`);
+}
+
+export function cancelDubbing(id) {
+  return dubbingRequest(`/jobs/${id}/cancel`, dubbingJson('POST'));
+}
+
+export function resumeDubbing(id) {
+  return dubbingRequest(`/jobs/${id}/resume`, dubbingJson('POST'));
+}
+
+export function continueDubbing(id) {
+  return dubbingRequest(`/jobs/${id}/continue`, dubbingJson('POST'));
+}
+
+export function retranslateDubbing(id, terms) {
+  return dubbingRequest(`/jobs/${id}/retranslate`, dubbingJson('POST', { terms }));
+}
+
+export function editDubbingTranslation(id, language, segments) {
+  return dubbingRequest(`/jobs/${id}/translations/${language}`, dubbingJson('PUT', { segments }));
+}
+
+export function deliverDubbing(id, directory, fileName) {
+  return dubbingRequest(`/jobs/${id}/deliver`, dubbingJson('POST', { directory, fileName }));
+}
+
+export function listDubbingJobs() {
+  return dubbingRequest('/jobs');
 }

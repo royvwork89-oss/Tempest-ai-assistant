@@ -4,6 +4,7 @@ const fs = require('fs');
 const http = require('http');
 const { autoUpdater, CancellationToken } = require('electron-updater');
 const { registerTranscriptionDelivery } = require('./transcription.delivery');
+const { registerDubbingDelivery } = require('./dubbing.delivery');
 
 // NOTA: backend/utils/logger.js (y backend/config/appPaths.js, del que
 // depende) NO se requieren acá arriba a propósito. appPaths.js calcula
@@ -449,6 +450,7 @@ ipcMain.handle('relaunch-app', () => {
 });
 
 registerTranscriptionDelivery({ ipcMain, app, dialog, shell, getWindow: () => mainWindow });
+registerDubbingDelivery({ ipcMain, app, dialog, getWindow: () => mainWindow });
 
 // ─── IPC: abrir carpeta de documentos generados (chat + transcripción) ──────
 // Se usa OUTPUTS_DIR de appPaths.js y no una ruta relativa a __dirname, que en

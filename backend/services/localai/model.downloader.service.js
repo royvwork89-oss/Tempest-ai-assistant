@@ -219,6 +219,7 @@ async function _downloadFileSet(modelId, entry, info) {
     }
     if (modelId === 'z-image-turbo-q8' || modelId === 'wan22-ti2v-5b-q8') await require('../engine/python.runtime').installZimage();
     if (modelId === 'mmaudio-large-44k-v2') await require('../engine/python.runtime').installAudio();
+    if (modelId === 'chatterbox-mtl-v3') await require('../engine/python.runtime').installVoice();
     _setState(modelId, { status: 'done', downloadedBytes: info.sizeBytes });
     return { modelId, path: entry.path };
   } catch (err) {

@@ -73,6 +73,7 @@ const modelsRoutes  = require('./routes/models.routes');
 const modelProfilesRoutes = require('./routes/modelProfiles.routes');
 const engineRoutes = require('./routes/engine.routes');
 const transcriptionProviderRoutes = require('./routes/transcriptionProvider.routes');
+const dubbingRoutes = require('./routes/dubbing.routes');
 const { initDefaultAdmin } = require('./services/auth.service');
 const llamaProvider = require('./services/localai/llama.provider');
 const modelLifecycle = require('./services/engine/model.lifecycle');
@@ -184,6 +185,7 @@ app.use('/', modelsRoutes);
 app.use('/', modelProfilesRoutes);
 app.use('/', engineRoutes);
 app.use('/', transcriptionProviderRoutes);
+app.use('/', dubbingRoutes);
 app.get('/health', (req, res) => {
   const life = modelLifecycle.getState();
   const ai = life.engine.id === 'node-llama-cpp' ? llamaProvider.getStatus() : {

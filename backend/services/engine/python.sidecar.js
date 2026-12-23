@@ -186,6 +186,7 @@ async function _start(needsVision = true) {
       TEMPEST_WAN_CONFIG_DIR: p.videoConfigDir,
       TEMPEST_VIDEO_OUTPUT_DIR: path.join(OUTPUTS_DIR, 'videos'),
       TEMPEST_FFMPEG: FFMPEG_BIN,
+      TEMPEST_VOICE_OUTPUT_DIR: path.join(DATA_DIR, 'dubbing'),
       TEMPEST_PARENT_PID: String(process.pid),
       HF_HOME: p.hfHome,
       HF_HUB_OFFLINE: '1',
@@ -298,6 +299,29 @@ async function cancelVideo(jobId) {
   return true;
 }
 
+async function startVoice({ modelDir, referencePath = null, items, exaggeration, cfgWeight, temperature, seed }) {
+  await ensureRunning(false);
+  const jobId = crypto.randomBytes(16).toString('hex');
+  const data = await _request('POST', '/v1/voice/jobs', {
+    job_id: jobId, model_dir: modelDir, reference_path: referencePath,
+    items: items.map((i) => ({ id: i.id, text: i.text, language: i.language, output_path: i.outputPath })),
+    exaggeration, cfg_weight: cfgWeight, temperature, seed
+  }, VIDEO_START_TIMEOUT_MS);
+  _peek = { at: 0, value: null };
+  return (data && data.job_id) || jobId;
+}
+
+function voiceStatus(jobId) {
+  if (!_alive()) return Promise.reject(new Error('El motor Python se cerró mientras generaba la voz'));
+  return _request('GET', `/v1/voice/jobs/${encodeURIComponent(jobId)}`, undefined, VIDEO_REQUEST_TIMEOUT_MS);
+}
+
+async function cancelVoice(jobId) {
+  if (!_alive()) return false;
+  await _request('POST', `/v1/voice/jobs/${encodeURIComponent(jobId)}/cancel`, {}, VIDEO_REQUEST_TIMEOUT_MS);
+  return true;
+}
+
 async function unload() {
   if (!_alive()) return false;
   try {
@@ -337,4 +361,4 @@ function getStatus() {
   return { running: _alive(), pid: _alive() ? _proc.pid : null, port: _alive() ? _port : null };
 }
 
-module.exports = { ensureRunning, describe, generateImage, startVideo, videoStatus, cancelVideo, unload, peek, stop, reapOrphan, getStatus, setDeps };
+module.exports = { ensureRunning, describe, generateImage, startVideo, videoStatus, cancelVideo, startVoice, voiceStatus, cancelVoice, unload, peek, stop, reapOrphan, getStatus, setDeps };

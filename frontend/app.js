@@ -37,6 +37,7 @@ import { refreshAppliedPatches } from './modules/patchRenderer.js';
 import { openProjectConfigModal } from './modules/projectConfig.js';
 import { initModals } from './modules/modals.js';
 import { initTranscription } from './modules/transcription.js';
+import { initDubbing } from './modules/dubbing.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
 import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage } from './modules/chat.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
@@ -387,6 +388,12 @@ initTranscription({
   typing,
   sendBtn,
   userInput,
+  isChatBusy: isSendingMessage
+});
+
+initDubbing({
+  dubbingBtn: document.getElementById('dubbingBtn'),
+  toolMenuPanel,
   isChatBusy: isSendingMessage
 });
 

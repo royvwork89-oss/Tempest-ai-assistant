@@ -159,6 +159,24 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Documentos ilegibles, parte B (23/12, NEXUS): aplicada y probada en la ventana de Electron (contexto y carpeta vinculada); imágenes solo con pruebas automáticas. En el primer escaneo tras el cambio, la carpeta vinculada vuelve a extraer todos sus archivos. Corregido además: el mensaje de estado de la subida se borraba al refrescar la lista. Archivos de contexto contaminados antes de este cambio: hay que quitarlos y subirlos de nuevo.
 
+- Error reportado por el usuario (23/12, audio doblado por Tempest, sin precisar si el de 5 o el de 10 min): al 1:44 dice «burbuja mágica» en vez de «vulnerabilidad mágica» (probable «Magic Vulnerability Up» del juego). Causa sin determinar: Whisper, traductor o voz; falta ver la frase transcrita/traducida de ese minuto (los trabajos viven en `backend/data/dubbing/`, no leído sin permiso) y la captura del «antes». Pendiente: agregar «Magic Vulnerability» a la lista de términos o a las correcciones según la causa. Decisión del usuario: probar un modelo de transcripción de NVIDIA (Parakeet TDT 0.6B v3 como candidato: 2,5 GB .nemo, 714 MB GGUF q8_0, 636 MB ONNX int8; CC-BY-4.0; pesos verificados en Hugging Face el 23/12) en lugar de Whisper large-v3 (3,1 GB) por precisión, no por velocidad; **lo descargará él más tarde y avisará cuándo trabajar en eso** (no descargar sin su aviso; 714 MB supera el límite de 500 MB que aceptó para las herramientas de medición). Alternativas evaluadas: faster-whisper large-v3 (3,1 GB, mismo modelo), Parakeet v2 solo inglés (2,5 GB), Canary-Qwen 2.5B (5,1 GB), Canary 1B v2 (3,9 GB).
+
+- **Pendiente: Archivos de contexto** (23/12, conversado, sin código; el usuario lo dejó pendiente).
+  - Idea del usuario: contexto del chat y contexto del proyecto (los chats del proyecto ven ambos); la carpeta guarda la ruta en vez de subir archivos; primer escaneo con fragmentos y «mapa»; segundo contenedor con las rutas, que se pueden eliminar.
+  - Conversado: resumen con IA apagado por defecto en Breeze y activo en Storm; la regla mira además el modelo del perfil activo (modelo chico: aviso y apagado, se puede forzar); usaría el modelo de Documentos (General si está apagada). La detección recomienda y el usuario decide.
+  - Sin confirmar: las cinco recomendaciones (guardar texto extraído; revisar cambios al abrir el chat y con botón; rutas también en chats sueltos; en modo servidor solo administrador; mapa sin IA al principio) y el orden: fase 1 texto completo y selección por fragmentos, rutas múltiples, rutas por chat, mapa.
+  - Decisión del usuario (23/12): todo lo que sea probar en el desktop (Storm) queda pendiente; lo de la laptop (Breeze) se trabaja ahora.
+  - Coordinación (23/12): el usuario usará el chat «Tempest funcionalidades» para coordinar todos los chats; cliente-servidor irá en un chat nuevo. Traspaso enviado.
+  - Conversado, sin aprobar: escanear carpetas solo desde el equipo donde corre Tempest (cualquier usuario); desde otro equipo, subir archivos.
+  - Fase 1: plan detallado listo (23/12, sin aplicar ni aprobar). Código propuesto y documento de prueba en `captura de pruebas/respaldo-cambios/fase1-contexto/`; en una copia, las 6 pruebas nuevas y las de documentos pasaron (286 de 294; 6 fallan por carpetas que la copia no tenía). Consulta del «antes» enviada a QA.
+  - Fase 1 APROBADA por el usuario (23/12) con: guardar el texto y «siempre» hasta la mitad; un saludo no envía nada; el aviso «No encontré X» se apaga solo cuando los archivos coinciden con la pregunta. Falta el guardado del doblaje y el «antes» de QA.
+  - Por medir: si el General de Storm (7B) resume tan bien como Documentos (8B).
+  - Hecho (23/12, aprobado): el chat «Tempest funcionalidades» coordina; tablero en `claude/coordinacion.md` (responsables, QA, reservas y turnos) y regla en `CLAUDE.md`. El orden entre seguridad y cliente-servidor quedó en `ROADMAP.md` → «Modo Servidor/Cliente».
+  - Preparación del guardado del doblaje (23/12, NEXUS): 291/291 pruebas automáticas. `.gitignore` (`models/`) oculta los 45 archivos de `vendor/chatterbox/models/`; arreglo pendiente de aprobación. Revisor (Claude Sonnet 5.6), menores sin corregir ni probar: `/outputs/dubbing/<id>` no comprueba dueño, la subida no limita tamaño y ffmpeg/ffprobe sin `-protocol_whitelist`.
+  - Fallos vistos por lectura, sin reproducir ni corregir: contexto recortado a 7.500 caracteres (3.000 los subidos); tope de 100 MB que no se aplica (5 MB); sin selección por relevancia; reescanear reactiva archivos desactivados; el límite de 20 al arrastrar cuenta los de la carpeta; escanear no exige administrador.
+
+- QA del doblaje en la ventana de Electron (23/12, NEXUS, dev): pasan función apagada, «Guardar como», revisión, «Copiar texto», retraducir, «Remezclar» con un clic, minimizar, cancelar, reanudar y editor. **Abiertos:** doble clic en «Remezclar» sigue dando «No existe ese doblaje» (69A); el «Breeze» guardado conserva aceleración 1,3 en vez de 1,5; fichas y botones de términos sin estilo; un doblaje terminado no se puede recuperar tras cerrar el panel. Detalle en `claude/pruebas.md`.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -318,6 +336,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Seguridad antes de abrir a la red (plan aprobado el 23/12, sin implementar)
+
+- Carpetas y parches: evaluadas «por equipo», «solo administrador» y ambas. Elegida **por equipo** (solo loopback): coincide con el modo cliente y no quita la función a usuarios normales del servidor. Descartada «solo administrador»: un token robado permitiría escribir en disco desde la red.
+- Archivos generados: el administrador ve los de todos; los antiguos sin dueño claro, solo el administrador.
+- Orden (23/12, decidido por el usuario): la implementación espera al guardado intermedio del doblaje.
+- Pendiente: capturas del «antes» (pedidas a QA) antes de editar.
 
 ### Ubicación propia por modelo (v4.0.1.43)
 - Elegida: mapa `modelLocations` en `app-settings.json`, resuelto en un solo módulo (`model.locations.js`). Prioridad propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper y los programas no se mueven.

@@ -136,6 +136,10 @@
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.723v6.554a1 1 0 0 1-1.447.894L15 14v-4zM3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/></svg>
                   Crear video
                 </button>
+                <button id="dubbingBtn" class="tool-menu-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1v-7H5v-1a7 7 0 0 1 14 0v1h-2v7h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg>
+                  Doblar audio
+                </button>
               </div>
             </div>
             <button id="sendBtn" class="send-btn" title="Enviar">
@@ -214,6 +218,127 @@
   </div>
 
   <button id="transcriptionChip" class="transcription-chip hidden" title="Ver transcripción"></button>
+
+  <div id="dubbingModal" class="modal-overlay hidden">
+    <div class="modal-box dubbing-box">
+      <h2>Doblar audio</h2>
+      <p id="dubbingNotice" class="dubbing-notice hidden"></p>
+
+      <div id="dubbingForm">
+        <label>Audio o video</label>
+        <input type="file" id="dubbingMedia" accept="audio/*,video/*" />
+
+        <label>Idioma del archivo</label>
+        <select id="dubbingSource"></select>
+
+        <label>Doblar a (puedes elegir varios)</label>
+        <div id="dubbingTargets" class="dubbing-targets"></div>
+
+        <label>Voz</label>
+        <select id="dubbingVoice">
+          <option value="original">La voz del archivo (clonada)</option>
+          <option value="sample">Una muestra de voz que subo</option>
+          <option value="default">La voz integrada del modelo</option>
+        </select>
+        <input type="file" id="dubbingSample" accept="audio/*" class="hidden" />
+
+        <label>Resultado</label>
+        <select id="dubbingOutput">
+          <option value="video">Video con la pista de audio nueva</option>
+          <option value="audio">Solo el audio</option>
+        </select>
+
+        <label for="dubbingBackground">Audio original de fondo</label>
+        <select id="dubbingBackground">
+          <option value="">Según el perfil</option>
+          <option value="-18">Bajito</option>
+          <option value="-30">Muy bajo</option>
+          <option value="-40" selected>Casi mudo</option>
+          <option value="-60">Sin audio original</option>
+        </select>
+
+        <label>Correcciones y traducciones fijas (opcional)</label>
+        <p id="dubbingCorrectionsStatus" class="transcription-status-text"></p>
+        <input type="file" id="dubbingCorrectionsInput" accept=".txt" class="hidden" />
+        <div class="modal-actions transcription-vocabulary-actions">
+          <button id="dubbingCorrectionsLoadBtn">Cargar</button>
+          <button id="dubbingCorrectionsDownloadBtn">Descargar</button>
+          <button id="dubbingCorrectionsRemoveBtn">Quitar</button>
+        </div>
+
+        <label>Términos que no se traducen (opcional)</label>
+        <p id="dubbingKeepStatus" class="transcription-status-text"></p>
+        <input type="file" id="dubbingKeepInput" accept=".txt" class="hidden" />
+        <div class="modal-actions transcription-vocabulary-actions">
+          <button id="dubbingKeepLoadBtn">Cargar</button>
+          <button id="dubbingKeepDownloadBtn">Descargar</button>
+          <button id="dubbingKeepRemoveBtn">Quitar</button>
+        </div>
+
+        <label class="dubbing-check"><input type="checkbox" id="dubbingReview" /> Revisar la traducción antes de generar la voz</label>
+        <p id="dubbingLimit" class="transcription-status-text"></p>
+
+        <div class="modal-actions">
+          <button id="dubbingCancelBtn">Cancelar</button>
+          <button id="dubbingStartBtn">Continuar</button>
+        </div>
+      </div>
+
+      <div id="dubbingReviewPane" class="hidden">
+        <p class="transcription-status-text">Corrige lo que quieras. Al continuar se genera la voz con estos textos.</p>
+        <div id="dubbingTermsBlock" class="hidden">
+          <p class="transcription-status-text">Términos que se dejaron sin traducir. Ya se aplicaron. Si desmarcas o agregas uno, «Aplicar y retraducir» vuelve a traducir solo las frases que lo contienen (las que editaste a mano no se tocan).</p>
+          <div id="dubbingTermsList" class="dubbing-terms"></div>
+          <div class="dubbing-terms-add">
+            <input type="text" id="dubbingTermsInput" class="settings-input" maxlength="60" placeholder="Agregar otro término" />
+            <button id="dubbingTermsAddBtn">Agregar</button>
+          </div>
+          <button id="dubbingTermsApplyBtn">Aplicar y retraducir las frases afectadas</button>
+          <button id="dubbingTermsSaveBtn">Guardar los marcados en mi archivo de términos</button>
+        </div>
+        <div id="dubbingReviewList" class="dubbing-review-list"></div>
+        <div class="modal-actions">
+          <button id="dubbingReviewCancelBtn">Cancelar</button>
+          <button id="dubbingReviewCopyBtn">Copiar texto</button>
+          <button id="dubbingReviewContinueBtn">Generar voz</button>
+        </div>
+      </div>
+
+      <div id="dubbingProgressPane" class="hidden">
+        <p id="dubbingStatusText" class="transcription-status-text"></p>
+        <div id="dubbingProgress" class="transcription-progress">
+          <div class="transcription-progress-row">
+            <span>Avance</span>
+            <span id="dubbingPercent"></span>
+          </div>
+          <progress id="dubbingPercentBar" max="100" value="0"></progress>
+          <div class="transcription-progress-row">
+            <span>Tiempo restante</span>
+            <span id="dubbingRemaining"></span>
+          </div>
+        </div>
+        <div id="dubbingResults" class="dubbing-results"></div>
+        <div id="dubbingRemix" class="modal-actions hidden">
+          <select id="dubbingRemixBackground" aria-label="Audio original de fondo">
+            <option value="-18">Original bajito</option>
+            <option value="-30">Original muy bajo</option>
+            <option value="-40" selected>Original casi mudo</option>
+            <option value="-60">Sin audio original</option>
+          </select>
+          <button id="dubbingRemixBtn">Remezclar</button>
+        </div>
+        <div class="modal-actions">
+          <button id="dubbingAbortBtn">Cancelar</button>
+          <button id="dubbingResumeBtn">Reanudar</button>
+          <button id="dubbingHideBtn">Minimizar</button>
+          <button id="dubbingSaveBtn">Elegir carpeta y guardar</button>
+          <button id="dubbingCloseBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="dubbingChip" class="transcription-chip hidden" title="Ver doblaje"></button>
 
   <div id="deleteConfirmModal" class="modal-overlay hidden">
     <div class="modal-box">

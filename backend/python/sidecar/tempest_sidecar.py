@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import video_jobs
+import voice_jobs
 
 SERVICE = "tempest-python-sidecar"
 API_VERSION = "1"
@@ -31,6 +32,8 @@ MAX_IMAGE_PIXELS = 1024 * 1024
 VIDEO_CONFIG_DIR = os.environ.get("TEMPEST_WAN_CONFIG_DIR", "")
 VIDEO_OUTPUT_DIR = os.environ.get("TEMPEST_VIDEO_OUTPUT_DIR", "")
 FFMPEG = os.environ.get("TEMPEST_FFMPEG", "")
+VOICE_OUTPUT_DIR = os.environ.get("TEMPEST_VOICE_OUTPUT_DIR", "")
+MAX_VOICE_ITEMS = 500
 MAX_VIDEO_PIXELS = 1280 * 720
 
 _lock = threading.Lock()
@@ -38,6 +41,7 @@ _state = {"model": None, "processor": None, "device": None, "last_used": 0.0, "l
 _img = {"pipe": None, "path": None, "device": None, "last_used": 0.0, "load_ms": None}
 _video = {"job": None}
 _video_guard = threading.Lock()
+_voice = {"job": None}
 
 
 def _video_running() -> bool:
@@ -45,9 +49,16 @@ def _video_running() -> bool:
     return job is not None and job.status == "running"
 
 
+def _voice_running() -> bool:
+    job = _voice["job"]
+    return job is not None and job.status == "running"
+
+
 def _reject_if_video():
     if _video_running():
         raise HTTPException(status_code=409, detail="el motor está generando un video")
+    if _voice_running():
+        raise HTTPException(status_code=409, detail="el motor está generando una voz")
 
 
 def _parent_alive(pid: int) -> bool:
@@ -308,6 +319,24 @@ class AudioRequest(BaseModel):
     seed: int = Field(default=-1, ge=-1, le=2147483647)
 
 
+class VoiceItem(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=1500)
+    language: str = Field(pattern="^[a-z]{2}$")
+    output_path: str = Field(min_length=1, max_length=4096)
+
+
+class VoiceRequest(BaseModel):
+    job_id: str = Field(default="", pattern="^([0-9a-f]{32})?$")
+    model_dir: str = Field(min_length=1, max_length=4096)
+    reference_path: Optional[str] = Field(default=None, max_length=4096)
+    items: list[VoiceItem] = Field(min_length=1, max_length=MAX_VOICE_ITEMS)
+    exaggeration: float = Field(default=0.5, ge=0.25, le=2.0)
+    cfg_weight: float = Field(default=0.0, ge=0.0, le=1.0)
+    temperature: float = Field(default=0.8, ge=0.05, le=5.0)
+    seed: int = Field(default=-1, ge=-1, le=2147483647)
+
+
 class VideoRequest(BaseModel):
     job_id: str = Field(default="", pattern="^([0-9a-f]{32})?$")
     prompt: str = Field(min_length=1, max_length=2000)
@@ -342,6 +371,7 @@ def health():
         "loaded": _state["model"] is not None,
         "image_loaded": _img["pipe"] is not None,
         "video_running": _video_running(),
+        "voice_running": _voice_running(),
         "device": _state["device"],
         "idle_seconds": IDLE_SECONDS,
         "max_pixels": MAX_PIXELS,
@@ -470,7 +500,7 @@ def generate_image(body: GenerateRequest):
 
 @app.post("/v1/unload", dependencies=[Depends(_check_token)])
 def unload():
-    if _video_running():
+    if _video_running() or _voice_running():
         return {"ok": True, "unloaded": False, "busy": True}
     with _lock:
         vision = _unload()
@@ -483,6 +513,51 @@ def _run_video(job):
         _unload()
         _unload_image()
         video_jobs.run(job, VIDEO_CONFIG_DIR, FFMPEG)
+
+
+def _run_voice(job):
+    with _lock:
+        _unload()
+        _unload_image()
+        voice_jobs.run(job)
+
+
+def _find_voice(job_id: str):
+    job = _voice["job"]
+    if job is None or job.id != job_id:
+        raise HTTPException(status_code=404, detail="ese trabajo de voz no existe")
+    return job
+
+
+@app.post("/v1/voice/jobs", dependencies=[Depends(_check_token)])
+def create_voice(body: VoiceRequest):
+    if not voice_jobs.files_ready(body.model_dir):
+        raise HTTPException(status_code=400, detail="faltan archivos del modelo de voz")
+    if body.reference_path and not os.path.isfile(body.reference_path):
+        raise HTTPException(status_code=400, detail="no se encontró el audio de referencia")
+    params = body.model_dump()
+    for item in params["items"]:
+        if item["language"] not in voice_jobs.LANGUAGES:
+            raise HTTPException(status_code=422, detail=f"idioma sin voz: {item['language']}")
+        item["output_path"] = _safe_output_path(item["output_path"], VOICE_OUTPUT_DIR, ".wav")
+    with _video_guard:
+        _reject_if_video()
+        job = voice_jobs.VoiceJob(params)
+        _voice["job"] = job
+        threading.Thread(target=_run_voice, args=(job,), daemon=True).start()
+    return {"ok": True, "job_id": job.id}
+
+
+@app.get("/v1/voice/jobs/{job_id}", dependencies=[Depends(_check_token)])
+def voice_status(job_id: str):
+    return {"ok": True, **_find_voice(job_id).view()}
+
+
+@app.post("/v1/voice/jobs/{job_id}/cancel", dependencies=[Depends(_check_token)])
+def cancel_voice(job_id: str):
+    job = _find_voice(job_id)
+    job.cancel_requested.set()
+    return {"ok": True, **job.view()}
 
 
 def _find_job(job_id: str):

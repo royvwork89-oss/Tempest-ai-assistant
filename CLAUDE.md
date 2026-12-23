@@ -117,6 +117,7 @@ Antes de dar la función por terminada:
 
 ## Archivo de avance
 - Al iniciar cada sesión, leer claude/avance.md.
+- Al iniciar cada sesión, leer también claude/coordinacion.md y respetar sus reservas y turnos.
 - Anotar en ese archivo AL MOMENTO, no al final: cada resultado de prueba (en la tabla prueba · desktop · laptop), cada decisión y cada error resuelto.
 - Solo se anota el trabajo sobre el código de Tempest; lo que no tiene que ver con él (Toggl, skills personales, herramientas) se omite.
 - Mantener ahí una sección "Borrador para DECISIONS.md" con el formato: opciones evaluadas, elegida y por qué, descartadas y por qué, errores y cómo se resolvieron. Al cerrar la versión, ese borrador se revisa contra el código real y se propone como ANTES/DESPUÉS para DECISIONS.md.

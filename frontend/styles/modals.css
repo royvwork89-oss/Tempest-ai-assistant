@@ -448,3 +448,87 @@
   width: auto;
   overflow: hidden;
 }
+
+/* ── Doblar audio ── */
+.dubbing-box {
+  width: 520px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.dubbing-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(234, 179, 8, 0.12);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  color: #fde68a;
+  font-size: 14px;
+}
+
+.dubbing-targets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 10px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: #020617;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.dubbing-targets label,
+.modal-box label.dubbing-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dubbing-targets input,
+.modal-box label.dubbing-check input {
+  width: auto;
+  padding: 0;
+}
+
+.modal-box label.dubbing-check {
+  margin-top: 14px;
+}
+
+.dubbing-review-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.dubbing-review-list h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.dubbing-terms { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; }
+.dubbing-term { font-size: 13px; white-space: nowrap; }
+.dubbing-terms-add { display: flex; gap: 8px; margin: 8px 0; }
+.dubbing-terms-add input { flex: 1; }
+.dubbing-review-list .dubbing-original {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.dubbing-review-list textarea {
+  min-height: 44px;
+}
+
+.dubbing-results {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.dubbing-results a {
+  color: #93c5fd;
+}
