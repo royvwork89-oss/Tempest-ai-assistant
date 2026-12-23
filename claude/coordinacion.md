@@ -70,6 +70,7 @@ Turno de seguridad (QA, servidor aislado en el puerto 3005 con datos temporales,
 Turno de seguridad 1-2 (QA, servidor aislado en el 3005 con modo servidor y datos temporales; el usuario pidió seguir sin esperar): liberado 23/12 (servidor detenido, la IP local ya no responde, datos borrados).
 Turno 8 (QA, servidor aislado en el 3005: «después» de seguridad 3-5): liberado 23/12 (servidor detenido, datos borrados).
 Turno 9 (QA, servidor aislado en el 3005 con modo servidor: «después» de seguridad 1-2 e importación): liberado 23/12 (servidor detenido, la IP local ya no responde, datos borrados).
+Turno 10 (QA, app abierta, puerto 3005, GPU: seguridad en la app real, solo datos de prueba propios): en curso 23/12.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

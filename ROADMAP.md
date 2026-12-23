@@ -2504,6 +2504,19 @@ Instruct (el modelo principal actual entra en esa categoría).
 - [ ] RAG resulta automático de esta versión (embeddings + tool use juntos) — sin ítem de
       implementación propio
 
+### 🗂️ Acciones sobre archivos con permiso desde el chat
+El modelo o el código proponen y solo se ejecuta si el usuario acepta en una tarjeta del chat.
+Plan en `claude/plan-acciones-archivos.md`.
+- [ ] Permiso por usuario que habilita el administrador (apagada al inicio), además de la
+      confirmación de cada acción
+- [ ] Fase 1: abrir un archivo o mostrar su carpeta, solo dentro de la carpeta vinculada y desde
+      el equipo servidor
+- [ ] Fase 2: copiar y crear, sin sobrescribir
+- [ ] Fase 3: editar con antes/después y deshacer (corregir antes los respaldos de «Aplicar»,
+      nombrados al segundo)
+- [ ] Fase 4: hasta 5 pasos seguidos, deteniéndose al primer fallo
+- [ ] (Antes de la fase 2) Decidir si se sustituye el «nunca escritura» vía tool use de arriba
+
 
 ### 🗄️ Base de datos
 - [ ] Migrar JSON a SQLite/PostgreSQL

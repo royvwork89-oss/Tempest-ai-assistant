@@ -409,3 +409,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - **Limitaciones conocidas:** Stable Diffusion 1.5 rinde mejor con prompts en inglés; sin safety checker; un tamaño mayor a 1024x1024 o falta de VRAM devuelve error (422/507); el modelo `.safetensors` solo se lista si está suelto en `modelos/`; en el desktop (RTX 4070) todo sigue sin probar.
 
 - Revisor (Opus) antes de v4.1.0.8 y v4.1.0.9 (23/12, NEXUS), sin corregir: (1) reproducido: importar o crear un proyecto que solo difiere en mayusculas de otro sobrescribe sus chats (fallo anterior a la seguridad); (2) reproducido: con file-owners.json ilegible, el siguiente claim borra los duenos anteriores; (3) por lectura: archivos antiguos sin dueno dan 404 sin aviso a quien no es administrador; la migracion confia en los enlaces del chat; localOnly rechaza el propio equipo si entra por su IP; la importacion remota conserva linkedFolder.json.
+
+- 23/12: plan de acciones sobre archivos con permiso en claude/plan-acciones-archivos.md (sin implementar; version 5.0 decidida por el usuario). Incluye permiso por usuario que da el administrador.
