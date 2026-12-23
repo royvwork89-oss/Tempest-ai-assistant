@@ -190,6 +190,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - QA del doblaje, turno 7 (23/12, NEXUS, dev): el Breeze recomendado ya muestra aceleración máxima 1,5 (78D).
 
 - «Después» de `maxTempo` (23/12, QA, NEXUS, dev): pasó (captura 78D): el Breeze recomendado muestra 1,5 y «Doblar audio» sigue activado. Sin probar: perfiles de usuario (la prueba automática confirma que conservan 1,3). Los dos arreglos de QA (Remezclar y maxTempo) quedan cerrados, sin commit, para v4.1.0.7.
+- Seguridad, «antes» (23/12, NEXUS, servidor aislado): reproducidos los fallos 3, 4 y 5 (ana lee chats y transcripciones de beto, y borrar un chat borra un archivo fuera de outputs); 79A, 80A, 81A. Faltan 1 y 2 (modo servidor).
+- Seguridad, «antes» 1 y 2 (23/12, NEXUS, servidor aislado con modo servidor): reproducidos (desde la IP local un usuario sin administrador vincula una carpeta del equipo y modifica un archivo); 82A, 83A. Los cinco «antes» están completos.
+- Seguridad, «después» 3-5 (23/12, NEXUS, servidor aislado, sin commit): pasan (79D, 80D, 81D). Sin probar en la app real; 1 y 2 sin conectar.
+- Seguridad, «después» 1, 2 e importación (23/12, NEXUS, servidor aislado, sin commit): pasan (82D, 83D, 84D). Sin probar en la app real ni desde otro equipo.
 
 ## Dónde se probó (v4.0.1)
 
@@ -358,6 +362,10 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Orden (23/12, decidido por el usuario): la implementación espera al guardado intermedio del doblaje.
 - Pendiente: capturas del «antes» (pedidas a QA) antes de editar.
 - 23/12 · NEXUS: creados los módulos nuevos sin conectar (`localOnly`, `validateIds`, `projectImport`, `fileOwner.service`, `pathSegment`); `node --test` de seguridad 8/8. La app se comporta igual que antes. Sin probar en la app.
+- 23/12 · NEXUS: conectadas las correcciones de los «antes» 3, 4 y 5 (79A-81A; identificadores, dueño de archivos, borrado de chat). `node --test` 312/312. Falta el «después» de QA en la app. Sin conectar: `localOnly` y `projectImport` (sin «antes» de 1 y 2). Desktop e instalador sin probar.
+- 23/12 · NEXUS: conectados `localOnly` (82A, 83A) y `projectImport`. `node --test` 314/314. Los cinco fallos quedan corregidos en código; falta el «después» de QA en la app. La importación manipulada no tiene captura «antes», solo pruebas automáticas.
+- 23/12 · NEXUS (QA, servidor aislado, dev): «después» 3-5 pasó (79D-81D). Sin probar: 1-2 en la app, lista de la app real, desktop e instalador.
+- 23/12 · NEXUS (QA, servidor aislado, dev): «después» 1, 2 e importación pasó (82D-84D). Sin probar: app real (vincular, snapshot, «Aplicar»), otro equipo, firewall, desktop e instalador.
 
 ### Ubicación propia por modelo (v4.0.1.43)
 - Elegida: mapa `modelLocations` en `app-settings.json`, resuelto en un solo módulo (`model.locations.js`). Prioridad propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper y los programas no se mueven.
@@ -399,3 +407,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - **Reglas del usuario para esta línea:** no desinstalar ni borrar el motor Python/venv (costoso con datos móviles); LocalAI ya está instalado como motor (v5.2.0), no suponer lo contrario; el menú de perfiles no se toca más allá de lo necesario; leer `CLAUDE.md` al inicio y documentar aquí al mismo tiempo que se implementa.
 - **Errores y cómo se resolvieron:** (1) `load_safety_checker=False` seguía pidiendo el feature extractor a la red: se carga con `safety_checker=None, feature_extractor=None, requires_safety_checker=False`. (2) La frase «genera una imagen…» caía en modo código automático: el controlador ahora solo se salta la función si el usuario fijó el modo código (`effectiveConfigMode`). (3) El enlace del chat era relativo y el renderizador solo enlaza `https?://`: se hizo absoluto con el host de la petición, y eso rompía la imagen al abrir el chat desde otro host (`fileLinks._privateUrl` solo redirige localhost/127.0.0.1:3005): ahora siempre `http://localhost:3005`, como `document.service.js` y `transcription.service.js`. (4) La imagen no se veía al reabrir el chat: el renderizador la dibuja desde el enlace; quedó fuera `addGeneratedImage`. (5) La imagen salía con `src` vacío por capturar `parts[i + 1]` dentro de una promesa en un bucle: se guarda en una constante. (6) La marca de requirements del venv de dev hacía `isInstalled()` falso tras añadir dependencias: se actualizó a mano (el usuario instala desde la app). (7) Importar un perfil con la función daba MODEL_MISSING porque `_findInModelsDir` solo aceptaba .gguf: ahora recibe la extensión.
 - **Limitaciones conocidas:** Stable Diffusion 1.5 rinde mejor con prompts en inglés; sin safety checker; un tamaño mayor a 1024x1024 o falta de VRAM devuelve error (422/507); el modelo `.safetensors` solo se lista si está suelto en `modelos/`; en el desktop (RTX 4070) todo sigue sin probar.
+
+- Revisor (Opus) antes de v4.1.0.8 y v4.1.0.9 (23/12, NEXUS), sin corregir: (1) reproducido: importar o crear un proyecto que solo difiere en mayusculas de otro sobrescribe sus chats (fallo anterior a la seguridad); (2) reproducido: con file-owners.json ilegible, el siguiente claim borra los duenos anteriores; (3) por lectura: archivos antiguos sin dueno dan 404 sin aviso a quien no es administrador; la migracion confia en los enlaces del chat; localOnly rechaza el propio equipo si entra por su IP; la importacion remota conserva linkedFolder.json.

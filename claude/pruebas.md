@@ -180,6 +180,55 @@ Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depurac
 - 23/12 · NEXUS (laptop), dev · `prueba-qa-doblaje.mp4` (sintético) · dos clics seguidos en «Remezclar» (a 150 ms, por script) · cambio aplicado antes: arreglo de doblaje sin commit · resultado: pasó · sin «No existe ese doblaje»; queda «Doblaje listo» (69D). El doblaje se inició por la API de la app, sin carpeta de destino, porque la pantalla estaba bloqueada y no se podía pulsar en «Guardar doblaje»: sin probar el guardado en carpeta tras remezclar con este arreglo, ni con clics de ratón reales.
 - 23/12 · NEXUS, dev, ventana de Electron, «Automático Breeze» · proyecto «Prueba QA contexto», chat nuevo · «¿Qué archivos hay en la carpeta?» · cambio aplicado antes: `messageRenderer.js` muestra el texto si el mensaje no dibujaría nada · resultado: pasó (ya no sale vacía, 77E) · respondió «Archivo: manual-brisamar.txt», función Código rápido · siguiente paso: la lista sigue siendo pobre porque responde el modelo de código.
 - 23/12 · NEXUS (laptop), dev, ventana de Electron, «Breeze» recomendado · editor de perfil, sin guardar · cambio aplicado antes: arreglo de maxTempo de doblaje (sin commit), app reiniciada · resultado: pasó · «Aceleración máxima» muestra 1,5 y «Doblar audio» sigue activado (78D). Sin probar: que un perfil de usuario con otro valor no cambie.
+### Seguridad cliente-servidor: «antes» 3, 4 y 5
+
+23/12 · NEXUS (laptop), dev, servidor aislado (`node backend/server.js` con `APP_DATA_DIR` temporal) por localhost, sin modo servidor · usuarios ficticios `ana` y `beto` sin administrador, autorizados por el usuario · cambio aplicado antes: ninguno (los middlewares de seguridad no están conectados).
+
+| Captura | Consulta de ana | Resultado | Esperado tras el arreglo |
+|---|---|---|---|
+| 3 (79A) | `GET /chats?projectId=../../beto/projects/demo` | falló: HTTP 200, lista los chats de beto | 400 |
+| 4 (80A) | `GET /outputs/transcriptions/<transcripción de beto>` | falló: HTTP 200, devuelve el texto | 404 |
+| 5 (81A) | guardar un mensaje con enlace a `/outputs/../canario.txt` y borrar el chat | falló: `canario.txt` se borró | el archivo se conserva |
+
+- Las imágenes son la salida real puesta en una imagen, no capturas de pantalla (la pantalla estaba bloqueada).
+- Sin tomar: 1 y 2 (necesitan modo servidor).
+### Seguridad cliente-servidor: «antes» 1 y 2
+
+23/12 · NEXUS (laptop), dev, servidor aislado con datos temporales y modo servidor activado solo en esa copia (contraseñas aleatorias) · consultas de `ana` (sin administrador) a la IP de la red local desde el mismo equipo · cambio aplicado antes: ninguno.
+
+| Captura | Consulta | Resultado | Esperado tras el arreglo |
+|---|---|---|---|
+| 1 (82A) | `POST /project/demo/context/linked-folder/refresh` | falló: HTTP 200, vincula una carpeta del equipo (2 archivos) | 403 |
+| 2 (83A) | `POST /project/demo/patch/apply` | falló: HTTP 200, `a.txt` pasó de «hola» a «cambiado» | 403 |
+
+- Al terminar: servidor detenido, la IP local dejó de responder y los datos aislados se borraron.
+- Sin probar: desde otro equipo de la red. Las imágenes son la salida real puesta en una imagen.
+### Seguridad cliente-servidor: «después» 3, 4 y 5
+
+23/12 · NEXUS (laptop), dev, servidor aislado, mismas consultas que 79A-81A · cambio aplicado antes: entrega de seguridad sin commit.
+
+| Captura | Resultado | Datos |
+|---|---|---|
+| 3 (79D) | pasó | HTTP 400 «Identificador no válido»; ana lista su propio proyecto (200) |
+| 4 (80D) | pasó | HTTP 404; `/auth/file-ticket` 404; beto abre su archivo (200) |
+| 5 (81D) | pasó | `canario.txt` sigue existiendo |
+
+- Sin probar: la app real (abrir archivos propios y de chats antiguos, proyectos con acentos, borrar chat con transcripción propia) y 1 y 2 (sin conectar).
+### Seguridad cliente-servidor: «después» 1, 2 e importación
+
+23/12 · NEXUS (laptop), dev, servidor aislado con modo servidor solo en la copia, consultas desde la IP local en el mismo equipo · cambio aplicado antes: entrega de seguridad sin commit.
+
+| Prueba | Resultado | Datos |
+|---|---|---|
+| 1 (82D) | pasó | desde la IP 403 «REMOTE»; por localhost 200 |
+| 2 (83D) | pasó | desde la IP 403 y `a.txt` sigue en «hola»; snapshot y parche por localhost 200, `a.txt` pasa a «cambiado» |
+| Importar proyecto (84D) | pasó | desde la IP: sin snapshot, sin carpeta vinculada y sin `projectContext.json`; por localhost conserva todo |
+
+- Sin probar: desde otro equipo, y en la app (vincular carpeta, snapshot y botón «Aplicar»). Las imágenes son la salida real puesta en una imagen.
+
+
+
+
 
 
 ## v4.0.1

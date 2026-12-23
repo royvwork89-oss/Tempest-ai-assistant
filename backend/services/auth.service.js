@@ -1,5 +1,6 @@
 'use strict';
 
+const { isValidNewName } = require('../utils/pathSegment');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -113,7 +114,10 @@ function renewToken(payload) {
 
 async function createUser(username, password, role = 'user') {
   const users = loadUsers();
-  if (users.find(u => u.username === username)) {
+  if (!isValidNewName(username)) {
+    throw new Error('Nombre de usuario no válido');
+  }
+  if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
     throw new Error('El usuario ya existe');
   }
   const hash = await bcrypt.hash(password, 10);

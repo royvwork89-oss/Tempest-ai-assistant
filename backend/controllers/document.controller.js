@@ -17,6 +17,7 @@ const {
 } = require('../services/document.service');
 
 const { resolveInstalled } = require('../services/model.router/installed.fallback');
+const fileOwner = require('../services/fileOwner.service');
 
 // BUG REAL, encontrado en pruebas de v3.0.0: esta función le pegaba por HTTP a
 // `127.0.0.1:8080/v1/chat/completions` — un servidor LocalAI que ya no existe
@@ -144,6 +145,8 @@ async function generateDocument(req, res) {
       content,
       format: finalFormat
     });
+
+    fileOwner.claim(documentFile.filePath, req.user?.id);
 
     return res.json({
       ok: true,

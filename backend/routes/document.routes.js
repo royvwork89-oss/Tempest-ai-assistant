@@ -16,6 +16,12 @@ const { fileAccess } = require('../middleware/fileAccess.middleware');
 
 cleanupOldDocuments();
 
+try {
+  require('../services/fileOwner.service').ensureReady();
+} catch (error) {
+  console.error('Error asignando dueño a los archivos anteriores:', error);
+}
+
 setInterval(() => {
   try {
     cleanupOldDocuments();

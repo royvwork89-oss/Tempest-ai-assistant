@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
+const { isSafeSegment } = require('../utils/pathSegment');
+const fileOwner = require('./fileOwner.service');
 
 const DEFAULT_USER_ID = 'local-user';
 const DEFAULT_PROJECT_ID = 'tempest';
@@ -45,6 +47,10 @@ function getPaths(options = {}) {
   const userId = options.userId || DEFAULT_USER_ID;
   const projectId = options.projectId || DEFAULT_PROJECT_ID;
   const chatId = options.chatId || DEFAULT_CHAT_ID;
+
+  if (!isSafeSegment(projectId) || !isSafeSegment(chatId)) {
+    throw new Error('Identificador no válido');
+  }
 
   const userPath = path.join(usersPath, userId);
   const projectPath = path.join(userPath, 'projects', projectId);
@@ -559,12 +565,19 @@ function extractGeneratedFileUrls(chatHistory) {
 /**
  * Convierte una URL pública (http://localhost:3005/outputs/...) a ruta de disco real.
  */
-function publicUrlToFilePath(url) {
+function publicUrlToFilePath(url, userId) {
   const marker = '/outputs/';
   const idx = url.indexOf(marker);
   if (idx === -1) return null;
-  const relative = url.slice(idx + marker.length);
-  return path.join(OUTPUTS_DIR, relative);
+  let served;
+  try {
+    served = decodeURIComponent(url.slice(idx).split('?')[0]);
+  } catch {
+    return null;
+  }
+  const key = fileOwner.resolveServed(served);
+  if (!key || !key.startsWith('transcriptions/') || fileOwner.ownerOf(key) !== userId) return null;
+  return path.join(OUTPUTS_DIR, served.slice(marker.length));
 }
 
 // ¿Existe el archivo del chat? readJson() lo CREA si falta, así que un
@@ -601,7 +614,7 @@ function deleteChat(chatId, options = {}) {
       const fileUrls = extractGeneratedFileUrls(history);
 
       for (const url of fileUrls) {
-        const filePath = publicUrlToFilePath(url);
+        const filePath = publicUrlToFilePath(url, paths.userId);
         if (filePath && fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }

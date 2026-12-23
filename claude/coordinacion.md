@@ -39,8 +39,10 @@
 | backend/config/buildSystemPrompt.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
 | frontend/ui.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
 | claude/contratos.md | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
-| backend/middleware/ (localOnly, validateIds, projectImport), utils/pathSegment.js, services/fileOwner.service.js, tests/security.* | cliente-servidor/seguridad (nuevos, sin conectar) | 23/12 | |
-| chat.controller.js, claude/contratos.md (en espera: entra cuando Documentos libere) | cliente-servidor/seguridad | 23/12 | |
+| backend/middleware/ (localOnly, validateIds, projectImport), utils/pathSegment.js, services/fileOwner.service.js, tests/security.* | cliente-servidor/seguridad (nuevos, sin conectar) | 23/12 | 23/12 (sin commit; 314 pruebas; falta «después» de QA) |
+| chat.controller.js, claude/contratos.md (en espera: entra cuando Documentos libere) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 312 pruebas; falta «después» de QA) |
+| chat.routes.js, context.routes.js, auth.routes.js, document.routes.js, transcription.controller.js, document.controller.js, fileAccess.middleware.js, memory.service.js, auth.service.js (fallos 3-5) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 312 pruebas; falta «después» de QA) |
+| context.routes.js, chat.routes.js, localOnly.middleware.js, contratos.md, tests/security.* (fallos 1-2) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 314 pruebas; falta «después» de QA) |
 | backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | backend/services/dubbing/dubbing.service.js, backend/tests/dubbing.service.test.js, frontend/modules/dubbing.js (arreglo del doble clic en «Remezclar») | doblaje | 23/12 | 23/12 (sin commit; 306 pruebas; falta «después» de QA) |
@@ -64,6 +66,10 @@ Al terminar cada turno, anotar «Liberado» y avisar al coordinador.
 Turno 4 (QA, app abierta, puerto 3005, GPU): liberado 23/12 (app cerrada, GPU libre).
 Turno 5 (QA, app abierta, puerto 3005, GPU: doblaje, maxTempo y «Remezclar»): liberado 23/12 (app cerrada, GPU libre).
 Turno 7 (QA, app abierta, puerto 3005, sin GPU: maxTempo del Breeze): liberado 23/12 (app cerrada).
+Turno de seguridad (QA, servidor aislado en el puerto 3005 con datos temporales, sin app; aprobado por el usuario en el chat de QA): liberado 23/12 (servidor detenido, datos temporales borrados).
+Turno de seguridad 1-2 (QA, servidor aislado en el 3005 con modo servidor y datos temporales; el usuario pidió seguir sin esperar): liberado 23/12 (servidor detenido, la IP local ya no responde, datos borrados).
+Turno 8 (QA, servidor aislado en el 3005: «después» de seguridad 3-5): liberado 23/12 (servidor detenido, datos borrados).
+Turno 9 (QA, servidor aislado en el 3005 con modo servidor: «después» de seguridad 1-2 e importación): liberado 23/12 (servidor detenido, la IP local ya no responde, datos borrados).
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

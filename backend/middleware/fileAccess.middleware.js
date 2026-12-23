@@ -2,6 +2,7 @@
 
 const { verifyFileTicket } = require('../services/auth.service');
 const { authMiddleware } = require('./auth.middleware');
+const fileOwner = require('../services/fileOwner.service');
 
 function normalizeFilePath(value) {
   try {
@@ -19,7 +20,11 @@ function fileAccess(req, res, next) {
     if (filePath && verifyFileTicket(String(ticket), filePath)) return next();
     return res.status(401).json({ ok: false, error: 'El enlace caducó. Vuelve a abrirlo desde Tempest.' });
   }
-  return authMiddleware(req, res, next);
+  return authMiddleware(req, res, () => {
+    const filePath = normalizeFilePath(req.originalUrl);
+    if (filePath && fileOwner.canRead(req.user, filePath)) return next();
+    return res.status(404).json({ ok: false, error: 'Archivo no encontrado' });
+  });
 }
 
 module.exports = { fileAccess, normalizeFilePath };

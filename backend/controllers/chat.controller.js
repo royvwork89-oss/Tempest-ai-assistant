@@ -48,6 +48,8 @@ const { resolveSearchQuery } = require('../services/search/query.rewriter');
 const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens, allowsLargeContext } = require('../services/localai/token.profiles');
 const { countTokens } = require('../services/localai/llama.provider');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
+const fileOwner = require('../services/fileOwner.service');
+const { isSafeSegment } = require('../utils/pathSegment');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
 const _searchCooldowns = new Map();
 const SEARCH_COOLDOWN_MS = 3000;
@@ -631,6 +633,7 @@ async function chat(req, res) {
           onProgress: (progress) => { if (!res.writableEnded) res.write(`data: [PROGRESS] ${JSON.stringify(progress)}\n\n`); }
         });
         if (result.ok) {
+          fileOwner.claimUrl(result.url, memoryOptions.userId);
           videoMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height, frames: result.frames, fps: result.fps };
           const seconds = Math.round((result.elapsedMs || 0) / 1000);
           videoText = `Video generado (semilla ${result.seed}, ${result.frames} fotogramas, ${seconds} s).\n\n[Abrir el video](http://localhost:3005${result.url})`;
@@ -664,6 +667,7 @@ async function chat(req, res) {
       try {
         const result = await imageGeneration.generate({ message: rawTrimmed, chatId: memoryOptions.chatId, forced: Boolean(forcedFunction) });
         if (result.ok) {
+          fileOwner.claimUrl(result.url, memoryOptions.userId);
           imageMeta = { url: result.url, prompt: result.prompt, seed: result.seed, steps: result.steps, width: result.width, height: result.height };
           const seconds = Math.round((result.timings?.generate_ms || 0) / 100) / 10;
           imageText = `Imagen generada (semilla ${result.seed}, ${result.steps} pasos, ${seconds} s).\n\n[Abrir la imagen](http://localhost:3005${result.url})`;
@@ -1656,6 +1660,7 @@ function exportChat(req, res) {
     const fileName = `${safeSlug}_${stamp}.md`;
 
     fs.writeFileSync(path.join(exportDir, fileName), markdown, 'utf8');
+    fileOwner.claim(path.join(exportDir, fileName), memoryOptions.userId);
 
     return res.json({ ok: true, fileName, chatId: memoryOptions.chatId });
   } catch (error) {
@@ -1751,9 +1756,10 @@ function importChat(req, res) {
     // sufijo. Importar es siempre aditivo — el peor caso es un chat duplicado,
     // nunca perder uno.
     const existing = new Set(memory.listChats(baseOptions).map(c => c.chatId));
-    const base = parsed.originalChatId
+    const candidate = String(parsed.originalChatId
       || (parsed.title || 'chat').replace(/[\\/:*?"<>|\s]/g, '_').slice(0, 40)
-      || 'chat';
+      || 'chat').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+    const base = isSafeSegment(candidate) ? candidate : 'chat';
     let chatId = base;
     let n = 2;
     while (existing.has(chatId)) chatId = `${base}-${n++}`;
@@ -1861,6 +1867,7 @@ function exportProject(req, res) {
 
     const projFileName = `${projectId}_${stamp}.tempestproj`;
     fs.writeFileSync(path.join(exportDir, projFileName), JSON.stringify(payload), 'utf8');
+    fileOwner.claim(path.join(exportDir, projFileName), options.userId);
 
     // Copia legible de cada chat, con el mismo formato (y el mismo bloque de
     // datos) que el export individual — así cada .md suelto también se puede
@@ -1874,6 +1881,7 @@ function exportProject(req, res) {
         .replace(/\s+/g, '_')
         .slice(0, 60) || chatId;
       fs.writeFileSync(path.join(chatsOutDir, `${slug}.md`), md, 'utf8');
+      fileOwner.claim(path.join(chatsOutDir, `${slug}.md`), options.userId);
       mdCount++;
     }
 
@@ -1912,7 +1920,8 @@ function importProject(req, res) {
     // Mismo criterio que importar un chat: nunca se pisa un proyecto que ya
     // existe — se crea uno nuevo con sufijo. Importar es siempre aditivo.
     const existing = new Set(memory.listProjects(baseOptions));
-    const base = String(payload.projectId || 'proyecto').replace(/[\\/:*?"<>|]/g, '_') || 'proyecto';
+    const candidate = String(payload.projectId || 'proyecto').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+    const base = isSafeSegment(candidate) ? candidate : 'proyecto';
     let projectId = base;
     let n = 2;
     while (existing.has(projectId)) projectId = `${base}-${n++}`;

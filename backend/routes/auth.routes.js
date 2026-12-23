@@ -7,6 +7,7 @@ const { isResponseLanguage, resolveResponseLanguage } = require('../config/langu
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 const { normalizeFilePath } = require('../middleware/fileAccess.middleware');
 const { loginLimit } = require('../middleware/loginLimit.middleware');
+const fileOwner = require('../services/fileOwner.service');
 
 // Login
 router.post('/auth/login', loginLimit, async (req, res) => {
@@ -34,6 +35,9 @@ router.post('/auth/file-ticket', authMiddleware, (req, res) => {
   const filePath = normalizeFilePath(req.body?.path || '');
   if (!filePath || !/^\/(documents|outputs)\//.test(filePath)) {
     return res.status(400).json({ ok: false, error: 'Ruta no válida' });
+  }
+  if (!fileOwner.canRead(req.user, filePath)) {
+    return res.status(404).json({ ok: false, error: 'Archivo no encontrado' });
   }
   res.json({ ok: true, ticket: createFileTicket(filePath) });
 });

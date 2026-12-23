@@ -2,6 +2,7 @@ const fsp = require('fs/promises');
 const { processAudioTranscription } = require('../services/transcription.service');
 const { decodeFileName } = require('../services/attachment.service');
 const { vocabularyProvider } = require('./vocabulary.controller');
+const fileOwner = require('../services/fileOwner.service');
 
 async function transcribeAudio(req, res) {
   const abort = new AbortController();
@@ -49,6 +50,7 @@ async function transcribeAudio(req, res) {
       return;
     }
 
+    fileOwner.claim(transcription.filePath, req.user?.id);
     send({ type: 'done', transcription });
     return res.end();
   } catch (error) {

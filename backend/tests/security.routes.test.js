@@ -1,0 +1,131 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tempest-routes-'));
+process.env.APP_DATA_DIR = root;
+delete process.env.JWT_SECRET;
+
+const express = require('express');
+const auth = require('../services/auth.service');
+const owners = require('../services/fileOwner.service');
+const { fileAccess } = require('../middleware/fileAccess.middleware');
+
+let server;
+let base;
+const headers = {};
+
+function write(relative, content) {
+  const file = path.join(root, relative);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+  return file;
+}
+
+async function call(user, url, body) {
+  const res = await fetch(base + url, {
+    method: body ? 'POST' : 'GET',
+    headers: { ...headers[user], 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return { status: res.status, text: await res.text() };
+}
+
+test.before(async () => {
+  const app = express();
+  app.use(express.json());
+  app.use((req, res, next) => {
+    Object.defineProperty(req.socket, 'remoteAddress', { value: req.headers['x-test-remote'] || '127.0.0.1', configurable: true });
+    next();
+  });
+  app.use('/outputs', fileAccess, express.static(path.join(root, 'outputs')));
+  app.use(require('../routes/chat.routes'));
+  app.use(require('../routes/auth.routes'));
+  app.use(require('../routes/context.routes'));
+  await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
+  base = `http://127.0.0.1:${server.address().port}`;
+  for (const name of ['ana', 'beto']) {
+    await auth.createUser(name, 'clave-de-prueba');
+    const { token } = await auth.login(name, 'clave-de-prueba');
+    headers[name] = { Authorization: `Bearer ${token}` };
+  }
+});
+
+test.after(() => {
+  server.closeAllConnections();
+  server.close();
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('antes 3: no se listan los chats de otro usuario', async () => {
+  await call('beto', '/project/create', { projectId: 'demo' });
+  const res = await call('ana', '/chats?projectId=../../beto/projects/demo');
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual((await call('beto', '/chats?projectId=demo')).status, 200);
+});
+
+test('antes 4: un archivo de otro usuario no se abre ni se firma', async () => {
+  const file = write('outputs/transcriptions/de-beto.txt', 'texto de beto');
+  owners.claim(file, 'beto');
+  assert.strictEqual((await call('ana', '/outputs/transcriptions/de-beto.txt')).status, 404);
+  assert.strictEqual((await call('ana', '/auth/file-ticket', { path: '/outputs/transcriptions/de-beto.txt' })).status, 404);
+  assert.strictEqual((await call('beto', '/outputs/transcriptions/de-beto.txt')).text, 'texto de beto');
+  const { ticket } = JSON.parse((await call('beto', '/auth/file-ticket', { path: '/outputs/transcriptions/de-beto.txt' })).text);
+  assert.strictEqual((await call('nadie', `/outputs/transcriptions/de-beto.txt?t=${ticket}`)).status, 200);
+});
+
+test('antes 5: borrar un chat solo borra transcripciones propias', async () => {
+  const canary = write('canario.txt', 'x');
+  const own = write('outputs/transcriptions/Canción de ana.txt', 'x');
+  const foreign = write('outputs/transcriptions/ajena.txt', 'x');
+  owners.claim(own, 'ana');
+  owners.claim(foreign, 'beto');
+  const chat = { projectId: 'demo', chatId: 'chat-canario' };
+  for (const link of ['/outputs/../canario.txt', '/outputs/transcriptions/Canci%C3%B3n%20de%20ana.txt', '/outputs/transcriptions/ajena.txt']) {
+    await call('ana', '/chat/message/save', { ...chat, role: 'assistant', content: `[Ver documento](http://localhost:3005${link})` });
+  }
+  assert.strictEqual((await call('ana', '/chat/delete', chat)).status, 200);
+  assert.ok(fs.existsSync(canary));
+  assert.ok(fs.existsSync(foreign));
+  assert.ok(!fs.existsSync(own));
+});
+
+function remote(user, method, url, body) {
+  return fetch(base + url, {
+    method,
+    headers: { ...headers[user], 'Content-Type': 'application/json', 'x-test-remote': '192.168.1.20' },
+    body: JSON.stringify(body || {})
+  });
+}
+
+test('antes 1 y 2: desde otro equipo no se tocan carpetas ni se aplican parches', async () => {
+  for (const url of ['context/linked-folder/refresh', 'context/linked-folder/toggle', 'context/snapshot', 'patch/apply']) {
+    assert.strictEqual((await remote('ana', 'POST', `/project/demo/${url}`, { path: root })).status, 403, url);
+  }
+  assert.strictEqual((await remote('ana', 'PATCH', '/project/demo/settings', { linkedFolder: { enabled: true } })).status, 403);
+  assert.strictEqual((await remote('ana', 'PATCH', '/project/demo/settings', { preferences: { defaultMode: 'auto' } })).status, 200);
+  const local = await call('ana', '/project/demo/context/linked-folder/refresh', { path: path.join(root, 'no-existe') });
+  assert.strictEqual(local.status, 400);
+});
+
+test('importar desde otro equipo no trae carpetas ni snapshot', async () => {
+  const entry = (value) => ({ enc: 'utf8', data: JSON.stringify(value) });
+  const data = JSON.stringify({ v: 1, projectId: 'importado', files: {
+    'projectContext.json': entry({ snapshotRoot: 'C:/x' }),
+    'chats/a.json': entry({ chatHistory: [] })
+  } });
+  assert.strictEqual((await remote('ana', 'POST', '/project/import', { data })).status, 200);
+  const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'importado');
+  assert.ok(fs.existsSync(path.join(dir, 'chats', 'a.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'projectContext.json')));
+});
+
+test('nombres de usuario: sin rutas ni duplicados por mayúsculas', async () => {
+  await assert.rejects(auth.createUser('..', 'x'));
+  await assert.rejects(auth.createUser('a/b', 'x'));
+  await assert.rejects(auth.createUser('ANA', 'x'));
+});

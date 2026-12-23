@@ -28,6 +28,8 @@ const {
   saveMessage
 } = require('../controllers/chat.controller');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
+const { validateIds, requireNewName } = require('../middleware/validateIds.middleware');
+const { sanitizeProjectImport } = require('../middleware/projectImport.middleware');
 const { UPLOADS_DIR } = require('../config/appPaths');
 
 const attachmentsDir = path.join(UPLOADS_DIR, 'attachments');
@@ -57,26 +59,26 @@ const upload = multer({
   }
 });
 
-router.post('/chat', authMiddleware, upload.array('attachments', 8), chat);
-router.get('/chat/history', authMiddleware, getChatHistory);
-router.get('/chat/documents', authMiddleware, listChatDocuments);
-router.post('/chat/documents/status', authMiddleware, setChatDocumentStatus);
-router.post('/chat/message/save', authMiddleware, saveMessage);
+router.post('/chat', authMiddleware, upload.array('attachments', 8), validateIds, chat);
+router.get('/chat/history', authMiddleware, validateIds, getChatHistory);
+router.get('/chat/documents', authMiddleware, validateIds, listChatDocuments);
+router.post('/chat/documents/status', authMiddleware, validateIds, setChatDocumentStatus);
+router.post('/chat/message/save', authMiddleware, validateIds, saveMessage);
 
-router.get('/chats', authMiddleware, listChats);
-router.post('/chat/create', authMiddleware, createChat);
-router.post('/chat/delete', authMiddleware, deleteChat);
-router.post('/chat/export', authMiddleware, exportChat);
-router.post('/chat/import', authMiddleware, importChat);
+router.get('/chats', authMiddleware, validateIds, listChats);
+router.post('/chat/create', authMiddleware, validateIds, requireNewName('chatId'), createChat);
+router.post('/chat/delete', authMiddleware, validateIds, deleteChat);
+router.post('/chat/export', authMiddleware, validateIds, exportChat);
+router.post('/chat/import', authMiddleware, validateIds, importChat);
 
-router.get('/projects', authMiddleware, listProjects);
-router.post('/project/create', authMiddleware, createProject);
-router.post('/project/delete', authMiddleware, deleteProject);
-router.post('/chat/rename', authMiddleware, renameChat);
-router.post('/project/rename', authMiddleware, renameProject);
-router.post('/project/export', authMiddleware, exportProject);
-router.post('/project/import', authMiddleware, importProject);
-router.post('/title/generate', authMiddleware, generateTitle);
+router.get('/projects', authMiddleware, validateIds, listProjects);
+router.post('/project/create', authMiddleware, validateIds, requireNewName('projectId'), createProject);
+router.post('/project/delete', authMiddleware, validateIds, deleteProject);
+router.post('/chat/rename', authMiddleware, validateIds, renameChat);
+router.post('/project/rename', authMiddleware, validateIds, requireNewName('newProjectId'), renameProject);
+router.post('/project/export', authMiddleware, validateIds, exportProject);
+router.post('/project/import', authMiddleware, validateIds, sanitizeProjectImport, importProject);
+router.post('/title/generate', authMiddleware, validateIds, generateTitle);
 router.get('/hardware-profile', getHardwareProfile);
 router.post('/hardware-profile', authMiddleware, adminMiddleware, setHardwareProfileEndpoint);
 
