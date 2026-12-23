@@ -126,6 +126,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 22/12 · NEXUS · `npm run probar` con tus casos (`esperados.json`) · código nuevo: pasó 11 de 11, incluidos PDF escaneado y Word con imagen.
 - 22/12 · NEXUS · banco nuevo (17 casos con los base) · código nuevo: 15 de 17; código anterior: 16 de 17 · «temas del centro» falla en ambos (criterio demasiado estricto) · «supergravedad» falló una vez en el nuevo; repetida 3 veces con cada código da los mismos 4 fragmentos (4,526 caracteres) y la respuesta varía: no es regresión.
 - 22/12 · NEXUS · automáticas · 288 de 288.
+- 22/12 · NEXUS (servidor 3305, Breeze) · pódcast · «lee el documento y analisalo» · código nuevo · pasó 3 de 3: muestra repartida (42,105 caracteres) y respuesta sobre el contenido.
 
 ## v4.0.1
 
