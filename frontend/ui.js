@@ -282,6 +282,8 @@ export function addChatDocumentsNotice(chatBox, documents, beforeEl) {
   (documents.warnings || []).forEach((w) => {
     if (w.kind === 'storage_truncated') {
       warnLines.push(`${w.name}: es muy largo; se guardaron ${formatChars(w.stored)} de ${formatChars(w.total)} caracteres.`);
+    } else if (w.kind === 'context_legacy') {
+      warnLines.push(`${w.name}: se guardó recortado con una versión anterior. ${w.source === 'upload' ? 'Vuelve a subirlo en «Archivos de contexto»' : 'Pulsa «Escanear carpeta» en «Archivos de contexto»'} para usarlo completo.`);
     } else if (w.kind === 'extractor_limit') {
       warnLines.push(`${w.name}: solo se pudo leer una parte (el lector de documentos escaneados tiene un tope de páginas o imágenes). El resto no está disponible para el modelo.`);
     }

@@ -32,13 +32,15 @@
 ## Reservas
 | Archivo | Chat | Desde | Liberado |
 |---|---|---|---|
-| backend/controllers/chat.controller.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
-| backend/services/localai.service.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
-| backend/config/buildSystemPrompt.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
-| frontend/ui.js | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
-| claude/contratos.md | Documentos (fase 1 aprobada; aún sin editar) | 23/12 | |
-| backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | hasta su guardado intermedio |
-| services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | hasta su guardado intermedio |
+| backend/controllers/chat.controller.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
+| backend/services/localai.service.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
+| backend/config/buildSystemPrompt.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
+| frontend/ui.js | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
+| claude/contratos.md | Documentos (fase 1 aplicada, en QA) | 23/12 | 23/12 (sin commit; 304 pruebas) |
+| backend/middleware/ (localOnly, validateIds, projectImport), utils/pathSegment.js, services/fileOwner.service.js, tests/security.* | cliente-servidor/seguridad (nuevos, sin conectar) | 23/12 | |
+| chat.controller.js, claude/contratos.md (en espera: entra cuando Documentos libere) | cliente-servidor/seguridad | 23/12 | |
+| backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
+| services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 
 Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket TTS por CPU (function.registry.js, capability.matrix.js, profiles/, modelProfiles.js, models.catalog.js, api.js, index.html, contratos.md) y prueba de Parakeet (espera la descarga del usuario).
 
@@ -46,14 +48,16 @@ Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket
 | Chat | Recurso | Desde | Liberado |
 |---|---|---|---|
 | QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: doblaje en pantalla | 23/12 | 23/12 (app cerrada, GPU libre) |
-| QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: «antes» de documentos fase 1 (seguridad espera permiso para cuentas de prueba) | 23/12 | |
+| QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: «antes» de documentos fase 1 (seguridad espera permiso para cuentas de prueba) | 23/12 | 23/12 (app cerrada, GPU libre) |
 
 ## Cola de pruebas (orden que fija el coordinador, 23/12)
 El usuario autorizó de antemano a las sesiones a probar; el coordinador decide el orden. No incluye commits, descargas, borrados, leer backend/data/ ni activar el modo servidor.
 1. QA: doblaje en pantalla (turno actual).
 2. Capturas del «antes» de seguridad (cliente-servidor las pide, QA las toma).
 3. Capturas del «antes» de la fase 1 de documentos.
+4. QA: «después» de la fase 1 de documentos (turno asignado el 23/12; seguridad sigue esperando permiso de cuentas).
 Al terminar cada turno, anotar «Liberado» y avisar al coordinador.
+En curso: QA, turno 4 (app abierta, puerto 3005, GPU), 23/12.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

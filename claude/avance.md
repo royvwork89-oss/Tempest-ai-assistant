@@ -170,6 +170,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
   - Conversado, sin aprobar: escanear carpetas solo desde el equipo donde corre Tempest (cualquier usuario); desde otro equipo, subir archivos.
   - Fase 1: plan detallado listo (23/12, sin aplicar ni aprobar). Código propuesto y documento de prueba en `captura de pruebas/respaldo-cambios/fase1-contexto/`; en una copia, las 6 pruebas nuevas y las de documentos pasaron (286 de 294; 6 fallan por carpetas que la copia no tenía). Consulta del «antes» enviada a QA.
   - Fase 1 APROBADA por el usuario (23/12) con: guardar el texto y «siempre» hasta la mitad; un saludo no envía nada; el aviso «No encontré X» se apaga solo cuando los archivos coinciden con la pregunta. Falta el guardado del doblaje y el «antes» de QA.
+  - Fase 1 APLICADA (23/12, NEXUS): 304 pruebas automáticas; sin probar en la app (entregada a QA). «Antes» 76A. Pendiente: «después», ARCHITECTURE.md (con permiso) y guardado.
   - Por medir: si el General de Storm (7B) resume tan bien como Documentos (8B).
   - Hecho (23/12, aprobado): el chat «Tempest funcionalidades» coordina; tablero en `claude/coordinacion.md` (responsables, QA, reservas y turnos) y regla en `CLAUDE.md`. El orden entre seguridad y cliente-servidor quedó en `ROADMAP.md` → «Modo Servidor/Cliente».
   - Preparación del guardado del doblaje (23/12, NEXUS): 291/291 pruebas automáticas. `.gitignore` (`models/`) oculta los 45 archivos de `vendor/chatterbox/models/`; arreglo pendiente de aprobación. Revisor (Claude Sonnet 5.6), menores sin corregir ni probar: `/outputs/dubbing/<id>` no comprueba dueño, la subida no limita tamaño y ffmpeg/ffprobe sin `-protocol_whitelist`.
@@ -343,6 +344,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Archivos generados: el administrador ve los de todos; los antiguos sin dueño claro, solo el administrador.
 - Orden (23/12, decidido por el usuario): la implementación espera al guardado intermedio del doblaje.
 - Pendiente: capturas del «antes» (pedidas a QA) antes de editar.
+- 23/12 · NEXUS: creados los módulos nuevos sin conectar (`localOnly`, `validateIds`, `projectImport`, `fileOwner.service`, `pathSegment`); `node --test` de seguridad 8/8. La app se comporta igual que antes. Sin probar en la app.
 
 ### Ubicación propia por modelo (v4.0.1.43)
 - Elegida: mapa `modelLocations` en `app-settings.json`, resuelto en un solo módulo (`model.locations.js`). Prioridad propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper y los programas no se mueven.

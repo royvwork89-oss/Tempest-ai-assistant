@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { loadIndex, saveIndex, loadSettings, getProjectDataPath } = require('../services/context/context.service');
 const { extractText } = require('../services/attachment.service');
+const { MAX_STORAGE_CHARS } = require('../services/chatdocs/chat-docs.store');
 const { spawn } = require('child_process');
 
 function makeId(index) {
@@ -50,7 +51,7 @@ async function uploadFiles(req, res) {
       let reason = null;
       let readName = file.originalname;
       try {
-        const extracted = await extractText(file);
+        const extracted = await extractText(file, MAX_STORAGE_CHARS);
         content = extracted.content || '';
         readName = extracted.name || readName;
         reason = extracted.error || (content.trim() ? null : 'el archivo no tiene texto');
@@ -66,6 +67,15 @@ async function uploadFiles(req, res) {
       }
 
       const hash = crypto.createHash('sha256').update(content).digest('hex');
+
+      const legacy = index.items.find(i => i.source === 'upload' && !i.charCount && (i.name === readName || i.name === file.originalname));
+      if (legacy) {
+        fs.writeFileSync(path.join(projectDataPath, 'context', legacy.contentRef), content, 'utf-8');
+        Object.assign(legacy, { name: readName, relPath: readName, hash: `sha256:${hash}`, mtimeMs: Date.now(), sizeBytes: file.size, charCount: content.length });
+        added.push(legacy);
+        try { fs.unlinkSync(file.path); } catch (_) { }
+        continue;
+      }
 
       // Deduplicación por hash
       const duplicate = index.items.find(i => i.hash === `sha256:${hash}` && i.source === 'upload');
@@ -88,8 +98,8 @@ async function uploadFiles(req, res) {
       const item = {
         id,
         source: 'upload',
-        name: file.originalname,
-        relPath: file.originalname,
+        name: readName,
+        relPath: readName,
         enabled: true,
         alwaysInclude: false,
         includeWhenMentioned: true,
@@ -97,6 +107,7 @@ async function uploadFiles(req, res) {
         hash: `sha256:${hash}`,
         mtimeMs: Date.now(),
         sizeBytes: file.size,
+        charCount: content.length,
         contentRef,
         metaRef,
         lastUsedAtMs: null,
@@ -278,7 +289,8 @@ async function refreshLinkedFolder(req, res) {
       if (meta.error) continue;
       const prevItem = existingByRelPath.get(relPath);
       if (prevItem) {
-        prevItem.enabled = true;
+        if (!current.enabled) prevItem.enabled = true;
+        prevItem.charCount = meta.charCount;
         prevItem.hash = meta.hash;
         prevItem.mtimeMs = meta.mtimeMs;
         prevItem.sizeBytes = meta.sizeBytes;
@@ -297,6 +309,7 @@ async function refreshLinkedFolder(req, res) {
         hash: meta.hash,
         mtimeMs: meta.mtimeMs,
         sizeBytes: meta.sizeBytes,
+        charCount: meta.charCount,
         contentRef: null,
         metaRef: null,
         lastUsedAtMs: null,

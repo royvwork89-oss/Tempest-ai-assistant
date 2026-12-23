@@ -6,7 +6,7 @@
 // Contrato de salida idéntico al resto de providers:
 // { id, name, relPath, alwaysInclude, includeWhenMentioned, priority, content }
 
-const { loadLinkedFolderManifest, readLinkedFolderFileContent } = require('../linked-folder.service');
+const { loadLinkedFolderManifest, readLinkedFolderFileContent, EXTRACTOR_VERSION } = require('../linked-folder.service');
 
 async function provide({ items, projectDataPath }) {
   const linkedItems = (items || [])
@@ -35,6 +35,8 @@ async function provide({ items, projectDataPath }) {
       priority: item.priority || 'normal',
       content,
       source: 'linked-folder',
+      hash: fileEntry.hash,
+      legacy: fileEntry.extractor !== EXTRACTOR_VERSION && content.includes('[... TRUNCADO: se enviaron ~7500 de '),
     });
   }
 

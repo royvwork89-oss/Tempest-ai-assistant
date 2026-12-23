@@ -1,0 +1,186 @@
+'use strict';
+
+const retriever = require('../chatdocs/chat-docs.retriever');
+const { findNamedDocument } = require('../chatdocs/chat-docs.selector');
+const { allocateCaps } = require('../chatdocs/chat-docs.service');
+
+const MAX_FRAGMENTS_PER_FILE = 3;
+const MAX_FRAGMENTS = 6;
+const MIN_SCORE_RATIO = 0.4;
+const MIN_HEAD_CHARS = 400;
+const MIN_SAMPLE_CHARS = 700;
+const MAX_LIST_CHARS = 1000;
+const FILES_WORD_RE = /\b(archivos?|documentos?|carpeta|proyecto)\b/i;
+const FILLER = new Set(['resume', 'resumen', 'resumir', 'resumeme', 'lista', 'listar', 'listame', 'enlista',
+  'tema', 'punto', 'principal', 'principales', 'clave', 'idea', 'general', 'proyecto', 'carpeta', 'contenido', 'contexto']);
+
+const size = (ranges) => ranges.reduce((sum, r) => sum + r.end - r.start, 0);
+const overlaps = (file, c) => file.ranges.some((r) => c.start < r.end && r.start < c.end);
+
+function dedupe(blocks) {
+  const byKey = new Map();
+  for (const b of blocks) {
+    const key = b.hash || b.content;
+    const prev = byKey.get(key);
+    if (!prev) byKey.set(key, { ...b });
+    else if (b.alwaysInclude) prev.alwaysInclude = true;
+  }
+  return [...byKey.values()];
+}
+
+function listNames(files) {
+  const names = [];
+  let used = 0;
+  for (const f of files) {
+    if (used + f.relPath.length > MAX_LIST_CHARS) break;
+    names.push(f.relPath);
+    used += f.relPath.length + 2;
+  }
+  const rest = files.length - names.length;
+  return names.join(', ') + (rest > 0 ? ` y ${rest} más` : '');
+}
+
+function takeHead(file, cap) {
+  if (cap < MIN_HEAD_CHARS) return;
+  const space = file.content.lastIndexOf(' ', cap);
+  file.ranges.push({ start: 0, end: space > cap / 2 ? space : cap });
+}
+
+function takeSample(file, cap) {
+  if (file.content.length <= cap) { file.ranges = [{ start: 0, end: file.content.length }]; return; }
+  const { indexes } = retriever.pickSpread(file.chunks, cap);
+  if (indexes.length === 0) { takeHead(file, cap); return; }
+  for (const i of indexes) file.ranges.push({ start: file.chunks[i].start, end: file.chunks[i].end });
+}
+
+function takeRanked(files, question, { room, limit, perFile }) {
+  const pool = files.flatMap((file) => file.chunks.filter((c) => !overlaps(file, c)).map((c) => ({ ...c, file })));
+  const { ranked } = retriever.rankChunks(pool, question);
+  const counts = new Map();
+  const taken = [];
+  let used = 0;
+  for (const r of ranked) {
+    if (taken.length >= limit || r.score < ranked[0].score * MIN_SCORE_RATIO) break;
+    const c = pool[r.index];
+    const count = counts.get(c.file) || 0;
+    if (count >= perFile || used + c.text.length > room) continue;
+    c.file.ranges.push({ start: c.start, end: c.end });
+    counts.set(c.file, count + 1);
+    used += c.text.length;
+    taken.push(c);
+  }
+  return { taken, used, matched: ranked.length > 0 };
+}
+
+function takeAlways(files, question, budget) {
+  const admitted = [];
+  let reserved = 0;
+  for (const f of files) {
+    const share = Math.min(f.content.length, MIN_SAMPLE_CHARS);
+    if (reserved + share > budget) continue;
+    admitted.push(f);
+    reserved += share;
+  }
+  const caps = allocateCaps(admitted.map((f) => f.content.length), budget);
+  admitted.forEach((f, i) => {
+    if (f.content.length <= caps[i]) { takeSample(f, caps[i]); return; }
+    takeRanked([f], question, { room: caps[i], limit: Infinity, perFile: Infinity });
+    if (f.ranges.length === 0) takeHead(f, caps[i]);
+  });
+}
+
+function mergeRanges(ranges) {
+  const out = [];
+  for (const r of ranges.slice().sort((a, b) => a.start - b.start)) {
+    const last = out[out.length - 1];
+    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
+    else out.push({ ...r });
+  }
+  return out;
+}
+
+function matchesFiles(blocks, question = '') {
+  const files = dedupe(blocks).map((b) => ({ ...b, chunks: retriever.splitIntoChunks(b.content) }));
+  if (files.some((f) => f.includeWhenMentioned && findNamedDocument(question, [f]))) return true;
+  const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
+  return !!words && retriever.rankChunks(files.flatMap((f) => f.chunks), words).ranked.length > 0;
+}
+
+function selectFiles({ blocks, question = '', maxChars }) {
+  const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], chunks: retriever.splitIntoChunks(b.content) }));
+  const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
+  if (files.length === 0) return { blocks: [], note: '', report };
+
+  const always = files.filter((f) => f.alwaysInclude);
+  takeAlways(always, question, Math.floor(maxChars / 2));
+  let room = maxChars - always.reduce((sum, f) => sum + size(f.ranges), 0);
+
+  const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
+  const named = files.filter((f) => f.includeWhenMentioned && findNamedDocument(question, [f]));
+  let note = '';
+
+  if (retriever.isGlobalQuestion(question) || (!words && FILES_WORD_RE.test(question))) {
+    report.mode = 'global';
+    note = `Archivos del proyecto (${files.length}): ${listNames(files)}.`;
+    room -= note.length;
+    const pool = files.flatMap((file) => file.chunks.map((c) => ({ ...c, file })));
+    const matching = new Set(retriever.rankChunks(pool, words).ranked.map((r) => pool[r.index].file));
+    const wanted = named.length > 0 ? named : matching.size > 0 ? [...matching] : files;
+    const sample = wanted.filter((f) => f.ranges.length === 0).slice(0, Math.max(Math.floor(room / MIN_SAMPLE_CHARS), 1));
+    const caps = allocateCaps(sample.map((f) => f.content.length), room);
+    sample.forEach((f, i) => takeSample(f, caps[i]));
+  } else {
+    let left = MAX_FRAGMENTS;
+    let first = { taken: [], used: 0 };
+    if (named.length > 0) {
+      first = takeRanked(named, words, { room, limit: MAX_FRAGMENTS - 1, perFile: MAX_FRAGMENTS - 1 });
+      left -= first.taken.length;
+      room -= first.used;
+    }
+    const others = takeRanked(files, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
+    room -= others.used;
+    const taken = [...first.taken, ...others.taken];
+    if (taken.length === 1) {
+      const { file, index } = taken[0];
+      for (const c of [file.chunks[index + 1], file.chunks[index - 1]]) {
+        if (!c || overlaps(file, c) || c.text.length > room) continue;
+        file.ranges.push({ start: c.start, end: c.end });
+        room -= c.text.length;
+      }
+    }
+    if (taken.length > 0) report.mode = 'query';
+    else if (named.length > 0) {
+      report.mode = 'named';
+      const pending = named.filter((f) => f.ranges.length === 0);
+      const caps = allocateCaps(pending.map((f) => f.content.length), room);
+      pending.forEach((f, i) => takeSample(f, caps[i]));
+    } else if (others.matched) {
+      note = `Hay texto relacionado en los archivos del proyecto (${listNames(files)}), pero no cupo en este mensaje. Dilo y no inventes su contenido.`;
+      report.omitted.push({ name: 'Archivos del proyecto', reason: 'budget_exceeded' });
+    } else if (words) {
+      note = `Ninguna palabra de la pregunta aparece en los archivos del proyecto (${listNames(files)}). Si la pregunta es sobre ellos, dilo y no inventes su contenido.`;
+    }
+  }
+
+  const out = [];
+  for (const f of files) {
+    if (f.ranges.length === 0) {
+      if (f.alwaysInclude) report.omitted.push({ name: f.name, reason: 'budget_exceeded' });
+      continue;
+    }
+    const total = f.content.length;
+    const ranges = mergeRanges(f.ranges);
+    const sent = size(ranges);
+    const full = sent >= f.content.trim().length;
+    const label = full
+      ? 'completo'
+      : `PARCIAL: caracteres ${ranges.map((r) => `${r.start + 1}-${r.end}`).join(', ')} de ${total}; lo demás NO lo tienes`;
+    out.push({ ...f, label, content: ranges.map((r) => f.content.slice(r.start, r.end)).join('\n[... se omite texto ...]\n') });
+    report.sentChars += sent;
+    report.used.push({ name: f.name, always: !!f.alwaysInclude, completeness: full ? 'full' : 'partial', sentChars: sent, originalChars: total, ranges });
+    if (f.legacy) report.legacy.push({ name: f.name, source: f.source });
+  }
+  return { blocks: out, note, report };
+}
+
+module.exports = { selectFiles, matchesFiles, MAX_FRAGMENTS_PER_FILE };

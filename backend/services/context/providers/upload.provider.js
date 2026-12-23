@@ -17,8 +17,6 @@ async function provide({ items, projectDataPath }) {
 
     try {
       const raw = fs.readFileSync(filePath, 'utf-8');
-      const maxChars = 3000;
-      const content = raw.length > maxChars ? raw.slice(0, maxChars) + '\n... [truncado]' : raw;
       results.push({
         id: item.id,
         name: item.name,
@@ -26,7 +24,10 @@ async function provide({ items, projectDataPath }) {
         alwaysInclude: item.alwaysInclude,
         includeWhenMentioned: item.includeWhenMentioned,
         priority: item.priority,
-        content,
+        content: raw,
+        source: 'upload',
+        hash: item.hash,
+        legacy: !item.charCount && raw.includes('[... TRUNCADO: se enviaron ~7500 de '),
       });
     } catch (err) {
       console.warn(`[UploadProvider] No se pudo leer ${filePath}:`, err.message);

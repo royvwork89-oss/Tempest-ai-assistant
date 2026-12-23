@@ -151,6 +151,10 @@ Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depurac
 - Sin confirmar: con el doblaje minimizado el botón «Enviar» se veía activo junto a «Doblando audio...».
 - Sin probar: usuario sin administrador, clonar un perfil, modelo sin descargar, «Cargar» y «Quitar» glosarios desde la ventana, voz de muestra, varios idiomas, solo audio, escritorio e instalador. Calidad del audio sin escuchar.
 
+### Contexto fase 1: «antes»
+
+- 23/12 · NEXUS (laptop), dev, ventana de Electron, «Automático Breeze» · `manual-brisamar.txt` (inventado, 23.519 caracteres) subido a «Archivos de contexto» del proyecto «Prueba QA contexto», chat nuevo · «¿Cada cuánto se cambia el filtro de la bomba Kestrel?» · cambio aplicado antes: ninguno · resultado: falló, como se esperaba del «antes» · respondió que no hay información sobre ese cambio; el dato correcto es cada 17 días (76A). El proyecto se conserva para probar el «después» y la migración.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

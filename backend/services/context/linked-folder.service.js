@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { extractText } = require('../attachment.service');
+const { MAX_STORAGE_CHARS } = require('../chatdocs/chat-docs.store');
 const { isPathSafe } = require('./providers/fs.provider');
 
 // ─── Configuración ────────────────────────────────────────────────────────────
@@ -58,7 +59,7 @@ const DEFAULTS = {
 const HARD_VISIT_CEILING = 5000;
 
 // Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
-const EXTRACTOR_VERSION = 2;
+const EXTRACTOR_VERSION = 3;
 
 // ─── Utilidades de path ───────────────────────────────────────────────────────
 
@@ -156,7 +157,7 @@ function crawl(rootPath, realRootPath, currentPath, depth, ignoreGlobs, maxDepth
 async function extractFileContent(absolutePath, relPath) {
   const fakeFile = { originalname: path.basename(relPath), path: absolutePath };
   try {
-    const result = await extractText(fakeFile);
+    const result = await extractText(fakeFile, MAX_STORAGE_CHARS);
     if (result?.error) return { content: '', error: result.error };
     return { content: result?.content || '', error: null };
   } catch (err) {
@@ -338,5 +339,6 @@ module.exports = {
   generateLinkedFolderIndex,
   loadLinkedFolderManifest,
   readLinkedFolderFileContent,
+  EXTRACTOR_VERSION,
   DEFAULTS,
 };

@@ -455,6 +455,8 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     userId: options.userId,
     projectId: options.projectId,
     userMessage: message,
+    question: shortcutText,
+    meta,
     skipContextFiles: options.skipContextFiles || false,
     dynamicMaxChars: options.dynamicMaxChars || null,
   });

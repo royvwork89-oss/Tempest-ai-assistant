@@ -14,7 +14,7 @@ const chatDocs = require('../services/chatdocs/chat-docs.service');
 const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const { detectMode } = require('../services/mode.router');
-const { initProject } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { pickMediaFunction } = require('../services/model.router/task.detector');
@@ -276,6 +276,30 @@ function loadProjectSnapshotItems(projectId, userId) {
   }
 }
 
+function loadProjectFileItems(projectId, userId) {
+  if (!projectId || projectId === 'general') return [];
+  try {
+    const indexPath = path.join(DATA_DIR, 'users', userId, 'projects', projectId, 'context/index.json');
+    return (JSON.parse(fs.readFileSync(indexPath, 'utf8')).items || []).filter(isProjectFile);
+  } catch (_) {
+    return [];
+  }
+}
+
+function withContextFiles(payload, report) {
+  const partialAlways = (report?.used || []).filter((u) => u.always && u.completeness === 'partial').map((u) => ({ ...u, sampling: 'spread' }));
+  const legacy = (report?.legacy || []).map((l) => ({ ...l, kind: 'context_legacy' }));
+  const omitted = report?.omitted || [];
+  if (partialAlways.length + legacy.length + omitted.length === 0) return payload;
+  const base = payload || {};
+  return {
+    ...base,
+    used: [...(base.used || []), ...partialAlways],
+    omitted: [...(base.omitted || []), ...omitted],
+    warnings: [...(base.warnings || []), ...legacy],
+  };
+}
+
 function buildMemoryOptions(req) {
   return {
     userId: req.user?.id || memory.DEFAULT_USER_ID,
@@ -429,6 +453,7 @@ async function chat(req, res) {
     // relación clara, no fuerza nada — sigue el flujo normal de detección.
     const projectSnapshotItems = loadProjectSnapshotItems(memoryOptions.projectId, memoryOptions.userId);
     const hasProjectContext = projectSnapshotItems.length > 0;
+    const hasProjectFiles = loadProjectFileItems(memoryOptions.projectId, memoryOptions.userId).length > 0;
 
     let semanticPatchMatch = null;
     if (hasProjectContext && !forcedFunction) {
@@ -492,7 +517,7 @@ async function chat(req, res) {
         docFiles: files,
         extractFull: (file) => extractText(file, chatDocsStore.MAX_STORAGE_CHARS),
         provisionalBudgetChars: chatDocs.tokensToProvisionalChars(provisionalTokens),
-        hasProjectContext,
+        hasProjectContext: hasProjectContext || hasProjectFiles,
         fragmentTokens: docFragmentTokens,
       });
       docPreviousFragments = chatDocsStore.getLastFragments(chatDocsDirInfo);
@@ -507,7 +532,7 @@ async function chat(req, res) {
           message: rawTrimmed,
           fragmentTokens: docFragmentTokens,
         });
-        if (gate) {
+        if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, rawTrimmed))) {
           console.log(`[CHAT DOCS] sin coincidencia: ${gate.words.join(', ')} no aparece(n) en el texto`);
           chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names) };
         }
@@ -945,11 +970,12 @@ async function chat(req, res) {
           const items = ctxIndex.items || [];
           items.forEach(item => {
             if (item.enabled !== false) {
-              contextSize += item.sizeBytes || 0;
+              if (!isProjectFile(item)) contextSize += item.sizeBytes || 0;
               const ext = (item.name || '').split('.').pop().toLowerCase();
               contextFileTypes.push(ext);
             }
           });
+          contextSize += estimateFilesChars(items);
         } catch (_) { }
       }
 
@@ -1026,7 +1052,7 @@ async function chat(req, res) {
         historySkipped: docSkipHistory,
       };
       console.log(`[CHAT DOCS] ventana=${docWindowTokens} presupuesto=${docBudgetTokens}tok usados=${chatDocsRendered.used.length} omitidos=${chatDocsRendered.omitted.length}`);
-    } else if (chatDocsEligible && !chatDocsPrepared?.shortCircuit && chatDocsPrepared?.selection?.outcome === 'none') {
+    } else if (chatDocsEligible && !hasProjectFiles && !chatDocsPrepared?.shortCircuit && chatDocsPrepared?.selection?.outcome === 'none') {
       // 0 documentos activos y la pregunta no coincidió con la expresión de
       // referencia implícita (A): se le dice al modelo el hecho de todos
       // modos, en vez de dejarlo sin ninguna señal y que invente (pendiente 23).
@@ -1418,6 +1444,15 @@ async function chat(req, res) {
     };
     // Mismo criterio que en el retorno temprano de visión — el trace
     // completo va a disco, el payload de SSE (debugPayload) no cambia.
+    if (streamMeta.contextFiles) {
+      const { used = [], omitted = [], legacy = [], ...summary } = streamMeta.contextFiles;
+      trace.contextFiles = {
+        ...summary,
+        used: used.map((u) => ({ always: u.always, completeness: u.completeness, sentChars: u.sentChars, originalChars: u.originalChars, parts: u.ranges.length })),
+        omitted: omitted.length,
+        legacy: legacy.length,
+      };
+    }
     logRequest({ ...trace, ...debugPayload, ok: true });
     if (isDevModeEnabled()) {
       res.write(`data: [DEBUG] ${JSON.stringify(debugPayload)}\n\n`);
@@ -1425,7 +1460,7 @@ async function chat(req, res) {
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
+    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
     res.end();
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta
