@@ -39,12 +39,14 @@ async function extractPdfOCR(file, rawText = '') {
           `[PDF escaneado: ${originalname} | Tamaño: ${sizeKB} KB]\n` +
           `[No se pudieron rasterizar páginas — el archivo puede estar dañado.]`,
         truncated: false,
+        error: 'no se pudo convertir ninguna página del PDF',
         meta: { scanned: true, pages: 0, ocrAttempted: true }
       };
     }
 
     // OCR página por página
     const pageResults = [];
+    let readable = 0;
     for (let i = 0; i < pagePngs.length; i++) {
       const imgPath = pagePngs[i];
       try {
@@ -53,6 +55,7 @@ async function extractPdfOCR(file, rawText = '') {
         console.log(`[pdf.ocr.extractor] Página ${i + 1}/${pagePngs.length} | confianza: ${confidence}%`);
 
         if (confidence >= MIN_CONFIDENCE && text.length > 0) {
+          readable++;
           pageResults.push(`--- Página ${i + 1} ---\n${text}`);
         } else {
           pageResults.push(`--- Página ${i + 1} --- [sin texto legible | confianza: ${confidence}%]`);
@@ -61,6 +64,10 @@ async function extractPdfOCR(file, rawText = '') {
         console.warn(`[pdf.ocr.extractor] Error en página ${i + 1}:`, pageErr.message);
         pageResults.push(`--- Página ${i + 1} --- [error al procesar: ${pageErr.message}]`);
       }
+    }
+
+    if (readable === 0) {
+      throw new Error('ninguna página tiene texto legible');
     }
 
     const totalPages = pagePngs.length;
@@ -110,6 +117,7 @@ async function extractPdfOCR(file, rawText = '') {
         `[Error al procesar OCR: ${err.message}. ` +
         `Si necesitas el contenido, describe la imagen con tus palabras.]`,
       truncated: false,
+      error: `no se pudo leer el PDF escaneado: ${err.message}`,
       meta: { scanned: true, ocrAttempted: true, ocrError: err.message }
     };
 

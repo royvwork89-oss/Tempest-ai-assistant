@@ -157,6 +157,7 @@ function smartTruncate(text, ext, maxChars = MAX_CHARS) {
 async function extractText(file, maxChars = MAX_CHARS, question = '', language = 'es') {
   const ext = path.extname(file.originalname).toLowerCase();
   const name = decodeFileName(file.originalname);
+  file = { ...file, originalname: name };
 
   // Imagen — OCR con Tesseract
   if (IMAGE_EXTENSIONS.has(ext)) {
@@ -180,11 +181,12 @@ async function extractText(file, maxChars = MAX_CHARS, question = '', language =
     }
 
     // Si el PDF es escaneado (poco o ningún texto), intentar OCR
-    if (isScannedPdf(raw)) {
+    const legible = raw.replace(/-+Page \(\d+\) Break-+/g, '').trim();
+    if (isScannedPdf(legible)) {
       const popplerOk = await checkPoppler();
       if (popplerOk) {
         console.log(`[attachment.service] PDF escaneado detectado — usando OCR: ${name}`);
-        return extractPdfOCR(file, raw);
+        return extractPdfOCR(file, legible);
       }
       // Poppler no disponible — devolver lo que haya
       console.warn(`[attachment.service] PDF escaneado pero Poppler no disponible: ${name}`);
@@ -194,7 +196,8 @@ async function extractText(file, maxChars = MAX_CHARS, question = '', language =
         content:
           `[PDF escaneado: ${name}]\n` +
           `[No se puede extraer texto — instala Poppler para habilitar OCR en PDFs escaneados.]`,
-        truncated: false
+        truncated: false,
+        error: 'es un PDF escaneado y no se puede leer en este equipo'
       };
     }
 
@@ -224,7 +227,8 @@ async function extractText(file, maxChars = MAX_CHARS, question = '', language =
         name,
         type: 'docx',
         content: `[Error al extraer texto del DOCX: ${name}]`,
-        truncated: false
+        truncated: false,
+        error: 'no se pudo extraer texto del Word'
       };
     }
 
@@ -247,6 +251,10 @@ if (ext === '.xlsx') {
       }
     });
 
+    if (!raw.trim()) {
+      return { name, type: 'xlsx', content: `[El Excel no tiene datos: ${name}]`, truncated: false, error: 'el Excel no tiene datos' };
+    }
+
     const { text, truncated, original } = truncateDocument(raw, maxChars);
     return { name, type: 'xlsx', content: text, truncated, original };
 
@@ -255,16 +263,21 @@ if (ext === '.xlsx') {
       name,
       type: 'xlsx',
       content: `[Error al extraer texto del Excel: ${name}. ${err.message}]`,
-      truncated: false
+      truncated: false,
+      error: err.message
     };
   }
 }
 
 // PPTX
   if (ext === '.pptx') {
-    return extractPptx(file, { includeNotes: true }, (raw) =>
+    const slides = await extractPptx(file, { includeNotes: true }, (raw) =>
       truncateDocument(raw, maxChars)
     );
+    if (!slides.meta.slides) return slides;
+    const withImages = await extractDocxImagesOCR(file, slides.error ? '' : slides.content, { mediaDir: 'ppt/media/', type: 'pptx' });
+    if (!withImages?.meta.imagesReadable) return slides;
+    return { ...withImages, truncated: slides.truncated || withImages.truncated, meta: { ...slides.meta, ...withImages.meta } };
   }
 
   // Texto plano / código
@@ -279,7 +292,8 @@ if (ext === '.xlsx') {
         name,
         type: 'text',
         content: `[Error al leer el archivo: ${name}. ${err.message}]`,
-        truncated: false
+        truncated: false,
+        error: err.message
       };
     }
   }
@@ -289,7 +303,8 @@ if (ext === '.xlsx') {
     name,
     type: 'unsupported',
     content: `[Archivo no soportado: ${name}]`,
-    truncated: false
+    truncated: false,
+    error: 'tipo de archivo no soportado'
   };
 }
 
@@ -338,7 +353,9 @@ async function buildAttachmentContext(files, options = {}) {
   const extractions = await Promise.all(validFiles.map((f) => extractText(f, maxChars, options.question, options.language)));
 
   const blocks = extractions.map((item, i) =>
-    `[Archivo ${i + 1}: ${item.name}]\n${item.content}`
+    item.error
+      ? `[Archivo ${i + 1}: ${item.name}]\nNo se pudo leer este archivo (${item.error}). No inventes su contenido; dile al usuario que no lo tienes.`
+      : `[Archivo ${i + 1}: ${item.name}]\n${item.content}`
   );
 
   const context = (
@@ -361,7 +378,8 @@ async function buildAttachmentContext(files, options = {}) {
     truncated: !!item.truncated,
     sentChars: typeof item.content === 'string' ? item.content.length : null,
     originalChars: typeof item.original === 'number' ? item.original : null,
-    ...(item.meta || {})
+    ...(item.meta || {}),
+    ...(item.error ? { error: item.error } : {})
   }));
 
   return { context, meta };

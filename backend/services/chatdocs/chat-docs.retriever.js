@@ -17,7 +17,7 @@ const MAX_RANKED = 4;
 
 const STOPWORDS = new Set((
   'el la los las un una unos unas de del al a en y o u que qué es son se su sus lo le les me mi te tu ' +
-  'por para con sin sobre como cómo más mas pero si sí no ya muy hay este esta esto ese esa eso ' +
+  'transcripcion pdf adjunto por para con sin sobre como cómo más mas pero si sí no ya muy hay este esta esto ese esa eso ' +
   'dice dicen habla hablame háblame cuenta documento archivo texto quiero conocer fondo mucho poco ' +
   'tambien también donde dónde cuando cuándo cual cuál quien quién algo todo todos ' +
   'menciona mencionan dime dinos explica explicame pasa paso ocurre ocurren trata tratan significa ' +
@@ -29,21 +29,21 @@ const STOPWORDS = new Set((
 
 // Preguntas sobre el documento ENTERO: no hay palabras que buscar, así que la
 // búsqueda devolvería fragmentos al azar. Para estas no se usan fragmentos y
-// sigue el comportamiento de antes (completo si cabe, principio y final si no).
+// va completo si cabe y, si no, una muestra repartida (principio y final de respaldo).
 // Se resuelven bien con la "ficha" de la Etapa 2 (pendiente).
-const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|(?<!\b(?:la|las|esa|esta|mi|tu|su|de) )list(?:a|ar|e|en|ado)(?:me|nos|lo|los|la|las)?|temas?|puntos? (principales|clave)|de que (trata|habla|va)|todo el (documento|texto|archivo)|en general)\b/i;
+const GLOBAL_QUESTION_RE = /\b(resum[eiao]\w*|enlist\w*|(?<!\b(?:la|las|esa|esta|mi|tu|su|de) )list(?:a|ar|e|en|ado)(?:me|nos|lo|los|la|las)?|temas?|puntos? (principales|clave)|de que (trata|habla|va)|ideas? (principal(?:es)?|clave)(?! de )|todo el (documento|texto|archivo)|en general)\b/i;
 const ALL_DOCS_RE = /\b(estos|esos|los|ambos) (documentos|textos|archivos)\b/;
 const SAVE_REQUEST_RE = /^\W*(por favor,? )?(guarda|guardar|guardame|almacena|conserva)(lo|la)? (este |ese |el )?(documento|archivo|texto|pdf)(,? por favor)?\W*$/;
 
 // Peticiones de trabajar el documento entero («lee el documento y analízalo»). Solo cuentan
 // como globales si, quitando la petición, no queda ninguna palabra con contenido.
-const DOC_VERB = '(?:lee|leer|revisa|revisar|checa|checar|chequea|chequear|analiza|analisa|analizar|analisar|explica|explicar|examina|examinar|estudia|estudiar|evalua|evaluar)';
-const DOC_REF = '(?:(?:el|los|ese|esos|este|estos|mi|mis|tu|tus|dicho)\\s+)?(?:documentos?|archivos?|textos?|pdfs?|adjuntos?|escritos?)\\b|lo que te (?:mande|pase|di|envie|adjunte|comparti)\\b';
+const DOC_VERB = '(?:lee|leer|leas|revis(?:a|ar|es)|checa|checar|cheques|chequea|chequear|anali[sz](?:a|ar)|analices|analises|explica|explicar|expliques|examin(?:a|ar|es)|estudi(?:a|ar|es)|evalu(?:a|ar|es)|describ(?:e|ir|as)|interpret(?:a|ar|es)|sinteti[sz](?:a|ar)|sintetices)';
+const DOC_REF = '(?:(?:el|la|los|las|ese|esa|esos|esas|este|esta|estos|estas|mi|mis|tu|tus|dicho)\\s+)?(?:documentos?|archivos?|textos?|pdfs?|adjuntos?|escritos?|transcripcion(?:es)?|presentacion(?:es)?)\\b|lo que te (?:mande|pase|di|envie|adjunte|comparti)\\b';
 const DOC_ACTION_RE = new RegExp(
-  `\\b(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisis)\\s+(?:(?:de|del)\\s+)?(?:${DOC_REF})` +
+  `\\b(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisis)\\s+(?:bien\\s+)?(?:(?:de|del)\\s+)?(?:${DOC_REF})` +
   `|\\b${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)\\b`, 'g');
 const DOC_ACTION_FILLER_RE = new RegExp(
-  `^(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisi|haz|hazme|dame|importante|principal|mande|pase|envie|adjunte|comparti|subi|completo|entero|detalle|general|cada|uno|opinion)$`);
+  `^(?:${DOC_VERB}(?:me|nos)?(?:lo|la|los|las)?|analisi|haz|hazme|dame|importante|principal|mande|pase|envie|adjunte|comparti|subi|completo|entero|detalle|general|cada|uno|opinion|podria|necesito|quisiera|gustaria|ayudame)$`);
 
 function isWholeDocumentRequest(normalized) {
   const rest = normalized.replace(DOC_ACTION_RE, ' ');
@@ -51,7 +51,7 @@ function isWholeDocumentRequest(normalized) {
   return tokenize(rest).every((t) => DOC_ACTION_FILLER_RE.test(t));
 }
 
-const WHAT_ABOUT_RE = /(?:^|[\s¿])que (?:trata|habla|va)(?: (?:el|este|ese|esta|esa|la|mi) (?:documento|archivo|texto|transcripcion|pdf|adjunto)s?)?\W*$/;
+const WHAT_ABOUT_RE = /(?:^|[\s¿])que (?:(?:se )?trata|habla|va|contiene)(?: (?:el|este|ese|esta|esa|la|mi) (?:documento|archivo|texto|transcripcion|pdf|adjunto)s?)?\W*$/;
 
 function isGlobalQuestion(query) {
   const n = normalize(query || '');
@@ -281,6 +281,48 @@ function pickFragments(chunks, query, { budgetChars, previousIndexes = [] } = {}
   return { indexes: [...chosen].sort((a, b) => a - b), source, queryTerms };
 }
 
+const SPREAD_WINDOW = 3;
+const MIN_SPREAD_WINDOWS = 3;
+
+// Muestra repartida para preguntas sobre el documento entero: el primer y el
+// último fragmento, y en cada tramo del medio la ventana de fragmentos seguidos
+// con más palabras distintas por carácter. Devuelve [] si no caben al menos
+// MIN_SPREAD_WINDOWS tramos.
+function pickSpread(chunks, budgetChars, maxWindows = Infinity) {
+  const last = chunks.length - 1;
+  const middle = chunks.length - 2;
+  if (middle < SPREAD_WINDOW * MIN_SPREAD_WINDOWS) return { indexes: [], windows: 0 };
+
+  const size = (from, to) => chunks[to].end - chunks[from].start;
+  const free = budgetChars - size(0, 0) - size(last, last);
+  const windowChars = (size(1, last - 1) / middle) * SPREAD_WINDOW;
+  const fit = Math.min(Math.floor(free / windowChars), Math.floor(middle / SPREAD_WINDOW), maxWindows);
+
+  const words = chunks.map((c) => tokenize(c.text));
+  for (let windows = fit; windows >= MIN_SPREAD_WINDOWS; windows--) {
+    const chosen = [0];
+    let used = size(0, 0) + size(last, last);
+    for (let w = 0; w < windows; w++) {
+      const from = 1 + Math.floor((w * middle) / windows);
+      const to = Math.floor(((w + 1) * middle) / windows);
+      const center = (from + to) / 2;
+      let best = null;
+      for (let i = from; i + SPREAD_WINDOW - 1 <= to; i++) {
+        const end = i + SPREAD_WINDOW - 1;
+        const distinct = new Set(words.slice(i, end + 1).flat()).size;
+        const score = distinct / size(i, end);
+        const offset = Math.abs((i + end) / 2 - center);
+        if (!best || score > best.score || (score === best.score && offset < best.offset)) best = { i, end, score, offset };
+      }
+      for (let i = best.i; i <= best.end; i++) chosen.push(i);
+      used += size(best.i, best.end);
+    }
+    chosen.push(last);
+    if (used <= budgetChars) return { indexes: chosen, windows };
+  }
+  return { indexes: [], windows: 0 };
+}
+
 // ¿Esta pregunta encontraría algo en este texto? Barato; sirve para decidir antes
 // de elegir modelo si hace falta la ventana ampliada.
 function hasUsableMatch(text, query, previousIndexes = []) {
@@ -305,5 +347,6 @@ module.exports = {
   splitIntoChunks,
   rankChunks,
   pickFragments,
+  pickSpread,
   hasUsableMatch,
 };

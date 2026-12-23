@@ -24,7 +24,7 @@ async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = 
   const contextBlock = skipContextFiles
     ? ''
     : await getProjectContext({ projectId, userMessage, userId, dynamicMaxChars });
-  console.log('[buildSystemPrompt] context OK' + (skipContextFiles ? ' [SKIPPED — patch mode]' : ''));
+  console.log('[buildSystemPrompt] context OK' + (skipContextFiles ? ` [SKIPPED — ${mode}${variant ? `/${variant}` : ''}]` : ''));
 
   console.log('[buildSystemPrompt] global:', globalPrompt.slice(0, 50));
   console.log('[buildSystemPrompt] mode:', mode, '| modePrompt:', modePrompt.slice(0, 50));

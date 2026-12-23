@@ -23,7 +23,6 @@ const MARGIN_RATIO = 0.05;
 const CHARS_PER_TOKEN_ESTIMATE = 3.5; // solo para el presupuesto provisional de selección
 const MIN_USEFUL_TOKENS = 400;        // menos que esto no vale la pena mandar un fragmento
 const HEAD_SHARE = 0.65;
-const EXTRACTION_ERROR_RE = /^\[(Error|No se puede extraer|Archivo no soportado)/;
 
 // ─── Presupuesto ──────────────────────────────────────────────────────────────
 
@@ -133,8 +132,8 @@ async function prepareTurn({ dirInfo, message, docFiles = [], extractFull, provi
     }
 
     const content = typeof item?.content === 'string' ? item.content : '';
-    if (!content.trim() || EXTRACTION_ERROR_RE.test(content)) {
-      const detail = content.trim() ? content.replace(/^\[|\]$/g, '').slice(0, 160) : 'el archivo no tiene texto';
+    if (item?.error || !content.trim()) {
+      const detail = item?.error ? String(item.error).slice(0, 160) : 'el archivo no tiene texto';
       store.saveDocument(dirInfo, { name: item?.name || 'documento', type: item?.type, error: detail });
       errors.push({ name: item?.name || 'documento', detail });
       continue;
@@ -281,7 +280,7 @@ function mergeRanges(chunks, indexes) {
 
 // Arma el bloque de un documento largo con solo los fragmentos que coinciden con
 // la pregunta. Devuelve null si no hay nada que buscar o no cabe: el llamador
-// cae entonces al comportamiento de siempre (completo o principio y final).
+// cae entonces a completo, muestra repartida o principio y final.
 function buildFragmentPart({ doc, text, total, tokens, query, previous, allowedTokens, countTokens }) {
   if (allowedTokens < MIN_USEFUL_TOKENS) return null;
 
@@ -369,6 +368,79 @@ function partialHeader(index, name, total, headEnd, tailStart) {
   );
 }
 
+// Reparte el presupuesto de menor a mayor necesidad: los cortos reciben todo lo
+// que piden y lo que sobra pasa a los largos.
+function allocateCaps(needs, budget) {
+  const caps = needs.map(() => 0);
+  let remaining = Math.max(budget, 0);
+  const order = needs.map((_, i) => i).sort((a, b) => needs[a] - needs[b] || a - b);
+  order.forEach((i, position) => {
+    caps[i] = Math.min(needs[i], Math.floor(remaining / (order.length - position)));
+    remaining -= caps[i];
+  });
+  return caps;
+}
+
+function planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare }) {
+  const items = docs.map((doc) => {
+    const text = readText(doc.id);
+    if (text == null) return { tokens: 0, long: false, matches: false };
+    const tokens = countTokens(text);
+    const long = !!fragmentTokens && tokens > fragmentTokens;
+    const matches = retriever.hasUsableMatch(text, query, compare ? undefined : previousFragments?.[doc.id]);
+    return { tokens, long, matches };
+  });
+  const someMatch = !compare && items.some((it) => it.matches);
+  const needs = items.map((it) => (it.long && (it.matches || someMatch) ? fragmentTokens : it.tokens));
+  if (someMatch) {
+    let spare = budgetTokens - needs.reduce((a, b) => a + b, 0);
+    const unmatched = items.map((_, i) => i).filter((i) => items[i].long && !items[i].matches).sort((a, b) => items[a].tokens - items[b].tokens);
+    for (const i of unmatched) {
+      const extra = items[i].tokens - needs[i];
+      if (extra > spare) continue;
+      needs[i] = items[i].tokens;
+      spare -= extra;
+    }
+  }
+  return allocateCaps(needs, budgetTokens);
+}
+
+function buildSpreadPart({ doc, text, total, tokens, cap, countTokens }) {
+  const chunks = retriever.splitIntoChunks(text);
+  const budgetChars = Math.floor(cap * (total / tokens) * 0.95);
+  let maxWindows = Infinity;
+  for (;;) {
+    const pick = retriever.pickSpread(chunks, budgetChars, maxWindows);
+    if (pick.indexes.length === 0) return null;
+    const ranges = mergeRanges(chunks, pick.indexes);
+    const body = ranges.map((r) => neutralize(text.slice(r.start, r.end))).join('\n[... se omite lo que no cupo ...]\n');
+    const sentChars = ranges.reduce((a, r) => a + (r.end - r.start), 0);
+    const header =
+      `[Documento __INDEX__: ${doc.name} — PARCIAL. Recibiste ${ranges.length} partes repartidas por todo el documento, en orden ` +
+      `(${Math.max(1, Math.round((sentChars / total) * 100))} % de ${total} caracteres). Entre una parte y otra falta texto que NO tienes; ` +
+      `si te preguntan por algo que no está aquí, dilo y no lo inventes.]`;
+    const part = `${header}\n<<<DOC>>>\n${body}\n<<<FIN DOC>>>`;
+    const sentTokens = countTokens(part);
+    if (sentTokens <= cap) {
+      return {
+        part,
+        tokens: sentTokens,
+        usedEntry: {
+          id: doc.id,
+          name: doc.name,
+          completeness: 'partial',
+          sampling: 'spread',
+          sentChars,
+          originalChars: total,
+          ranges,
+          storageTruncated: !!doc.storageTruncated,
+        },
+      };
+    }
+    maxWindows = pick.windows - 1;
+  }
+}
+
 /**
  * @param {Object} p
  * @param {Object} p.selection - resultado de selectDocuments (outcome 'select')
@@ -384,13 +456,13 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
   const used = [];
   const omitted = (selection?.excluded || []).map((d) => ({ id: d.id, name: d.name, reason: d.reason }));
   const parts = [];
-  let remaining = Math.max(budgetTokens, 0);
   let index = 0;
   const compare = !!selection?.compare;
-  let left = (selection?.included || []).length;
+  const docs = selection?.included || [];
+  const caps = planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare });
 
-  for (const doc of selection?.included || []) {
-    const cap = compare ? Math.floor(remaining / Math.max(left--, 1)) : remaining;
+  for (const [position, doc] of docs.entries()) {
+    const cap = caps[position];
     const text = readText(doc.id);
     if (text == null) {
       omitted.push({ id: doc.id, name: doc.name, reason: 'missing' });
@@ -409,7 +481,6 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
         index += 1;
         parts.push(frag.part.replace('__INDEX__', String(index)));
         used.push(frag.usedEntry);
-        remaining -= frag.tokens;
         continue;
       }
     }
@@ -418,12 +489,19 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
       index += 1;
       parts.push(`[Documento ${index}: ${doc.name} — completo, ${total} caracteres]\n<<<DOC>>>\n${neutralize(text)}\n<<<FIN DOC>>>`);
       used.push({ id: doc.id, name: doc.name, completeness: 'full', sentChars: total, originalChars: total, storageTruncated: !!doc.storageTruncated });
-      remaining -= tokens;
       continue;
     }
 
     if (cap < MIN_USEFUL_TOKENS) {
       omitted.push({ id: doc.id, name: doc.name, reason: 'budget_exceeded' });
+      continue;
+    }
+
+    const spread = buildSpreadPart({ doc, text, total, tokens, cap, countTokens });
+    if (spread) {
+      index += 1;
+      parts.push(spread.part.replace('__INDEX__', String(index)));
+      used.push(spread.usedEntry);
       continue;
     }
 
@@ -452,12 +530,12 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
       id: doc.id,
       name: doc.name,
       completeness: 'partial',
+      sampling: 'edges',
       sentChars: head + tail,
       originalChars: total,
-      range: { headEnd: head, tailStart },
+      ranges: [{ start: 0, end: head }, { start: total - tail, end: total }],
       storageTruncated: !!doc.storageTruncated,
     });
-    remaining -= sentTokens;
   }
 
   if (used.length === 0 && omitted.length === 0) return { block: '', used, omitted };
@@ -486,7 +564,8 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
     } else if (used.length >= 2) {
       lines.push('', `Hay ${used.length} documentos: ${used.map((u, i) => `${i + 1}. ${u.name}`).join('; ')}. Usa el que corresponda a la pregunta; si pide analizarlos o compararlos, responde con una sección por cada documento.`);
     }
-    lines.push('', `Responde ahora a esto: «${query}»`);
+    const ready = retriever.isGlobalQuestion(query) && used.length > 0 ? ' El contenido ya está arriba: no pidas que te lo compartan; contesta con lo que dice.' : '';
+    lines.push('', `Responde ahora a esto: «${query}»${ready}`);
   }
   lines.push('--- FIN DOCUMENTOS ---');
 
@@ -559,7 +638,6 @@ function buildDonePayload({ prepared, rendered }) {
 module.exports = {
   SYSTEM_PROMPT_TOKENS,
   HISTORY_RESERVE_TOKENS,
-  EXTRACTION_ERROR_RE,
   NOTICES,
   computeDocBudgetTokens,
   tokensToProvisionalChars,
@@ -567,6 +645,7 @@ module.exports = {
   prepareTurn,
   skipDocumentsForSmallTalk,
   checkNoMatchGate,
+  allocateCaps,
   renderForModel,
   summarizeForCompare,
   estimateSentTokens,

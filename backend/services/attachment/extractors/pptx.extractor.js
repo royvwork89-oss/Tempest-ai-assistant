@@ -15,9 +15,21 @@ const unzipper = require('unzipper');
  * Extrae todos los textos de nodos <a:t> de un fragmento XML.
  * Cubre texto normal, runs partidos y celdas de tabla.
  */
+function decodeXml(text) {
+  return text
+    .replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => {
+      const code = /^x/i.test(n) ? parseInt(n.slice(1), 16) : parseInt(n, 10);
+      return code <= 0x10FFFF ? String.fromCodePoint(code) : m;
+    })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 function collectTextNodes(xml) {
-  const matches = [...xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)];
-  return matches.map(m => m[1].trim()).filter(Boolean);
+  return xml.split('</a:p>')
+    .map(p => [...p.replace(/<a:br\b[^>]*>/g, '<a:t> </a:t>').matchAll(/<a:t(?:\s[^>]*)?(?<!\/)>([\s\S]*?)<\/a:t>/g)]
+      .map(m => decodeXml(m[1])).join('').trim())
+    .filter(Boolean);
 }
 
 /**
@@ -32,10 +44,10 @@ function extractTables(xml) {
 
   for (const tableMatch of tableMatches) {
     const tableXml = tableMatch[1];
-    const rowMatches = [...tableXml.matchAll(/<a:tr>([\s\S]*?)<\/a:tr>/g)];
+    const rowMatches = [...tableXml.matchAll(/<a:tr\b[^>]*>([\s\S]*?)<\/a:tr>/g)];
 
     for (const rowMatch of rowMatches) {
-      const cellMatches = [...rowMatch[1].matchAll(/<a:tc>([\s\S]*?)<\/a:tc>/g)];
+      const cellMatches = [...rowMatch[1].matchAll(/<a:tc\b[^>]*>([\s\S]*?)<\/a:tc>/g)];
       const cells = cellMatches.map(cell => {
         const texts = collectTextNodes(cell[1]);
         return texts.join(' ').trim();
@@ -61,7 +73,7 @@ function extractTextFromXml(xml) {
   const xmlWithoutTables = xml.replace(/<a:tbl>[\s\S]*?<\/a:tbl>/g, '');
   const plainTexts = collectTextNodes(xmlWithoutTables);
   if (plainTexts.length > 0) {
-    parts.push(plainTexts.join(' '));
+    parts.push(plainTexts.join('\n'));
   }
 
   // Tablas formateadas
@@ -71,6 +83,27 @@ function extractTextFromXml(xml) {
   }
 
   return parts.join('\n').trim();
+}
+
+// ─── Orden y notas reales ─────────────────────────────────────────────────────
+
+async function readEntry(zip, entryPath) {
+  const entry = zip.files.find(f => f.path === entryPath);
+  return entry ? (await entry.buffer()).toString('utf-8') : '';
+}
+
+function readRelationships(xml) {
+  return [...xml.matchAll(/<Relationship\b[^>]*>/g)].map(([tag]) => ({
+    id: tag.match(/\bId="([^"]+)"/)?.[1],
+    file: tag.match(/\bTarget="([^"]+)"/)?.[1]?.split('/').pop()
+  }));
+}
+
+// Archivos de diapositiva en el orden en que se presentan; [] si no se puede saber.
+async function readSlideOrder(zip) {
+  const list = (await readEntry(zip, 'ppt/presentation.xml')).match(/<p:sldIdLst>([\s\S]*?)<\/p:sldIdLst>/)?.[1] || '';
+  const rels = readRelationships(await readEntry(zip, 'ppt/_rels/presentation.xml.rels'));
+  return [...list.matchAll(/\br:id="([^"]+)"/g)].map(m => rels.find(r => r.id === m[1])?.file).filter(Boolean);
 }
 
 // ─── Validación ZIP ───────────────────────────────────────────────────────────
@@ -111,6 +144,7 @@ async function extractPptx(file, options, truncateFn) {
       content: `[Error: el archivo "${name}" no es un ZIP/PPTX válido.]`,
       truncated: false,
       original: 0,
+      error: 'el archivo no es un PPTX válido',
       meta: { slides: 0, hasNotes: false }
     };
   }
@@ -125,6 +159,12 @@ async function extractPptx(file, options, truncateFn) {
         const n = p => parseInt(p.match(/slide(\d+)/)[1]);
         return n(a.path) - n(b.path);
       });
+    const order = await readSlideOrder(zip);
+    const position = entry => {
+      const i = order.indexOf(path.basename(entry.path));
+      return i === -1 ? order.length : i;
+    };
+    slideEntries.sort((a, b) => position(a) - position(b));
 
     // ── Recopilar notas ───────────────────────────────────────────────────────
     const notesMap = {};
@@ -145,6 +185,7 @@ async function extractPptx(file, options, truncateFn) {
         content: '[Sin diapositivas legibles en el archivo PPTX.]',
         truncated: false,
         original: 0,
+        error: 'el PPTX no tiene diapositivas legibles',
         meta: { slides: 0, hasNotes: false }
       };
     }
@@ -152,9 +193,10 @@ async function extractPptx(file, options, truncateFn) {
     // ── Procesar cada slide ───────────────────────────────────────────────────
     const slideBlocks = [];
     let hasNotes = false;
+    let hasText = false;
 
-    for (const entry of slideEntries) {
-      const slideNum = parseInt(entry.path.match(/slide(\d+)/)[1]);
+    for (const [slideIndex, entry] of slideEntries.entries()) {
+      const slideNum = slideIndex + 1;
 
       try {
         const buffer = await entry.buffer();
@@ -164,15 +206,19 @@ async function extractPptx(file, options, truncateFn) {
         const block = [`### Diapositiva ${slideNum}`];
 
         if (slideText) {
+          hasText = true;
           block.push(slideText);
         } else {
           block.push('[Sin texto en esta diapositiva]');
         }
 
         // Notas del presentador
-        if (includeNotes && notesMap[slideNum]) {
+        const rels = readRelationships(await readEntry(zip, `ppt/slides/_rels/${path.basename(entry.path)}.rels`));
+        const notesNum = rels.map(r => r.file?.match(/^notesSlide(\d+)\.xml$/)?.[1]).find(Boolean);
+        const notesEntry = notesMap[notesNum || (rels.length === 0 ? entry.path.match(/slide(\d+)/)[1] : '')];
+        if (includeNotes && notesEntry) {
           try {
-            const notesBuf = await notesMap[slideNum].buffer();
+            const notesBuf = await notesEntry.buffer();
             const notesXml = notesBuf.toString('utf-8');
             const notesText = extractTextFromXml(notesXml);
 
@@ -211,6 +257,7 @@ async function extractPptx(file, options, truncateFn) {
       content: text,
       truncated: truncated || false,
       original: original || raw.length,
+      ...(hasText || hasNotes ? {} : { error: 'el PPTX no tiene texto' }),
       meta: {
         slides: slideEntries.length,
         hasNotes
@@ -224,6 +271,7 @@ async function extractPptx(file, options, truncateFn) {
       content: `[Error al procesar el archivo PPTX "${name}": ${err.message}]`,
       truncated: false,
       original: 0,
+      error: err.message,
       meta: { slides: 0, hasNotes: false }
     };
   }

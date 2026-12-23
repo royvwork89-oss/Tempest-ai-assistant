@@ -261,7 +261,9 @@ export function addChatDocumentsNotice(chatBox, documents, beforeEl) {
     const pct = u.originalChars > 0 ? Math.max(1, Math.round((u.sentChars / u.originalChars) * 100)) : null;
     warnLines.push(
       `${u.name}: al modelo le llegaron ${formatChars(u.sentChars)} de ${formatChars(u.originalChars)} caracteres${pct ? ` (${pct} %)` : ''}, ` +
-      'el principio y el final. La parte del medio no la vio, así que la respuesta puede estar incompleta.'
+      (u.sampling === 'spread' && Array.isArray(u.ranges)
+        ? `en ${u.ranges.length} partes repartidas por todo el documento. Lo que hay entre ellas no lo vio, así que la respuesta puede estar incompleta.`
+        : 'el principio y el final. La parte del medio no la vio, así que la respuesta puede estar incompleta.')
     );
   });
 

@@ -1021,7 +1021,7 @@ async function chat(req, res) {
         ...trace.chatDocs,
         windowTokens: docWindowTokens,
         budgetTokens: docBudgetTokens,
-        used: chatDocsRendered.used.map((u) => ({ completeness: u.completeness, sentChars: u.sentChars, originalChars: u.originalChars, fragments: u.fragmentCount ? `${u.fragmentCount}/${u.totalFragments}` : null, absentWords: u.absentWords || null })),
+        used: chatDocsRendered.used.map((u) => ({ completeness: u.completeness, sentChars: u.sentChars, originalChars: u.originalChars, fragments: u.fragmentCount ? `${u.fragmentCount}/${u.totalFragments}` : null, absentWords: u.absentWords || null, sampling: u.sampling || null, parts: u.ranges ? u.ranges.length : null })),
         omitted: chatDocsRendered.omitted.map((o) => o.reason),
         historySkipped: docSkipHistory,
       };

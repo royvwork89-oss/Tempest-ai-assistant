@@ -10,8 +10,8 @@ const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.ti
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function isDocxMediaImage(zipPath) {
-  if (!zipPath.startsWith('word/media/')) return false;
+function isMediaImage(zipPath, mediaDir) {
+  if (!zipPath.startsWith(mediaDir)) return false;
   const ext = path.extname(zipPath).toLowerCase();
   return IMAGE_EXTENSIONS.has(ext);
 }
@@ -27,7 +27,7 @@ function isDocxMediaImage(zipPath) {
  * @param {string} rawText  — texto ya extraído por mammoth
  * @returns {Promise<{ name, type, content, truncated, meta }>}
  */
-async function extractDocxImagesOCR(file, rawText = '') {
+async function extractDocxImagesOCR(file, rawText = '', { mediaDir = 'word/media/', type = 'docx' } = {}) {
   const { originalname, path: filePath } = file;
 
   console.log(`[docx.ocr.extractor] Buscando imágenes en: ${originalname}`);
@@ -36,7 +36,7 @@ async function extractDocxImagesOCR(file, rawText = '') {
     const buffer = await fs.readFile(filePath);
     const zip = await JSZip.loadAsync(buffer);
 
-    const mediaPaths = Object.keys(zip.files).filter(isDocxMediaImage);
+    const mediaPaths = Object.keys(zip.files).filter((p) => isMediaImage(p, mediaDir));
 
     if (mediaPaths.length === 0) {
       console.log(`[docx.ocr.extractor] Sin imágenes embebidas: ${originalname}`);
@@ -49,6 +49,7 @@ async function extractDocxImagesOCR(file, rawText = '') {
     console.log(`[docx.ocr.extractor] ${mediaPaths.length} imágenes encontradas, procesando ${limited.length}`);
 
     const imageResults = [];
+    let readable = 0;
 
     for (let i = 0; i < limited.length; i++) {
       const zipPath = limited[i];
@@ -65,6 +66,7 @@ async function extractDocxImagesOCR(file, rawText = '') {
           console.log(`[docx.ocr.extractor] Imagen ${i + 1}/${limited.length} | confianza: ${confidence}%`);
 
           if (confidence >= MIN_CONFIDENCE && text.length > 0) {
+            readable++;
             imageResults.push(`--- Imagen ${i + 1} (${path.basename(zipPath)}) ---\n${text.trim()}`);
           } else {
             imageResults.push(`--- Imagen ${i + 1} (${path.basename(zipPath)}) --- [sin texto legible | confianza: ${confidence}%]`);
@@ -98,12 +100,14 @@ async function extractDocxImagesOCR(file, rawText = '') {
 
     return {
       name: originalname,
-      type: 'docx',
+      type,
       content,
       truncated: truncatedImages,
+      ...(readable === 0 && !rawText.trim() ? { error: 'el Word no tiene texto y sus imágenes no se pueden leer' } : {}),
       meta: {
         imagesFound: mediaPaths.length,
         imagesProcessed: limited.length,
+        imagesReadable: readable,
         hasTextContent: rawText.trim().length > 0,
         ocrAttempted: true
       }

@@ -111,6 +111,22 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 2026-12-21 · NEXUS, dev, simulación de la lógica en Node (sin ventana) · aviso de descarga parada en Modelos · cambio aplicado: texto «sin avance desde hace N s, comprobando…» a los 20 s sin bytes nuevos, nueva consulta al servidor cada 5 s mientras dura y al volver a ver la ventana · resultado: parcial · la lógica da [0, 0, 21, 0, 30] con tiempos simulados y settings.js tiene sintaxis válida. Sin probar en ventana con una descarga real (cortando la red un momento), escritorio e instalador. Origen: el usuario vio el panel en 59 % con MMAudio ya instalado y pidió evitar que un usuario crea que se pausó.
 - 2026-12-21 · NEXUS, dev, solo lectura de código y sintaxis · panel de Modelos quedaba congelado al reabrir Configuración · causa vista en el código: al cerrar el modal se detiene el refresco (`setModelsPanelVisible(false)`) y al reabrirlo con la sección Modelos aún seleccionada no se volvía a arrancar · cambio aplicado: al abrir Configuración, si el panel Modelos es el visible, se reactiva el refresco · resultado: sin probar en ventana. Siguiente paso: recargar, abrir Modelos, cerrar y reabrir Configuración con una descarga en curso.
 
+### Documentos: reparto justo y muestra repartida (bloque 1, pruebas del «antes»)
+
+- 2026-12-22 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador, Breeze · transcripción de pódcast (no publicable) · «analiza este documento» (dos veces) · cambio aplicado antes: ninguno · resultado: pasó con límite · ventana 16384, presupuesto 13345 tokens, 47.425 de 165.041 caracteres (29 %), solo principio y final; 21 s · captura 56A tomada.
+- 2026-12-22 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador, Breeze · pódcast y texto de divulgación corto (10.925 caracteres) · «analiza los documentos y dime de qué trata cada uno» · cambio aplicado antes: ninguno · resultado: parcial · usados=2, omitidos=0; pódcast 29 % y el corto solo 22 %; 24 s · corrige la simulación previa, que daba el corto por excluido porque se saltaba `prepareTurn`. Captura 57A pendiente.
+- 2026-12-22 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador, Breeze · la misma consulta, repetida para la captura · cambio aplicado antes: ninguno · resultado: falló · `InsufficientMemoryError` con 16384 y con 8192: otro Tempest (Electron) estaba abierto a la vez y quedaban 1.801 MiB libres · no es un fallo de documentos; repetir con la GPU libre.
+- 2026-12-22 · NEXUS (laptop), dev, servidor propio en 3305 con datos aislados y navegador, Breeze · pódcast · fósforo, Islas Belcher, biología canina, eje central y moraleja sobre bosones y fermiones · cambio aplicado antes: ninguno · resultado: pasó (5 de 5 con el comportamiento esperado; 3 o 4 de 131 fragmentos; «eje central» cortado por la compuerta) · referencia para comprobar que el bloque 1 no empeora las búsquedas.
+- 22/12 · NEXUS (dev) · pruebas automáticas del repo · cambio: bloque 1 y parte A aplicados · pasó · 277 de 277, 0 omitidas; sintaxis válida · sin probar en la app; siguiente: capturas y preguntas cuando la GPU quede libre.
+- 22/12 · NEXUS (dev, servidor aislado 3305, Breeze, qwen2.5-3b) · pódcast + Relatividad · «analiza los documentos y dime de qué trata cada uno» · antes (57A): 29 % y 22 %, principio y final · después (57D, bloque 1): pasó · pódcast 20 % en 11 partes y Relatividad completa.
+- 22/12 · NEXUS · pódcast · «analiza este documento» · después (56D): pasó · 26 % en 12 partes (antes 56A: 29 %, principio y final).
+- 22/12 · NEXUS · PDF escaneado inventado de 3 páginas · «¿En qué año fue inaugurado el faro?» · antes (58A): falló · después (58D, parte A): pasó, 1912.
+- 22/12 · NEXUS · PowerPoint inventado con tabla · «¿Cuántos panes se vendieron en enero?» · antes (59A): falló, la tabla se perdía · después (59D, bloque 2): pasó, 4821.
+- 22/12 · NEXUS · pódcast · «necesito que revises este documento» · antes (60A): buscaba «revises», 3 de 131 fragmentos · bloque 2: parcial, el 3B pedía que le compartieran el documento (3 de 3) · añadida la frase «El contenido ya está arriba…»: pasó (3 de 3 y captura 60D). La respuesta sigue siendo genérica.
+- 22/12 · NEXUS · `npm run probar` con tus casos (`esperados.json`) · código nuevo: pasó 11 de 11, incluidos PDF escaneado y Word con imagen.
+- 22/12 · NEXUS · banco nuevo (17 casos con los base) · código nuevo: 15 de 17; código anterior: 16 de 17 · «temas del centro» falla en ambos (criterio demasiado estricto) · «supergravedad» falló una vez en el nuevo; repetida 3 veces con cada código da los mismos 4 fragmentos (4,526 caracteres) y la respuesta varía: no es regresión.
+- 22/12 · NEXUS · automáticas · 288 de 288.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».
@@ -217,6 +233,52 @@ Motor Python y visión sin Ollama (Qwen3-VL-2B-Instruct en un sidecar FastAPI). 
 - Resultado: parcial. El video se generó (semilla 1342711894, 33 fotogramas, 129 s, 512×288, 16 fps, 2,06 s, solo pista de video verificada con ffprobe) y el prompt se siguió. El chat mostró el aviso esperado: «el video salió sin sonido: la función «Sonido para video» está apagada en este perfil».
 - Datos técnicos: Breeze trae «Sonido para video» apagada y sin modelo; el aviso sale del servidor, no del botón. El botón funcionó sin la frase disparadora.
 - Conclusión: el botón de video y el aviso de sonido apagado pasaron. **Sin probar:** video con audio (falta clonar Breeze, activar «Sonido para video» con MMAudio y repetir), escritorio y build empaquetado. Captura de evidencia: respuesta con el video y el aviso.
+
+### 21/12 · NEXUS · prueba suelta de voz (doblaje, bloque 0)
+- Documento: ninguno (frases inventadas). Consulta: dos frases sobre la memoria caché, en español e inglés, voz por defecto.
+- Cambio aplicado antes: instalación --no-deps de 5 paquetes en el venv (35,5 MB); código de Chatterbox fijado en ab55923, fuera del repo.
+- Resultado: pasó (técnico). Español 4,28 s de audio en 5,4 s; inglés 4,36 s en 4,0 s; pico de VRAM 3,12 a 3,14 GiB en fp32; Whisper transcribe las dos casi literal; Perth cargó.
+- Datos técnicos: s3gen_v3 con strict=False, solo faltan 2 buffers que se recalculan; Cangjie (solo chino) no cargó por modo sin red; pkuseg no disponible.
+- Conclusión y siguiente paso: cabe en la laptop. El usuario oyó las dos frases y confirmó que suena bien. Siguiente: plan de implementación (bloques 1 a 10).
+
+### 21/12 · NEXUS · Orquestador y trabajos del doblaje con motores simulados (bloque 8)
+- Documento: ninguno (archivos y motores simulados). Consulta: 10 escenarios (apagada, un idioma, varios idiomas, mismo idioma, acortar, acelerar, revisión, cancelar y reanudar, otro usuario y entregar con « (2)», progreso).
+- Cambio aplicado antes: ninguno (primer intento).
+- Resultado: parcial. Un primer intento colgó la prueba de cancelar: la espera simulada no cedía el bucle de eventos (error de la prueba, no del servicio); con `setImmediate` pasaron las 10. Suite completa 232/232.
+- Datos técnicos: no se probó con Whisper, TranslateGemma, Chatterbox ni ffmpeg reales en conjunto; cada pieza sí se probó por separado en los bloques 1 a 7.
+- Conclusión y siguiente paso: bloque 9 (panel «Doblar audio») y bloque 10 (prueba de punta a punta de 1 y 10 minutos).
+
+### 21/12 · NEXUS · Mezcla y ajuste de duración con ffmpeg (bloque 7)
+- Documento: ninguno (tonos sintéticos y un video de prueba). Consulta: mezcla de dos voces sobre un audio, video mp4 con copia de video, y medición de nivel con una voz en silencio.
+- Cambio aplicado antes: primer intento con `amix normalize` y `adelay all` falló con el ffmpeg de esta laptop (build 2018); se cambió a línea de tiempo en Node.
+- Resultado: pasó tras el cambio. Original −21,1 dB; con la mezcla −23,6 dB fuera de la voz (−2,5 por pasar a estéreo), −41,6 dB durante la voz (18 dB menos) y −23,6 dB en la cola. Video copiado (h264) con audio aac, 8,0 s.
+- Datos técnicos: 222/222 pruebas automáticas. Un intento de medir el nivel con un tono de voz real dio un valor engañoso por filtros de medición que dejaban pasar parte de la voz; se repitió con voz en silencio.
+- Conclusión y siguiente paso: bloque 8 (trabajos, rutas y reanudación). Antes necesito las cinco decisiones del usuario.
+
+### 21/12 · NEXUS · Voz Chatterbox por el sidecar con clonación (bloque 6)
+- Documento: ninguno (frases inventadas y una referencia generada antes). Consulta: trabajo de voz con 2 frases (es y fr), referencia en inglés; después un trabajo cancelado y un segundo trabajo mientras corría el primero.
+- Cambio aplicado antes: ninguno (primer intento).
+- Resultado: pasó. Dos WAV de 5,04 s y 3,84 s; Whisper: «Hoy quiero explicarte cómo funciona la memoria caché.» y «Aujourd'hui, je veux t'expliquer le fonctionnement du cash.». Cancelar liberó la GPU (1720 MiB, nivel base); el segundo trabajo devolvió 409.
+- Datos técnicos: carga en frío 88 s (D:), pico VRAM 3,49 GiB, 213/213 pruebas automáticas.
+- Conclusión y siguiente paso: bloque 7 (ajuste de duración y mezcla con ffmpeg).
+
+### 21/12 · NEXUS · Registro, perfiles, catálogo y editor de «Doblar audio» (bloque 5)
+- Documento: ninguno. Consulta: pruebas automáticas y comprobación del catálogo en Node (sin abrir la app).
+- Cambio aplicado antes: ninguno (primer intento tras escribir el bloque).
+- Resultado: parcial. Suite completa 211/211 (una prueba existente que lista las funciones de medios se actualizó con `dubbing`). Rutas del catálogo y del inventario correctas para los dos modelos; sintaxis del editor válida. El editor en pantalla y las descargas reales quedan sin probar.
+- Conclusión y siguiente paso: bloque 6 (voz en el sidecar Python) y prueba del editor con la app abierta.
+
+### 21/12 · NEXUS · TranslateGemma 4B por el motor de Tempest (doblaje, bloque 3)
+- Documento: ninguno (frases inventadas). Consulta: dos frases en inglés sobre la memoria caché, traducidas al español.
+- Cambio aplicado antes: ninguno (primer intento).
+- Resultado: falló. El proceso se cerró con `ggml-cuda.cu:98: CUDA error` (código 139, sin error de JavaScript), también con 0 capas en GPU.
+- Datos técnicos: con node-llama-cpp directo funciona (0,5 s por frase); el fallo aparece al `context.dispose()` y se reproduce sin Tempest; flash attention y el envoltorio no influyen.
+- Conclusión y siguiente paso: causa en la caché de ventana deslizante de gemma3; probar `swaFullCache`.
+
+### 21/12 · NEXUS · TranslateGemma 4B tras `swaFullCache` (doblaje, bloque 3)
+- Cambio aplicado antes: `swaFullCache: true` si la arquitectura es gemma3 (`llama.provider.js`).
+- Resultado: pasó. Frase 1 en 4,4 s (con carga del modelo) y frase 2 en 1,0 s; el modelo se descarga sin error.
+- Conclusión y siguiente paso: bloque 5 (registro, perfiles, catálogo y editor).
 
 ## v4.0 (parte 1, rama `v4-perfiles`)
 

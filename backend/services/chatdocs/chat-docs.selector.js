@@ -11,9 +11,9 @@
 //   5. Único activo: va aunque no quepa (se recorta aguas abajo, con aviso).
 //   6. Varios que no caben y no se puede decidir: se pregunta, sin modelo.
 //
-// Cuando se eligen varios y no caben todos, el primero va siempre y los demás
-// entran mientras quepan; el resto sale como excluido con su motivo. Nunca se
-// recortan todos "un poco".
+// Cuando se eligen varios, el primero va siempre y los demás entran mientras a
+// cada uno le quepa un mínimo útil; el resto sale como excluido con su motivo.
+// Cuánto texto recibe cada uno lo reparte chat-docs.service.js.
 
 // Referencias claras a "el documento" sin nombrarlo. Deliberadamente más
 // estrecha que "el archivo" / "el texto": en un chat de código esas dos frases
@@ -61,15 +61,19 @@ function classifyNamedDocument(message, allDocuments, missingIds = []) {
   return null;
 }
 
-// Reparte en orden: el primero siempre entra; los demás mientras quepan.
+const MIN_SHARE_CHARS = 4200;
+
+// Admite en orden mientras a cada uno le quepa un mínimo útil; cuánto recibe
+// cada documento lo decide allocateCaps() con la ventana final.
 function packToBudget(docs, budgetChars) {
   const included = [];
   const overflow = [];
   let used = 0;
   for (const doc of docs) {
-    if (included.length === 0 || used + (doc.chars || 0) <= budgetChars) {
+    const cost = Math.min(doc.chars || 0, MIN_SHARE_CHARS);
+    if (included.length === 0 || used + cost <= budgetChars) {
       included.push(doc);
-      used += doc.chars || 0;
+      used += cost;
     } else {
       overflow.push(doc);
     }
