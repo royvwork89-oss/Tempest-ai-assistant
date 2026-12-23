@@ -238,7 +238,8 @@ function _withAutoVideoSound(data) {
 
 function _withAutoDubbing(data) {
   const expected = (p) => matrix.MATRIX[p.hardwareClass]['dubbing-voice']?.modelId || null;
-  const stale = (p) => p.origin === 'auto' && (!p.functions?.dubbing || p.functions.dubbing.model?.modelId !== expected(p));
+  const tempo = (p) => p.functions.dubbing.params?.maxTempo;
+  const stale = (p) => p.origin === 'auto' && (!p.functions?.dubbing || p.functions.dubbing.model?.modelId !== expected(p) || (tempo(p) && tempo(p).origin === 'suggested' && tempo(p).value !== DUBBING_DEFAULTS.maxTempo));
   if (!data.profiles.some(stale)) return data;
   store.mutate((d) => {
     for (const p of d.profiles.filter(stale)) {

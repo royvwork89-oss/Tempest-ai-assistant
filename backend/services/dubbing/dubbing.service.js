@@ -285,7 +285,9 @@ function resume(id, user) {
 function remix(id, user, backgroundDb) {
   const d = _deps();
   const job = d.store.load(id);
-  if (!_own(job, user) || job.status !== 'done') return null;
+  if (!_own(job, user)) return null;
+  if (job.remix && job.status === 'running' && _active.has(job.id)) return _view(job);
+  if (job.status !== 'done') return null;
   if (_busy()) throw _fail('BUSY', 'Ya hay un doblaje en curso. Espera a que termine o cancélalo.');
   const status = getStatus();
   if (status.state !== 'ready') throw Object.assign(_fail('NOT_READY', status.notice), { state: status.state });

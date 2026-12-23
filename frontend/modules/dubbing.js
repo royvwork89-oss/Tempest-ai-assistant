@@ -686,6 +686,9 @@ export function initDubbing({ dubbingBtn, toolMenuPanel, isChatBusy }) {
     }
   });
   $('dubbingRemixBtn').addEventListener('click', async () => {
+    if ($('dubbingRemixBtn').disabled) return;
+    $('dubbingRemixBtn').disabled = true;
+    $('dubbingRemixBackground').disabled = true;
     try {
       const data = await remixDubbing(job.id, $('dubbingRemixBackground').value);
       if (!data.ok) return showErrorToast(data.error || 'No se pudo remezclar el doblaje.');
@@ -693,6 +696,9 @@ export function initDubbing({ dubbingBtn, toolMenuPanel, isChatBusy }) {
     } catch (error) {
       console.error('[dubbing] remezclar:', error);
       showErrorToast('No se pudo remezclar el doblaje.');
+    } finally {
+      $('dubbingRemixBtn').disabled = false;
+      $('dubbingRemixBackground').disabled = false;
     }
   });
   hideBtn.addEventListener('click', () => {

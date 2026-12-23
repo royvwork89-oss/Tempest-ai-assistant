@@ -154,6 +154,19 @@ test('remezclar repite solo la mezcla con otro volumen y no vuelve a generar voz
   assert.strictEqual(calls.mix[1].backgroundDb, -50);
 });
 
+test('un segundo remezclar con el primero en marcha devuelve el trabajo y no falla', async (t) => {
+  const calls = setup(t);
+  const done = await finish(dubbing.start(USER, request()).id);
+  const first = dubbing.remix(done.id, USER, -50);
+  const second = dubbing.remix(done.id, USER, -30);
+  assert.ok(first && second);
+  assert.strictEqual(second.id, done.id);
+  assert.strictEqual(second.status, 'running');
+  await finish(done.id);
+  assert.strictEqual(calls.mix.length, 2);
+  assert.strictEqual(calls.mix[1].backgroundDb, -50);
+});
+
 test('remezclar sin la voz guardada avisa que hay que repetir el doblaje', async (t) => {
   setup(t);
   const done = await finish(dubbing.start(USER, request()).id);
