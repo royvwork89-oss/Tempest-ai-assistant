@@ -127,6 +127,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 22/12 · NEXUS · banco nuevo (17 casos con los base) · código nuevo: 15 de 17; código anterior: 16 de 17 · «temas del centro» falla en ambos (criterio demasiado estricto) · «supergravedad» falló una vez en el nuevo; repetida 3 veces con cada código da los mismos 4 fragmentos (4,526 caracteres) y la respuesta varía: no es regresión.
 - 22/12 · NEXUS · automáticas · 288 de 288.
 - 22/12 · NEXUS (servidor 3305, Breeze) · pódcast · «lee el documento y analisalo» · código nuevo · pasó 3 de 3: muestra repartida (42,105 caracteres) y respuesta sobre el contenido.
+- 22/12 · NEXUS (dev, ventana de Electron, Breeze) · PDF escaneado, PowerPoint con tabla, PowerPoint con texto solo en imagen, dos documentos, «analiza este documento», 5 preguntas y «necesito que revises este documento» · pasó 11 de 11 (capturas 61D-66D) · en «Islas Belcher» el 3B inventó «forma circular» (el texto dice «como de circuito de carreras»): la recuperación envió los fragmentos, el error es del modelo.
 
 ## v4.0.1
 

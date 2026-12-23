@@ -155,6 +155,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Documentos (22/12, cierre de la noche): guardado intermedio v4.1.0.1 (`046a2e7`) en `work`, solo archivos de documentos más avance.md y pruebas.md; el doblaje sigue sin commit. Las notas posteriores van en v4.1.0.2.
 
+- Documentos (22/12, NEXUS): probado también en la ventana de Electron, incluido el OCR de imágenes en PPTX (61D-66D). Siguen sin probar: desktop e instalador.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
