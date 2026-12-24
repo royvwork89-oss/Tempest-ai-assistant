@@ -6,7 +6,9 @@ import {
   getPendingDelete,
   getPendingBulkDelete,
   clearSelection,
-  getSendingState
+  getSendingState,
+  setProjectExpanded,
+  renameExpandedProject
 } from './sidebar.js';
 import { showErrorToast } from '../ui.js';
 import { openProjectConfigModal } from './projectConfig.js';
@@ -132,6 +134,7 @@ export function initModals(deps) {
       return;
     }
 
+    setProjectExpanded(projectName, true);
     setActiveChat({ projectId: projectName, chatId: null, mode: 'landing' });
     setPendingAutoRename(null);
     newProjectModal.classList.add('hidden');
@@ -190,6 +193,7 @@ export function openRenameModal({ type, id, title, projectId, onLoadSidebar }) {
       showErrorToast(result.error || 'No se pudo renombrar.');
       return;
     }
+    if (type === 'project') renameExpandedProject(id, newName);
     close();
     await onLoadSidebar();
   };

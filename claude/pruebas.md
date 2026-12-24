@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
+### Barra lateral: comprobación automática (23/12)
+
+- 2026-12-23 · NEXUS, dev · datos temporales · `node --test` y orden de dos chats con `memory.listChats` · cambio aplicado antes: 6 pendientes de la barra lateral · pasó (parcial: interfaz sin probar) · 343/343; el chat con mensaje queda antes que el vacío · siguiente: «después» de 93A-96A en la app.
+
 - 2026-12-17 · NEXUS (laptop, RTX 4050), dev · sin documento · pruebas automáticas (`node --test` en backend) · cambio aplicado antes: función `imageGen` en el registro, disparadores en el detector, validación en `profile.store.js`, ruta `/v1/image/generate` del sidecar, `generateImage` en `python.sidecar.js`, `runImageTask` en `gpu.residency.js`, `image.generation.service.js` e intercepción en `chat.controller.js` · resultado: pasó · datos: 118 de 118 (110 anteriores + 8 de `image.generation.test.js`: registro, disparadores, detector, perfil, estados de la función, ruta de salida segura, aviso sin llamar al sidecar, contrato HTTP del sidecar sin exigir el modelo de visión); sintaxis Python del sidecar válida; `diffusers` 0.43.0 instalado en el venv de dev (`pip check` limpio, `import StableDiffusionPipeline` correcto) · conclusión: la generación real con el .safetensors está **sin probar**: faltan los JSON/tokenizer de SD 1.5 (descarga sin autorizar) y la interfaz.
 
 - 2026-12-17 · NEXUS (laptop), dev, venv real de backend/motores/python · sin documento · sidecar real arrancado desde `python.sidecar.generateImage` (sin cargar modelo ni GPU) · cambio aplicado antes: ninguno · resultado: pasó · datos: arranca sin exigir el modelo de visión (`isInstalled`); `POST /v1/image/generate` responde 400 «faltan los archivos de configuración de Stable Diffusion» (no existe `sd15-config`) y 422 con ancho 513 (múltiplo de 8); `/v1/health` trae `image_loaded: false`; el sidecar se detuvo al terminar · conclusión: el contrato HTTP y las validaciones funcionan con el Python real. Sin probar: carga de SD 1.5, generación, VRAM pico, interfaz en pantalla (tarjeta del editor e imagen en el chat) y `npm start`.
@@ -402,6 +406,29 @@ App real con datos y sesión temporales, borrados al terminar. Cambios aplicados
 | `suma el monto por ciudad`, xlsx: aviso bajo la tabla | pasó (107D) | «quedó guardado en este chat»; cifras exactas |
 
 Observado, sin relación con el cambio: la respuesta de Explicación dice haber revisado y actualizado documentos que no modificó; el chat del Excel recibió el título «1. Suma 2. Mont». Sin probar: csv en esta repetición, pedido de código en un proyecto con código desde la app, desktop, empaquetado.
+
+### «Después» de la barra lateral y «antes» de la corrección de Excel (23/12, NEXUS, dev, Breeze; turno 21)
+
+App real con datos y sesión temporales, borrados al terminar. Barra lateral: cambio aplicado antes, sin commit. Excel: v4.1.0.13 sin cambios. Manejo por el depurador. Aprobado por el usuario en el chat coordinador.
+
+| Prueba de la barra | Resultado |
+| --- | --- |
+| Proyectos arriba; chats del más nuevo al más viejo | pasó (93D) |
+| Al enviar en un chat viejo, sube al inicio | pasó (94D) |
+| Al recargar, el proyecto abierto sigue abierto y el cerrado, cerrado | pasó (95D) |
+| «Seleccionar chats»: «Cancelar»; «Eliminar proyecto» desactivado; cerrar el proyecto sale de la selección | pasó (96D) |
+| Confirmación de eliminar: nombra el proyecto y sus chats (no se eliminó) | pasó |
+| Crear un proyecto y renombrar otro (sigue abierto, también al recargar) | pasó |
+
+| Consulta de Excel | Respondió | Correcto |
+| --- | --- | --- |
+| 1 `suma el monto del grupo B` | 1.000 (108A) | 500 |
+| 2 `suma el monto de enero a marzo` | 400, 2 de 4 filas (109A) | 600 |
+| 4 `escribe un correo para Lima` | «No calculé nada…» (110A) | respuesta del modelo |
+| 5 `suma el monto con monto mayor a 0.125` | filtra > 125, vacío (111A) | 2,5 |
+| 6 `suma el monto con monto mayor a -30` | filtra > 30, vacío (112A) | 2,73 |
+
+Las cinco reproducen el fallo. Las consultas 5 y 6 salieron primero en el chat del otro CSV por un error del guion de prueba; se repitieron en un chat nuevo, con igual resultado, y el segundo adjunto se quitó del primer chat antes de capturar 108A y 110A. Sin probar: consulta 3 (control), importar proyectos y chats, eliminar chats en lote, desktop, empaquetado.
 
 ## v4.0.1
 

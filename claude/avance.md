@@ -12,6 +12,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 23/12 (NEXUS, dev): barra lateral, 6 pendientes aplicados (orden por último mensaje, subir al enviar, proyectos abiertos recordados, proyectos arriba, «Seleccionar chats» con «Cancelar», «Eliminar proyecto»). 343 pruebas; la orden de `listChats` comprobada con datos temporales. Interfaz **sin probar** (falta el «después» de 93A-96A). Desktop sin probar. Sin commit.
 - 17/12 (NEXUS): `CLAUDE.md`, `ARCHITECTURE.md` y `README.md` corregidos para describir los motores actuales (llama.cpp, Ollama, LocalAI y Python); la sesión de imágenes había supuesto que LocalAI no existía por el texto viejo de `CLAUDE.md`. `claude/contratos.md` suma el contrato de la lista de perfiles (`hardwareClass`, filtro de pantalla y pestañas solo para administrador). Pendiente de permiso: `MODELS.md` aún dice «Ollama — solo para visión».
 
 **Generar imagen con Stable Diffusion 1.5 (en curso, sin versión asignada; lo decide el usuario).** Plan aprobado el 17/12/2026. Modelo copiado a `modelos/v1-5-pruned-emaonly-fp16.safetensors` (ignorado por git).
@@ -218,6 +219,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Router y aviso de Excel (23/12, NEXUS, app): los dos fallos del turno 19 quedan corregidos (106D, 107D).
 
+- Barra lateral, «después» (23/12, NEXUS, app): pasa (93D-96D, además de crear y renombrar proyecto). «Antes» de la corrección de Excel: consultas 1, 2, 4, 5 y 6 reproducen el fallo (108A-112A).
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -378,6 +381,14 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
+### Barra lateral (23/12, NEXUS)
+
+- Orden: en `memory.listChats` o en el controlador. Elegido el controlador, porque la exportación de proyectos escribe un .md por título y el orden decide cuál sobrevive.
+- Subir al enviar: recargar la barra o mover el elemento. Elegido mover: imagen y video guardan el mensaje al terminar y recargar daría el orden viejo.
+- Colapsados: se guardan los abiertos, así uno desconocido arranca cerrado.
+- Error corregido de paso: dos cargas simultáneas de la barra podían duplicar proyectos.
+- Limitación: un chat importado conserva sus fechas y puede quedar abajo.
+
 ### Respuestas fijas y tipos de archivo en el router (23/12, NEXUS)
 
 - Respuestas fijas (hora, fecha, memoria): evaluadas límites de palabra y exigir que el mensaje entero sea la pregunta. Elegida **mensaje entero** con saludos y cortesía opcionales. Descartados los límites de palabra: «a qué hora abre el banco» y «porque quiero aprender» seguían fallando según el caso. Limitación: una forma no listada va al modelo, que no tiene la hora.
@@ -473,3 +484,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Límites: vocabulario acotado (si no entiende, avisa), sin explicación ni gráficas todavía, `xlsx` sigue con vulnerabilidades públicas.
 
 - 23/12, revisor (Opus) antes de v4.1.0.13: Excel/CSV fase 1 INCOMPLETA, calcula mal sin avisar (reproducido con datos sinteticos). Altas en tables/question.parser.js: ignora valores de 1 caracter ("grupo B" suma todos); "de enero a marzo" omite febrero; pierde el signo en "mayor a -30"; "mayor a 0.125" filtra >125; "o" se aplica como "y"; secuestra el chat con un CSV activo ("escribe un correo para Lima"). Medias: decimales mal leidos en table.types.js; regex de readErrorTurn sin limite; tabla grande bloquea ~1,2 s cada mensaje. Hora y router: sin hallazgos.
+
+- 23/12, revisor (Opus) antes de v4.1.0.14 (barra lateral), por lectura. Previo al cambio y GRAVE, sin reproducir: al renombrar o borrar el proyecto o chat activo no se actualiza chatState (modals.js ~77-86 y ~196-198); el siguiente mensaje va al id antiguo, recrea la carpeta y parte la conversacion. Bajas: nombres de proyectos abiertos quedan en localStorage al cerrar sesion; si falla la red al listar un proyecto abierto no se repinta la lista; renombrar un proyecto cierra la seleccion sin avisar.

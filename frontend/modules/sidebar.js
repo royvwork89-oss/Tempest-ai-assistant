@@ -16,6 +16,7 @@ import { addMessage, showErrorToast } from '../ui.js';
 import { openContextFilesModal } from './contextFiles.js';
 import { openProjectConfigModal } from './projectConfig.js';
 import { openRenameModal } from './modals.js';
+import { getUser } from './login.js';
 
 // ─── Íconos ─────────────────────────────────────────────────────────────────
 // SVG inline en vez de emojis (📂/📦/📥): los emojis los dibuja la fuente del
@@ -43,7 +44,7 @@ const ICONS = {
   tune: '<path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>',
   // Recuadro con tilde — modo selección múltiple
   checkbox: '<path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>',
-  // Recuadro vacío — cancelar el modo selección
+  // Recuadro vacío — modo selección apagado
   checkboxOff: '<path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>'
 };
 
@@ -67,8 +68,7 @@ let _isSending = false;
 export function setSendingState(val) { _isSending = val; }
 export function getSendingState() { return _isSending; }
 
-let collapsedProjects = new Set();
-let sidebarInitialized = false;
+let projectsLoadSeq = 0;
 let selectionMode = false;
 let selectedChats = new Set();
 let projectSelectionMode = null; // projectId activo en modo selección, o null
@@ -88,6 +88,45 @@ export function clearSelection() {
   selectedChats.clear();
   projectSelectionMode = null;
   selectedProjectChats.clear();
+}
+
+function expandedStorageKey() {
+  return `tempest.expandedProjects.${getUser()?.username || ''}`;
+}
+
+function readExpandedProjects() {
+  try {
+    const list = JSON.parse(localStorage.getItem(expandedStorageKey()));
+    return new Set(Array.isArray(list) ? list : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeExpandedProjects(projects) {
+  localStorage.setItem(expandedStorageKey(), JSON.stringify([...projects]));
+}
+
+export function setProjectExpanded(projectId, expanded) {
+  const projects = readExpandedProjects();
+  if (expanded) projects.add(projectId);
+  else projects.delete(projectId);
+  writeExpandedProjects(projects);
+}
+
+export function renameExpandedProject(oldId, newId) {
+  const projects = readExpandedProjects();
+  if (!projects.delete(oldId)) return;
+  projects.add(newId);
+  writeExpandedProjects(projects);
+}
+
+export function moveChatToTop(projectId, chatId) {
+  const item = [...document.querySelectorAll('.sidebar [data-chat-id]')]
+    .find(el => el.dataset.chatId === chatId && el.dataset.projectId === projectId);
+  if (!item) return;
+  const first = item.parentElement.querySelector(':scope > [data-chat-id]');
+  if (first !== item) item.parentElement.insertBefore(item, first);
 }
 
 // ─── Importar chat ──────────────────────────────────────────────────────────
@@ -126,7 +165,7 @@ export function promptImportChat(projectId, deps) {
 
       // El proyecto destino se despliega sí o sí: si estaba colapsado, el
       // chat importado no se vería y parecería que no pasó nada.
-      if (projectId !== 'general') collapsedProjects.delete(projectId);
+      if (projectId !== 'general') setProjectExpanded(projectId, true);
 
       await deps.onLoadSidebar();
       setActiveChat({ projectId, chatId: result.chatId, mode: 'project' });
@@ -179,7 +218,7 @@ export function promptImportProject(deps) {
 
       // El proyecto importado arranca desplegado — si no, aparece como una
       // línea colapsada más y no se ve que efectivamente trajo sus chats.
-      collapsedProjects.delete(result.projectId);
+      setProjectExpanded(result.projectId, true);
       await deps.onLoadSidebar();
 
       if (result.renamed) {
@@ -212,8 +251,13 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
   menu.className = 'sidebar-context-menu hidden';
 
   const renameBtn = menuButton('rename', 'Renombrar');
-  const deleteBtn = menuButton('delete', 'Eliminar');
+  const deleteBtn = menuButton('delete', type === 'project' ? 'Eliminar proyecto' : 'Eliminar');
   deleteBtn.classList.add('menu-danger');
+  if (type === 'project' && projectSelectionMode === id) {
+    deleteBtn.disabled = true;
+    deleteBtn.title = 'Cancela la selección de chats para eliminar el proyecto';
+  }
+  menu.onclick = (event) => event.stopPropagation();
 
   renameBtn.onclick = (event) => {
     event.stopPropagation();
@@ -224,7 +268,9 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
   deleteBtn.onclick = (event) => {
     event.stopPropagation();
     pendingDelete = { type, id, projectId };
-    deleteConfirmText.textContent = `¿Estás seguro de que deseas eliminar "${title || id}"?`;
+    deleteConfirmText.textContent = type === 'project'
+      ? `¿Eliminar el proyecto "${id}" y todos sus chats?`
+      : `¿Estás seguro de que deseas eliminar "${title || id}"?`;
     deleteConfirmModal.classList.remove('hidden');
   };
 
@@ -252,9 +298,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
     };
     menu.appendChild(configBtn);
 
-    const selectChatsBtn = projectSelectionMode === id
-      ? menuButton('checkboxOff', 'Cancelar selección')
-      : menuButton('checkbox', 'Seleccionar chats');
+    const selectChatsBtn = menuButton(projectSelectionMode === id ? 'checkbox' : 'checkboxOff', 'Seleccionar chats');
     selectChatsBtn.onclick = async (event) => {
       event.stopPropagation();
       menu.classList.add('hidden');
@@ -264,7 +308,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
       } else {
         projectSelectionMode = id;
         selectedProjectChats.clear();
-        if (collapsedProjects.has(id)) collapsedProjects.delete(id);
+        setProjectExpanded(id, true);
       }
       // Bug preexistente (encontrado de paso, ver DECISIONS.md): usaba
       // `deps.onLoadSidebar()`, pero `deps` no existe en este scope — el
@@ -439,6 +483,8 @@ export async function loadChats(projectId = 'general', deps) {
       item.className = state.projectId === projectId && state.chatId === chatId
         ? 'sidebar-link active-chat'
         : 'sidebar-link';
+      item.dataset.chatId = chatId;
+      item.dataset.projectId = projectId;
 
       if (selectionMode && projectId === 'general') {
         item.classList.add('selectable-chat');
@@ -514,8 +560,6 @@ export async function loadProjectChats(projectId, container, deps) {
   };
   container.appendChild(importChatItem);
 
-  if (!res.ok || !Array.isArray(res.chats)) return;
-
   // Barra de selección del proyecto
   if (projectSelectionMode === projectId) {
     const selBar = document.createElement('div');
@@ -536,8 +580,19 @@ export async function loadProjectChats(projectId, container, deps) {
       deps.deleteConfirmModal.classList.remove('hidden');
     };
     selBar.appendChild(deleteBtn);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.textContent = 'Cancelar';
+    cancelBtn.onclick = () => {
+      projectSelectionMode = null;
+      selectedProjectChats.clear();
+      deps.onLoadSidebar();
+    };
+    selBar.appendChild(cancelBtn);
     container.appendChild(selBar);
   }
+
+  if (!res.ok || !Array.isArray(res.chats)) return;
 
   res.chats.filter(chat => chat.chatId !== 'default').forEach(chat => {
     const { chatId, title } = chat;
@@ -547,6 +602,8 @@ export async function loadProjectChats(projectId, container, deps) {
     chatItem.className = state.projectId === projectId && state.chatId === chatId
       ? 'sidebar-link project-chat-link active-chat'
       : 'sidebar-link project-chat-link';
+    chatItem.dataset.chatId = chatId;
+    chatItem.dataset.projectId = projectId;
 
     if (projectSelectionMode === projectId) {
       chatItem.classList.add('selectable-chat');
@@ -586,9 +643,10 @@ export async function loadProjectChats(projectId, container, deps) {
 }
 
 export async function loadProjects(deps) {
+  const seq = ++projectsLoadSeq;
   const res = await listProjects();
+  if (seq !== projectsLoadSeq) return;
   const container = document.getElementById('projectList');
-  container.innerHTML = '';
 
   if (!res.ok || !Array.isArray(res.projects)) {
     container.textContent = 'No se pudieron cargar los proyectos';
@@ -596,18 +654,16 @@ export async function loadProjects(deps) {
   }
 
   const visibleProjects = res.projects.filter(p => p !== 'general');
-
-  if (!sidebarInitialized) {
-    visibleProjects.forEach(p => collapsedProjects.add(p));
-    sidebarInitialized = true;
-  }
+  const expandedProjects = new Set([...readExpandedProjects()].filter(p => visibleProjects.includes(p)));
+  writeExpandedProjects(expandedProjects);
+  const fragment = document.createDocumentFragment();
 
   for (const projectId of visibleProjects) {
     const projectBlock = document.createElement('div');
     projectBlock.className = 'project-block';
 
     const state = getChatState();
-    const isCollapsed = collapsedProjects.has(projectId);
+    const isCollapsed = !expandedProjects.has(projectId);
     const isActiveProject = state.projectId === projectId;
 
     const projectTitle = document.createElement('div');
@@ -631,8 +687,11 @@ export async function loadProjects(deps) {
     projectTitle.onclick = async () => {
       if (_isSending) return;
       const prevState = getChatState();
-      if (collapsedProjects.has(projectId)) collapsedProjects.delete(projectId);
-      else collapsedProjects.add(projectId);
+      setProjectExpanded(projectId, isCollapsed);
+      if (!isCollapsed && projectSelectionMode === projectId) {
+        projectSelectionMode = null;
+        selectedProjectChats.clear();
+      }
       setActiveChat({ projectId, chatId: 'default', mode: 'project' });
       await deps.onLoadSidebar();
       if (prevState.chatId !== 'default' || prevState.projectId !== projectId) {
@@ -648,12 +707,15 @@ export async function loadProjects(deps) {
 
     projectBlock.appendChild(projectTitle);
     projectBlock.appendChild(projectChats);
-    container.appendChild(projectBlock);
+    fragment.appendChild(projectBlock);
 
-    if (!collapsedProjects.has(projectId)) {
+    if (!isCollapsed) {
       await loadProjectChats(projectId, projectChats, deps);
+      if (seq !== projectsLoadSeq) return;
     }
   }
+
+  container.replaceChildren(fragment);
 }
 
 export async function loadSidebar(deps) {

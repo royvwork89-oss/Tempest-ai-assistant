@@ -537,6 +537,17 @@ function detectUserData(message, options = {}) {
   saveProjectMemory(projectMemory, options);
 }
 
+function chatActivityDate(chatMemory, options) {
+  const history = Array.isArray(chatMemory?.chatHistory) ? chatMemory.chatHistory : [];
+  const stamp = Date.parse(history[history.length - 1]?.timestamp);
+  if (!Number.isNaN(stamp)) return stamp;
+  try {
+    return fs.statSync(getPaths(options).chatFile).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+
 function listChats(options = {}) {
   const paths = getPaths(options);
   const fs = require('fs');
@@ -549,10 +560,10 @@ function listChats(options = {}) {
       const chatId = file.replace('.json', '');
       try {
         const chatMemory = loadChatMemory({ ...options, chatId });
-        return { chatId, title: chatMemory.title || chatId };
+        return { chatId, title: chatMemory.title || chatId, lastMessageAt: chatActivityDate(chatMemory, { ...options, chatId }) };
       } catch (error) {
         if (error.code !== 'CHAT_DAMAGED') throw error;
-        return { chatId, title: `${chatId} (archivo dañado)`, damaged: true };
+        return { chatId, title: `${chatId} (archivo dañado)`, damaged: true, lastMessageAt: chatActivityDate(null, { ...options, chatId }) };
       }
     });
 }

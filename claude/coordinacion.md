@@ -55,6 +55,8 @@ Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket
 | backend/services/mode.router.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 | backend/controllers/chat.controller.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 
+| frontend/modules/sidebar.js, modals.js, chat.js, index.html, styles/sidebar.css, memory.service.js, chat.controller.js | barra lateral (6 pendientes) y contratos.md (solo «BARRA LATERAL») | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
+
 ## Turno de pruebas (laptop)
 | Chat | Recurso | Desde | Liberado |
 |---|---|---|---|
@@ -88,6 +90,7 @@ Turno 17 (QA, app abierta con datos temporales, puertos 3005 y 9222: avisos de c
 Turno 18 (QA, app abierta con datos temporales, puertos 3005 y 9222: «después» de 103A): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 19 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de hora/router y Excel fase 1): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 20 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: repetir 99D y el aviso de 100D): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 21 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de barra lateral y «antes» de corrección de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

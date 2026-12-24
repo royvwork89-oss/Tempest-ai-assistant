@@ -145,7 +145,7 @@
   color: #f87171;
 }
 
-.sidebar-context-menu button.menu-danger:hover {
+.sidebar-context-menu button.menu-danger:hover:not(:disabled) {
   background: rgba(248, 113, 113, 0.14);
   color: #fca5a5;
 }
@@ -223,6 +223,15 @@
 .selection-controls button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.selection-controls.project-selection-controls {
+  flex-direction: row;
+}
+
+.project-selection-controls button {
+  flex: 1;
+  min-width: 0;
 }
 
 /* "Eliminar seleccionados" — mismo rojo que el ícono de "Eliminar" del menú ⋯.

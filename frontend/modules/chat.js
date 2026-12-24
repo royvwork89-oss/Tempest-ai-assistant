@@ -25,7 +25,7 @@ import {
 } from '../ui.js';
 import { createStreamingBubble, finalizeStreamingBubble } from './streaming.js';
 import { refreshChatDocuments } from './chatDocuments.js';
-import { setSendingState } from './sidebar.js';
+import { setSendingState, moveChatToTop } from './sidebar.js';
 import { getCreateMode, clearCreateMode } from './createMode.js';
 import { abortCurrentStream } from '../api.js';
 
@@ -179,6 +179,8 @@ async function sendMessage() {
   }
 
   await ensureGeneralChatExists();
+  const sentChat = getChatState();
+  moveChatToTop(sentChat.projectId || 'general', sentChat.chatId);
 
   const primaryModel = getPrimaryModel();
 

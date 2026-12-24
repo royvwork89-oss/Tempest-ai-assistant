@@ -341,3 +341,9 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `[DONE].analysis` y el mensaje del historial: `{version:1, source:{docId,name,sheet}, plan, understood, columns[{label,type}], rows[][], chart:null, notices[], rowsUsed, rowsTotal, explanation:null}`. `content` lleva la misma tabla en texto. `addChatHistoryMessage` acepta un cuarto parámetro `extra` que no puede pisar `role` ni `content`. El frontend lo pinta solo con `textContent` (`modules/analysisView.js`).
 - Topes: 10 MB, 50.000 filas, 100 columnas. Al superarlos no se calcula; nunca un total parcial.
 - `trace.tableAnalysis`: tipo, motivo y filas usadas, sin valores ni nombres de columnas.
+
+## BARRA LATERAL
+
+- `GET /chats` devuelve `{ chatId, title, lastMessageAt, damaged? }` ordenado de más reciente a más antiguo. `lastMessageAt` (ms) es la fecha del último mensaje del historial; si no hay, la del archivo. `memory.listChats` no ordena (la exportación de proyectos depende de su orden).
+- Los elementos de chat llevan `data-chat-id` y `data-project-id`; `moveChatToTop` los usa al enviar.
+- Proyectos abiertos en `localStorage` `tempest.expandedProjects.<usuario>`. Crear, importar o renombrar un proyecto actualiza esa lista; los borrados se podan al cargar.

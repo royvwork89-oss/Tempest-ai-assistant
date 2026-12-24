@@ -1840,7 +1840,8 @@ function importChat(req, res) {
 }
 
 function listChats(req, res) {
-  const chats = memory.listChats(buildMemoryOptions(req));
+  const chats = memory.listChats(buildMemoryOptions(req))
+    .sort((a, b) => b.lastMessageAt - a.lastMessageAt);
   res.json({ ok: true, chats });
 }
 
