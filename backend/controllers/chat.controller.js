@@ -1755,14 +1755,13 @@ function importChat(req, res) {
     // (o el usuario importa el mismo archivo dos veces) se crea uno nuevo con
     // sufijo. Importar es siempre aditivo — el peor caso es un chat duplicado,
     // nunca perder uno.
-    const existing = new Set(memory.listChats(baseOptions).map(c => c.chatId));
     const candidate = String(parsed.originalChatId
       || (parsed.title || 'chat').replace(/[\\/:*?"<>|\s]/g, '_').slice(0, 40)
       || 'chat').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
     const base = isSafeSegment(candidate) ? candidate : 'chat';
     let chatId = base;
     let n = 2;
-    while (existing.has(chatId)) chatId = `${base}-${n++}`;
+    while (memory.chatExists({ ...baseOptions, chatId })) chatId = `${base}-${n++}`;
 
     const options = { ...baseOptions, chatId };
     memory.createChat(chatId, options);
@@ -1790,7 +1789,12 @@ function listChats(req, res) {
 
 function createChat(req, res) {
   const { chatId } = req.body;
-  memory.createChat(chatId, buildMemoryOptions(req));
+  try {
+    memory.createChat(chatId, buildMemoryOptions(req));
+  } catch (error) {
+    if (error.code !== 'NAME_TAKEN') throw error;
+    return res.status(409).json({ ok: false, error: error.message });
+  }
   res.json({ ok: true });
 }
 
@@ -1919,12 +1923,11 @@ function importProject(req, res) {
 
     // Mismo criterio que importar un chat: nunca se pisa un proyecto que ya
     // existe — se crea uno nuevo con sufijo. Importar es siempre aditivo.
-    const existing = new Set(memory.listProjects(baseOptions));
     const candidate = String(payload.projectId || 'proyecto').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
     const base = isSafeSegment(candidate) ? candidate : 'proyecto';
     let projectId = base;
     let n = 2;
-    while (existing.has(projectId)) projectId = `${base}-${n++}`;
+    while (fs.existsSync(memory.getPaths({ ...baseOptions, projectId }).projectDir)) projectId = `${base}-${n++}`;
 
     const { projectDir } = memory.getPaths({ ...baseOptions, projectId });
     fs.mkdirSync(projectDir, { recursive: true });
@@ -1971,7 +1974,12 @@ function listProjects(req, res) {
 
 function createProject(req, res) {
   const { projectId } = req.body;
-  memory.createProject(projectId, buildMemoryOptions(req));
+  try {
+    memory.createProject(projectId, buildMemoryOptions(req));
+  } catch (error) {
+    if (error.code !== 'NAME_TAKEN') throw error;
+    return res.status(409).json({ ok: false, error: error.message });
+  }
   initProject(projectId);
   res.json({ ok: true });
 }
@@ -2005,6 +2013,7 @@ function renameProject(req, res) {
     memory.renameProject(oldProjectId, newProjectId, buildMemoryOptions(req));
     return res.json({ ok: true });
   } catch (error) {
+    if (error.code === 'NAME_TAKEN') return res.status(409).json({ ok: false, error: error.message });
     console.error('Error al renombrar proyecto:', error);
     return res.status(500).json({ ok: false, error: error.message || 'Error al renombrar proyecto' });
   }

@@ -195,6 +195,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Seguridad, «después» 3-5 (23/12, NEXUS, servidor aislado, sin commit): pasan (79D, 80D, 81D). Sin probar en la app real; 1 y 2 sin conectar.
 - Seguridad, «después» 1, 2 e importación (23/12, NEXUS, servidor aislado, sin commit): pasan (82D, 83D, 84D). Sin probar en la app real ni desde otro equipo.
 
+- Seguridad en la app real (23/12, NEXUS, dev, v4.1.0.9): pasan proyecto con acentos (crear, renombrar, exportar, importar), documento, imagen y transcripción propios, borrado de la transcripción con su chat, carpeta vinculada con snapshot y «Aplicar». Falla el contenido del parche (85A: deja la línea antigua junto a la nueva). Sin probar: videos, chats antiguos, desktop, empaquetado.
+
+- Pérdida de datos, «antes» (23/12, NEXUS, servidor aislado): reproducidos los dos fallos (87A: proyecto en otras mayúsculas vacía los chats al crear e importar; 88A: con el registro de dueños ilegible, el siguiente registro borra los anteriores). Falta el «después».
+
+- Pérdida de datos, «después» (23/12, NEXUS): pasan los dos fallos en copia aislada (87D, 88D) y los avisos en la app real (89D, 90D; renombrar solo mayúsculas conserva los chats). Corrección sin commit. Sin probar: desktop, empaquetado.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -355,7 +361,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
-### Seguridad antes de abrir a la red (plan aprobado el 23/12, sin implementar)
+### Pérdida de datos por nombres y por el registro de dueños (23/12, NEXUS)
+
+- Nombres: evaluadas comparar en minúsculas, preguntar al disco y crear sin error. Elegida **preguntar al disco** (`existsSync`), que aplica las reglas reales de Windows. Descartada crear sin error: oculta la colisión.
+- Registro ilegible: evaluadas no escribir, apartar el archivo y volver a migrar, y copia `.bak`. Elegida **no escribir**. Descartada volver a migrar: un bloqueo temporal dispararía una migración falsa. `.bak` no incluida.
+- «Antes» 87A y 88A. `node --test` 317/317. «Después» de QA pasó (87D-90D), aislado y en la app real (NEXUS). Sin probar: desktop y empaquetado.
+
+### Seguridad antes de abrir a la red (plan aprobado el 23/12, implementado)
 
 - Carpetas y parches: evaluadas «por equipo», «solo administrador» y ambas. Elegida **por equipo** (solo loopback): coincide con el modo cliente y no quita la función a usuarios normales del servidor. Descartada «solo administrador»: un token robado permitiría escribir en disco desde la red.
 - Archivos generados: el administrador ve los de todos; los antiguos sin dueño claro, solo el administrador.
@@ -366,6 +378,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - 23/12 · NEXUS: conectados `localOnly` (82A, 83A) y `projectImport`. `node --test` 314/314. Los cinco fallos quedan corregidos en código; falta el «después» de QA en la app. La importación manipulada no tiene captura «antes», solo pruebas automáticas.
 - 23/12 · NEXUS (QA, servidor aislado, dev): «después» 3-5 pasó (79D-81D). Sin probar: 1-2 en la app, lista de la app real, desktop e instalador.
 - 23/12 · NEXUS (QA, servidor aislado, dev): «después» 1, 2 e importación pasó (82D-84D). Sin probar: app real (vincular, snapshot, «Aplicar»), otro equipo, firewall, desktop e instalador.
+- 23/12 · NEXUS (QA, app real, v4.1.0.9): el uso propio pasó (proyecto con acentos, documento, imagen y transcripción propios, borrado, carpeta vinculada, snapshot y «Aplicar»). Sin probar: videos, chats antiguos, usuario no admin en la app, desktop y empaquetado.
 
 ### Ubicación propia por modelo (v4.0.1.43)
 - Elegida: mapa `modelLocations` en `app-settings.json`, resuelto en un solo módulo (`model.locations.js`). Prioridad propia > elegida > fábrica; los mmproj heredan la del modelo principal; Whisper y los programas no se mueven.
@@ -411,3 +424,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Revisor (Opus) antes de v4.1.0.8 y v4.1.0.9 (23/12, NEXUS), sin corregir: (1) reproducido: importar o crear un proyecto que solo difiere en mayusculas de otro sobrescribe sus chats (fallo anterior a la seguridad); (2) reproducido: con file-owners.json ilegible, el siguiente claim borra los duenos anteriores; (3) por lectura: archivos antiguos sin dueno dan 404 sin aviso a quien no es administrador; la migracion confia en los enlaces del chat; localOnly rechaza el propio equipo si entra por su IP; la importacion remota conserva linkedFolder.json.
 
 - 23/12: plan de acciones sobre archivos con permiso en claude/plan-acciones-archivos.md (sin implementar; version 5.0 decidida por el usuario). Incluye permiso por usuario que da el administrador.
+
+- Revisor (Opus) antes de v4.1.0.11 (23/12), previos al cambio y sin corregir: (1) alta: con el JSON de un chat danado, readJson devuelve vacio y el siguiente mensaje lo sobrescribe; writeJson no es atomico; (2) media: un proyecto llamado "General" puede compartir la carpeta de los chats generales y borrarlo los borra. Baja: con file-owners.json ilegible, los no administradores pierden acceso hasta repararlo a mano.

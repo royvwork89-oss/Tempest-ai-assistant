@@ -125,3 +125,20 @@ test('dueño de archivos: propio, ajeno, administrador y antiguos', () => {
   assert.ok(!owners.canRead(ana, '/outputs/transcriptions/Canción (demo)-transcript.txt'));
   assert.ok(!owners.canRead(admin, '/outputs/../data/file-owners.json'));
 });
+
+test('un registro de dueños ilegible no se sobrescribe', () => {
+  const registry = path.join(root, 'data', 'file-owners.json');
+  const good = fs.readFileSync(registry, 'utf8');
+  const file = write('outputs/transcriptions/nueva.txt', 'x');
+  const ana = { id: 'ana', role: 'user' };
+
+  for (const bad of [good.slice(0, -2), '', 'null', '{}']) {
+    fs.writeFileSync(registry, bad);
+    assert.strictEqual(owners.claim(file, 'ana'), false, bad);
+    assert.throws(() => owners.ensureReady(), bad);
+    assert.strictEqual(owners.canRead(ana, '/documents/viejo.pdf'), false);
+    assert.strictEqual(fs.readFileSync(registry, 'utf8'), bad);
+  }
+  fs.writeFileSync(registry, good);
+  assert.ok(owners.canRead(ana, '/documents/viejo.pdf'));
+});

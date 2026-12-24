@@ -530,8 +530,13 @@ function listChats(options = {}) {
     });
 }
 
+function nameTaken(message) {
+  return Object.assign(new Error(message), { code: 'NAME_TAKEN' });
+}
+
 function createChat(chatId, options = {}) {
   const newOptions = { ...options, chatId };
+  if (chatExists(newOptions)) throw nameTaken('Ya existe un chat con ese nombre');
   const chatMemory = getInitialChatMemory();
 
   chatMemory.chatId = chatId;
@@ -643,9 +648,8 @@ function createProject(projectId, options = {}) {
   const paths = getPaths({ ...options, projectId });
   const fs = require('fs');
 
-  if (!fs.existsSync(paths.projectDir)) {
-    fs.mkdirSync(paths.projectDir, { recursive: true });
-  }
+  if (fs.existsSync(paths.projectDir)) throw nameTaken('Ya existe un proyecto con ese nombre');
+  fs.mkdirSync(paths.projectDir, { recursive: true });
 
   // crear memoria del proyecto
   writeJson(paths.projectMemoryFile, {
@@ -693,8 +697,9 @@ function renameProject(oldProjectId, newProjectId, options = {}) {
     throw new Error('El proyecto no existe');
   }
 
-  if (fs.existsSync(newPaths.projectDir)) {
-    throw new Error('Ya existe un proyecto con ese nombre');
+  if (fs.existsSync(newPaths.projectDir)
+    && fs.realpathSync.native(oldPaths.projectDir) !== fs.realpathSync.native(newPaths.projectDir)) {
+    throw nameTaken('Ya existe un proyecto con ese nombre');
   }
 
   ensureDir(path.dirname(newPaths.projectDir));

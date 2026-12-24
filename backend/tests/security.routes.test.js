@@ -124,6 +124,29 @@ test('importar desde otro equipo no trae carpetas ni snapshot', async () => {
   assert.ok(!fs.existsSync(path.join(dir, 'projectContext.json')));
 });
 
+test('crear o importar en otras mayúsculas no pisa nada', async () => {
+  const chat = { projectId: 'Caso', chatId: 'chat-1' };
+  await call('ana', '/project/create', { projectId: 'Caso' });
+  await call('ana', '/chat/message/save', { ...chat, role: 'user', content: 'ORIGINAL' });
+  const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'Caso');
+  const original = fs.readFileSync(path.join(dir, 'chats', 'chat-1.json'), 'utf8');
+
+  for (const projectId of ['Caso', 'caso']) {
+    assert.strictEqual((await call('ana', '/project/create', { projectId })).status, 409);
+  }
+  assert.strictEqual((await call('ana', '/chat/create', { projectId: 'Caso', chatId: 'CHAT-1' })).status, 409);
+  const data = JSON.stringify({ v: 1, projectId: 'caso', files: { 'chats/chat-1.json': { enc: 'utf8', data: '{}' } } });
+  assert.strictEqual(JSON.parse((await call('ana', '/project/import', { data })).text).projectId, 'caso-2');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'chats', 'chat-1.json'), 'utf8'), original);
+});
+
+test('renombrar: solo mayúsculas sí, sobre otro proyecto no', async () => {
+  await call('ana', '/project/create', { projectId: 'Otro' });
+  assert.strictEqual((await call('ana', '/project/rename', { oldProjectId: 'Otro', newProjectId: 'otro' })).status, 200);
+  assert.ok(fs.readdirSync(path.join(root, 'data', 'users', 'ana', 'projects')).includes('otro'));
+  assert.strictEqual((await call('ana', '/project/rename', { oldProjectId: 'otro', newProjectId: 'CASO' })).status, 409);
+});
+
 test('nombres de usuario: sin rutas ni duplicados por mayúsculas', async () => {
   await assert.rejects(auth.createUser('..', 'x'));
   await assert.rejects(auth.createUser('a/b', 'x'));

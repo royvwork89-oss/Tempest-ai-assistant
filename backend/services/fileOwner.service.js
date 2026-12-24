@@ -8,13 +8,18 @@ const REGISTRY = path.join(DATA_DIR, 'file-owners.json');
 const LINK_RE = /\/(?:outputs|documents)\/[^\s"'<>\]?#\\]+/g;
 
 function load() {
+  let text;
   try {
-    const data = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));
-    return { version: 1, migrated: Boolean(data.migrated), owners: data.owners || {} };
+    text = fs.readFileSync(REGISTRY, 'utf8');
   } catch (err) {
-    if (err.code !== 'ENOENT') console.warn('[fileOwner] Registro ilegible:', err.message);
-    return { version: 1, migrated: false, owners: {} };
+    if (err.code === 'ENOENT') return { version: 1, migrated: false, owners: {} };
+    throw err;
   }
+  const data = JSON.parse(text);
+  if (!data?.owners || typeof data.owners !== 'object' || Array.isArray(data.owners)) {
+    throw new Error('file-owners.json no tiene la estructura esperada');
+  }
+  return { version: 1, migrated: Boolean(data.migrated), owners: data.owners };
 }
 
 function save(registry) {
@@ -73,7 +78,14 @@ function dubbingOwner(key) {
 }
 
 function ownerOf(key) {
-  return dubbingOwner(key) || load().owners[key] || null;
+  const dubbing = dubbingOwner(key);
+  if (dubbing) return dubbing;
+  try {
+    return load().owners[key] || null;
+  } catch (err) {
+    console.warn('[fileOwner] Registro ilegible:', err.message);
+    return null;
+  }
 }
 
 function canRead(user, urlPath) {

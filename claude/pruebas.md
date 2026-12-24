@@ -231,6 +231,53 @@ Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depurac
 
 
 
+### Seguridad en la app real (23/12, NEXUS, dev, `npm start`, v4.1.0.9; turno 10)
+
+Solo datos de prueba propios (dos proyectos creados y borrados en el turno). Manejo por el depurador de Electron, no con ratón. Modo servidor apagado.
+
+| Prueba | Resultado | Dato |
+| --- | --- | --- |
+| Crear, renombrar, exportar e importar un proyecto con acentos y espacios | pasó | importado con sufijo -2 y su chat |
+| Abrir documento Word propio | pasó | 200, también tras reiniciar la app |
+| Ver imagen propia (perfil Breeze) | pasó | 512 px, también tras reiniciar (86D) |
+| Abrir transcripción propia | pasó | 200; audio de prueba, sin pasar por el panel de transcripción |
+| Borrar un chat borra su transcripción | pasó | con el enlace «Ver documento» que guarda la app (mensaje creado por API) |
+| Vincular carpeta con snapshot y pulsar «Aplicar» | pasó la mecánica | confirmación respondida desde la página; respaldo automático sin comprobar |
+| Contenido del parche de `calculo.js` | falló (85A) | qwen2.5-coder-3b-q8 puso en SEARCH solo la primera línea: quedaron `return a + b;` y `return a - b;` |
+
+Con «Automático Breeze», pedir una imagen avisa que la función está desactivada (no inventa). Sin probar: videos propios en este turno, chats antiguos del usuario (no se abren), ratón real y diálogos nativos, desktop, build empaquetado, usuario no administrador en la app real.
+
+Conclusión: la seguridad no rompe el uso propio en lo probado. Siguiente paso: el chat de parches decide si rechaza un SEARCH que deja la línea antigua duplicada.
+
+### Pérdida de datos: «antes» de dos fallos (23/12, NEXUS, dev; turno 11)
+
+Servidor aislado (`APP_DATA_DIR` temporal, solo localhost, sin modo servidor), usuaria ficticia, carpeta borrada al terminar. Consultas armadas por el chat de seguridad. Cambio aplicado antes: ninguno.
+
+| Fallo | Resultado | Dato |
+| --- | --- | --- |
+| A: crear `demo` existiendo `Demo` | reproducido (87A) | `ok:true` y `Demo/default` queda vacío |
+| A: importar `demo` | reproducido (87A) | `renamed:false`, `projectId: demo` y `Demo/chat-1` queda vacío |
+| B: exportar con `file-owners.json` truncado | reproducido (88A) | el registro queda solo con el archivo nuevo (`migrated:false`); el primer archivo pasa de 200 a 404 |
+
+Sin probar: desktop, empaquetado, app abierta. Siguiente paso: «después» con las mismas consultas cuando seguridad entregue la corrección (A: 409 e importado como `demo-2`; B: registro dañado intacto y 200 al restaurarlo).
+
+### Pérdida de datos: «después» (23/12, NEXUS, dev; turno 12)
+
+Cambio aplicado antes: corrección del chat de seguridad (sin commit). Mismas consultas que el «antes», en copia aislada nueva; después, los avisos en la app real (`npm start`) con dos proyectos de prueba propios, borrados al terminar. App manejada por el depurador, no con ratón.
+
+| Prueba | Resultado | Dato |
+| --- | --- | --- |
+| Crear `demo` existiendo `Demo` | pasó (87D) | «Ya existe un proyecto con ese nombre»; `Demo` conserva ORIGINAL |
+| Importar `demo` | pasó (87D) | entra como `demo-2`, `renamed:true` |
+| Exportar con el registro truncado | pasó (88D) | archivo dañado igual byte a byte; restaurado, 200 |
+| App: crear un nombre ya usado en otras mayúsculas | pasó (89D) | aviso en el formulario, que sigue abierto |
+| App: renombrar a un proyecto existente | pasó (90D) | aviso, sin cambios |
+| App: renombrar cambiando solo mayúsculas | pasó | el chat de prueba conserva su mensaje |
+
+Sin probar: desktop, build empaquetado, usuario no administrador en la app real, renombrar e importar chats desde la app con esta corrección.
+
+La app real se abrió sin preguntar antes; el usuario dio la prueba por buena el 23/12 en el chat coordinador («si apruebo»).
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

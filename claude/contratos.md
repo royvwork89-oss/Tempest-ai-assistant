@@ -115,6 +115,8 @@ Cada punto se verificó contra el código el 24/11/2026. Las líneas citadas son
 - Todo archivo nuevo en `outputs/` se anota con `fileOwner.claim(ruta, userId)` o `claimUrl(url, userId)` antes de entregar su enlace; sin dueño solo lo abre un administrador. El dueño del doblaje sale de `job.store`.
 - `/outputs`, `/documents` y `POST /auth/file-ticket` responden 404 a quien no es dueño ni administrador. El permiso `?t=` se comprueba al firmarlo, no al usarlo.
 - Los archivos anteriores se asignan una sola vez (`DATA_DIR/file-owners.json`, `migrated`) si un único usuario los enlaza en sus chats.
+- Crear un chat o proyecto que ya existe (también con otras mayúsculas) responde 409; importar añade sufijo. Se pregunta al disco (`existsSync`), nunca a una lista de nombres. Renombrar un proyecto cambiando solo mayúsculas sí se permite.
+- Un `file-owners.json` ilegible no se sobrescribe: no se anota ni se migra, y solo el administrador abre archivos (salvo doblajes) hasta repararlo.
 - Al borrar un chat solo se borran las transcripciones de `outputs/transcriptions/` que sean del usuario.
 - Snapshot, carpeta vinculada (actualizar, activar y `linkedFolder` en settings), aplicar parches y `/fs/browse` solo desde el equipo servidor (`localOnly`, por `req.socket.remoteAddress`; 403 `REMOTE`). Toda ruta nueva que lea o escriba una carpeta del equipo lo lleva. Un proxy o túnel local contaría como el propio equipo.
 - En el servidor la app debe abrirse con `localhost`: con la IP de la red cuenta como otro equipo.

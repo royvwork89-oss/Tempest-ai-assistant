@@ -8,6 +8,7 @@ import {
   clearSelection,
   getSendingState
 } from './sidebar.js';
+import { showErrorToast } from '../ui.js';
 import { openProjectConfigModal } from './projectConfig.js';
 
 function validateName(name) {
@@ -121,7 +122,12 @@ export function initModals(deps) {
     newProjectNameInput.setCustomValidity('');
 
     const { createProject } = await import('../api.js');
-    await createProject(projectName);
+    const result = await createProject(projectName);
+    if (!result.ok) {
+      newProjectNameInput.setCustomValidity(result.error || 'No se pudo crear el proyecto.');
+      newProjectNameInput.reportValidity();
+      return;
+    }
 
     setActiveChat({ projectId: projectName, chatId: null, mode: 'landing' });
     setPendingAutoRename(null);
@@ -174,8 +180,13 @@ export function openRenameModal({ type, id, title, projectId, onLoadSidebar }) {
     const errorEl = modal.querySelector('.rename-modal-error');
     if (errorEl) errorEl.remove();
 
-    if (type === 'chat') await renameChat(id, newName, projectId);
-    if (type === 'project') await renameProject(id, newName);
+    const result = type === 'chat'
+      ? await renameChat(id, newName, projectId)
+      : await renameProject(id, newName);
+    if (!result.ok) {
+      showErrorToast(result.error || 'No se pudo renombrar.');
+      return;
+    }
     close();
     await onLoadSidebar();
   };
