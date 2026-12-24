@@ -18,8 +18,12 @@ function isValidNewName(value) {
     && !RESERVED.test(value);
 }
 
+function isNetworkPath(value) {
+  return typeof value === 'string' && /^\s*[\\/]{2}/.test(value);
+}
+
 function isReservedProject(value) {
   return /^general[. ]*$/i.test(String(value || ''));
 }
 
-module.exports = { isSafeSegment, isValidNewName, isReservedProject };
+module.exports = { isSafeSegment, isValidNewName, isNetworkPath, isReservedProject };

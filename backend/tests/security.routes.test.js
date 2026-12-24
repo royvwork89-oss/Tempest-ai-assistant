@@ -206,6 +206,37 @@ test('General está reservado y los chats generales quedan intactos', async () =
   assert.strictEqual(fs.readFileSync(file, 'utf8'), original);
 });
 
+test('dos usuarios no se pisan la exportación y el proyecto no aparece en local-user', async () => {
+  for (const user of ['ana', 'beto']) {
+    await call(user, '/project/create', { projectId: 'Trabajo' });
+    await call(user, '/chat/message/save', { projectId: 'Trabajo', chatId: 'default', role: 'user', content: `texto de ${user}` });
+    assert.strictEqual((await call(user, '/project/export', { projectId: 'Trabajo' })).status, 200);
+  }
+  for (const user of ['ana', 'beto']) {
+    const dir = path.join(root, 'outputs', 'exports', user, 'projects', 'Trabajo', 'chats');
+    const text = fs.readdirSync(dir).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
+    assert.match(text, new RegExp(`texto de ${user}`));
+  }
+  assert.ok(!fs.existsSync(path.join(root, 'data', 'users', 'local-user', 'projects', 'Trabajo')));
+});
+
+test('desde otro equipo no se reactiva el snapshot con valores que no son false', async () => {
+  const { saveIndex } = require('../services/context/context.service');
+  await call('ana', '/project/create', { projectId: 'Reactivar' });
+  saveIndex('Reactivar', { version: 1, items: [{ id: 'i1', source: 'snapshot', enabled: false }] }, 'ana');
+  const url = '/project/Reactivar/context/item/i1';
+  for (const value of [true, 1, 'true', 'false']) {
+    assert.strictEqual((await remote('ana', 'PATCH', url, { enabled: value })).status, 403, String(value));
+    assert.strictEqual((await remote('ana', 'PATCH', url, { alwaysInclude: value })).status, 403, String(value));
+  }
+  assert.strictEqual((await remote('ana', 'PATCH', url, { enabled: false })).status, 200);
+});
+
+test('el chat no acepta una ruta como modelo', async () => {
+  const res = await call('ana', '/chat', { message: 'hola', config: { primaryModel: 'C:\\x\\a.gguf' } });
+  assert.strictEqual(res.status, 400);
+});
+
 test('nombres de usuario: sin rutas ni duplicados por mayúsculas', async () => {
   await assert.rejects(auth.createUser('..', 'x'));
   await assert.rejects(auth.createUser('a/b', 'x'));

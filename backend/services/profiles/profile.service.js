@@ -531,7 +531,7 @@ function importProfile(data) {
   const functions = {};
   for (const [key, fn] of Object.entries(data.functions)) {
     if (!fn || typeof fn !== 'object') throw _fail('VALIDATION', `${key}: configuración inválida`);
-    const { model = {}, mmprojFileName, textEncoderFileName, vaeFileName, ...rest } = fn;
+    const { model = {}, mmprojFileName, textEncoderFileName, vaeFileName, mmprojPath, textEncoderPath, vaePath, ...rest } = fn;
     const out = { ...rest, model: {} };
     for (const [piece, name] of [['textEncoder', textEncoderFileName], ['vae', vaeFileName]]) {
       if (typeof name !== 'string' || !name) continue;

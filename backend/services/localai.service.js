@@ -64,7 +64,7 @@ function resolveModelPath(modelName) {
     const reason = validateModelFile(modelName);
     if (reason) {
       const err = new Error(`Ruta de modelo inválida: ${reason}`);
-      if (!fs.existsSync(modelName)) Object.assign(err, { code: 'MODEL_FILE_MISSING', fileName: path.basename(modelName) });
+      if (reason === 'El archivo no existe') Object.assign(err, { code: 'MODEL_FILE_MISSING', fileName: path.basename(modelName) });
       throw err;
     }
     return path.normalize(modelName);

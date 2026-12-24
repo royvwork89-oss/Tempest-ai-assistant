@@ -37,6 +37,57 @@ TRIGGERS.videoGen = new RegExp(
 
 TRIGGERS.soundMute = /(?<![\p{L}])(?:sin\s+(?:sonido|audio)|(?<=(?:video|vídeo|clip)\s)mudo)(?![\p{L}])/iu;
 
+// Intención del mensaje, comparada sin tildes: 'code', 'prose' (pide un texto) o null.
+const PASTED_CODE_RE = /```|=>|\)\s*\{|\(\s*\);|\b(?:type|reference|syntax|range)error\b|\bconsole\.log\b|\btraceback\b|\bdef \w+\s*\(|\bprint\s*\(|\bclass \w+\s*[:(]|\bfor\s*\(\s*(?:let|var|int|const)\b/;
+const CODE_TERMS = [
+  'codigo(?!\\s+(?:postal|civil|penal|qr|de\\s+(?:conducta|etica|vestimenta|barras|descuento)))',
+  'refactor\\w*', 'implementa(?:r|me|lo|la)?', 'endpoints?', 'apis?', 'backend', 'frontend',
+  'middlewares?', 'microservicios?', 'webhooks?', 'crud', 'jwt', 'login', 'bases? de datos',
+  'servidor(?:es)?(?! de (?:restaurante|mesa))', 'localhost', 'scripts?', 'snippets?', 'scaffold\\w*',
+  'algoritmos?', 'regex', 'bugs?', 'tests? (?:unitarios?|de (?:integracion|unidad))', 'tests?(?! de )',
+  'javascript', 'typescript', 'python', 'java', 'php', 'node(?:\\.?js)?', 'react', 'vue', 'angular',
+  'express', 'html', 'css', 'sql', 'json', 'yaml', 'bash', 'docker(?:file)?', 'git', 'github', 'npm',
+  'mysql', 'postgres(?:ql)?', 'mongo(?:db)?', 'sqlite', 'golang', 'c\\+\\+', 'c#', 'lenguaje c', 'en c(?!\\s+(?:mayor|menor)|[\\w+#/.-])', 'helper', 'hooks?',
+  'usestate', 'bucles?', 'arrays?', 'consulta (?:sql|que (?:traiga|devuelva|obtenga))',
+  'system design', 'patrones de diseno',
+  'arquitectura (?:de|del) (?:software|sistema|proyecto|un sistema)', 'estructura del proyecto',
+  '[\\w-]+\\.(?:jsx?|tsx?|py|java|c|cpp|h|cs|php|rb|go|rs|sh|sql|json|ya?ml|toml|html|s?css|vue|svelte)'
+];
+const CODE_VERBS = 'crea|genera|haz|escrib[ei]|construye|desarrolla|programa|corrige|arregla|agrega|anade|modifica|actualiza|disena|redisena|crear|generar|hacer|escribir|construir|desarrollar|programar|corregir|arreglar|agregar|anadir|modificar|actualizar|disenar|redisenar|optimiza|optimizar|depura|depurar|simplifica|simplificar';
+const CODE_PURPOSES = 'validar|calcular|ordenar|manejar|gestionar|obtener|guardar|leer|sumar|convertir|buscar|crear|eliminar|actualizar|conectar|enviar|filtrar|parsear';
+const CODE_OBJECTS = `funcion(?:es)?(?! de teatro)|clases?(?! de)(?! para (?!(?:${CODE_PURPOSES})\\b))|metodos?(?! de)(?! para (?!(?:${CODE_PURPOSES})\\b))|juego (?:de (?:la )?)?(?:serpiente|snake|tetris|pong|ajedrez|memoria|ahorcado)|componentes?|app|aplicacion|(?:pagina|sitio) web|landing|calculadora|videojuego|bot|programa (?:que|en|para (?:${CODE_PURPOSES}))|ruta (?:get|post|put|patch|delete|/)`;
+const PROSE_OBJECTS = 'correos?|e-?mails?|mails?|cartas?|poemas?|cuentos?|historias?|ensayos?|articulos?|discursos?|invitacion(?:es)?|guion(?:es)?|publicacion(?:es)?';
+
+const VERB = `\\b(?:${CODE_VERBS})(?:me|nos|les?|l[oa]s?|mel[oa])?\\b`;
+const CODE_VERB_RE = new RegExp(VERB);
+const CODE_TERM_RE = new RegExp(`\\b(?:${CODE_TERMS.join('|')})(?!\\w)`);
+const CODE_OBJECT_RE = new RegExp(
+  `${VERB}(?:(?:\\s+(?!(?:sobre|de|del)\\b)\\S+){0,2}?\\s+(?:${CODE_OBJECTS})` +
+  `|(?:\\s+(?!sobre\\b)\\S+){0,3}?\\s+(?:boton(?:es)?|formularios?))(?!\\w)` +
+  `|\\b(?:dame|necesito|quiero)\\s+una?\\s+(?:funcion(?! de teatro)|componente|(?:clase|metodo) que)\\b`);
+const PROSE_RE = new RegExp(
+  `\\b(?:crea|genera|haz|escrib[ei]|redacta|prepara|crear|generar|hacer|escribir|redactar|preparar)(?:me|nos|les?)?` +
+  `(?:\\s+(?:una?|el|la|los|las|unos|unas|mi|este|esta|otr[oa]))?(?:\\s+(?!(?:sobre|de|del|que|para)\\b)\\S+){0,2}?` +
+  `\\s+(${PROSE_OBJECTS})\\b`);
+const CODE_LANGUAGE_RE = /\b(?:en|con|usando) (?:html|css|react|javascript|python|java|php|vue|angular|sql|json)\b/;
+
+const fold = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function codeIntent(message) {
+  const t = fold(message);
+  if (PASTED_CODE_RE.test(t)) return 'code';
+  const starts = [CODE_TERM_RE.exec(t), CODE_OBJECT_RE.exec(t)].filter(Boolean).map((m) => m.index);
+  const codeAt = starts.length ? Math.min(...starts) : Infinity;
+  const prose = PROSE_RE.exec(t);
+  if (prose) {
+    const nounAt = prose.index + prose[0].length - prose[1].length;
+    return codeAt < nounAt || CODE_LANGUAGE_RE.test(t) ? 'code' : 'prose';
+  }
+  return codeAt === Infinity ? null : 'code';
+}
+
+const hasCodeVerb = (message) => CODE_VERB_RE.test(fold(message));
+
 const CHAT_ENGINES = ['node-llama-cpp', 'ollama', 'localai'];
 
 const words = (regex) => regex.source.split('|').map((w) => w.replace('.{0,20}', ' … ').replace('patrones?', 'patrón'));
@@ -47,7 +98,7 @@ const FUNCTIONS = [
     triggers: [], signals: ['Todo lo que no activa otra función'] },
   { key: 'codeFast', label: 'Código rápido', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['coder-fast'], aliases: ['coder-fast'],
-    triggers: words(TRIGGERS.codeFast), signals: ['Modo código sin señales de complejidad'] },
+    triggers: words(TRIGGERS.codeFast), signals: ['Modo código sin señales de complejidad', '«función», «clase», «método» o «componente» solo cuentan si el mensaje o el proyecto son de código'] },
   { key: 'codeHeavy', label: 'Código pesado', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['coder-heavy'], aliases: ['coder-heavy'],
     triggers: words(TRIGGERS.codeHeavy), signals: ['Modo código con mucho contexto'] },
@@ -94,4 +145,4 @@ function normalizeFunctions(functions) {
   return rest;
 }
 
-module.exports = { FUNCTIONS, FUNCTION_KEYS, FORCEABLE_KEYS, TRIGGERS, functionForTask, normalizeFunctions };
+module.exports = { FUNCTIONS, FUNCTION_KEYS, FORCEABLE_KEYS, TRIGGERS, functionForTask, normalizeFunctions, codeIntent, hasCodeVerb };

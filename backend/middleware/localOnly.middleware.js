@@ -6,11 +6,11 @@ function isLocal(req) {
   return LOOPBACK.has(req.socket?.remoteAddress);
 }
 
-function reject(res) {
+function reject(res, error = 'Solo desde el equipo donde corre Tempest. Desde otro equipo, sube los archivos.') {
   return res.status(403).json({
     ok: false,
     code: 'REMOTE',
-    error: 'Solo desde el equipo donde corre Tempest. Desde otro equipo, sube los archivos.'
+    error
   });
 }
 
@@ -22,4 +22,4 @@ function localLinkedFolder(req, res, next) {
   return req.body?.linkedFolder && !isLocal(req) ? reject(res) : next();
 }
 
-module.exports = { isLocal, localOnly, localLinkedFolder };
+module.exports = { isLocal, reject, localOnly, localLinkedFolder };

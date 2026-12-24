@@ -11,7 +11,7 @@
 
 'use strict';
 
-const { TRIGGERS, FORCEABLE_KEYS } = require('./function.registry');
+const { TRIGGERS, FORCEABLE_KEYS, codeIntent } = require('./function.registry');
 
 const HEAVY_CODE_TRIGGERS = TRIGGERS.codeHeavy;
 const LIGHT_CODE_TRIGGERS = TRIGGERS.codeFast;
@@ -29,6 +29,18 @@ function isDocumentContext(contextFileTypes = []) {
   const docCount  = contextFileTypes.filter(e => DOC_EXTENSIONS.has(e)).length;
   const codeCount = contextFileTypes.filter(e => CODE_EXTENSIONS.has(e)).length;
   return docCount > codeCount;
+}
+
+function hasCodeTypes(contextFileTypes = []) {
+  return contextFileTypes.some(e => CODE_EXTENSIONS.has(e));
+}
+
+// Palabras de uso cotidiano: solas no bastan para elegir un modelo de código.
+const AMBIGUOUS_CODE_WORDS = /^(?:diseña|métodos?|clase|función|funciones|utilidad|componente|interface)$/i;
+
+function findCodeTrigger(regex, message, technical) {
+  const found = message.replace(/migrañas?/gi, ' ').match(new RegExp(regex.source, 'gi')) || [];
+  return found.find(word => technical || !AMBIGUOUS_CODE_WORDS.test(word)) || null;
 }
 
 /**
@@ -143,26 +155,31 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
 
   // Modo general: analizar el mensaje para afinar
   // Si el contexto del proyecto es documental, nunca elegir modelo de código
-  if (HEAVY_CODE_TRIGGERS.test(msg) && !documentContext) {
+  const intent = codeIntent(msg);
+  const technical = hasCodeTypes(contextFileTypes) || intent === 'code';
+  const heavy = intent === 'prose' ? null : findCodeTrigger(HEAVY_CODE_TRIGGERS, msg, technical);
+  const light = intent === 'prose' ? null : findCodeTrigger(LIGHT_CODE_TRIGGERS, msg, technical);
+
+  if (heavy && !documentContext) {
     return {
       profile: 'coder-heavy',
       isHeavyContext,
       reason: 'mensaje general con triggers de código complejo',
-      matchedTrigger: msg.match(HEAVY_CODE_TRIGGERS)[0],
+      matchedTrigger: heavy,
     };
   }
 
-  if (LIGHT_CODE_TRIGGERS.test(msg) && !documentContext) {
+  if (light && !documentContext) {
     return {
       profile: 'coder-fast',
       isHeavyContext,
       reason: 'mensaje general con triggers de código simple',
-      matchedTrigger: msg.match(LIGHT_CODE_TRIGGERS)[0],
+      matchedTrigger: light,
     };
   }
 
   // Contexto documental: un pedido de código va a explain
-  if (documentContext && (HEAVY_CODE_TRIGGERS.test(msg) || LIGHT_CODE_TRIGGERS.test(msg))) {
+  if (documentContext && (heavy || light)) {
     return {
       profile: 'explain',
       isHeavyContext,
@@ -170,7 +187,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
     };
   }
 
-  if (EXPLAIN_TRIGGERS.test(msg)) {
+  if (EXPLAIN_TRIGGERS.test(msg) && intent !== 'prose') {
     return {
       profile: 'explain',
       isHeavyContext,
@@ -196,4 +213,4 @@ function pickMediaFunction({ message, hasFiles, coderMode, forced }) {
   return null;
 }
 
-module.exports = { detect, pickMediaFunction, isDocumentContext };
+module.exports = { detect, pickMediaFunction, isDocumentContext, hasCodeTypes };

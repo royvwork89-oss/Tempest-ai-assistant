@@ -242,6 +242,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Turno 25 (23/12, NEXUS, app): Excel (116D-121D), barra (122D-128D, 132D, 133D) y acciones por mensaje pasan; «antes» del router en 129A-131A; diez preguntas 10/10 con documento inventado. Falla aparte: preguntar qué es un archivo pdf genera un PDF.
 
+- «Antes» de seguridad (23/12, NEXUS, servidor aislado): los siete fallos se reproducen (138A-144A).
+
+- Turno 27 (23/12, NEXUS, app): «después» del router y del PDF sin pedirlo, seis de seis (145D-150D).
+
+- Seguridad, segunda vuelta (23/12, NEXUS): «después» de los siete fallos pasa (151D-157D); abrir carpeta, exportar y guardar perfil siguen funcionando en la app (158D).
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -417,6 +423,8 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Decidido por el coordinador con la regla nocturna (no es respuesta del usuario; puede cambiarlo): las rutas de admin que reciben carpetas o ejecutables, solo desde el propio equipo; tope de subida configurable.
 - Tope elegido: audio a transcribir 4 GB y video a doblar 20 GB (`TEMPEST_MAX_AUDIO_MB`, `TEMPEST_MAX_VIDEO_MB`); documentos siguen en 10 MB. Límite: se ajusta por variable de entorno, no desde Configuración. Sin probar.
 - TLS: solo plan.
+- Aplicado tras el «antes» (138A–144A): ruta UNC, modelo por petición sin rutas, rutas nuevas y `.exe` de red rechazados desde otro equipo, `/health` sin rutas, `snapshot/toggle`, topes de subida. 376/376 en NEXUS; sin probar en la app. Se editó backend/ con el turno 27 de QA ya abierto (avisado).
+- Después se aplicó lo de `chat.controller.js` (usuario en `initProject`, modelo sin rutas) y la carpeta `outputs/exports/<usuario>/`: 378/378 en NEXUS. «Después» de QA pasó (151D–158D). Luego se cerró el hueco del revisor (desde otro equipo, 1 o "true" reactivaban archivos): solo se admite `false`; probado con pruebas, sin probar en la app. No se hizo: rutas visibles a no administradores (`/engine/status`, proveedor, ubicación), tope propio para `sample`, aviso de tamaño en la interfaz, las dos opciones inexistentes del selector de modelo por proyecto.
 - Segundo revisor (Opus): el plan cambia — en remoto se rechazan solo rutas nuevas (rechazar toda ruta rompía editar perfiles y motores), el modelo por petición no admite rutas, y los topes exigen ampliar `requestTimeout` de Node. Sin aplicar.
 
 ### Acciones por mensaje (23/12, NEXUS)
@@ -541,3 +549,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - 23/12, revisor (Opus) sobre la correccion de Excel (QA turno 22 pasa): aun da cifras erroneas sin aviso. Reproducido: subtotales sumados dos veces; celdas combinadas; columna con formato % comparada como fraccion; valores Media/Mayor/Menor ganan a la operacion; "ingreso - gasto" se suman; coincidencia parcial de columna; "precio de Mesa" suma. Medios: intercepta preguntas ajenas a la tabla. No se guardo, pendiente de decision del usuario. Aparte (QA): "escribe un correo" va a modo Codigo por CODER_STRICT_TRIGGERS en mode.router.js.
 
 - 23/12, revisor antes de v4.1.0.17, menores sin corregir: documento pedido en chat ya borrado se genera sin guardarse ni avisar (chat.js ~259/277); la existencia del chat solo se comprueba al entrar (otra ventana podria recrearlo); /chat/documents sin esa comprobacion. QA: "Que es un archivo pdf?" genera un PDF sin pedirlo (136D).
+
+### «escribe un correo» y «¿qué es un pdf?» (23/12, NEXUS)
+- Opciones: borrar los verbos genéricos; lista negra de textos; exigir señal o contexto de código; clasificar con un modelo.
+- Elegida: señal o contexto de código (`codeIntent`). Descartadas: borrar verbos rompe «corrige esto» con snapshot; la lista negra no se completa; el modelo añade latencia y no es determinista.
+- Errores del plan hallados por el segundo revisor Opus: General acorta la respuesta (se sube el tope para textos), se perdía código pegado, faltaban `classify` y los seguimientos (`recentCode`).
+- 136D: «archivo» + «pdf» generaba un PDF ante una pregunta; ahora exige verbo de pedido.
+- Limitaciones: «arregla el error» sin contexto va a General; en un proyecto con código, «escribe un correo» sigue en Código; «crea un resumen» usa Explicación.
+- Estado: 372 pruebas; sin commit; sin probar en la app, desktop ni empaquetado.
+- Revisor (23/12): corregidas regresiones de código (tabla mysql, juego, programa/método/clase para, optimiza, Python pegado) y de documentos («hazlo», «elabora», «entrégame», «explícame… y genera»; «resume este pdf» ya no genera). 378 pruebas; sin probar en la app.
+- Revisor, segunda vuelta (23/12): «quiero que hagas…», «necesito que me generes…», «quiero el documento en word» vuelven a generar; «crea una función que genere un pdf» ya no. Pruebas del router 5/5; sin probar en la app.

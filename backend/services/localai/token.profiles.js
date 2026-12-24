@@ -1,3 +1,5 @@
+const { codeIntent } = require('../model.router/function.registry');
+
 const HARDWARE_TOKEN_PROFILES = {
   laptop: {
     default: { normal: 500, code: 900, continue: 900 },
@@ -109,7 +111,8 @@ function getMaxTokens(model, message, mode = 'general', hardwareProfile = 'lapto
   if (mode === 'coder' || mode === 'coder/strict' || mode === 'coder/hybrid' || mode === 'coder/patch') return modelConfig.code;
   if (mode === 'explain') return modelConfig.normal;
   // general o legacy: fallback al regex anterior
-  if (isCodeRequest(message)) return modelConfig.code;
+  // Un texto pedido (correo, carta, ensayo) necesita el tope alto para no salir cortado.
+  if (codeIntent(message) === 'prose' || isCodeRequest(message)) return modelConfig.code;
   return modelConfig.normal;
 }
 

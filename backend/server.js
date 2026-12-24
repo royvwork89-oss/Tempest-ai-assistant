@@ -150,6 +150,7 @@ const app  = express();
 const PORT = 3005;
 
 const network = require('./services/network.service');
+const { isLocal } = require('./middleware/localOnly.middleware');
 
 app.use(cors((req, callback) => callback(null, {
   origin: network.isAllowedOrigin(req.headers.origin, req.headers.host),
@@ -187,6 +188,8 @@ app.use('/', engineRoutes);
 app.use('/', transcriptionProviderRoutes);
 app.use('/', dubbingRoutes);
 app.get('/health', (req, res) => {
+  const local = isLocal(req);
+  const detail = (error) => (error && !local ? 'Error en el equipo de Tempest' : error);
   const life = modelLifecycle.getState();
   const ai = life.engine.id === 'node-llama-cpp' ? llamaProvider.getStatus() : {
     status: ['ready', 'error'].includes(life.state) ? life.state : 'loading',
@@ -205,7 +208,7 @@ app.get('/health', (req, res) => {
       current: _requiredDownload.current,
       index: _requiredDownload.index,
       total: _requiredDownload.total,
-      error: _requiredDownload.error,
+      error: detail(_requiredDownload.error),
       downloadedBytes: live?.downloadedBytes ?? null,
       totalBytes: live?.totalBytes ?? null,
       progress: live?.totalBytes ? live.downloadedBytes / live.totalBytes : null
@@ -217,15 +220,13 @@ app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
     ai: ai.status,
-    aiError: ai.error || undefined,
+    aiError: detail(ai.error) || undefined,
     aiProgress: ai.progress ?? 0,
     setup: setup.state,
-    setupError: setup.error || undefined,
+    setupError: detail(setup.error) || undefined,
     setupModelId: setup.modelId,
     setupProfileId: setup.profileId,
     setupNoRecommended: setup.noRecommended,
-    engine: modelLifecycle.getState(),
-    modelsInventory: _modelsInventory,
     modelsDownload
   });
 });

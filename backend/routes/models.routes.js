@@ -21,6 +21,8 @@ const { getVisionSetupStatus, ensureVisionModelRegistered } = require('../servic
 const library = require('../services/localai/model.library');
 const modelsFolder = require('../services/localai/models.folder');
 
+const { localPathField, localDirField } = require('../middleware/localPaths.middleware');
+
 const LIBRARY_STATUS = { VALIDATION: 400, NOT_FOUND: 404, DUPLICATE: 409 };
 
 function libraryFail(res, err) {
@@ -33,13 +35,13 @@ router.get('/model-library', authMiddleware, adminMiddleware, (req, res) => {
   try { res.json({ ok: true, models: library.listModels() }); } catch (err) { libraryFail(res, err); }
 });
 
-router.post('/model-library', authMiddleware, adminMiddleware, async (req, res) => {
+router.post('/model-library', authMiddleware, adminMiddleware, localPathField, async (req, res) => {
   try {
     res.status(201).json({ ok: true, model: await library.addModel(req.body || {}) });
   } catch (err) { libraryFail(res, err); }
 });
 
-router.put('/model-library/:id', authMiddleware, adminMiddleware, async (req, res) => {
+router.put('/model-library/:id', authMiddleware, adminMiddleware, localPathField, async (req, res) => {
   try {
     const { previousPath, ...model } = await library.relocateModel(req.params.id, req.body && req.body.path);
     require('../services/profiles/profile.service').replaceModelPath(previousPath, model.path);
@@ -70,11 +72,11 @@ router.get('/models/folder', authMiddleware, adminMiddleware, (req, res) => {
   folderReply(res, () => modelsFolder.getFolder());
 });
 
-router.post('/models/folder/preview', authMiddleware, adminMiddleware, (req, res) => {
+router.post('/models/folder/preview', authMiddleware, adminMiddleware, localPathField, (req, res) => {
   folderReply(res, () => modelsFolder.previewFolder(req.body && req.body.path));
 });
 
-router.put('/models/folder', authMiddleware, adminMiddleware, (req, res) => {
+router.put('/models/folder', authMiddleware, adminMiddleware, localPathField, (req, res) => {
   folderReply(res, () => modelsFolder.setFolder(req.body && req.body.path));
 });
 
@@ -108,7 +110,7 @@ function locationFail(res, err) {
   res.status(LOCATION_STATUS[err.code] || 500).json({ ok: false, error: err.message, code: err.code });
 }
 
-router.post('/models/:id/download', authMiddleware, adminMiddleware, (req, res) => {
+router.post('/models/:id/download', authMiddleware, adminMiddleware, localDirField, (req, res) => {
   const modelId = req.params.id;
   const requested = req.body && req.body.dir;
   if (requested && locations.isDownloadActive(getDownloadState(modelId))) {
@@ -176,11 +178,11 @@ router.get('/models/:id/location', authMiddleware, (req, res) => {
   res.json({ ok: true, location: info, freeBytes: locations.freeBytes(info.path), needBytes: locations.pendingBytes(modelId) + locations.FREE_MARGIN_BYTES });
 });
 
-router.post('/models/:id/location/preview', authMiddleware, adminMiddleware, (req, res) => {
+router.post('/models/:id/location/preview', authMiddleware, adminMiddleware, localDirField, (req, res) => {
   try { res.json({ ok: true, ...locations.previewLocation(req.params.id, req.body && req.body.dir) }); } catch (err) { locationFail(res, err); }
 });
 
-router.put('/models/:id/location', authMiddleware, adminMiddleware, (req, res) => {
+router.put('/models/:id/location', authMiddleware, adminMiddleware, localDirField, (req, res) => {
   const modelId = req.params.id;
   if (locations.isDownloadActive(getDownloadState(modelId))) {
     return res.status(409).json({ ok: false, error: 'Este modelo se está descargando; espera a que termine para cambiar su ubicación.', code: 'DOWNLOADING' });

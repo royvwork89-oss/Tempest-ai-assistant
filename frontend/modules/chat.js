@@ -28,6 +28,7 @@ import { refreshChatDocuments } from './chatDocuments.js';
 import { setSendingState, moveChatToTop } from './sidebar.js';
 import { getCreateMode, clearCreateMode } from './createMode.js';
 import { abortCurrentStream } from '../api.js';
+import { detectDocumentRequest } from './documentRequest.js';
 
 // Códigos de rechazo esperado de Patch Mode. El backend ya manda un mensaje
 // redactado para el usuario y explica la acción a tomar (moverse al proyecto
@@ -108,40 +109,6 @@ export async function ensureGeneralChatExists() {
   chatBox.innerHTML = '';
 }
 
-function detectDocumentRequest(message) {
-  const text = String(message || '')
-    .split('\n')
-    .filter(line => !line.startsWith('>'))
-    .join('\n')
-    .toLowerCase();
-
-  const wantsDocument =
-    text.includes('documento') ||
-    text.includes('archivo') ||
-    text.includes('imprime') ||
-    text.includes('imprimir') ||
-    text.includes('genera un pdf') ||
-    text.includes('crea un pdf') ||
-    text.includes('genera un word') ||
-    text.includes('crea un word') ||
-    text.includes('hazme un pdf') ||
-    text.includes('hazme un word');
-
-  const wantsFormat =
-    text.includes('pdf') ||
-    text.includes('docx') ||
-    text.includes('word') ||
-    text.includes('txt');
-
-  if (!wantsDocument || !wantsFormat) return null;
-
-  let format = 'txt';
-  if (text.includes('pdf')) format = 'pdf';
-  if (text.includes('docx') || text.includes('word')) format = 'docx';
-  if (text.includes('txt')) format = 'txt';
-
-  return { format };
-}
 
 export function resendMessage(text) {
   return sendMessage(text);

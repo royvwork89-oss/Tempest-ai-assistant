@@ -11,6 +11,7 @@ const dubbing = require('../services/dubbing/dubbing.service');
 const languages = require('../services/dubbing/languages');
 const pipeline = require('../services/dubbing/pipeline');
 const glossary = require('../services/dubbing/glossary');
+const { uploadLimitBytes, bounded } = require('../middleware/uploadLimit.middleware');
 const { DATA_DIR } = require('../config/appPaths');
 
 const router = express.Router();
@@ -18,7 +19,9 @@ const glossaryStores = glossary.createStores(DATA_DIR);
 const uploadDir = path.join(UPLOADS_DIR, 'dubbing');
 fs.mkdirSync(uploadDir, { recursive: true });
 
+const maxVideoBytes = uploadLimitBytes('TEMPEST_MAX_VIDEO_MB', 20480);
 const upload = multer({
+  limits: { fileSize: maxVideoBytes },
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => cb(null, `${Date.now()}-${crypto.randomUUID()}${path.extname(file.originalname).replace(/[^.a-z0-9]/gi, '')}`)
@@ -54,7 +57,7 @@ router.get('/dubbing/status', authMiddleware, (req, res) => {
   });
 });
 
-router.post('/dubbing/jobs', authMiddleware, upload.fields([{ name: 'media', maxCount: 1 }, { name: 'sample', maxCount: 1 }]), async (req, res) => {
+router.post('/dubbing/jobs', authMiddleware, bounded(upload.fields([{ name: 'media', maxCount: 1 }, { name: 'sample', maxCount: 1 }]), maxVideoBytes), async (req, res) => {
   const media = req.files && req.files.media && req.files.media[0];
   const sample = req.files && req.files.sample && req.files.sample[0];
   try {

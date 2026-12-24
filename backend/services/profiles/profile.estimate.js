@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const { isNetworkPath } = require('../../utils/pathSegment');
 
 const YELLOW_FROM = 0.8;
 const RED_FROM = 1.0;
@@ -12,7 +13,7 @@ function levelFor(ratio) {
 }
 
 function _modelPath(fn) {
-  if (fn.model && fn.model.path) return fn.model.path;
+  if (fn.model && fn.model.path) return isNetworkPath(fn.model.path) ? null : fn.model.path;
   if (fn.model && fn.model.modelId) {
     const { resolveModelPath, getKnownModelIds } = require('../localai.service');
     if (getKnownModelIds().includes(fn.model.modelId)) return resolveModelPath(fn.model.modelId);
@@ -29,7 +30,7 @@ const EMBEDDINGS_RESERVE_BYTES = Math.round(0.3 * 1024 ** 3);
 
 function _mmprojBytes(fn) {
   try {
-    return fn.mmprojPath && fs.existsSync(fn.mmprojPath) ? fs.statSync(fn.mmprojPath).size : 0;
+    return fn.mmprojPath && !isNetworkPath(fn.mmprojPath) && fs.existsSync(fn.mmprojPath) ? fs.statSync(fn.mmprojPath).size : 0;
   } catch { return 0; }
 }
 

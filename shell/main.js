@@ -5,6 +5,7 @@ const http = require('http');
 const { autoUpdater, CancellationToken } = require('electron-updater');
 const { registerTranscriptionDelivery } = require('./transcription.delivery');
 const { registerDubbingDelivery } = require('./dubbing.delivery');
+const { isSafeSegment } = require('../backend/utils/pathSegment');
 
 // NOTA: backend/utils/logger.js (y backend/config/appPaths.js, del que
 // depende) NO se requieren acá arriba a propósito. appPaths.js calcula
@@ -513,10 +514,10 @@ ipcMain.handle('open-logs-folder', async () => {
 // (por ejemplo, si el usuario abre la carpeta antes de exportar nada nunca)
 // para que "Abrir carpeta" nunca falle con ENOENT. Ver DECISIONS.md →
 // "Exportar chat — respaldo de conversaciones fuera de la app".
-ipcMain.handle('open-chat-folder', async (_event, chatId) => {
-  if (!chatId) return { ok: false, error: 'chatId requerido' };
+ipcMain.handle('open-chat-folder', async (_event, chatId, userId) => {
+  if (!isSafeSegment(chatId) || !isSafeSegment(userId)) return { ok: false, error: 'chatId requerido' };
   const { OUTPUTS_DIR } = require('../backend/config/appPaths');
-  const dir = path.join(OUTPUTS_DIR, 'chat-exports', chatId);
+  const dir = path.join(OUTPUTS_DIR, 'exports', userId, 'chats', chatId);
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch (err) {
@@ -529,10 +530,10 @@ ipcMain.handle('open-chat-folder', async (_event, chatId) => {
 // Mismo patrón que open-chat-folder, pero para la carpeta de respaldos de un
 // proyecto (project-exports/<projectId>/). require() diferido de appPaths por
 // el problema de cacheo documentado arriba.
-ipcMain.handle('open-project-folder', async (_event, projectId) => {
-  if (!projectId) return { ok: false, error: 'projectId requerido' };
+ipcMain.handle('open-project-folder', async (_event, projectId, userId) => {
+  if (!isSafeSegment(projectId) || !isSafeSegment(userId)) return { ok: false, error: 'projectId requerido' };
   const { OUTPUTS_DIR } = require('../backend/config/appPaths');
-  const dir = path.join(OUTPUTS_DIR, 'project-exports', projectId);
+  const dir = path.join(OUTPUTS_DIR, 'exports', userId, 'projects', projectId);
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch (err) {

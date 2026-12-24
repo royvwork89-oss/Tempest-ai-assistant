@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
 const path = require('path');
 const { generateTitleFromText, resolveModelPath } = require('../services/localai.service');
 const lifecycle = require('../services/engine/model.lifecycle');
@@ -121,9 +122,10 @@ async function generateDocument(req, res) {
     //
     // Fix: tratar "auto" (o vacío) como "sin preferencia" y resolver el
     // fallback con el perfil real del backend, no el del payload.
-    const hasExplicitModel = config.primaryModel && config.primaryModel !== 'auto';
-    const selectedModel = hasExplicitModel
-      ? config.primaryModel
+    const requested = readModelInput(config.primaryModel);
+    if (requested.invalid) return res.status(400).json({ ok: false, error: MODEL_ERROR });
+    const selectedModel = requested.model !== 'auto'
+      ? requested.model
       : resolveInstalled('general-standard', readHardwareProfile()).modelId;
 
     console.log('MODELO DOCUMENTO USADO:', selectedModel);

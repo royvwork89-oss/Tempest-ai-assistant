@@ -12,6 +12,8 @@ const residency = require('../services/engine/gpu.residency');
 const installer = require('../services/engine/localai.installer');
 const pythonRuntime = require('../services/engine/python.runtime');
 
+const { localEnginePath } = require('../middleware/localPaths.middleware');
+
 let _loggedError = null;
 
 // Estado del modelo para la interfaz: no depende del motor que lo ejecute.
@@ -68,7 +70,7 @@ router.get('/engine/list', authMiddleware, async (req, res) => {
   }
 });
 
-router.put('/engine/localai', authMiddleware, adminMiddleware, async (req, res) => {
+router.put('/engine/localai', authMiddleware, adminMiddleware, localEnginePath, async (req, res) => {
   const { exePath, port } = req.body || {};
   try {
     if (exePath === undefined && port === undefined) throw new Error('Falta "exePath" o "port"');

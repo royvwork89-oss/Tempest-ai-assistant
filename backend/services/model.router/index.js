@@ -102,9 +102,9 @@ function _log({ mode, hardware, autoProfile, task, alias, resolved, reason }) {
 
 // Función que correspondería al mensaje, sin elegir modelo (modelo puesto a mano
 // y «probar frase»).
-function classify({ rawMessage = '', mode = 'general', variant = null, files = [], hasChatDocs = false }) {
+function classify({ rawMessage = '', mode = 'general', variant = null, files = [], hasChatDocs = false, contextFileTypes = [] }) {
   const effectiveMode = (mode === 'coder' && variant === 'patch') ? 'coder/patch' : mode;
-  const task = detect({ rawMessage, mode: effectiveMode, files, hasChatDocs });
+  const task = detect({ rawMessage, mode: effectiveMode, files, hasChatDocs, contextFileTypes });
   return { fn: functionForTask(task.profile), trigger: task.matchedTrigger || null, reason: task.reason };
 }
 

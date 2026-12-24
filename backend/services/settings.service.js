@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isNetworkPath } = require('../utils/pathSegment');
 const { DATA_DIR, relocateEnginePath } = require('../config/appPaths');
 const profileStore = require('./profiles/profile.store');
 
@@ -148,11 +149,11 @@ function _hasExtension(value, extension) {
 
 function getNemoSpeechExePath() {
   const saved = _readSettings().nemoSpeechExePath;
-  return _hasExtension(saved, '.exe') ? saved.trim() : null;
+  return _hasExtension(saved, '.exe') && !isNetworkPath(saved) ? saved.trim() : null;
 }
 
 function setNemoSpeechExePath(exePath) {
-  if (!_hasExtension(exePath, '.exe')) {
+  if (!_hasExtension(exePath, '.exe') || isNetworkPath(exePath)) {
     throw new Error('La ruta de nemo-speech debe ser un texto no vacío que termine en .exe');
   }
   _writeSettings({ nemoSpeechExePath: exePath.trim() });
@@ -161,11 +162,11 @@ function setNemoSpeechExePath(exePath) {
 
 function getNemoSpeechModelPath() {
   const saved = _readSettings().nemoSpeechModelPath;
-  return _hasExtension(saved, '.gguf') ? saved.trim() : null;
+  return _hasExtension(saved, '.gguf') && !isNetworkPath(saved) ? saved.trim() : null;
 }
 
 function setNemoSpeechModelPath(modelPath) {
-  if (!_hasExtension(modelPath, '.gguf')) {
+  if (!_hasExtension(modelPath, '.gguf') || isNetworkPath(modelPath)) {
     throw new Error('La ruta del modelo ASR debe ser un texto no vacío que termine en .gguf');
   }
   _writeSettings({ nemoSpeechModelPath: modelPath.trim() });
@@ -189,11 +190,11 @@ function _findBundledLocalAi() {
 
 function getLocalAiExePath() {
   const saved = _readSettings().localAiExePath;
-  return _hasExtension(saved, '.exe') ? relocateEnginePath(saved.trim(), 'localai') : _findBundledLocalAi();
+  return _hasExtension(saved, '.exe') && !isNetworkPath(saved) ? relocateEnginePath(saved.trim(), 'localai') : _findBundledLocalAi();
 }
 
 function setLocalAiExePath(exePath) {
-  if (!_hasExtension(exePath, '.exe') || !path.isAbsolute(exePath.trim())) {
+  if (!_hasExtension(exePath, '.exe') || !path.isAbsolute(exePath.trim()) || isNetworkPath(exePath)) {
     throw new Error('La ruta de LocalAI debe ser absoluta y terminar en .exe');
   }
   _writeSettings({ localAiExePath: exePath.trim() });

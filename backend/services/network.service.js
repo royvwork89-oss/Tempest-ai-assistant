@@ -26,12 +26,19 @@ function lanAddresses() {
     .map((net) => net.address);
 }
 
+const UPLOAD_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+
 function listen(app, port, serverMode, onReady) {
   _serving = serverMode;
-  if (serverMode) return app.listen(port, onReady);
+  if (serverMode) return allowLongUploads(app.listen(port, onReady));
   const [main, extra] = LOCAL_HOSTS;
-  app.listen(port, extra).on('error', () => {});
-  return app.listen(port, main, onReady);
+  allowLongUploads(app.listen(port, extra).on('error', () => {}));
+  return allowLongUploads(app.listen(port, main, onReady));
+}
+
+function allowLongUploads(server) {
+  server.requestTimeout = UPLOAD_TIMEOUT_MS;
+  return server;
 }
 
 function isServing() {

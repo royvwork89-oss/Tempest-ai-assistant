@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
+### Regresiones del revisor en router y 136D (23/12 · NEXUS · pruebas automáticas)
+Documento: ninguno. Consultas: pedidos de código que caían en General, frases de documento que ya no generaban y «resume este pdf». Cambio aplicado antes: el arreglo de «escribe un correo». Resultado: pasó `node --test` 378/378. Siguiente paso: «después» de QA. Sin probar: app, desktop, empaquetado.
+
+
+### «escribe un correo» y documento sin pedirlo (23/12 · NEXUS · pruebas automáticas)
+Documento: ninguno. Consultas: las de 129A-131A y 136D, más pedidos de código. Cambio aplicado antes: ninguno (antes: 129A-131A Código rápido/Explicación; 136D genera PDF). Resultado: pasó `node --test` 372/372 (`tests/router.prose.test.js`). Siguiente paso: «después» de QA. Sin probar: app, desktop, empaquetado.
+
 ### Barra lateral: comprobación automática (23/12)
 
 - 2026-12-23 · NEXUS, dev · datos temporales · `node --test` y orden de dos chats con `memory.listChats` · cambio aplicado antes: 6 pendientes de la barra lateral · pasó (parcial: interfaz sin probar) · 343/343; el chat con mensaje queda antes que el vacío · siguiente: «después» de 93A-96A en la app.
@@ -515,6 +522,57 @@ App real reiniciada a las 20:36 con datos temporales, borrados al terminar. v4.1
 Diez preguntas en un chat con un documento largo **inventado** (44.851 caracteres, 37 fragmentos; no es comparable tal cual con el pódcast del 25/11): 10 de 10 sin copiar ni contestar la anterior (137D). T1, T3, T4, T6, T9 y T10 correctas; T2 añade una frase de relleno del propio texto; T5 y T8 (temas ausentes) responde la compuerta; T7 `¿Y eso cuándo fue?` responde 1973. Historial incluido de 0 a 18 mensajes; `qwen2.5-3b-q5`, ventana 8192.
 
 Además: tras «hola de nuevo» el título automático quedó en `None`. Sin probar: desktop, empaquetado, generar una imagen real y reintentarla.
+
+### «Antes» de seguridad cliente-servidor, siete fallos (23/12, NEXUS, dev; turno 26)
+
+Servidor aislado (solo en 127.0.0.1), datos temporales borrados al terminar, sin app ni GPU. «Otro equipo» simulado cambiando la dirección remota dentro del proceso. v4.1.0.16 más cambios sin commit de otros chats. Sin descargas.
+
+| Caso | Resultado |
+| --- | --- |
+| 1 usuario sin admin, `/document/generate` con un `.gguf` falso fuera de la biblioteca | reproducido (138A): el servidor lo abre; la respuesta HTTP es el mismo 500 para existente e inexistente, la diferencia solo se ve en el log |
+| 2 admin, `PUT /engine/localai` con ruta `\\127.0.0.1\nada\x.exe` | reproducido (139A): 200 |
+| 3 ana y beto exportan «Trabajo» | reproducido (140A): el `default.md` queda solo con el texto de beto |
+| 4 `GET /health` remoto sin sesión | reproducido (141A): devuelve rutas del disco |
+| 5 remoto, `snapshot/toggle` | reproducido (142A): 400, no 403; el control con `localOnly` da 403 |
+| 6 ana crea un proyecto | reproducido (143A): aparece en `data/users/local-user/projects/` |
+| 7 admin remoto cambia la carpeta de modelos o registra por ruta | reproducido (144A): `PUT /models/folder` 200; `POST /model-library` 400 de validación, no 403 |
+
+Sin probar: rutas UNC en el caso 1, otro equipo real.
+
+### Turno 27: «después» del router y de 136D (23/12, NEXUS, dev, Breeze)
+
+**Hay que repetirlo:** el revisor halló regresiones en el router después de esta prueba y se van a corregir. 145D-150D valen solo para el código probado.
+
+`npm start` nuevo con datos temporales, borrados al terminar. v4.1.0.17 más cambios sin commit del router. Un chat nuevo por consulta. Sin descargas. Aviso: el chat de seguridad escribió en backend/ entre las 20:56:58 y las 20:57:24, durante el arranque (20:56:55), así que la app pudo cargar parte de esos cambios; los archivos del router y del frontend no cambiaron desde las 20:55.
+
+| Consulta | Resultado |
+| --- | --- |
+| `escribe un correo para pedir vacaciones` | pasa (145D): General, qwen2.5-3b-q5 |
+| `corrige este párrafo: …` | pasa (146D): General |
+| `cuéntame sobre Roma` | pasa (147D): General |
+| `¿Qué es un archivo pdf?` | pasa (148D): responde sin crear archivo (modo Explicación) |
+| `genera un pdf con una receta` | pasa (149D): crea el PDF |
+| `escribe una función que sume dos números` | pasa (150D): Código rápido |
+
+### «Después» de seguridad, segunda vuelta, y regresión en la app (23/12, NEXUS, dev; turno 28)
+
+v4.1.0.17 más cambios sin commit (seguridad y router). Datos temporales borrados al terminar. «Otro equipo» simulado dentro del proceso; servidor solo en 127.0.0.1. Sin descargas.
+
+| Caso | Resultado |
+| --- | --- |
+| 1 ruta como `primaryModel` | pasa (151D): 400 «Modelo no válido», exista o no |
+| 2 `.exe` en ruta UNC; ruta nueva desde otro equipo | pasa (152D): 400 y 403 |
+| 3 ana y beto exportan «Trabajo» | pasa (153D): cada uno en `outputs/exports/<usuario>/projects/Trabajo` con su texto |
+| 4 `/health` remoto sin sesión | pasa (154D): sin rutas |
+| 5 `snapshot/toggle` remoto | pasa (155D): 403; en local sigue respondiendo |
+| 6 ana crea un proyecto | pasa (156D): nada en `local-user` |
+| 7 carpeta o modelo por ruta nueva desde otro equipo | pasa (157D): 403; en local la carpeta se cambia |
+| App: «Abrir carpeta» y exportar, de chat y de proyecto | pasa: abre las dos carpetas y escribe el `.md` y el `.tempestproj` bajo `exports/admin/` |
+| App: clonar, activar, editar y guardar un perfil | pasa (158D): PUT 200 y el valor queda escrito |
+
+Sin probar: otro equipo real, instalador, desktop.
+
+Aviso: al cerrar la ventana, la app de desarrollo terminó con código 3 y «PostQueuedCompletionStatus: (6)» en consola, después de abrir carpetas, exportar y cambiar de modelo. Visto en 1 de 22 arranques; causa sin investigar.
 
 ## v4.0.1
 

@@ -328,7 +328,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
       openProjectFolderBtn.onclick = async (event) => {
         event.stopPropagation();
         menu.classList.add('hidden');
-        const result = await window.electronAPI.openProjectFolder(id);
+        const result = await window.electronAPI.openProjectFolder(id, getUser()?.id);
         if (!result.ok) {
           console.error('[sidebar] error abriendo carpeta del proyecto:', result.error);
           showErrorToast('No se pudo abrir la carpeta del proyecto.');
@@ -354,7 +354,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
           return;
         }
         if (window.electronAPI?.openProjectFolder) {
-          await window.electronAPI.openProjectFolder(id);
+          await window.electronAPI.openProjectFolder(id, getUser()?.id);
         }
       } catch (err) {
         console.error('[sidebar] error exportando proyecto:', err);
@@ -376,7 +376,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
       openFolderBtn.onclick = async (event) => {
         event.stopPropagation();
         menu.classList.add('hidden');
-        const result = await window.electronAPI.openChatFolder(id);
+        const result = await window.electronAPI.openChatFolder(id, getUser()?.id);
         if (!result.ok) {
           console.error('[sidebar] error abriendo carpeta del chat:', result.error);
           showErrorToast('No se pudo abrir la carpeta del chat.');
@@ -405,7 +405,7 @@ export function createActionsMenu({ type, id, title, projectId }, { onLoadSideba
           return;
         }
         if (window.electronAPI?.openChatFolder) {
-          await window.electronAPI.openChatFolder(id);
+          await window.electronAPI.openChatFolder(id, getUser()?.id);
         }
       } catch (err) {
         console.error('[sidebar] error exportando chat:', err);

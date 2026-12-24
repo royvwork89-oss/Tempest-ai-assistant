@@ -12,6 +12,8 @@ const { estimateFunctions } = require('../services/profiles/profile.estimate');
 const engine = require('../services/engine/nodeLlamaCpp.engine');
 const { validateModelFile } = require('../services/localai/model.paths');
 
+const { localProfilePaths, localInspectPath } = require('../middleware/localPaths.middleware');
+
 const STATUS_BY_CODE = {
   VALIDATION: 400,
   NOT_FOUND: 404,
@@ -140,7 +142,7 @@ router.put('/model-profiles/mode', authMiddleware, adminMiddleware, (req, res) =
   } catch (err) { fail(res, err); }
 });
 
-router.post('/model-profiles/estimate', authMiddleware, adminMiddleware, async (req, res) => {
+router.post('/model-profiles/estimate', authMiddleware, adminMiddleware, localProfilePaths, async (req, res) => {
   try {
     const functions = req.body && req.body.functions;
     if (!functions || typeof functions !== 'object') {
@@ -193,14 +195,14 @@ router.get('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) =>
   res.json({ ok: true, profile, active: profiles.getState().activeProfileId === profile.id, loadModelId: profiles.defaultModelIdFor(profile) });
 });
 
-router.post('/model-profiles', authMiddleware, adminMiddleware, (req, res) => {
+router.post('/model-profiles', authMiddleware, adminMiddleware, localProfilePaths, (req, res) => {
   try {
     const profile = profiles.createProfile(req.body || {});
     res.status(201).json({ ok: true, profile });
   } catch (err) { fail(res, err); }
 });
 
-router.put('/model-profiles/:id', authMiddleware, adminMiddleware, (req, res) => {
+router.put('/model-profiles/:id', authMiddleware, adminMiddleware, localProfilePaths, (req, res) => {
   try {
     const profile = profiles.updateProfile(req.params.id, req.body || {});
     res.json({ ok: true, profile });
@@ -248,7 +250,7 @@ router.post('/model-profiles/:id/activate', authMiddleware, (req, res) => {
   } catch (err) { fail(res, err); }
 });
 
-router.post('/model-files/inspect', authMiddleware, adminMiddleware, async (req, res) => {
+router.post('/model-files/inspect', authMiddleware, adminMiddleware, localInspectPath, async (req, res) => {
   try {
     const { resolveModelPath, getKnownModelIds } = require('../services/localai.service');
     const { MODEL_CONTEXT_SIZES } = require('../services/localai/token.profiles');

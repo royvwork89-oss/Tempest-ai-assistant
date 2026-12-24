@@ -19,7 +19,8 @@ const { detectMode } = require('../services/mode.router');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
-const { pickMediaFunction, isDocumentContext } = require('../services/model.router/task.detector');
+const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
+const { pickMediaFunction, isDocumentContext, hasCodeTypes } = require('../services/model.router/task.detector');
 const imageGeneration = require('../services/image.generation.service');
 const videoGeneration = require('../services/video.generation.service');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
@@ -408,6 +409,10 @@ async function chat(req, res) {
     }
     console.log('[CONFIG]', { primaryModel: config.primaryModel, hardwareProfile: config.hardwareProfile, mode: config.mode });
 
+    if (readModelInput(config.primaryModel).invalid) {
+      return res.status(400).json({ ok: false, error: MODEL_ERROR });
+    }
+
     const forcedRaw = config.forceFunction;
     const forcedFunction = forcedRaw === undefined || forcedRaw === null || forcedRaw === '' ? null : forcedRaw;
     if (forcedFunction !== null) {
@@ -455,6 +460,10 @@ async function chat(req, res) {
         projectPreferences = JSON.parse(raw)?.preferences || {};
       } catch (_) { }
     }
+    if (readModelInput(projectPreferences.defaultModel).invalid) {
+      console.warn('[CONFIG] Modelo preferido del proyecto no válido; se usa automático');
+      delete projectPreferences.defaultModel;
+    }
 
     // Modo: selección manual > preferencia del proyecto > automático
     const effectiveConfigMode = config.mode ||
@@ -490,6 +499,8 @@ async function chat(req, res) {
       configMode: effectiveConfigMode,
       hasProjectContext,
       documentProject: isDocumentContext(contextFileTypes),
+      codeProject: hasCodeTypes(contextFileTypes),
+      recentCode: String([...memory.getChatHistory(memoryOptions)].reverse().find(m => m.role === 'assistant')?.content || '').includes('```'),
       hasSemanticPatchMatch: !!semanticPatchMatch,
       namesProjectFile: !!findItemNamedInMessage(rawTrimmed, projectSnapshotItems)
     }));
@@ -1065,7 +1076,7 @@ async function chat(req, res) {
         }
       }
     } else {
-      const manual = classify({ rawMessage: rawTrimmed, mode: effectiveMode, variant, files });
+      const manual = classify({ rawMessage: rawTrimmed, mode: effectiveMode, variant, files, contextFileTypes });
       useFunction(manual.fn);
       selectedEngine = require('../services/profiles/profile.service').generalEngineId();
       trace.routerFunction = { fn: manual.fn, wanted: manual.fn, trigger: manual.trigger };
@@ -1702,7 +1713,7 @@ function exportChat(req, res) {
     const title = chatMemory.title || memoryOptions.chatId;
     const markdown = buildChatMarkdown(chatMemory, memoryOptions.chatId);
 
-    const exportDir = path.join(OUTPUTS_DIR, 'chat-exports', memoryOptions.chatId);
+    const exportDir = path.join(OUTPUTS_DIR, 'exports', memoryOptions.userId, 'chats', memoryOptions.chatId);
     fs.mkdirSync(exportDir, { recursive: true });
 
     // Nombre de archivo separado del chatId (que puede ser un id opaco) —
@@ -1923,7 +1934,7 @@ function exportProject(req, res) {
     };
 
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const exportDir = path.join(OUTPUTS_DIR, 'project-exports', projectId);
+    const exportDir = path.join(OUTPUTS_DIR, 'exports', options.userId, 'projects', projectId);
     const chatsOutDir = path.join(exportDir, 'chats');
     fs.mkdirSync(chatsOutDir, { recursive: true });
 
@@ -1935,6 +1946,7 @@ function exportProject(req, res) {
     // datos) que el export individual — así cada .md suelto también se puede
     // importar solo, sin el .tempestproj.
     let mdCount = 0;
+    const usedNames = new Set();
     for (const { chatId, damaged } of memory.listChats(options)) {
       if (damaged) continue;
       const chatMemory = memory.loadChatMemory({ ...options, chatId });
@@ -1943,8 +1955,10 @@ function exportProject(req, res) {
         .replace(/[\\/:*?"<>|]/g, '')
         .replace(/\s+/g, '_')
         .slice(0, 60) || chatId;
-      fs.writeFileSync(path.join(chatsOutDir, `${slug}.md`), md, 'utf8');
-      fileOwner.claim(path.join(chatsOutDir, `${slug}.md`), options.userId);
+      const mdName = usedNames.has(slug.toLowerCase()) ? `${slug}_${chatId}.md` : `${slug}.md`;
+      usedNames.add(slug.toLowerCase());
+      fs.writeFileSync(path.join(chatsOutDir, mdName), md, 'utf8');
+      fileOwner.claim(path.join(chatsOutDir, mdName), options.userId);
       mdCount++;
     }
 
@@ -2013,7 +2027,7 @@ function importProject(req, res) {
       return res.status(400).json({ ok: false, error: 'El respaldo no contenía archivos válidos' });
     }
 
-    initProject(projectId);
+    initProject(projectId, baseOptions.userId);
 
     return res.json({
       ok: true,
@@ -2041,7 +2055,7 @@ function createProject(req, res) {
     if (error.code !== 'NAME_TAKEN') throw error;
     return res.status(409).json({ ok: false, error: error.message });
   }
-  initProject(projectId);
+  initProject(projectId, buildMemoryOptions(req).userId);
   res.json({ ok: true });
 }
 

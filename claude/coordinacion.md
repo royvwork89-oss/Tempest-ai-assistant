@@ -56,6 +56,8 @@
 | backend/services/tables/, tests/tables.correccion.test.js | Excel: dos regresiones del revisor | 23/12 | 23/12 (sin commit; 364 pruebas) |
 | backend/services/tables/, tests/tables.correccion.test.js | Excel: bloqueo del repaso (total ambiguo) | 23/12 | 23/12 (sin commit; 367 pruebas) |
 
+| localai.service.js, localai/model.input.js, routes/ (engine, transcriptionProvider, models, modelProfiles, context, chat, transcription, dubbing, document), middleware/, settings.service.js, services/profiles/ (estimate, import), document.controller.js, server.js, network.service.js, shell/main.js, preload.js, sidebar.js (solo exportar), contextFiles.js, tests/security.*, contratos.md; chat.controller.js cuando lo libere Hora y router | cliente-servidor/seguridad (segunda vuelta) | 24/12 | 24/12 (sin commit; 378 pruebas; falta «después» de QA) |
+
 Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket TTS por CPU (function.registry.js, capability.matrix.js, profiles/, modelProfiles.js, models.catalog.js, api.js, index.html, contratos.md) y prueba de Parakeet (espera la descarga del usuario).
 | backend/services/mode.router.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 | backend/controllers/chat.controller.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
@@ -105,7 +107,10 @@ Turno 22 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «desp
 Turno 23 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de los cuatro fallos de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 24 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de renombrado o borrado que reaparece): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 25 (QA, app con datos temporales, puertos 3005 y 9222, GPU: «antes» del router, «después» de Excel y de la barra): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
-Turno 26 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de seguridad): en curso 23/12. Nadie edite backend/ hasta que diga liberado.
+Turno 26 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de seguridad): liberado 23/12; puerto 3005 libre, datos temporales borrados.
+Turno 27 (QA, app con datos temporales, puertos 3005 y 9222, GPU: «después» del router y de 136D): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 28 (QA, puertos 3005 y 9222, datos temporales: «después» de seguridad, servidor aislado y luego app): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 29 (QA, app con datos temporales, puertos 3005 y 9222, GPU: router repetido y seguridad): en curso 23/12. Nadie edite frontend/ ni backend/ hasta que diga liberado.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
@@ -132,9 +137,24 @@ Pedido textual del usuario: "ahora implementaciones lo mas posible para quemar l
 chat.controller.js: reservar, editar y liberar enseguida.
 
 Reserva de Hora y router («escribe un correo», 23/12, plan listo, en espera del «antes» de QA): services/mode.router.js, model.router/function.registry.js, model.router/task.detector.js, tests/router.context.test.js, contratos.md (sección del router). En chat.controller.js solo dos líneas (import y llamada a detectMode), al editar.
+En edición desde la liberación del turno 25 (se amplía): model.router/index.js, localai/token.profiles.js, prompts/modes/general.txt, chat.controller.js, frontend/modules/chat.js + documentRequest.js (136D).
+Hora y router: reservas liberadas 23/12 (sin commit; 372 pruebas; falta «después» de QA y revisor).
 
 Regla (usuario: "Si, agregala", 23/12): en cambios delicados (seguridad, perdida de datos, calculos, varios modulos) un segundo subagente Opus revisa el PLAN antes de implementar: que rompe en otras partes, que caso falta y si hay una via mas simple. No aplica a textos ni botones.
 
 Sin preguntas hasta las 7:00 (usuario, textual: "si autoriso y nesesito que ya no me pida mas autorisacion de qui asta las 7am que se reinicia"): ningun chat pregunta al usuario; decide lo prudente y lo anota en avance.md. Lo que siga prohibido (descargar, borrar datos, main/dev, publicar, documentacion oficial) no se pide: se omite y se anota como pendiente para despues de las 7:00.
 
 Regla (sugerida por QA, 23/12): mientras un turno de QA esta "en curso", nadie edita frontend/ ni backend/ (cada recarga o reinicio toma el codigo del disco).
+
+## Lista para desktop (indomita), preparada el 23/12
+Antes: traer origin/work, confirmar con hostname que es indomita, leer claude/avance.md y este tablero, reiniciar npm start. Usar solo datos de prueba; adjuntar de nuevo los Excel/CSV.
+1. Hora: "aunque horas despues llego" no responde la hora. Memoria: "porque quiero aprender" no responde los objetivos.
+2. Router, proyecto solo con PDF: "refactoriza el temario" va a Explicacion, no a Codigo.
+3. Excel/CSV: "suma el monto por ciudad" (xlsx y csv), "del grupo B", "de enero a marzo", "mayor a -30", "mayor a 0.125", subtotales, celdas combinadas, columna en %, "cual es el mayor monto", "la media del monto".
+4. Graficas (sin probar en ninguna parte): "suma el monto por ciudad" y "suma el monto por mes".
+5. Barra lateral: orden, proyectos abiertos tras Ctrl+R, renombrar o borrar el chat abierto y enviar.
+6. Acciones por mensaje: copiar, citar, editar, compartir, reintentar.
+7. Dev Panel: tres filas de historial (sin probar).
+8. Doblaje, documentos por chat y perfil Storm con sus modelos.
+9. Instalador: generarlo e instalarlo desde cero.
+10. Cliente-servidor desde un segundo equipo, solo si esta en la misma red.

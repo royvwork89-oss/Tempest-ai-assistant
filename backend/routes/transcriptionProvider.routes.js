@@ -8,6 +8,8 @@ const settings = require('../services/settings.service');
 const whisper = require('../services/transcription/provider.whisper');
 const nemo = require('../services/transcription/provider.nemo');
 
+const { localNemoPaths } = require('../middleware/localPaths.middleware');
+
 const PROVIDERS = [
   { id: 'whisper', label: 'Whisper (whisper.cpp)', module: whisper },
   { id: 'nemo', label: 'NVIDIA NeMo Speech (experimental)', module: nemo }
@@ -45,7 +47,7 @@ router.get('/transcription/provider', authMiddleware, (req, res) => {
   }
 });
 
-router.put('/transcription/provider', authMiddleware, adminMiddleware, (req, res) => {
+router.put('/transcription/provider', authMiddleware, adminMiddleware, localNemoPaths, (req, res) => {
   const { provider, nemoSpeechExePath, nemoSpeechModelPath } = req.body || {};
   try {
     if (!PROVIDERS.some((p) => p.id === provider)) {

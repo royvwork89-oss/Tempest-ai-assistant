@@ -23,8 +23,8 @@ const api = {
   selectModelsFolder: (defaultPath, title) => ipcRenderer.invoke('select-models-folder', defaultPath, title),
   relaunchApp: () => ipcRenderer.invoke('relaunch-app'),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
-  openChatFolder: (chatId) => ipcRenderer.invoke('open-chat-folder', chatId),
-  openProjectFolder: (projectId) => ipcRenderer.invoke('open-project-folder', projectId),
+  openChatFolder: (chatId, userId) => ipcRenderer.invoke('open-chat-folder', chatId, userId),
+  openProjectFolder: (projectId, userId) => ipcRenderer.invoke('open-project-folder', projectId, userId),
   // send() (fire-and-forget), no invoke() — el renderer no necesita esperar
   // respuesta para loguear un error, y usar invoke() acá agregaría latencia
   // a cada console.error/warn de la UI sin ningún beneficio. Ver

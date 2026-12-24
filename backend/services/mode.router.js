@@ -1,3 +1,5 @@
+const { codeIntent, hasCodeVerb } = require('./model.router/function.registry');
+
 const CODE_EXTENSIONS = new Set([
     'js', 'ts', 'jsx', 'tsx', 'py', 'java', 'c', 'cpp', 'h', 'cs',
     'php', 'rb', 'go', 'rs', 'sh', 'bash', 'sql', 'json', 'yaml',
@@ -17,7 +19,7 @@ const EXPLAIN_TRIGGERS = [
 const CODER_STRICT_TRIGGERS = [
     'implementa', 'implementame', 'crea', 'genera', 'haz ', 'dame el codigo',
     'dame los archivos', 'escribe', 'construye', 'desarrolla', 'programa',
-    'refactoriza', 'corrige', 'arregla', 'agrega', 'añade', 'modifica',
+    'refactoriza', 'optimiza', 'depura', 'simplifica', 'corrige', 'arregla', 'agrega', 'añade', 'modifica',
     'actualiza', 'endpoint', 'ruta ', 'función', 'funcion', 'clase ',
     'componente', 'archivo ', 'archivos '
 ];
@@ -188,7 +190,7 @@ function mentionsExistingFile(text) {
  *        Sin este dato, los verbos de ADD_VERBS no activan patch.
  * @returns {{ mode: 'coder'|'explain'|'general', variant: 'strict'|'hybrid'|null, reason: string }}
  */
-function detectMode({ rawMessage = '', files = [], configMode = null, hasProjectContext = false, hasSemanticPatchMatch = false, namesProjectFile = false, documentProject = false } = {}) {
+function detectMode({ rawMessage = '', files = [], configMode = null, hasProjectContext = false, hasSemanticPatchMatch = false, namesProjectFile = false, documentProject = false, codeProject = false, recentCode = false } = {}) {
 
     // 1. Override manual del frontend
     if (configMode && ['coder', 'explain', 'general', 'coder/patch'].includes(configMode)) {
@@ -246,6 +248,14 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     const hasCodeFiles  = codeFiles.length > 0;
     const hasImageFiles = imageFiles.length > 0;
     const avoidCode = documentProject && !hasProjectContext && !hasCodeFiles;
+    const intent = codeIntent(rawMessage);
+    const codeContext = hasProjectContext || codeProject || hasCodeFiles || (recentCode && intent !== 'prose');
+    const technical = codeContext || intent === 'code';
+    const wantsCode = !avoidCode && technical
+        && (hasStrictCodeTrigger(text) || (!codeContext && hasCodeVerb(rawMessage)));
+    // «cuéntame» solo pide Explicación si el tema es técnico
+    const wantsExplain = hasExplainTrigger(text)
+        && (technical || (intent !== 'prose' && hasExplainTrigger(text.replace(/\bcuentame\b/g, ' '))));
 
     // 1e. Solo imágenes (sin texto o sin código) — modo visual
     if (hasImageFiles && !hasCodeFiles) {
@@ -261,7 +271,7 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     }
 
     // 3. Adjuntos + verbo técnico
-    if (!avoidCode && hasFiles && hasStrictCodeTrigger(text)) {
+    if (hasFiles && wantsCode) {
         return { mode: 'coder', variant: 'strict', reason: 'adjunto + verbo técnico' };
     }
 
@@ -271,17 +281,17 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     }
 
     // 5. Trigger mixto: código explícito + explicación
-    if (!avoidCode && hasStrictCodeTrigger(text) && hasExplainTrigger(text)) {
+    if (wantsCode && wantsExplain) {
         return { mode: 'coder', variant: 'hybrid', reason: 'trigger mixto: explicación + código explícito' };
     }
 
     // 6. Explicación fuerte + tecnología mencionada (sin código explícito)
-    if (hasExplainTrigger(text)) {
+    if (wantsExplain) {
         return { mode: 'explain', variant: null, reason: 'trigger de explicación' };
     }
 
     // 7. Solo código
-    if (!avoidCode && hasStrictCodeTrigger(text)) {
+    if (wantsCode) {
         return { mode: 'coder', variant: 'strict', reason: 'trigger de código' };
     }
 
