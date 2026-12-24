@@ -61,8 +61,8 @@ const upload = multer({
 
 router.post('/chat', authMiddleware, upload.array('attachments', 8), validateIds, requireExistingChat, chat);
 router.get('/chat/history', authMiddleware, validateIds, requireExistingChat, getChatHistory);
-router.get('/chat/documents', authMiddleware, validateIds, listChatDocuments);
-router.post('/chat/documents/status', authMiddleware, validateIds, setChatDocumentStatus);
+router.get('/chat/documents', authMiddleware, validateIds, requireExistingChat, listChatDocuments);
+router.post('/chat/documents/status', authMiddleware, validateIds, requireExistingChat, setChatDocumentStatus);
 router.post('/chat/message/save', authMiddleware, validateIds, requireExistingChat, saveMessage);
 
 router.get('/chats', authMiddleware, validateIds, listChats);

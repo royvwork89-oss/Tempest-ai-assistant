@@ -71,7 +71,10 @@ function buildNotices(table, plan, result) {
     if (column.percent && plan.metrics.some((m) => m.column === column.name && (m.op === 'sum' || m.op === 'avg'))) {
       notices.push(`Cálculo simple de los porcentajes de «${column.name}», sin ponderar.`);
     }
-    if (column.invalid) notices.push(`${column.invalid} celdas de «${column.name}» no se pudieron leer y no se contaron.`);
+    if (column.invalid) {
+      const grouped = column.name === plan.groupBy && !plan.filters.some((f) => f.column === column.name) && !plan.metrics.some((m) => m.column === column.name);
+      notices.push(`${column.invalid} celdas de «${column.name}» no se pudieron leer y ${grouped ? 'se agrupan en «(vacío)»' : 'no se contaron'}.`);
+    }
     if (column.ambiguousDate) notices.push(`En «${column.name}» las fechas se leyeron como día/mes/año.`);
   }
   if (result.totalResultRows > result.rows.length && !plan.limit) {

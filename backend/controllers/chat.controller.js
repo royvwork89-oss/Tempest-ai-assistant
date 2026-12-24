@@ -432,7 +432,8 @@ async function chat(req, res) {
     trace.userId = memoryOptions.userId;
     trace.projectId = memoryOptions.projectId;
     trace.chatId = memoryOptions.chatId;
-    if (memory.chatExists(memoryOptions)) memory.loadChatMemory(memoryOptions);
+    memory.loadChatMemory(memoryOptions);
+    memoryOptions.mustExist = true;
     // Consentimiento por usuario (Servicios → Búsqueda web, junto al
     // selector de usuario; default OFF para todos) — la pregunta del
     // usuario NO se guarda en el trace de diagnóstico salvo que un admin lo
@@ -554,6 +555,7 @@ async function chat(req, res) {
         extractFull: async (file) => {
           const tableRead = tableService.isTableFile(file) ? tableService.readFile(file) : null;
           const item = await extractText(file, chatDocsStore.MAX_STORAGE_CHARS);
+          if (!memory.chatExists(memoryOptions)) throw new Error('el chat ya no existe');
           if (tableRead && !item.error) tableReads.set(chatDocsStore.hashContent(item.content), await tableRead);
           return item;
         },
@@ -1488,7 +1490,9 @@ async function chat(req, res) {
       variant: variant || null,
       model: streamOptions.primaryModel || selectedModel,
       hardwareProfile: hardwareProfile,
-      searchQuery: (config.webSearch && webSearchContext) ? effectiveSearchQuery.slice(0, 200) : null,
+      searchQuery: (config.webSearch && webSearchContext && getUserLogConsent(req.user?.username).allowPersonalDataLog)
+        ? effectiveSearchQuery.slice(0, 200)
+        : null,
       contextSize,
       truncated: streamMeta.finishReason === 'length',
       finishReason: streamMeta.finishReason || null,

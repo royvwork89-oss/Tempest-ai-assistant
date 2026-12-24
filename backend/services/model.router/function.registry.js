@@ -50,7 +50,7 @@ const CODE_TERMS = [
   'mysql', 'postgres(?:ql)?', 'mongo(?:db)?', 'sqlite', 'golang', 'c\\+\\+', 'c#', 'lenguaje c', 'en c(?!\\s+(?:mayor|menor)|[\\w+#/.-])', 'helper', 'hooks?',
   'usestate', 'bucles?', 'arrays?', 'consulta (?:sql|que (?:traiga|devuelva|obtenga))',
   'system design', 'patrones de diseno',
-  'arquitectura (?:de|del) (?:software|sistema|proyecto|un sistema)', 'estructura del proyecto',
+  'arquitectura (?:de|del|para) (?:(?:mi|la|el|un|una) )?(?:software|sistema|proyecto|app|aplicacion)', 'estructura del proyecto',
   '[\\w-]+\\.(?:jsx?|tsx?|py|java|c|cpp|h|cs|php|rb|go|rs|sh|sql|json|ya?ml|toml|html|s?css|vue|svelte)'
 ];
 const CODE_VERBS = 'crea|genera|haz|escrib[ei]|construye|desarrolla|programa|corrige|arregla|agrega|anade|modifica|actualiza|disena|redisena|crear|generar|hacer|escribir|construir|desarrollar|programar|corregir|arreglar|agregar|anadir|modificar|actualizar|disenar|redisenar|optimiza|optimizar|depura|depurar|simplifica|simplificar';

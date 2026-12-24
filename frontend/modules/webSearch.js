@@ -1,5 +1,5 @@
 // frontend/modules/webSearch.js
-import { fetchWithAuth } from './login.js';
+import { fetchWithAuth, getUser } from './login.js';
 import { BASE_URL } from '../config.js';
 
 let _active           = false;
@@ -31,9 +31,9 @@ export async function initWebSearch() {
     if (_enabledProviders.length === 0) {
       document.getElementById('webSearchBtn')?.remove();
       document.getElementById('webSearchPanel')?.remove();
-      _active = false;
       _button = null;
       _panel  = null;
+      _setActive(false);
       return;
     }
 
@@ -43,6 +43,7 @@ export async function initWebSearch() {
       : _enabledProviders[0];
 
     _renderButton();
+    _setActive(localStorage.getItem(_activeKey()) === _provider);
   } catch (e) {
     console.warn('[webSearch] No se pudo inicializar:', e.message);
   }
@@ -69,17 +70,33 @@ function _renderButton() {
   toolbar.insertBefore(_button, sendBtn);
 }
 
-function _toggle() {
-  _active = !_active;
+function _activeKey() {
+  return `tempest_web_search.${getUser()?.username || ''}`;
+}
+
+function _setActive(active) {
+  _active = active;
+  if (_active) localStorage.setItem(_activeKey(), _provider);
+  else localStorage.removeItem(_activeKey());
+  _paintButton();
+}
+
+function _paintButton() {
+  if (!_button) return;
   _button.classList.toggle('web-search-btn--active', _active);
   _button.title = _active
     ? `Búsqueda web activa — ${LABELS[_provider] || _provider}`
     : 'Activar búsqueda web';
 }
 
+function _toggle() {
+  _setActive(!_active);
+}
+
 function _setProvider(provider) {
   _provider = provider;
   localStorage.setItem('tempest_search_provider', provider);
+  _setActive(_active);
 }
 
 export function getWebSearchConfig() {

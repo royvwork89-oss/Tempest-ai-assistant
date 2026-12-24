@@ -95,6 +95,10 @@
 - No se activa (409 `DEFAULT_PASSWORD`, y se ignora al arrancar) mientras algún admin tenga la contraseña `admin`.
 - CORS: solo sin origen, `file://`/`null`, el mismo equipo o la página servida por el propio servidor (`network.service.js`).
 - `GET /version` (público) → `{ app, api }`. `API_VERSION` (`server.routes.js`) se sube cuando cambia el contrato entre interfaz y servidor. `GET|PUT /server-mode` solo admin.
+- Cifrado opcional: `app-settings.json` → `tlsMode` (ausente = false), solo tiene efecto con `serverMode` y al reiniciar. `PUT /server-mode` acepta `enabled` y/o `tls` (booleanos); la respuesta añade `tls`, `tlsActive`, `tlsError` y `fingerprint` (SHA-256 en hexadecimal).
+- Con cifrado, HTTP escucha solo en `127.0.0.1` y `::1` y HTTPS en el resto, los dos en el 3005. Si HTTPS no abre, la red queda cerrada (`active: false`, `tlsError`).
+- `services/tls.service.js`: certificado autofirmado en `DATA_DIR/tls/` (`server.key`, `server.crt`), creado una sola vez. Nunca se regenera solo; para rotarlo se borra la carpeta. En desarrollo la clave queda con los permisos de `backend/`.
+- Cliente con `https://` (`shell/certPin.js`): huella guardada por origen en `userData/client-pins.json`; la compara con `X509Certificate.fingerprint256`. Un certificado válido para el equipo no se fija. Los archivos del servidor se descargan dentro de la app, no en el navegador.
 
 ## ACCESO SIN SESIÓN (v4.0, Servidor/Cliente entrega 1)
 
@@ -353,6 +357,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Totales: se excluyen (nombrándolos) «Subtotal…», «Total» solo en su fila y «X Total» cuyas cifras cuadran con su bloque; el resto de filas con «total» y una última fila sin rótulo dejan la tabla `unsafe`. Celdas combinadas: el texto se rellena, una cifra combinada deja la columna `unsafe`. Columnas con formato %: se guardan en puntos (5 = 5 %). Un valor igual a una palabra de operación solo filtra si va pegado a su columna.
 - Excepción: una fila sin huecos cuyo rótulo no está en la primera celda es un dato (se cuenta y se avisa); si además alguna cifra cuadra como total, la tabla queda `unsafe` y no se calcula. La coma une valores de una misma columna igual que «y».
 - Gráfica (fase 2): la deriva el navegador de `analysis` (`frontend/modules/chartSvg.js`): solo con `plan.groupBy`, de 2 a 40 puntos, primera columna numérica tras la agrupada; líneas si agrupa por fecha sin ordenar, barras en el resto. `analysis.chart` sigue en `null`.
+- Líneas por fecha: la etiqueta `AAAA`, `AAAA-MM` o `AAAA-MM-DD` da la posición proporcional; lo que no cumple el patrón (grupo «(vacío)») queda fuera de la línea y se anota con su valor. En mes y año la línea se corta donde faltan periodos (si no hay dos consecutivos, abre en barras); en día se une y se avisa. No se inventan ceros. Con orden por valor o menos de dos fechas no hay botón «Líneas».
+- Límite conocido: una fila «X Total» sin fecha ni otro texto cuyas cifras cuadran con las filas anteriores se excluye como total (el aviso nombra hasta 5); si ya se excluyó otro total, basta con que cuadre con una sola fila.
 
 ## BARRA LATERAL
 
@@ -370,6 +376,6 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 ## CHAT O PROYECTO QUE NO EXISTE
 - `/document/generate` tambien responde `chat_missing` (404); `generateDocument` (api.js) devuelve el `message` como `error`.
 
-- `requireExistingChat` / `requireExistingProject` (`validateIds.middleware.js`) responden 404 `{ error: "chat_missing", message }` en `/chat`, historial, guardar mensaje, renombrar, exportar, crear e importar chat. Guardar o enviar exige haber creado antes el chat.
+- `requireExistingChat` / `requireExistingProject` (`validateIds.middleware.js`) responden 404 `{ error: "chat_missing", message }` en `/chat`, historial, guardar mensaje, renombrar, exportar, crear e importar chat, y en `/chat/documents` y `/chat/documents/status`. `POST /chat` marca `mustExist` en `memoryOptions`: con esa marca `memory.service.js` no crea chat ni memoria de proyecto que ya no estén. Guardar o enviar exige haber creado antes el chat.
 - La interfaz usa `leaveDeleted` y `renameActiveProject` (`chatState.js`); renombrar un proyecto emite `project-renamed`.
 - `/document/generate`: si el pedido apunta a lo conversado («hazlo», «eso», «lo anterior»), el contenido es la última respuesta del asistente que no sea tarjeta de documento (`services/documentSource.js`); sin historial o con tema propio, se redacta desde el pedido.

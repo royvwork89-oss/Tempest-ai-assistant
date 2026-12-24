@@ -69,6 +69,8 @@ Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket
 
 | chatState.js, modals.js, sidebar.js, chat.js, autoRename.js, app.js, messageActions.js, api.js, validateIds.middleware.js, chat.routes.js, tests/security.*, contratos.md | barra lateral: proyecto que reaparece (capturas 122A-126A) | 23/12 | 23/12 (sin commit; 366 pruebas; falta «después» de QA) |
 
+Excel (noche, gráfica de líneas): frontend/modules/chartSvg.js, tests/chart.svg.test.js, contratos.md (solo «ANÁLISIS DE TABLAS») y table.service.js: liberados el 24/12 (sin commit; 388 pruebas; sin probar en la app).
+
 ## Turno de pruebas (laptop)
 | Chat | Recurso | Desde | Liberado |
 |---|---|---|---|
@@ -113,6 +115,12 @@ Turno 28 (QA, puertos 3005 y 9222, datos temporales: «después» de seguridad, 
 Turno 29 (QA, app con datos temporales, puertos 3005 y 9222, GPU: router repetido y seguridad): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 30 (QA, app con datos temporales: turno final del router): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 31 (QA, app con datos temporales: documento Word, gráficas y Dev Panel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+
+Turno 32 (QA, app con datos temporales: borrar chat generando, suma por mes y 3 frases): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+
+Turno 33 (QA, app con datos temporales sin ADMIN_MODE: dos «antes», búsqueda web en Servicios y Dev Mode): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+
+Turno 34 (QA, app con datos temporales sin ADMIN_MODE: «después» de búsqueda web y Dev Mode): liberado 24/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
@@ -172,3 +180,10 @@ Desde las 23:46, al quedar libre cada chat toma lo siguiente de su fila:
 - Seguridad: TLS opcional, apagado por defecto, segun la nota del plan; sin certificados descargados.
 - QA: graficas, filas del Dev Panel y lo que entreguen.
 Nada de descargas, GPU pesada fuera de QA, decisiones de producto grandes ni documentacion oficial.
+Barra lateral (23/12): chat.controller.js, memory.service.js, chat.routes.js y chatDocuments.js editados y liberados (chat borrado durante la respuesta). 384 pruebas, sin commit. «Buscar en todos los chats» no esta en ROADMAP: no se hace.
+Pendientes (23/12 23:50): reservados memory.service.js (duplicados del perfil), chat.controller.js (solo searchQuery del log) y services/query.rewriter.js; tests/memory.profile.test.js nuevo.
+Pendientes: LIBERADOS los tres anteriores (394 pruebas, sin commit, sin probar en la app).
+Seguridad TLS opcional (23/12, 23:55), RESERVADOS: services/tls.service.js (nuevo), network.service.js, routes/server.routes.js, settings.service.js, server.js (solo arranque de red), shell/main.js, shell/certPin.js (nuevo), shell/versionCheck.js, frontend/settings.html y modules/settings.js (solo Modo servidor), tests/tls.test.js (nuevo), contratos.md (solo MODO SERVIDOR).
+Seguridad TLS: reservas liberadas (23/12, sin commit; 401 pruebas; sin probar en la app). No se tocó build/installer.nsh.
+Pendientes (24/12 00:00): RESERVADOS frontend/modules/webSearch.js, modules/settings.js (solo interruptor Debug), frontend/settings.html (solo su aviso), routes/dev.routes.js, tests/webSearch.toggle.test.js y tests/dev.routes.test.js (nuevos).
+Pendientes (24/12): LIBERADOS los de 00:00 (405 pruebas, sin commit; falta «después» de QA).

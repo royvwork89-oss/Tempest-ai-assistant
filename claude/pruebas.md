@@ -6,6 +6,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
+- 23/12 · NEXUS · sin documento · «cómo va la arquitectura románica», «quiero migrar a Canadá», «parchea la función login» (script, sin app) · antes: coder-heavy, coder-heavy, coder-fast · cambio: disparadores ambiguos y «parchea» · después: general, general, coder-patch · pasó (suite 383/383) · falta probar en la app.
+
 ### Regresiones del revisor en router y 136D (23/12 · NEXUS · pruebas automáticas)
 Documento: ninguno. Consultas: pedidos de código que caían en General, frases de documento que ya no generaban y «resume este pdf». Cambio aplicado antes: el arreglo de «escribe un correo». Resultado: pasó `node --test` 378/378. Siguiente paso: «después» de QA. Sin probar: app, desktop, empaquetado.
 
@@ -605,6 +607,36 @@ v4.1.0.20 más cambios sin commit (documentSource, document.controller, api.js).
 | Dev Panel: Tokens historial, Mensajes historial e Historial | pasa (182D) con `ADMIN_MODE=true`: 3 / 5248, 1 / 1 y las dos peticiones |
 
 Aparte: sin `ADMIN_MODE=true` el interruptor de Dev Mode queda marcado pero `/debug/toggle` responde 403 y el panel dice «Sin datos aún» sin avisar. Sin probar: desktop, instalador.
+
+### Excel: gráfica de líneas (24/12, noche)
+- 24/12 · NEXUS · pruebas automáticas, sin app · casos sintéticos: «(vacío)», meses sin valor, trimestres, días sueltos, orden por valor · cambio antes: `chartSvg.js` y aviso de celdas ilegibles · resultado: pasó (6/6 de gráfica; suite 388/388) · falta verlo en la app: «suma el monto por mes» con un mes sin filas y una fecha vacía.
+
+### Turno 32: borrar un chat generando, suma por mes y tres frases (23/12, NEXUS, dev, Breeze)
+
+- 23/12 · NEXUS · sin documento · dos respuestas largas (chat suelto y chat de proyecto) · cambio previo: el código sin commit del turno (sobre v4.1.0.21) · **pasó** · mientras genera, el menú del chat no se abre; borrando por la API (como otra ventana) con la respuesta a medias, el chat no se recrea ni en la barra ni en disco; al enviar después sale «Ese chat o proyecto ya no existe» y el texto vuelve a la caja (183D). La vista conserva la respuesta del chat ya borrado hasta que se envía o se cambia de chat.
+- 23/12 · NEXUS · sin documento · un envío en chat nuevo · cambio previo: ninguno · **falló una vez, sin causa** · en 20 s no apareció la respuesta ni el estado «generando»; en 7 envíos posteriores en chats nuevos no se repitió.
+- 23/12 · NEXUS · CSV inventado de 7 filas, sin marzo y con una fecha vacía · «suma el monto por mes» · cambio previo: ninguno · **pasó** · 2026-01 300,5 · 02 50,25 · 04 325,75 · 05 80 · (vacío) 999. Líneas: hueco en marzo sin etiqueta, aviso de «Sin fecha válida: 999» (184D). Barras: incluye (vacío) (185D).
+- 23/12 · NEXUS · sin documento · «cómo va la arquitectura románica» / «quiero migrar a Canadá» / «parchea la función login», cada una en chat nuevo · cambio previo: ninguno · **pasó** · general / general / coder-patch (avisa que falta el archivo de contexto, 186D). Aparte del router: la primera respuesta da mal los siglos del románico.
+- Sin probar: desktop, instalador, dos equipos reales.
+
+### Turno 33: «antes» de búsqueda web al guardar Servicios y de Dev Mode (23/12, NEXUS, dev, Breeze, sin ADMIN_MODE)
+
+Árbol con cambios sin commit de otro turno (red/HTTPS, configuración, búsqueda, tablas y router) sobre v4.1.0.21.
+
+- 23/12 · NEXUS · sin documento · activar 🌐, guardar en Configuración → Servicios y enviar «qué es un faro» · cambio previo: ninguno · **falló (reproducido)** · antes de guardar el botón está activo (187A); al guardar se ve apagado, título «Activar búsqueda web» (188A); el mensaje siguiente y el «hola» posterior buscan igual: log con webSearch enabled true y attempted true (189A). SearXNG apuntaba a una dirección local sin servicio, sin salir a internet (error «fetch failed»). Causa leída en el código: webSearch.js vuelve a dibujar el botón sin la clase activa y _active sigue en true.
+- 23/12 · NEXUS · sin documento · activar «Debug activo» y enviar «hola» · cambio previo: ninguno · **falló (reproducido)** · el interruptor queda marcado, sin aviso ni error en consola; /debug/toggle y /debug/status responden 403 (190A); el panel se muestra con GPU y tokens pero «Sin datos aún» (191A).
+- Aparte: con la búsqueda fallida, a «hola» el modelo contesta que no pudo verificarlo en tiempo real.
+- Sin probar: desktop, instalador.
+
+### Turno 34: «después» de búsqueda web y Dev Mode (24/12, NEXUS, dev, Breeze, sin ADMIN_MODE)
+
+Cambios sin commit sobre v4.1.0.21 (entre ellos webSearch.js y settings.js).
+
+- 24/12 · NEXUS · sin documento · activar 🌐, guardar en Servicios, reiniciar npm start · cambio previo: el arreglo de pendientes · **pasó** · el botón sigue activo al guardar (192D) y tras reiniciar (193D).
+- 24/12 · NEXUS · sin documento · apagar 🌐 y enviar «qué es un faro» · cambio previo: el mismo · **pasó** · log: webSearch enabled false, attempted false (194D).
+- 24/12 · NEXUS · sin documento · con 🌐 activo en admin, entrar con un segundo usuario de prueba que también tiene búsqueda · cambio previo: el mismo · **pasó** · lo ve apagado (195D); al volver admin sigue activo.
+- 24/12 · NEXUS · sin documento · activar «Debug activo» sin ADMIN_MODE · cambio previo: el arreglo de pendientes · **pasó** · vuelve a apagado, sale el texto que pide ADMIN_MODE=true y el panel no aparece (196D).
+- Sin probar: desktop, instalador, Debug activo con ADMIN_MODE=true tras este cambio.
 
 ## v4.0.1
 

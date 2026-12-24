@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, dialog, Menu, MenuItem } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, dialog, Menu, MenuItem, net, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -25,6 +25,8 @@ const { resolveServerUrl, DEFAULT_URL } = require('./serverUrl');
 const { checkServerVersion } = require('./versionCheck');
 const SERVER_URL = resolveServerUrl(app.getPath('userData'));
 const IS_CLIENT = SERVER_URL !== DEFAULT_URL;
+const IS_TLS = IS_CLIENT && SERVER_URL.startsWith('https:');
+const { readPeerCertificate, loadPins, savePin, judge, verifyResult } = require('./certPin');
 
 let mainWindow   = null;
 let splashWindow = null;
@@ -68,11 +70,60 @@ function startBackend() {
   require('../backend/server.js');
 }
 
+// ─── Modo cliente con cifrado: fijar la huella del servidor ─────────────────
+// Se hace antes de la primera petición de Chromium, que recuerda el resultado.
+async function trustServer(peer) {
+  const file = path.join(app.getPath('userData'), 'client-pins.json');
+  const { pins, damaged } = loadPins(file);
+  const verdict = judge({ pins, origin: SERVER_URL, peer });
+  if (verdict === 'system') return true;
+
+  if (verdict !== 'match') {
+    const changed = verdict === 'changed';
+    const notes = [
+      `Huella que presenta: ${peer.fingerprint}`,
+      'Compárala con la que muestra Configuración en el equipo servidor (Modo servidor).'
+    ];
+    if (damaged) notes.push('El archivo de huellas guardadas estaba dañado.');
+    if (!changed && Object.keys(pins).length) notes.push('No coincide con ningún servidor aceptado antes.');
+    const buttons = changed ? ['Salir', 'Usar este equipo', 'Confiar en la nueva'] : ['Salir', 'Confiar'];
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      title: 'Tempest',
+      message: changed
+        ? `La identidad del servidor ${SERVER_URL} cambió`
+        : `Primera conexión cifrada con ${SERVER_URL}`,
+      detail: notes.join('\n\n'),
+      buttons,
+      defaultId: 0,
+      cancelId: 0
+    });
+    if (changed && response === 1) useThisMachine();
+    if (buttons[response] !== 'Confiar' && buttons[response] !== 'Confiar en la nueva') return false;
+  }
+
+  savePin(file, SERVER_URL, peer.fingerprint);
+  const trusted = { host: new URL(SERVER_URL).hostname, fingerprint: peer.fingerprint };
+  let warned = false;
+  session.defaultSession.setCertificateVerifyProc((request, callback) => {
+    const result = verifyResult(request, trusted);
+    callback(result);
+    if (result === -2 && !warned) {
+      warned = true;
+      dialog.showErrorBox('Tempest', 'El certificado del servidor cambió. Cierra y abre Tempest.');
+    }
+  });
+  return true;
+}
+
 // ─── Modo cliente: comprobar que el servidor de la red responde ─────────────
 function pingServer() {
-  const client = SERVER_URL.startsWith('https:') ? require('https') : http;
+  if (IS_TLS) {
+    return net.fetch(`${SERVER_URL}/health`, { signal: AbortSignal.timeout(3000) })
+      .then((res) => res.ok, () => false);
+  }
   return new Promise((resolve) => {
-    const request = client.get(`${SERVER_URL}/health`, (res) => {
+    const request = http.get(`${SERVER_URL}/health`, (res) => {
       res.resume();
       resolve(res.statusCode === 200);
     });
@@ -88,7 +139,7 @@ function useThisMachine() {
 }
 
 async function acceptServerVersion() {
-  const result = await checkServerVersion(SERVER_URL);
+  const result = await checkServerVersion(SERVER_URL, IS_TLS ? { fetchImpl: (url, options) => net.fetch(url, options) } : {});
   if (result.compatible) return true;
   const server = result.serverApp ? `Tempest ${result.serverApp}` : 'una versión sin comprobación';
   const { response } = await dialog.showMessageBox({
@@ -106,16 +157,24 @@ async function acceptServerVersion() {
 
 // Devuelve false si el usuario decide no seguir como cliente.
 async function connectToServer() {
+  let trusted = !IS_TLS;
   for (;;) {
     for (let attempt = 0; attempt < 5; attempt++) {
-      if (await pingServer()) return true;
+      if (!trusted) {
+        const peer = await readPeerCertificate(SERVER_URL).catch(() => null);
+        if (peer) {
+          if (!await trustServer(peer)) return false;
+          trusted = true;
+        }
+      }
+      if (trusted && await pingServer()) return true;
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
     const { response } = await dialog.showMessageBox({
       type: 'warning',
       title: 'Tempest',
       message: `No hay respuesta del servidor ${SERVER_URL}`,
-      detail: 'Comprueba que el equipo servidor esté encendido, con Tempest abierto y el modo servidor activado.',
+      detail: `Comprueba que el equipo servidor esté encendido, con Tempest abierto y el modo servidor activado.${IS_TLS ? '' : ' Si el servidor usa cifrado, la dirección empieza por https://.'}`,
       buttons: ['Reintentar', 'Usar este equipo', 'Salir'],
       defaultId: 0,
       cancelId: 2
@@ -214,6 +273,14 @@ function createSplashWindow() {
   splashWindow.on('closed', () => { splashWindow = null; });
 }
 
+function isServerUrl(value) {
+  try {
+    return new URL(value).origin === new URL(SERVER_URL).origin;
+  } catch {
+    return false;
+  }
+}
+
 // ─── Crear ventana principal ─────────────────────────────────────────────────
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -235,7 +302,9 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '..', 'frontend', 'index.html'));
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    // El navegador del sistema no conoce el certificado fijado: el archivo se descarga aquí.
+    if (IS_TLS && isServerUrl(url)) mainWindow.webContents.downloadURL(url);
+    else shell.openExternal(url);
     return { action: 'deny' };
   });
 
@@ -378,6 +447,13 @@ app.whenReady().then(async () => {
     setupEnvironment();
     if (IS_CLIENT) {
       if (!await connectToServer() || !await acceptServerVersion()) return app.quit();
+      if (IS_TLS) {
+        session.defaultSession.on('will-download', (_event, item) => {
+          item.once('done', (_done, state) => {
+            if (state === 'interrupted') dialog.showErrorBox('Tempest', `No se pudo descargar ${item.getFilename()}.`);
+          });
+        });
+      }
     } else {
       startBackend();
       await waitForBackend();     // Express respondiendo

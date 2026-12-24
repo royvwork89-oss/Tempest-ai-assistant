@@ -270,6 +270,21 @@ test('un chat o proyecto borrado no se vuelve a crear', async () => {
   assert.ok(!fs.existsSync(dir));
 });
 
+test('los guardados posteriores al borrado no recrean el chat ni el proyecto', async () => {
+  const memory = require('../services/memory.service');
+  const chat = { projectId: 'Fugaz', chatId: 'chat-1' };
+  await call('ana', '/project/create', { projectId: 'Fugaz' });
+  await call('ana', '/chat/create', chat);
+  const options = { userId: 'ana', ...chat, mustExist: true };
+  const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'Fugaz');
+  await call('ana', '/project/delete', { projectId: 'Fugaz' });
+  memory.addChatHistoryMessage('user', 'me llamo x', options);
+  memory.addMessage('user', 'me gusta x', options);
+  memory.getFullMemory(options);
+  assert.ok(!fs.existsSync(dir));
+  assert.strictEqual((await call('ana', '/chat/documents?projectId=Fugaz&chatId=chat-1')).status, 404);
+});
+
 test('un usuario nuevo puede leer General sin carpeta previa', async () => {
   assert.strictEqual((await call('beto', '/chat/history?projectId=general&chatId=default')).status, 200);
 });

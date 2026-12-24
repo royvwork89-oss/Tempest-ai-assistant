@@ -853,13 +853,20 @@ async function _bindServerMode() {
   const section = document.getElementById('settingsServerModeSection');
   const toggle = document.getElementById('settingsServerModeToggle');
   const statusText = document.getElementById('settingsServerModeStatus');
+  const tlsToggle = document.getElementById('settingsServerTlsToggle');
   if (!section || !toggle) return;
 
   const show = (data) => {
     toggle.checked = data.enabled;
+    if (tlsToggle) tlsToggle.checked = !!data.tls;
     const lines = [];
     if (data.restartNeeded) lines.push('Reinicia Tempest para aplicar el cambio.');
-    if (data.active && data.addresses.length) lines.push(`Direcciones de este equipo: ${data.addresses.join(', ')}`);
+    if (data.active && data.addresses.length) {
+      const addresses = data.tlsActive ? data.addresses.map((address) => `https://${address}:3005`) : data.addresses;
+      lines.push(`Direcciones de este equipo: ${addresses.join(', ')}`);
+    }
+    if (data.tlsError) lines.push(`No se abrió la red: ${data.tlsError}`);
+    if (data.fingerprint) lines.push(`Huella del certificado: ${data.fingerprint}`);
     if (data.defaultPassword) lines.push('Para activarlo, primero cambia la contraseña "admin".');
     statusText.textContent = lines.join(' ');
     statusText.classList.toggle('hidden', !lines.length);
@@ -870,11 +877,11 @@ async function _bindServerMode() {
     if (data.ok) show(data);
   };
 
-  toggle.onchange = async () => {
+  const save = async (change) => {
     const res = await fetchWithAuth(`${BASE_URL}/server-mode`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled: toggle.checked })
+      body: JSON.stringify(change)
     });
     const data = await res.json();
     if (data.ok) return show(data);
@@ -882,6 +889,8 @@ async function _bindServerMode() {
     statusText.textContent = data.error;
     statusText.classList.remove('hidden');
   };
+  toggle.onchange = () => save({ enabled: toggle.checked });
+  if (tlsToggle) tlsToggle.onchange = () => save({ tls: tlsToggle.checked });
 
   section.classList.remove('hidden');
   try { await load(); } catch (err) { console.warn('[settings] modo servidor:', err.message); }
@@ -1308,17 +1317,24 @@ export async function initSettings(isAdmin) {
   // Toggle debug
   if (_isAdmin) {
     debugToggle.addEventListener('change', async () => {
+      const status = document.getElementById('settingsDebugStatus');
+      const wanted = debugToggle.checked;
+      status.classList.add('hidden');
       try {
         const res = await fetchWithAuth(`${BASE_URL}/debug/toggle`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ enabled: debugToggle.checked })
+          body: JSON.stringify({ enabled: wanted })
         });
         const data = await res.json();
-        _updatePanelVisibility(debugToggle.checked);
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo cambiar el modo desarrollador.');
+        debugToggle.checked = data.devMode;
+        _updatePanelVisibility(data.devMode);
       } catch (err) {
         console.error('[settings] toggle error:', err);
-        debugToggle.checked = !debugToggle.checked;
+        debugToggle.checked = !wanted;
+        status.textContent = err.message;
+        status.classList.remove('hidden');
       }
     });
   }

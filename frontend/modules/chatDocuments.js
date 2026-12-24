@@ -73,7 +73,7 @@ async function setStatus(doc, status) {
       body: JSON.stringify({ projectId: state.projectId, chatId: state.chatId, docId: doc.id, status }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) showErrorToast(data.error || 'No se pudo actualizar el documento');
+    if (!res.ok || !data.ok) showErrorToast(data.message || data.error || 'No se pudo actualizar el documento');
   } catch (err) {
     console.error('[chatDocuments] setStatus falló:', err.message);
     showErrorToast('No se pudo actualizar el documento');

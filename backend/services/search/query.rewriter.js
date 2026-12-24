@@ -142,7 +142,7 @@ async function resolveSearchQuery({ message, previousUserMessages = [], provider
     );
     const query = cleanModelQuery(raw);
     if (isUsableQuery(query, [current, ...previous])) return { query, source: 'model' };
-    console.warn(`[WEB SEARCH] consulta del modelo descartada: "${query.slice(0, 80)}"`);
+    console.warn(`[WEB SEARCH] consulta del modelo descartada (${query.length} caracteres)`);
   } catch (err) {
     console.warn('[WEB SEARCH] no se pudo reescribir la consulta con el modelo:', err.message);
   }

@@ -237,6 +237,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Excel/CSV, dos regresiones del revisor (23/12): la coma une valores («Alta, Media») y las filas reales con «Total/Parcial» o «Subtotal sin IGV» ya no se excluyen; una cifra combinada se ve en los listados. `node --test` 364/364; **sin probar** en la app, sin commit. Límite: un total desactualizado en la 2.ª columna, en fila sin huecos, se cuenta como dato y se avisa.
 
 - Excel/CSV, bloqueo del repaso (23/12): una fila «Total» que también podría ser un dato ya no se excluye, no se calcula (decisión del coordinador, plan revisado por un segundo subagente Claude Opus 5.6). Sumas acumuladas: 50 000 filas en 0,3 s. `node --test` 367/367; **sin probar** en la app, sin commit. Efecto: «Total»/«Subtotal» en 2.ª columna con fila completa ahora se rechaza.
+- Excel/CSV, gráfica de líneas y aviso de fechas ilegibles (24/12 noche, NEXUS; plan revisado con Claude Opus 5.6): «(vacío)» fuera de la línea y anotado, meses sin valor sin línea, posición proporcional, sin botón «Líneas» sin serie temporal. `node --test` 388/388; **sin probar** en la app y sin captura «antes» (fallo visto por lectura), sin commit. Contrato actualizado, con el límite de «X Total».
 
 - «Antes» del renombrado o borrado que reaparece (23/12, NEXUS, app): casos 1 a 6 reproducidos (122A-128A). Casos 7 y 8 sin «antes»: corrieron con el frontend ya editado.
 
@@ -254,6 +255,25 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Turno 30 (23/12, NEXUS): router final, diez de diez (169D-178D).
 
 - Turno 31 (23/12, NEXUS): documento Word con lo anterior, gráficas y filas de historial del Dev Panel pasan (179D-182D).
+
+- Memoria sin duplicados y log de búsqueda web (23/12, NEXUS; `node --test` 394/394; app sin probar; sin commit): el
+  perfil compara gustos, objetivos y preferencias sin mayúsculas, acentos, punto final ni artículo inicial (los ya
+  guardados no se tocan); «me gusta que respondas…» ya no entra también como gusto; `searchQuery` solo va al log con
+  el consentimiento del usuario y el aviso de consulta descartada ya no la repite. Pendiente del «antes» de QA: botón
+  🌐 que se ve apagado y sigue buscando tras guardar en Servicios (con él va recordar el interruptor) e interruptor
+  Dev Mode sin `ADMIN_MODE`. No hecho: dos dominios de una misma empresa (no hay forma fiable); visto sin corregir:
+  `deportes.abc.es` y `abc.es` cuentan como dos sitios, «no me gustan X» se guarda como gusto y «José» queda «JosÉ».
+
+- Turno 32 (23/12, NEXUS): borrar un chat mientras genera no lo recrea, suma por mes con mes sin filas y fecha vacía correcta, tres frases del router correctas (183D-186D). Un envío no arrancó una vez, sin causa y sin repetirse.
+
+- Turno 33 (23/12, NEXUS): «antes» reproducidos: guardar Servicios apaga el botón 🌐 pero sigue buscando; «Debug activo» queda marcado sin ADMIN_MODE y no avisa (187A-191A). Falta corregirlos.
+
+- Botón 🌐 y aviso de Dev Mode (24/12, NEXUS; `node --test` 405/405; app sin probar; sin commit; «antes» 187A-191A):
+  el botón ya no se ve apagado mientras sigue buscando tras guardar en Servicios, y recuerda el estado por usuario y
+  proveedor (decisión reversible, a revisar por el usuario: encendido, sigue encendido tras reiniciar); el interruptor
+  Debug vuelve a su sitio y muestra por qué no se pudo activar.
+
+- Turno 34 (24/12, NEXUS): «después» pasa: la búsqueda web se conserva al guardar y reiniciar, es por usuario, y «Debug activo» sin ADMIN_MODE se apaga y lo explica (192D-196D).
 
 ## Dónde se probó (v4.0.1)
 
@@ -416,12 +436,20 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
+### Cifrado opcional del modo servidor (23/12 noche, NEXUS, sin commit)
+- Hecho: interruptor «Cifrar las conexiones (HTTPS)», apagado por defecto; con él apagado el servidor escucha como antes. Cliente Electron con huella fijada en la primera conexión.
+- Elegido: mismo puerto 3005 (HTTP solo en este equipo, HTTPS para la red; comprobado que Windows permite las dos escuchas), certificado propio generado con `node:crypto`.
+- Descartado: puerto 3443 (quien actualiza no tendría la regla del firewall); `New-SelfSignedCertificate` (toca el almacén de Windows); `pkijs` (solo dependencia de desarrollo); proxy en el mismo equipo (anula `localOnly`).
+- Revisor (Opus) sobre el plan: estado falso si HTTPS no abre, certificado válido fijado por error, orden respecto a la caché de Chromium; corregidos.
+- Pruebas: `tests/tls.test.js` (7) y `node --test` 401/401 en NEXUS. Sin probar: la app real, Electron cliente (diálogo de huella, `net.fetch`, descarga, imágenes, streaming, subida grande), otro equipo, desktop y empaquetado.
+- Para el usuario: si activa el cifrado, los clientes deben cambiar la dirección a `https://` y volver a iniciar sesión; el navegador de otro equipo muestra un aviso.
+
 ### Proyecto o chat borrado que reaparecía (23/12, NEXUS)
 
 - Causa: la interfaz no actualizaba el chat activo al borrar o renombrar, y leer un archivo ausente lo creaba.
 - Solo interfaz o interfaz más backend: elegido ambos; la interfaz sola no cubre otro cliente ni un historial en vuelo.
 - Exentas las peticiones sin `projectId` y el chat `default` de un proyecto existente o de General.
-- Limitaciones: borrar desde otro cliente durante imagen o video aún recrea (guardado en `chat.controller.js`); ajustes y archivos de contexto recrean la carpeta; el aviso de doblaje va al chat activo al terminar.
+- Limitaciones: borrar mientras se genera ya no recrea (23/12, `mustExist` en `memory.service.js`, plan revisado por Opus, 384 pruebas, sin probar en la app); renombrar el proyecto durante la generación pierde la respuesta sin aviso; ajustes y archivos de contexto recrean la carpeta; el aviso de doblaje va al chat activo al terminar.
 
 ### Seguridad en red, segunda vuelta (23/12 noche, NEXUS)
 
@@ -569,3 +597,10 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 - 23/12, QA turno 29: router y seguridad pasan en la app (159D-168D) sobre v4.1.0.18. Pendiente sin corregir: "hazlo en un documento word" crea un .docx sobre como hacer un documento Word, no con lo anterior del chat.
 - 23/12: «hazlo en un documento word» usa la última respuesta del chat (`services/documentSource.js`; con «resume/traduce…» el modelo parte de ella). 381 pruebas; sin probar en la app.
+
+### Router: disparadores restantes y análisis de loop_detected (23/12, NEXUS, sin commit)
+- Corregido: «arquitectura», «migra» y «patrones» solo eligen Código pesado si el pedido o el proyecto son técnicos; «parchea…» en contexto de código va a parche. «cuéntame sobre X» y «aplica un patch» ya funcionaban (comprobado con script).
+- Consultas para QA («antes» solo si la app sigue con el código viejo, «después» tras reiniciar): «cómo va la arquitectura románica», «quiero migrar a Canadá», «parchea la función login».
+- Sin tocar: «refactoriza mi currículum» sigue en Código; «¿puedes aplicar un patch?» sigue en General.
+- loop_detected (solo análisis): el detector (localai.service.js ~573-586) corta ante cualquier repetición pegada de 15 a 140 caracteres; comprobado que una línea de guiones o «=», el separador de una tabla o 32 espacios seguidos lo disparan (falso positivo). El caso del docstring repetido puede ser un bucle real del modelo: sin reproducir. Propuesta: ignorar tramos de un solo carácter o sin letras y exigir 3 repeticiones; prueba con la función extraída. Pendiente de decisión.
+- Pruebas: node --test 383/383; app y desktop sin probar.

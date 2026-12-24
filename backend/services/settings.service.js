@@ -250,7 +250,17 @@ function setServerMode(enabled) {
   _writeSettings({ serverMode: enabled === true });
 }
 
+function getTlsMode() {
+  return _readSettings().tlsMode === true;
+}
+
+function setTlsMode(enabled) {
+  _writeSettings({ tlsMode: enabled === true });
+}
+
 module.exports = {
+  getTlsMode,
+  setTlsMode,
   setModelsDirSetting,
   setModelLocation,
   clearModelsDirPrevious,

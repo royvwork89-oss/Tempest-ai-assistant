@@ -254,9 +254,18 @@ initDefaultAdmin().then(async () => {
     console.warn('[server] Modo servidor desactivado en este arranque: hay un administrador con la contraseña "admin"');
     serverMode = false;
   }
+  let tls = null;
+  if (serverMode && require('./services/settings.service').getTlsMode()) {
+    try {
+      tls = require('./services/tls.service').loadOrCreate();
+    } catch (err) {
+      tls = { error: err.message };
+    }
+  }
   network.listen(app, PORT, serverMode, () => {
-    console.log(`Tempest activo en http://localhost:${PORT}${serverMode ? ` · abierto a la red (${network.lanAddresses().join(', ')})` : ''}`);
-  });
+    const open = network.isServing();
+    console.log(`Tempest activo en http://localhost:${PORT}${open ? ` · abierto a la red${tls ? ' con cifrado' : ''} (${network.lanAddresses().join(', ')})` : ''}`);
+  }, tls);
 
   try {
     await profileService.refreshDetection();

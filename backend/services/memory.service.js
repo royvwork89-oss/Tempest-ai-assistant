@@ -137,14 +137,23 @@ function capitalizeText(value) {
   return clean.replace(/\b[a-záéíóúñ]/gi, char => char.toUpperCase());
 }
 
+function profileKey(value) {
+  const plain = String(value ?? '').toLowerCase().normalize('NFD')
+    .replace(/(n)\u0303|[\u0300-\u036f]/g, (_, n) => (n ? 'ñ' : ''))
+    .replace(/\s+/g, ' ').trim();
+  const bare = plain
+    .replace(/^["'«“¡¿\s]+|["'»”.,;:!?\s]+$/g, '')
+    .replace(/^(?:el|la|los|las) (?=\S)/, '');
+  return bare || plain;
+}
+
 function addUnique(array, value) {
   const cleanValue = normalizeText(value);
 
   if (!cleanValue) return array;
 
-  const exists = array.some(
-    item => item.toLowerCase() === cleanValue.toLowerCase()
-  );
+  const key = profileKey(cleanValue);
+  const exists = array.some(item => profileKey(item) === key);
 
   if (!exists) {
     array.push(cleanValue);
@@ -166,25 +175,27 @@ function saveProfile(profile, options = {}) {
 
 function loadProjectMemory(options = {}) {
   const paths = getPaths(options);
+  if (options.mustExist && !fs.existsSync(paths.projectDir)) return getInitialProjectMemory();
   return readJson(paths.projectMemoryFile, getInitialProjectMemory(), setAside);
 }
 
 function saveProjectMemory(projectMemory, options = {}) {
   const paths = getPaths(options);
+  if (options.mustExist && !fs.existsSync(paths.projectDir)) return projectMemory;
   writeJson(paths.projectMemoryFile, projectMemory);
   return projectMemory;
 }
 
 function loadChatMemory(options = {}) {
   const paths = getPaths(options);
-  return readJson(paths.chatFile, {
-    ...getInitialChatMemory(),
-    chatId: paths.chatId
-  }, rejectDamagedChat);
+  const initial = { ...getInitialChatMemory(), chatId: paths.chatId };
+  if (options.mustExist && !fs.existsSync(paths.chatFile)) return initial;
+  return readJson(paths.chatFile, initial, rejectDamagedChat);
 }
 
 function saveChatMemory(chatMemory, options = {}) {
   const paths = getPaths(options);
+  if (options.mustExist && !fs.existsSync(paths.chatFile)) return chatMemory;
   writeJson(paths.chatFile, chatMemory);
   return chatMemory;
 }
@@ -397,14 +408,11 @@ function detectUserData(message, options = {}) {
     const match = text.match(pattern);
 
     if (match && match[1]) {
-      const value = normalizeText(match[1])
-        .replace(/^la\s+|^el\s+|^los\s+|^las\s+/i, '');
+      const key = profileKey(match[1]);
 
       profile.likes = Array.isArray(profile.likes) ? profile.likes : [];
 
-      profile.likes = profile.likes.filter(
-        item => item.toLowerCase() !== value.toLowerCase()
-      );
+      profile.likes = profile.likes.filter(item => profileKey(item) !== key);
 
       saveProfile(profile, options);
       return;
@@ -427,7 +435,7 @@ function detectUserData(message, options = {}) {
   ];
 
   const likePatterns = [
-    /me gusta\s+(.+)/i,
+    /me gusta\s+(?!que respondas\b)(.+)/i,
     /me gustan\s+(.+)/i
   ];
 
@@ -454,7 +462,7 @@ function detectUserData(message, options = {}) {
     if (match && match[1]) {
       const extractedName = capitalizeText(match[1]);
 
-      if (profile.name && profile.name !== extractedName) {
+      if (profile.name && profileKey(profile.name) !== profileKey(extractedName)) {
         profile.previousNames = Array.isArray(profile.previousNames)
           ? profile.previousNames
           : [];
@@ -803,6 +811,7 @@ module.exports = {
   // arriba y no debería armar rutas a mano.
   getPaths,
   chatExists,
-  getChatDocsDirInfo
+  getChatDocsDirInfo,
+  profileKey
 
 };

@@ -36,7 +36,7 @@ function hasCodeTypes(contextFileTypes = []) {
 }
 
 // Palabras de uso cotidiano: solas no bastan para elegir un modelo de código.
-const AMBIGUOUS_CODE_WORDS = /^(?:diseña|métodos?|clase|función|funciones|utilidad|componente|interface)$/i;
+const AMBIGUOUS_CODE_WORDS = /^(?:diseña|métodos?|clase|función|funciones|utilidad|componente|interface|arquitectura|migra|patr[oó]n(?:es)?)$/i;
 
 function findCodeTrigger(regex, message, technical) {
   const found = message.replace(/migrañas?/gi, ' ').match(new RegExp(regex.source, 'gi')) || [];

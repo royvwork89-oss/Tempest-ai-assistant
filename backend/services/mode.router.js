@@ -205,7 +205,8 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     const hasFiles = files.length > 0;
 
     // 1b. Patch trigger — prioridad sobre strict
-    if (hasPatchTrigger(text)) {
+    if (hasPatchTrigger(text)
+        || (/\bparche(?:a|ar|ame|alo|ala)\b/.test(text) && (hasProjectContext || codeIntent(rawMessage) === 'code'))) {
         return { mode: 'coder', variant: 'patch', reason: 'patch trigger explícito' };
     }
 

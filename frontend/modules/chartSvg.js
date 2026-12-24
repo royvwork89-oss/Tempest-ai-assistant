@@ -2,6 +2,19 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAX_POINTS = 40;
 const WIDTH = 560;
 const LABELS = { bar: 'Barras', line: 'Líneas', none: 'Ocultar gráfica' };
+const LABEL_GAP = 75;
+
+function period(label) {
+  const match = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(label);
+  if (!match) return null;
+  const [, year, month, day] = match;
+  if (day) return { unit: 'day', at: Date.UTC(year, month - 1, day) / 86400000 };
+  if (month) return { unit: 'month', at: year * 12 + Number(month) };
+  return { unit: 'year', at: Number(year) };
+}
+
+const broken = (line) => line.some((point, i) => i > 0 && point.at - line[i - 1].at > 1);
+const joined = (line) => line.some((point, i) => i > 0 && point.at - line[i - 1].at === 1);
 
 export function chartData(analysis) {
   const columns = analysis?.columns;
@@ -13,8 +26,17 @@ export function chartData(analysis) {
     .filter((row) => typeof row[value] === 'number' && Number.isFinite(row[value]))
     .map((row) => ({ label: String(row[0] ?? '(vacío)'), value: row[value] }));
   if (points.length < 2) return null;
-  const temporal = columns[0].type === 'date' && !analysis.plan.sort;
-  return { type: temporal ? 'line' : 'bar', title: `${columns[value].label} por ${columns[0].label}`, points };
+  const data = { type: 'bar', title: `${columns[value].label} por ${columns[0].label}`, points, line: points, unit: null, undated: [] };
+  if (columns[0].type !== 'date') return data;
+  const dated = [];
+  for (const point of points) {
+    const found = period(point.label);
+    if (found) dated.push({ ...point, ...found });
+    else data.undated.push(point);
+  }
+  if (analysis.plan.sort || dated.length < 2) return { ...data, line: null };
+  const unit = dated[0].unit;
+  return { ...data, type: unit === 'day' || joined(dated) ? 'line' : 'bar', line: dated, unit };
 }
 
 function svgElement(tag, attributes, text) {
@@ -62,22 +84,50 @@ function barChart({ points, title }, format) {
   return svg;
 }
 
-function lineChart({ points, title }, format) {
+function segments(line, unit) {
+  const cut = unit === 'month' || unit === 'year';
+  const parts = [[]];
+  line.forEach((point, i) => {
+    if (cut && i > 0 && point.at - line[i - 1].at > 1) parts.push([]);
+    parts.at(-1).push(i);
+  });
+  return parts.filter((part) => part.length > 1);
+}
+
+function lineNotes({ line, unit, undated }, format) {
+  const notes = undated.map((point) => `Sin fecha válida: ${format(point.value)} (no aparece en la línea).`);
+  if (unit && broken(line)) {
+    notes.push(unit === 'day' ? 'Los días sin valor se unen con línea recta.' : 'Los periodos sin valor en este resultado quedan sin línea.');
+  }
+  return notes.map((text) => {
+    const note = document.createElement('div');
+    note.className = 'analysis-notice';
+    note.textContent = text;
+    return note;
+  });
+}
+
+function lineChart({ line: points, unit, title }, format) {
   const svg = canvas(220, title);
   const y = scale(points, 180, 16);
-  const x = (i) => 90 + (i * 440) / (points.length - 1);
+  const position = (i) => (unit ? points[i].at - points[0].at : i);
+  const x = (i) => 90 + (position(i) * 430) / position(points.length - 1);
   const ticks = [...new Set([Math.min(0, ...points.map((p) => p.value)), Math.max(0, ...points.map((p) => p.value))])];
   for (const tick of ticks) {
     svg.appendChild(svgElement('line', { x1: 90, x2: 530, y1: y(tick), y2: y(tick), stroke: 'currentColor', opacity: 0.25 }));
     svg.appendChild(svgElement('text', { x: 82, y: y(tick) + 4, 'text-anchor': 'end' }, format(tick)));
   }
-  svg.appendChild(svgElement('polyline', {
-    points: points.map((p, i) => `${x(i)},${y(p.value)}`).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': 2,
-  }));
-  const step = Math.ceil(points.length / 6);
+  for (const part of segments(points, unit)) {
+    svg.appendChild(svgElement('polyline', {
+      points: part.map((i) => `${x(i)},${y(points[i].value)}`).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': 2,
+    }));
+  }
+  let labelled = -Infinity;
   points.forEach((point, i) => {
     svg.appendChild(titled(svgElement('circle', { cx: x(i), cy: y(point.value), r: 3.5 }), `${point.label}: ${format(point.value)}`));
-    if (i % step === 0) svg.appendChild(svgElement('text', { x: x(i), y: 204, 'text-anchor': 'middle' }, shorten(point.label, 10)));
+    if (x(i) - labelled < LABEL_GAP) return;
+    labelled = x(i);
+    svg.appendChild(svgElement('text', { x: x(i), y: 204, 'text-anchor': 'middle' }, shorten(point.label, 10)));
   });
   return svg;
 }
@@ -91,13 +141,15 @@ export function renderChart(analysis, format) {
   const holder = document.createElement('div');
   const buttons = new Map();
   const show = (type) => {
-    holder.replaceChildren(...(type === 'none' ? [] : [(type === 'line' ? lineChart : barChart)(data, format)]));
+    const content = type === 'line' ? [lineChart(data, format), ...lineNotes(data, format)] : type === 'bar' ? [barChart(data, format)] : [];
+    holder.replaceChildren(...content);
     for (const [name, button] of buttons) {
       button.setAttribute('aria-pressed', String(name === type));
       button.style.fontWeight = name === type ? '700' : '400';
     }
   };
   for (const [type, label] of Object.entries(LABELS)) {
+    if (type === 'line' && !data.line) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
