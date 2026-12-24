@@ -200,3 +200,5 @@ QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendiente
 [barra] 24/12: chat.controller.js (alta/baja de generaciones y renameProject), context.routes.js, validateIds.middleware.js, context.service.js, vector.store.js, generate-embeddings.js y shell/main.js editados y LIBERADOS (409 pruebas, sin commit, sin probar en la app).
 [pendientes] 24/12 00:35 (QA turno 35): RESERVADOS memory.service.js, search/search.service.js (solo _siteKey), tests/memory.profile.test.js.
 [pendientes] 24/12: LIBERADOS (412 pruebas, sin commit; falta «después» de QA).
+
+[barra] 24/12: context.controller.js (writeEmbeddingsStatus, una linea) editado y LIBERADO. Sin commit.

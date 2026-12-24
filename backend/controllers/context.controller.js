@@ -512,6 +512,7 @@ function embeddingsStatusPath(projectDataPath) {
 }
 
 function writeEmbeddingsStatus(projectDataPath, state, extra = {}) {
+  if (!fs.existsSync(projectDataPath)) return;
   try {
     const p = embeddingsStatusPath(projectDataPath);
     fs.mkdirSync(path.dirname(p), { recursive: true });

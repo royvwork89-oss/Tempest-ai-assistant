@@ -570,7 +570,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
       // Detectar loop genérico en tiempo real
       if (fullReply.length > 60) {
         const isHeavyModel = (options.primaryModel || '').includes('14b');
-        const loopWindow = isHeavyModel ? -900 : -600;
+        const loopWindow = isHeavyModel ? -1500 : -600;
         const minLength = isHeavyModel ? 180 : 15;
         const loopMaxLength = isHeavyModel ? 500 : 140;
         const recent = fullReply.slice(loopWindow);
