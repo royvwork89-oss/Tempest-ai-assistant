@@ -13,6 +13,7 @@ const {
 
 const { authMiddleware } = require('../middleware/auth.middleware');
 const { fileAccess } = require('../middleware/fileAccess.middleware');
+const { validateIds, requireExistingChat } = require('../middleware/validateIds.middleware');
 
 cleanupOldDocuments();
 
@@ -30,7 +31,7 @@ setInterval(() => {
   }
 }, 60 * 60 * 1000); // cada hora
 
-router.post('/document/generate', authMiddleware, generateDocument);
+router.post('/document/generate', authMiddleware, validateIds, requireExistingChat, generateDocument);
 router.get('/documents/:filename', fileAccess, viewDocument);
 router.get('/documents/download/:filename', fileAccess, downloadDocument);
 

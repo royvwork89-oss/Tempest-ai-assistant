@@ -112,6 +112,7 @@ Turno 27 (QA, app con datos temporales, puertos 3005 y 9222, GPU: «después» d
 Turno 28 (QA, puertos 3005 y 9222, datos temporales: «después» de seguridad, servidor aislado y luego app): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 29 (QA, app con datos temporales, puertos 3005 y 9222, GPU: router repetido y seguridad): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 30 (QA, app con datos temporales: turno final del router): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 31 (QA, app con datos temporales: documento Word, gráficas y Dev Panel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
@@ -159,3 +160,15 @@ Antes: traer origin/work, confirmar con hostname que es indomita, leer claude/av
 8. Doblaje, documentos por chat y perfil Storm con sus modelos.
 9. Instalador: generarlo e instalarlo desde cero.
 10. Cliente-servidor desde un segundo equipo, solo si esta en la misma red.
+
+## Cola de trabajo hasta las 7:00 (usuario: "quiero aprovechar para avanzar, que no se queden sin hacer nada")
+Ahora (limite de 5 h al 83 %): [hora] documento word con lo anterior del chat; [barra] documento pedido en chat borrado sin aviso.
+Barra lateral: documento pedido en chat borrado (23/12): document.routes.js y api.js editados y liberados; chat.js sin tocar. Sin commit.
+Desde las 23:46, al quedar libre cada chat toma lo siguiente de su fila:
+- Excel: total en lineas del mes sin huecos y "(vacio)" en graficas de lineas; limites menores del revisor; documentar en contratos.md.
+- Barra: comprobacion de chat existente durante la respuesta y en /chat/documents; ROADMAP vX/v4.0 de interfaz sin decisiones (buscar en todos los chats).
+- Hora/router: ROADMAP ~1658-1662 restantes; loop_detected (~1675) solo analisis.
+- Pendientes: ROADMAP ~1627-1631 memoria (duplicados); ~1646-1651 busqueda web (recordar interruptor, dominios iguales, consentimiento en el log).
+- Seguridad: TLS opcional, apagado por defecto, segun la nota del plan; sin certificados descargados.
+- QA: graficas, filas del Dev Panel y lo que entreguen.
+Nada de descargas, GPU pesada fuera de QA, decisiones de producto grandes ni documentacion oficial.

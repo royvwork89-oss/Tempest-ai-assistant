@@ -368,6 +368,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `detectDocumentRequest` ignora las líneas que empiezan con `>` (citas).
 
 ## CHAT O PROYECTO QUE NO EXISTE
+- `/document/generate` tambien responde `chat_missing` (404); `generateDocument` (api.js) devuelve el `message` como `error`.
 
 - `requireExistingChat` / `requireExistingProject` (`validateIds.middleware.js`) responden 404 `{ error: "chat_missing", message }` en `/chat`, historial, guardar mensaje, renombrar, exportar, crear e importar chat. Guardar o enviar exige haber creado antes el chat.
 - La interfaz usa `leaveDeleted` y `renameActiveProject` (`chatState.js`); renombrar un proyecto emite `project-renamed`.
+- `/document/generate`: si el pedido apunta a lo conversado («hazlo», «eso», «lo anterior»), el contenido es la última respuesta del asistente que no sea tarjeta de documento (`services/documentSource.js`); sin historial o con tema propio, se redacta desde el pedido.

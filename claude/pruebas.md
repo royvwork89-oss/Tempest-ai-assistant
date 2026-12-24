@@ -594,6 +594,18 @@ Seguridad (servidor aislado, «otro equipo» simulado): los siete casos dan lo m
 
 App reiniciada con datos temporales. Diez consultas, un chat nuevo cada una: pasan las diez (169D-178D, en el orden pedido). Correo, corregir y Roma van a General; MySQL y la función a Código rápido; la receta y «quiero que hagas un documento word» generan archivo; «¿Qué es un archivo pdf?», «resume este pdf» y «crea una función que genere un pdf» no. El contenido del Word trata sobre cómo crear un documento Word (la petición no daba tema).
 
+### Turno 31: documento Word, gráficas y Dev Panel (23/12, NEXUS, dev, Breeze)
+
+v4.1.0.20 más cambios sin commit (documentSource, document.controller, api.js). Datos temporales, borrados al terminar.
+
+| Prueba | Resultado |
+| --- | --- |
+| receta de arroz con leche y luego `hazlo en un documento word` | pasa (179D): el `.docx` trae la receta |
+| `suma el monto por ciudad` y `por mes` (CSV inventado de 600 filas) | pasa (180D, 181D): cifras iguales a las calculadas aparte; barras y líneas se dibujan |
+| Dev Panel: Tokens historial, Mensajes historial e Historial | pasa (182D) con `ADMIN_MODE=true`: 3 / 5248, 1 / 1 y las dos peticiones |
+
+Aparte: sin `ADMIN_MODE=true` el interruptor de Dev Mode queda marcado pero `/debug/toggle` responde 403 y el panel dice «Sin datos aún» sin avisar. Sin probar: desktop, instalador.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

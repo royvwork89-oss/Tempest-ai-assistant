@@ -19,6 +19,8 @@ const {
 
 const { resolveInstalled } = require('../services/model.router/installed.fallback');
 const fileOwner = require('../services/fileOwner.service');
+const memory = require('../services/memory.service');
+const { documentSource } = require('../services/documentSource');
 
 // BUG REAL, encontrado en pruebas de v3.0.0: esta función le pegaba por HTTP a
 // `127.0.0.1:8080/v1/chat/completions` — un servidor LocalAI que ya no existe
@@ -130,14 +132,22 @@ async function generateDocument(req, res) {
 
     console.log('MODELO DOCUMENTO USADO:', selectedModel);
 
-    const content = await generateDocumentContent({
-      prompt,
-      format: finalFormat,
-      model: selectedModel
-    });
+    const source = documentSource(prompt, memory.getChatHistory({
+      userId: req.user?.id || memory.DEFAULT_USER_ID,
+      projectId: req.body.projectId || memory.DEFAULT_PROJECT_ID,
+      chatId: req.body.chatId || memory.DEFAULT_CHAT_ID
+    }));
+
+    const content = source && !source.transform
+      ? source.text
+      : await generateDocumentContent({
+        prompt: source ? `${prompt}\n\nTexto del que debes partir:\n${source.text}` : prompt,
+        format: finalFormat,
+        model: selectedModel
+      });
 
     const generatedTitle = await generateTitleFromText(
-      prompt,
+      source ? source.text.slice(0, 500) : prompt,
       'document',
       selectedModel
     );

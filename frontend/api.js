@@ -513,7 +513,8 @@ export async function generateDocument(prompt, format = 'txt', config = {}) {
     })
   });
 
-  return response.json();
+  const data = await response.json();
+  return data.error === 'chat_missing' ? { ...data, error: data.message } : data;
 }
 
 

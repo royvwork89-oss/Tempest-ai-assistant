@@ -249,8 +249,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Seguridad, segunda vuelta (23/12, NEXUS): «después» de los siete fallos pasa (151D-157D); abrir carpeta, exportar y guardar perfil siguen funcionando en la app (158D).
 
 - Turno 29 (23/12, NEXUS): router tras la corrección pasa (159D-167D) y seguridad sigue pasando (168D). Aparte: «hazlo en un documento word» no usa lo anterior del chat.
+- 23/12: pedir un documento en un chat ya borrado ahora avisa y no lo genera (`document.routes.js`, `api.js`). Sin probar en la app (NEXUS).
 
 - Turno 30 (23/12, NEXUS): router final, diez de diez (169D-178D).
+
+- Turno 31 (23/12, NEXUS): documento Word con lo anterior, gráficas y filas de historial del Dev Panel pasan (179D-182D).
 
 ## Dónde se probó (v4.0.1)
 
@@ -565,3 +568,4 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Revisor, segunda vuelta (23/12): «quiero que hagas…», «necesito que me generes…», «quiero el documento en word» vuelven a generar; «crea una función que genere un pdf» ya no. Pruebas del router 5/5; sin probar en la app.
 
 - 23/12, QA turno 29: router y seguridad pasan en la app (159D-168D) sobre v4.1.0.18. Pendiente sin corregir: "hazlo en un documento word" crea un .docx sobre como hacer un documento Word, no con lo anterior del chat.
+- 23/12: «hazlo en un documento word» usa la última respuesta del chat (`services/documentSource.js`; con «resume/traduce…» el modelo parte de ella). 381 pruebas; sin probar en la app.
