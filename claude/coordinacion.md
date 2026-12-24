@@ -78,6 +78,8 @@ Excel (noche, gráfica de líneas): frontend/modules/chartSvg.js, tests/chart.sv
 | QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: «antes» de documentos fase 1 (seguridad espera permiso para cuentas de prueba) | 23/12 | 23/12 (app cerrada, GPU libre) |
 | Documentos | turno 6: app, 3005, GPU (respuesta vacía) | 23/12 | 23/12 (app cerrada) |
 | Documentos | turno 13: app con datos de prueba aparte, 3005, GPU (aviso de recorte) | 23/12 | 23/12 (app cerrada) |
+| Doblaje | venv de Python (pip speechbrain+demucs y pesos ≈165 MB, el usuario autorizó descargar; sin GPU) | 24/12 | 24/12 (instalado y probado por CPU) |
+| Doblaje | venv de Python (pip torchmetrics+sherpa-onnx; descarga Parakeet v2 ≈683 MB y pesos NISQA ≈2 MB, autorizado por el usuario; CPU, sin GPU) | 24/12 | 24/12 (Parakeet y NISQA listos; Cohere detenida a 71 MB) |
 
 ## Cola de pruebas (orden que fija el coordinador, 23/12)
 El usuario autorizó de antemano a las sesiones a probar; el coordinador decide el orden. No incluye commits, descargas, borrados, leer backend/data/ ni activar el modo servidor.

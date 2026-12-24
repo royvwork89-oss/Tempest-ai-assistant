@@ -1584,6 +1584,25 @@ riesgos en `claude/avance.md` → "v4.1". Cualquier fallo del rerank vuelve al o
       documento de prueba publicable; embeddings híbridos solo si la medición lo justifica
 - [ ] Documentar en `claude/contratos.md`: documentos del chat, perfiles y motor, sección
       "Rerank / sidecar RAG" y la excepción del embedder nomic fuera del gestor
+- [ ] Función «Búsqueda en documentos» en los perfiles de modelos: el embedder deja de estar
+      fijo; recomendado `bge-m3` en Breeze y Storm; apagada en perfiles de usuario o clonados.
+      Apagada, se busca como hoy. Cambiar de modelo obliga a volver a indexar
+- [ ] Función «Reordenar resultados» en los perfiles de modelos, con las mismas reglas:
+      recomendado por decidir entre `bge-reranker-v2-m3` y `llama-nemotron-rerank-1b-v2`
+      (comparar calidad, velocidad y licencia). Apagada, se usa el orden BM25
+- [ ] Las dos funciones con los cuatro bloques de "Añadir una función nueva" (registro,
+      perfiles, editor y descargas), sin descargar nada sin permiso
+- [ ] Los modelos nuevos van como opciones recomendadas, sin paquetes aparte: `bge-m3` y el
+      reranker en sus funciones; `Qwen3-4B` y `Qwen2.5-7B` entre los de chat. En Breeze,
+      `Qwen3-4B` sustituye al `Qwen2.5-3B` (licencia no comercial) si pasa las pruebas
+- [ ] Función «Análisis y gráficas»: ejecutar de forma aislada el código Python que escriba
+      el modelo y mostrar las gráficas, con los paquetes `scipy`, `matplotlib` y `pandas`
+      como descarga opcional. Antes de programar, diseñar el aislamiento (seguridad)
+- [ ] Dejar de recomendar los modelos sin uso comercial cuando su reemplazo esté probado:
+      `Qwen2.5-3B` → `Qwen3-4B`; `Qwen2.5-Coder-3B` → `Qwen3-4B` o `Qwen2.5-7B`. `MMAudio`
+      (CC BY-NC) no tiene reemplazo todavía: se sigue ofreciendo con su aviso. En los
+      perfiles ya creados o clonados no se cambia el modelo sin permiso: se muestra un aviso
+      de licencia con el reemplazo sugerido
 
 ---
 
