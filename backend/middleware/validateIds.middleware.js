@@ -76,4 +76,10 @@ function requireExistingChat(req, res, next) {
   return next();
 }
 
-module.exports = { validateIds, validateProjectParam, requireNewName, requireExistingChat, requireExistingProject };
+function requireExistingProjectParam(req, res, next) {
+  const target = { userId: req.user?.id || memory.DEFAULT_USER_ID, projectId: req.params.projectId };
+  if (target.projectId === memory.DEFAULT_PROJECT_ID || projectExists(target)) return next();
+  return res.status(404).json({ ok: false, code: 'chat_missing', error: 'Este proyecto ya no existe.' });
+}
+
+module.exports = { validateIds, validateProjectParam, requireNewName, requireExistingChat, requireExistingProject, requireExistingProjectParam };

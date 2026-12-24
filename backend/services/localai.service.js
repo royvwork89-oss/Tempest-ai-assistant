@@ -5,7 +5,7 @@ const memory = require('./memory.service');
 const { getCurrentTimeAnswer, getControlledMemoryAnswer } = require('./localai/memory.answers');
 const { buildSystemPrompt } = require('../config/buildSystemPrompt');
 const { getResponseLanguage } = require('./language.service');
-const { looksLikeCutReply, removeIncompleteFileBlock } = require('./localai/response.validator');
+const { isLoopingText, looksLikeCutReply, removeIncompleteFileBlock } = require('./localai/response.validator');
 const { getMaxTokens, getEffectiveContextSize } = require('./localai/token.profiles');
 const profileParams = require('./profiles/profile.params');
 const { isFreeModelPath, validateModelFile } = require('./localai/model.paths');
@@ -581,9 +581,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
         }
 
         const maxLength = isHeavyModel ? 500 : 140;
-        const repeated = new RegExp(`(.{${minLength},${loopMaxLength}})\\1{1,}`, 's').test(recent);
-        const shortLoop = /^(\S+\s*){1,3}\n(\1\s*){3,}/m.test(recent);
-        if (repeated || shortLoop) { stopped = true; break; }
+        if (isLoopingText(recent, { minLength, maxLength: loopMaxLength })) { stopped = true; break; }
 
         // Detector de loops patch
         if (options.mode === 'coder' && options.variant === 'patch') {

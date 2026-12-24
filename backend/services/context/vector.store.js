@@ -34,6 +34,7 @@ function loadStore(projectDataPath) {
  * Guarda el store en disco.
  */
 function saveStore(projectDataPath, store) {
+  if (!fs.existsSync(projectDataPath)) return;
   const p = _storePath(projectDataPath);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, JSON.stringify(store, null, 2));

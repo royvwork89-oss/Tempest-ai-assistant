@@ -140,6 +140,7 @@ const storePath = path.join(projectDataPath, 'context', 'embeddings.json');
 const statusPath = path.join(projectDataPath, 'context', 'embeddings-status.json');
 
 function writeStatus(state, extra = {}) {
+  if (!fs.existsSync(projectDataPath)) return;
   try {
     fs.mkdirSync(path.dirname(statusPath), { recursive: true });
     fs.writeFileSync(statusPath, JSON.stringify({
@@ -159,6 +160,7 @@ function loadStore() {
 }
 
 function saveStore(store) {
+  if (!fs.existsSync(projectDataPath)) return;
   fs.mkdirSync(path.dirname(storePath), { recursive: true });
   fs.writeFileSync(storePath, JSON.stringify(store, null, 2));
 }

@@ -11,6 +11,7 @@ process.env.APP_DATA_DIR = root;
 
 const memory = require('../services/memory.service');
 const { resolveSearchQuery } = require('../services/search/query.rewriter');
+const { pickDistinctSites } = require('../services/search/search.service');
 
 test.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -75,4 +76,25 @@ test('búsqueda web: el aviso de consulta descartada no repite la consulta', asy
   }
   assert.ok(seen.some(line => line.includes('consulta del modelo descartada')));
   assert.ok(!seen.join(' ').includes('marcador secreto'));
+});
+
+test('perfil: los nombres con acento se capitalizan bien', () => {
+  const profile = say(newUser(), 'me llamo josé');
+  assert.strictEqual(profile.name, 'José');
+});
+
+test('perfil: «no me gustan» no se guarda como gusto y borra el que había', () => {
+  const options = newUser();
+  assert.deepStrictEqual(say(options, 'no me gustan los perros').likes || [], []);
+  assert.deepStrictEqual(say(options, 'me gustan los gatos', 'ya no me gustan los gatos').likes, []);
+});
+
+test('búsqueda web: los subdominios cuentan como el mismo sitio', () => {
+  const picked = pickDistinctSites([
+    'https://abc.es/a', 'https://deportes.abc.es/b', 'https://a.gob.mx/c', 'https://b.gob.mx/d',
+    'https://news.bbc.co.uk/e', 'https://bbc.co.uk/f'
+  ].map(url => ({ url })), 10);
+  assert.deepStrictEqual(picked.map(r => r.url), [
+    'https://abc.es/a', 'https://a.gob.mx/c', 'https://b.gob.mx/d', 'https://news.bbc.co.uk/e'
+  ]);
 });

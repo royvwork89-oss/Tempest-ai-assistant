@@ -33,6 +33,7 @@ function loadIndex(projectId, userId = 'local-user') {
 }
 
 function saveIndex(projectId, index, userId = 'local-user') {
+  if (!fs.existsSync(getProjectDataPath(projectId, userId))) return;
   const p = getIndexPath(projectId, userId);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, JSON.stringify(index, null, 2));

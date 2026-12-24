@@ -285,6 +285,17 @@ test('los guardados posteriores al borrado no recrean el chat ni el proyecto', a
   assert.strictEqual((await call('ana', '/chat/documents?projectId=Fugaz&chatId=chat-1')).status, 404);
 });
 
+test('las rutas de contexto no recrean un proyecto borrado', async () => {
+  await call('ana', '/project/create', { projectId: 'Ctx' });
+  await call('ana', '/project/delete', { projectId: 'Ctx' });
+  const res = await call('ana', '/project/Ctx/context/items');
+  assert.strictEqual(res.status, 404);
+  assert.match(res.text, /chat_missing/);
+  const { saveIndex } = require('../services/context/context.service');
+  saveIndex('Ctx', { version: 1, items: [] }, 'ana');
+  assert.ok(!fs.existsSync(path.join(root, 'data', 'users', 'ana', 'projects', 'Ctx')));
+});
+
 test('un usuario nuevo puede leer General sin carpeta previa', async () => {
   assert.strictEqual((await call('beto', '/chat/history?projectId=general&chatId=default')).status, 200);
 });

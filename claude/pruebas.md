@@ -6,6 +6,7 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
+- 24/12 · NEXUS · sin documento · textos con guiones, tabla, sangría y bucles repetidos (prueba automática, sin app) · antes: la regex cortaba con separadores · cambio: isLoopingText() · pasó (3/3; suite 408/408) · falta probar en la app.
 - 23/12 · NEXUS · sin documento · «cómo va la arquitectura románica», «quiero migrar a Canadá», «parchea la función login» (script, sin app) · antes: coder-heavy, coder-heavy, coder-fast · cambio: disparadores ambiguos y «parchea» · después: general, general, coder-patch · pasó (suite 383/383) · falta probar en la app.
 
 ### Regresiones del revisor en router y 136D (23/12 · NEXUS · pruebas automáticas)
@@ -637,6 +638,19 @@ Cambios sin commit sobre v4.1.0.21 (entre ellos webSearch.js y settings.js).
 - 24/12 · NEXUS · sin documento · con 🌐 activo en admin, entrar con un segundo usuario de prueba que también tiene búsqueda · cambio previo: el mismo · **pasó** · lo ve apagado (195D); al volver admin sigue activo.
 - 24/12 · NEXUS · sin documento · activar «Debug activo» sin ADMIN_MODE · cambio previo: el arreglo de pendientes · **pasó** · vuelve a apagado, sale el texto que pide ADMIN_MODE=true y el panel no aparece (196D).
 - Sin probar: desktop, instalador, Debug activo con ADMIN_MODE=true tras este cambio.
+
+### Turno 35: tabla y script sin cortes, renombrar generando y «antes» de memoria y sitios (24/12, NEXUS, dev, Breeze)
+
+- 24/12 · NEXUS · sin documento · «dame una tabla en markdown de 6 columnas» · cambio previo: detector de bucles (isLoopingText), sin commit · **pasó** · cabecera, separador y fila completos (198D). El chat la muestra como texto, no como tabla.
+- 24/12 · NEXUS · sin documento · «escribe un script con una línea separadora de guiones» · cambio previo: el mismo · **pasó** · bloque de código y explicación completos (199D).
+- 24/12 · NEXUS · sin documento · renombrar un proyecto mientras genera · cambio previo: el rechazo en /project/rename, sin commit · **pasó** · por la API (como otra ventana) responde «Hay una respuesta en curso en este proyecto. Renómbralo cuando termine.»; en la app el menú no se abre y el botón del diálogo avisa «Espera a que termine la respuesta.» (200D); al terminar, renombrar funciona y el chat sigue en el proyecto.
+- 24/12 · NEXUS · sin documento · «me llamo josé» y «no me gustan los perros» · cambio previo: ninguno («antes») · **falló (reproducido)** · profile.json: name «JosÉ», likes ["los perros"] (197A). Causa leída: capitalizeText usa \b, que no cuenta la é como letra; los patrones de rechazo solo cubren «me gusta» en singular.
+- 24/12 · NEXUS · sin app, función pickDistinctSites · abc.es, deportes.abc.es, es.yahoo.com, weather.yahoo.com («antes») · **falló (reproducido)** · quedan abc.es y deportes.abc.es como dos sitios; los dos de yahoo cuentan como uno. Causa leída: _siteKey toma tres etiquetas si la penúltima tiene 3 letras o menos y el país 2.
+- Sin probar: desktop, instalador.
+
+### Turno 36: «después» de memoria (24/12, NEXUS, dev, Breeze)
+
+- 24/12 · NEXUS · sin documento · «me llamo josé», «no me gustan los perros», «me gustan los gatos», «ya no me gustan los gatos» en un chat · cambio previo: el arreglo de pendientes en memory.service.js, sin commit · **pasó** · profile.json: name «José»; tras la tercera frase likes ["los gatos"], sin los perros (201D); tras la cuarta likes [] (202D). Sin probar: desktop, instalador; los dos sitios de abc.es no entraban en este turno.
 
 ## v4.0.1
 

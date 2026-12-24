@@ -122,6 +122,10 @@ Turno 33 (QA, app con datos temporales sin ADMIN_MODE: dos «antes», búsqueda 
 
 Turno 34 (QA, app con datos temporales sin ADMIN_MODE: «después» de búsqueda web y Dev Mode): liberado 24/12; app cerrada, puertos libres, datos temporales borrados.
 
+Turno 35 (QA, app con datos temporales: tabla y script sin cortes, renombrar generando y tres «antes» de memoria y sitios): liberado 24/12; app cerrada, puertos libres, datos temporales borrados.
+
+Turno 36 (QA, app con datos temporales: «después» de memoria): liberado 24/12; app cerrada, puertos libres, datos temporales borrados.
+
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
 
@@ -187,3 +191,12 @@ Seguridad TLS opcional (23/12, 23:55), RESERVADOS: services/tls.service.js (nuev
 Seguridad TLS: reservas liberadas (23/12, sin commit; 401 pruebas; sin probar en la app). No se tocó build/installer.nsh.
 Pendientes (24/12 00:00): RESERVADOS frontend/modules/webSearch.js, modules/settings.js (solo interruptor Debug), frontend/settings.html (solo su aviso), routes/dev.routes.js, tests/webSearch.toggle.test.js y tests/dev.routes.test.js (nuevos).
 Pendientes (24/12): LIBERADOS los de 00:00 (405 pruebas, sin commit; falta «después» de QA).
+
+Segunda vuelta (24/12 00:27): [router] falso positivo loop_detected; [pendientes] texto de busqueda en consola; [barra] respuesta perdida al renombrar, contexto que recrea carpetas, carpetas de exportacion antiguas. QA despues, cuando liberen.
+[pendientes] 24/12 00:28: RESERVADO chat.controller.js, solo los dos console.log de [WEB SEARCH] (~994-998). [barra]: se libera en minutos.
+[pendientes] 24/12: chat.controller.js LIBERADO (405 pruebas, sin commit).
+QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendientes (negacion guardada como gusto; «José» queda «JosÉ»; subdominios cuentan como dos sitios); luego pendientes los corrige.
+
+[barra] 24/12: chat.controller.js (alta/baja de generaciones y renameProject), context.routes.js, validateIds.middleware.js, context.service.js, vector.store.js, generate-embeddings.js y shell/main.js editados y LIBERADOS (409 pruebas, sin commit, sin probar en la app).
+[pendientes] 24/12 00:35 (QA turno 35): RESERVADOS memory.service.js, search/search.service.js (solo _siteKey), tests/memory.profile.test.js.
+[pendientes] 24/12: LIBERADOS (412 pruebas, sin commit; falta «después» de QA).

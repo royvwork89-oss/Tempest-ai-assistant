@@ -276,13 +276,15 @@ const MAX_PAGES_FOR_MODEL = 5;
 // "weather.yahoo.com" y "es.yahoo.com" cuenten como el mismo. Los dominios
 // con sufijo de país compuesto ("gob.mx", "com.mx", "co.uk") llevan una
 // etiqueta más.
+const COUNTRY_SECOND_LEVEL = new Set(['com', 'org', 'net', 'gob', 'gov', 'edu', 'ac', 'co', 'or', 'ne', 'go', 'mil', 'nom', 'info', 'web']);
+
 function _siteKey(url) {
   try {
     const labels = new URL(url).hostname.toLowerCase().replace(/^www\./, '').split('.');
     if (labels.length <= 2) return labels.join('.');
     const last = labels[labels.length - 1];
     const secondLast = labels[labels.length - 2];
-    const size = (last.length === 2 && secondLast.length <= 3) ? 3 : 2;
+    const size = (last.length === 2 && COUNTRY_SECOND_LEVEL.has(secondLast)) ? 3 : 2;
     return labels.slice(-size).join('.');
   } catch (_) {
     return '';

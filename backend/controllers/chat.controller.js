@@ -346,6 +346,8 @@ function describeRoute(route) {
   return { label: labelOf(route.wanted), off: route.fn !== route.wanted, trigger: route.trigger, engine };
 }
 
+const activeGenerations = new Set();
+
 async function chat(req, res) {
   const files = req.files || [];
   console.log('[chat] request recibido | msg:', (req.body?.message || '').slice(0, 60), '| chatId:', req.body?.chatId);
@@ -432,6 +434,7 @@ async function chat(req, res) {
     trace.userId = memoryOptions.userId;
     trace.projectId = memoryOptions.projectId;
     trace.chatId = memoryOptions.chatId;
+    activeGenerations.add(memoryOptions);
     memory.loadChatMemory(memoryOptions);
     memoryOptions.mustExist = true;
     // Consentimiento por usuario (Servicios → Búsqueda web, junto al
@@ -991,10 +994,10 @@ async function chat(req, res) {
         });
         if (results.length > 0) {
           webSearchContext = formatResultsAsContext(results, effectiveSearchQuery, { hardwareProfile });
-          console.log(`[WEB SEARCH] provider=${config.searchProvider} | user=${requestUsername || '(sin sesión)'} | ${results.length} resultados (de ${trace.webSearch.receivedCount} recibidos) | origen=${trace.webSearch.querySource} | query: "${effectiveSearchQuery.slice(0, 120)}"`);
+          console.log(`[WEB SEARCH] provider=${config.searchProvider} | user=${requestUsername || '(sin sesión)'} | ${results.length} resultados (de ${trace.webSearch.receivedCount} recibidos) | origen=${trace.webSearch.querySource}${logSearchContent ? ` | query: "${effectiveSearchQuery.slice(0, 120)}"` : ''}`);
           results.forEach((r, i) => {
             const chars = (r.snippet || '').length;
-            console.log(`[WEB SEARCH]   ${i + 1}. ${chars} chars${chars > snippetMaxChars ? ` (el modelo ve ${snippetMaxChars})` : ''} | ${r.url || '(sin URL)'} | ${(r.title || '').slice(0, 60)}`);
+            console.log(`[WEB SEARCH]   ${i + 1}. ${chars} chars${chars > snippetMaxChars ? ` (el modelo ve ${snippetMaxChars})` : ''}${logSearchContent ? ` | ${r.url || '(sin URL)'} | ${(r.title || '').slice(0, 60)}` : ''}`);
           });
         } else if (searchError) {
           // BUG REAL corregido (ver ROADMAP.md → "Búsqueda web"): antes esta
@@ -1625,6 +1628,7 @@ async function chat(req, res) {
     }
 
   } finally {
+    activeGenerations.delete(memoryOptions);
     cleanupFiles(files);
   }
 }
@@ -2095,7 +2099,11 @@ function renameProject(req, res) {
     if (!oldProjectId || !newProjectId) {
       return res.status(400).json({ ok: false, error: 'Faltan oldProjectId o newProjectId' });
     }
-    memory.renameProject(oldProjectId, newProjectId, buildMemoryOptions(req));
+    const options = buildMemoryOptions(req);
+    const busy = [...activeGenerations].some((active) => active.userId === options.userId
+      && active.projectId.toLowerCase() === String(oldProjectId).toLowerCase());
+    if (busy) return res.status(409).json({ ok: false, error: 'Hay una respuesta en curso en este proyecto. Renómbralo cuando termine.' });
+    memory.renameProject(oldProjectId, newProjectId, options);
     return res.json({ ok: true });
   } catch (error) {
     if (error.code === 'NAME_TAKEN') return res.status(409).json({ ok: false, error: error.message });

@@ -134,7 +134,7 @@ function normalizeText(value) {
 function capitalizeText(value) {
   const clean = normalizeText(value).toLowerCase();
 
-  return clean.replace(/\b[a-záéíóúñ]/gi, char => char.toUpperCase());
+  return clean.replace(/(^|[^\p{L}\p{N}_])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
 }
 
 function profileKey(value) {
@@ -399,9 +399,9 @@ function detectUserData(message, options = {}) {
   const projectMemory = loadProjectMemory(options);
 
   const dislikePatterns = [
-    /no me gusta\s+(.+)/i,
-    /ya no me gusta\s+(.+)/i,
-    /no es cierto que me gusta\s+(.+)/i
+    /no me gustan?\s+(.+)/i,
+    /ya no me gustan?\s+(.+)/i,
+    /no es cierto que me gustan?\s+(.+)/i
   ];
 
   for (const pattern of dislikePatterns) {

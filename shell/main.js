@@ -590,10 +590,20 @@ ipcMain.handle('open-logs-folder', async () => {
 // (por ejemplo, si el usuario abre la carpeta antes de exportar nada nunca)
 // para que "Abrir carpeta" nunca falle con ENOENT. Ver DECISIONS.md →
 // "Exportar chat — respaldo de conversaciones fuera de la app".
+function exportFolder(outputsDir, userId, kind, legacyName, id) {
+  const current = path.join(outputsDir, 'exports', userId, kind, id);
+  const legacy = path.join(outputsDir, legacyName, id);
+  const hasFiles = (dir) => {
+    try { return fs.readdirSync(dir).length > 0; } catch { return false; }
+  };
+  const singleUser = () => require('../backend/services/auth.service').listUsers().length === 1;
+  return !hasFiles(current) && hasFiles(legacy) && singleUser() ? legacy : current;
+}
+
 ipcMain.handle('open-chat-folder', async (_event, chatId, userId) => {
   if (!isSafeSegment(chatId) || !isSafeSegment(userId)) return { ok: false, error: 'chatId requerido' };
   const { OUTPUTS_DIR } = require('../backend/config/appPaths');
-  const dir = path.join(OUTPUTS_DIR, 'exports', userId, 'chats', chatId);
+  const dir = exportFolder(OUTPUTS_DIR, userId, 'chats', 'chat-exports', chatId);
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch (err) {
@@ -609,7 +619,7 @@ ipcMain.handle('open-chat-folder', async (_event, chatId, userId) => {
 ipcMain.handle('open-project-folder', async (_event, projectId, userId) => {
   if (!isSafeSegment(projectId) || !isSafeSegment(userId)) return { ok: false, error: 'projectId requerido' };
   const { OUTPUTS_DIR } = require('../backend/config/appPaths');
-  const dir = path.join(OUTPUTS_DIR, 'exports', userId, 'projects', projectId);
+  const dir = exportFolder(OUTPUTS_DIR, userId, 'projects', 'project-exports', projectId);
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch (err) {

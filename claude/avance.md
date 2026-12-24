@@ -250,6 +250,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Seguridad, segunda vuelta (23/12, NEXUS): «después» de los siete fallos pasa (151D-157D); abrir carpeta, exportar y guardar perfil siguen funcionando en la app (158D).
 
 - Turno 29 (23/12, NEXUS): router tras la corrección pasa (159D-167D) y seguridad sigue pasando (168D). Aparte: «hazlo en un documento word» no usa lo anterior del chat.
+- 24/12: «Abrir carpeta» de un chat o proyecto abre la carpeta antigua (`chat-exports/`, `project-exports/`) solo si la nueva está vacía y hay un único usuario; no mueve ni borra nada (`shell/main.js`). Sin probar. Pendiente: en modo cliente abre el disco local; documentos y doblaje de otra ventana pierden el mensaje si el proyecto se renombra.
 - 23/12: pedir un documento en un chat ya borrado ahora avisa y no lo genera (`document.routes.js`, `api.js`). Sin probar en la app (NEXUS).
 
 - Turno 30 (23/12, NEXUS): router final, diez de diez (169D-178D).
@@ -274,6 +275,18 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
   Debug vuelve a su sitio y muestra por qué no se pudo activar.
 
 - Turno 34 (24/12, NEXUS): «después» pasa: la búsqueda web se conserva al guardar y reiniciar, es por usuario, y «Debug activo» sin ADMIN_MODE se apaga y lo explica (192D-196D).
+
+- Consola de búsqueda web (24/12, NEXUS; `node --test` 405/405; app sin probar; sin commit): la consulta y las URL y
+  títulos de los resultados solo se imprimen con el consentimiento de log del usuario. Sin cambiar: el texto de error
+  del proveedor (no comprobado si repite la consulta). No quedan avisos de revisor de esta área.
+
+- Turno 35 (24/12, NEXUS): pasan tabla y script sin cortes y el rechazo al renombrar generando (198D-200D). Reproducidos «JosÉ», «no me gustan» guardado como gusto y deportes.abc.es/abc.es como dos sitios (197A). Falta corregir los tres.
+
+- Tres fallos de QA turno 35 (24/12, NEXUS; `node --test` 412/412; app sin probar; sin commit; «antes» 197A): «José»
+  ya no queda «JosÉ» (los ya guardados se corrigen al decir el nombre otra vez), «no me gustan X» borra el gusto en vez
+  de guardarlo y `deportes.abc.es` cuenta como el mismo sitio que `abc.es`.
+
+- Turno 36 (24/12, NEXUS): «después» de memoria pasa: «José», «no me gustan» no se guarda y «ya no me gustan» borra el gusto (201D-202D).
 
 ## Dónde se probó (v4.0.1)
 
@@ -449,7 +462,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Causa: la interfaz no actualizaba el chat activo al borrar o renombrar, y leer un archivo ausente lo creaba.
 - Solo interfaz o interfaz más backend: elegido ambos; la interfaz sola no cubre otro cliente ni un historial en vuelo.
 - Exentas las peticiones sin `projectId` y el chat `default` de un proyecto existente o de General.
-- Limitaciones: borrar mientras se genera ya no recrea (23/12, `mustExist` en `memory.service.js`, plan revisado por Opus, 384 pruebas, sin probar en la app); renombrar el proyecto durante la generación pierde la respuesta sin aviso; ajustes y archivos de contexto recrean la carpeta; el aviso de doblaje va al chat activo al terminar.
+- Limitaciones: borrar mientras se genera ya no recrea (23/12, `mustExist` en `memory.service.js`, plan revisado por Opus, 384 pruebas, sin probar en la app); renombrar el proyecto durante la generación pierde la respuesta sin aviso; las rutas de contexto ya no recrean un proyecto borrado y renombrar con una respuesta en curso responde 409 (24/12, sin probar en la app); el aviso de doblaje va al chat activo al terminar.
 
 ### Seguridad en red, segunda vuelta (23/12 noche, NEXUS)
 
@@ -602,5 +615,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Corregido: «arquitectura», «migra» y «patrones» solo eligen Código pesado si el pedido o el proyecto son técnicos; «parchea…» en contexto de código va a parche. «cuéntame sobre X» y «aplica un patch» ya funcionaban (comprobado con script).
 - Consultas para QA («antes» solo si la app sigue con el código viejo, «después» tras reiniciar): «cómo va la arquitectura románica», «quiero migrar a Canadá», «parchea la función login».
 - Sin tocar: «refactoriza mi currículum» sigue en Código; «¿puedes aplicar un patch?» sigue en General.
-- loop_detected (solo análisis): el detector (localai.service.js ~573-586) corta ante cualquier repetición pegada de 15 a 140 caracteres; comprobado que una línea de guiones o «=», el separador de una tabla o 32 espacios seguidos lo disparan (falso positivo). El caso del docstring repetido puede ser un bucle real del modelo: sin reproducir. Propuesta: ignorar tramos de un solo carácter o sin letras y exigir 3 repeticiones; prueba con la función extraída. Pendiente de decisión.
+- loop_detected (solo análisis): el detector (localai.service.js ~573-586) corta ante cualquier repetición pegada de 15 a 140 caracteres; comprobado que una línea de guiones o «=», el separador de una tabla o 32 espacios seguidos lo disparan (falso positivo). El caso del docstring repetido puede ser un bucle real del modelo: sin reproducir. Propuesta: ignorar tramos de un solo carácter o sin letras y exigir 3 repeticiones; prueba con la función extraída. Aplicado el 24/12: isLoopingText() en localai/response.validator.js (tramos con letras y 3 repeticiones); tests/loop.detector.test.js 3/3, suite 408/408, app sin probar. Límite: un bucle solo de números o signos ya no se corta (lo frena el máximo de tokens).
 - Pruebas: node --test 383/383; app y desktop sin probar.
