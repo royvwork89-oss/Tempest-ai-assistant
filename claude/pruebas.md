@@ -173,6 +173,7 @@ Todas: 23/12 · NEXUS (laptop, RTX 4050), dev, `npm start` con puerto de depurac
 - Observado: con «Documentos» y «Código» sobre la misma carpeta, `calculo.js` aparece dos veces en la lista (snapshot y carpeta).
 - A media prueba la app volvió sola a la pantalla de inicio de sesión (probable 401); se inició sesión de nuevo y se siguió.
 - Sin probar: el aviso de archivo recortado en carpeta, escritorio, instalador, usuario sin administrador y perfil clonado.
+- 23/12 · NEXUS, dev, ventana de Electron con datos aislados (APP_DATA_DIR temporal), perfil de prueba con qwen2.5-3b-q5 · archivo inventado convertido a mano en antiguo (recorte viejo, sin charCount) · «¿Cada cuánto se cambia el filtro de la bomba Kestrel?» · cambio aplicado antes: el aviso sale aunque el archivo no aporte fragmentos (v4.1.0.7) · resultado: parcial · el aviso «Vuelve a subirlo» sale (85D), pero el modelo igual inventó «cada 100 horas» · siguiente paso: decidir si ante un archivo recortado sin el dato se responde sin llamar al modelo.
 
 ### Doblaje: maxTempo («antes») y doble clic en «Remezclar» («después»)
 
@@ -277,6 +278,72 @@ Cambio aplicado antes: corrección del chat de seguridad (sin commit). Mismas co
 Sin probar: desktop, build empaquetado, usuario no administrador en la app real, renombrar e importar chats desde la app con esta corrección.
 
 La app real se abrió sin preguntar antes; el usuario dio la prueba por buena el 23/12 en el chat coordinador («si apruebo»).
+
+### Pérdida de datos: «antes» de chat dañado y proyecto «General» (23/12, NEXUS, dev, v4.1.0.11; turno 14)
+
+Servidor aislado (`APP_DATA_DIR` temporal, solo localhost), usuarios ficticios, carpeta borrada al terminar. Cambio aplicado antes: ninguno.
+
+| Fallo | Resultado | Dato |
+| --- | --- | --- |
+| Chat con JSON truncado | reproducido (91A) | la app lo lee vacío; el siguiente mensaje responde `ok` y los dos originales desaparecen del disco, sin copia |
+| Proyecto «General» en un usuario sin chats generales | reproducido (92A) | comparte carpeta con los chats generales; borrar el proyecto borra su contenido |
+| Control: usuario que ya tiene chats generales | no ocurre | crear «General» → «Ya existe un proyecto con ese nombre» |
+
+Sin probar: escritura no atómica (corte a mitad de guardado), crear «General» por importar o renombrar, app real, desktop, empaquetado. Siguiente paso: «después» con las mismas consultas y añadir importar y renombrar a «General».
+
+En 92A, el chat general que aparece tras borrar es un archivo vacío que la propia consulta del historial volvió a crear.
+
+### Pérdida de datos: «después» de chat dañado y proyecto «General» (23/12, NEXUS, dev; turno 15)
+
+Cambio aplicado antes: corrección del chat de seguridad (sin commit). Servidor aislado nuevo, solo localhost, datos ficticios, borrado al terminar.
+
+| Prueba | Resultado | Dato |
+| --- | --- | --- |
+| Chat truncado: guardar, historial, renombrar, exportar | pasó (91D) | 409 `CHAT_DAMAGED`; archivo igual byte a byte |
+| Lista de chats y borrar el dañado | pasó (91D) | «(archivo dañado)»; se borra |
+| Chat sano: renombrar, exportar, leer | pasó | 200 |
+| «General»: crear, borrar y renombrar en ambos sentidos | pasó (92D) | 409 |
+| Importar «General» | pasó (92D) | entra como `General-2`; el chat general conserva ORIGINAL |
+
+Sin probar: la app real (aviso al abrir y al enviar en un chat dañado, aviso al crear «General»), escritura interrumpida, desktop, empaquetado.
+
+### «Antes» de hora/router, barra lateral y Excel (23/12, NEXUS, dev, perfil Breeze; turno 16)
+
+App real (`npm start`) con carpeta de datos y sesión temporales aparte, así que no se ven ni se tocan los datos del usuario; borradas al terminar. Manejo por el depurador, no con ratón. Árbol con la corrección de seguridad sin commit; los archivos de estas tres funciones sin sus cambios. Cambio aplicado antes: ninguno.
+
+| Consulta | Resultado «antes» | Captura |
+| --- | --- | --- |
+| Barra: tres chats y un proyecto | chats del más viejo al más nuevo, proyectos abajo | 93A |
+| Barra: enviar `prueba de orden` en el primer chat | el orden no cambia | 94A |
+| Barra: recargar con el proyecto abierto | vuelve colapsado | 95A |
+| Barra: menú del proyecto en selección | «Cancelar selección» y «Eliminar» a secas | 96A |
+| `aunque horas despues llego` | falló: responde la hora | 97A |
+| `porque quiero aprender` | falló: responde «Tus objetivos son: aprender» | 98A |
+| `refactoriza el temario`, Auto, proyecto solo con PDF | usa Código pesado (`qwen2.5-coder-3b-q8`) | 99A |
+| `suma el monto por ciudad`, xlsx de 600 filas | falló: las cuatro cifras falsas (2 de 15 fragmentos) | 100A |
+| La misma con csv | falló: las cuatro cifras falsas | 101A |
+
+Cifras correctas del generador: Arequipa 177.707,31 · Cusco 183.956,41 · Lima 175.325,31 · Piura 208.070,73.
+
+Sin probar: desktop, empaquetado, avisos de chat dañado y «General» en la app.
+
+### Avisos de chat dañado y «General» en la app (23/12, NEXUS, dev; turno 17)
+
+App real con datos y sesión temporales, borrados al terminar. Aprobado por el usuario en el chat coordinador. Cambio aplicado antes: corrección de seguridad sin commit. Manejo por el depurador.
+
+| Prueba | Resultado | Dato |
+| --- | --- | --- |
+| Lista con un chat truncado | pasó | «(archivo dañado)», también tras recargar |
+| Abrir el chat dañado | pasó (102D) | aviso, sin mensajes de otro chat; el archivo no cambia |
+| Enviar en el chat dañado | falló (103A) | no modifica el archivo, pero el aviso dice «No pude conectar con el backend» en vez del motivo |
+| Seguir en un chat sano | pasó | responde |
+| Crear «General» | pasó (104D) | aviso en el formulario |
+
+Sin probar: borrar el dañado desde la app, desktop, empaquetado. Siguiente paso: seguridad decide el aviso al enviar.
+
+### Aviso al enviar en un chat dañado: «después» (23/12, NEXUS, dev; turno 18)
+
+App real con datos y sesión temporales, borrados al terminar. Cambio aplicado antes: corrección del aviso por seguridad (sin commit). Resultado: pasó (103D): la burbuja dice «El archivo de este chat está dañado o no se puede leer. No se modificó.», sin aviso de falta de conexión, y el archivo queda igual. Manejo por el depurador. Sin probar: desktop, empaquetado.
 
 ## v4.0.1
 

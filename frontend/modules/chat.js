@@ -407,7 +407,7 @@ async function sendMessage() {
           bubble.remove();
         }
         await loadSidebar(getSidebarDeps());
-      } else if (PATCH_REJECTION_CODES.has(streamError?.code)) {
+      } else if (PATCH_REJECTION_CODES.has(streamError?.code) || streamError?.code === 'CHAT_DAMAGED') {
         // Rechazo esperado del backend, no una falla: el mensaje ya viene
         // redactado para el usuario y explica qué hacer. Se compara por
         // código (ver api.js) en vez de buscar texto dentro del mensaje.

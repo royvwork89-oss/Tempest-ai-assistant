@@ -44,6 +44,8 @@
 | chat.routes.js, context.routes.js, auth.routes.js, document.routes.js, transcription.controller.js, document.controller.js, fileAccess.middleware.js, memory.service.js, auth.service.js (fallos 3-5) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 312 pruebas; falta «después» de QA) |
 | context.routes.js, chat.routes.js, localOnly.middleware.js, contratos.md, tests/security.* (fallos 1-2) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 314 pruebas; falta «después» de QA) |
 | memory.service.js, chat.controller.js, fileOwner.service.js, frontend/modules/modals.js, contratos.md, tests/security.* (pérdida de datos) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 317 pruebas; falta «después» de QA) |
+| utils/pathSegment.js, memory.service.js, chat.controller.js, frontend/api.js, app.js, modules/modals.js, contratos.md, tests/security.* (chat dañado y General) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 320 pruebas; falta «después» de QA) |
+| frontend/modules/chat.js, frontend/api.js, chat.controller.js, tests/security.* (aviso al enviar en chat dañado) | cliente-servidor/seguridad | 23/12 | 23/12 (sin commit; 320 pruebas; falta «después» de QA) |
 | backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | backend/services/dubbing/dubbing.service.js, backend/tests/dubbing.service.test.js, frontend/modules/dubbing.js (arreglo del doble clic en «Remezclar») | doblaje | 23/12 | 23/12 (sin commit; 306 pruebas; falta «después» de QA) |
@@ -56,7 +58,7 @@ Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket
 | QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: doblaje en pantalla | 23/12 | 23/12 (app cerrada, GPU libre) |
 | QA pruebas y capturas | app abierta (npm start), puerto 3005, GPU: «antes» de documentos fase 1 (seguridad espera permiso para cuentas de prueba) | 23/12 | 23/12 (app cerrada, GPU libre) |
 | Documentos | turno 6: app, 3005, GPU (respuesta vacía) | 23/12 | 23/12 (app cerrada) |
-| Documentos | turno 13: app con datos de prueba aparte, 3005, GPU (aviso de recorte) | 23/12 | |
+| Documentos | turno 13: app con datos de prueba aparte, 3005, GPU (aviso de recorte) | 23/12 | 23/12 (app cerrada) |
 
 ## Cola de pruebas (orden que fija el coordinador, 23/12)
 El usuario autorizó de antemano a las sesiones a probar; el coordinador decide el orden. No incluye commits, descargas, borrados, leer backend/data/ ni activar el modo servidor.
@@ -76,6 +78,11 @@ Turno 10 (QA, app abierta, puerto 3005, GPU: seguridad en la app real, solo dato
 Turno 11 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de los dos fallos de pérdida de datos): liberado 23/12; puerto 3005 libre.
 Turno 12 (QA, puerto 3005: «después» de pérdida de datos en servidor aislado y avisos en la app real con proyectos de prueba propios): liberado 23/12; app cerrada, puertos libres.
 Regla para QA (coordinador, 23/12): preguntar antes de abrir la app real.
+Turno 14 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de chat dañado y proyecto General): liberado 23/12; puerto 3005 libre.
+Turno 15 (QA, puerto 3005, servidor aislado sin app ni GPU: «después» de chat dañado y proyecto General): liberado 23/12; puerto 3005 libre.
+Turno 16 (QA, app abierta con datos temporales aparte, puertos 3005 y 9222, GPU: «antes» de hora/router, barra lateral y Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 17 (QA, app abierta con datos temporales, puertos 3005 y 9222: avisos de chat dañado y «General»): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 18 (QA, app abierta con datos temporales, puertos 3005 y 9222: «después» de 103A): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

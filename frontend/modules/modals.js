@@ -73,7 +73,10 @@ export function initModals(deps) {
     if (!pending) return;
 
     if (pending.type === 'chat') await deleteChat(pending.id, pending.projectId);
-    if (pending.type === 'project') await deleteProject(pending.id);
+    if (pending.type === 'project') {
+      const result = await deleteProject(pending.id);
+      if (!result.ok) showErrorToast(result.error || 'No se pudo eliminar.');
+    }
 
     setPendingDelete(null);
     deleteConfirmModal.classList.add('hidden');

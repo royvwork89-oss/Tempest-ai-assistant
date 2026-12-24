@@ -147,6 +147,58 @@ test('renombrar: solo mayúsculas sí, sobre otro proyecto no', async () => {
   assert.strictEqual((await call('ana', '/project/rename', { oldProjectId: 'otro', newProjectId: 'CASO' })).status, 409);
 });
 
+test('un chat dañado no se sobrescribe y se puede borrar', async () => {
+  const chat = { projectId: 'Danado', chatId: 'chat-1' };
+  await call('ana', '/chat/message/save', { ...chat, role: 'user', content: 'ORIGINAL' });
+  await call('ana', '/chat/message/save', { ...chat, chatId: 'sano', role: 'user', content: 'x' });
+  const file = path.join(root, 'data', 'users', 'ana', 'projects', 'Danado', 'chats', 'chat-1.json');
+  const good = fs.readFileSync(file, 'utf8');
+
+  for (const bad of [good.slice(0, -3), '', 'null', '[]']) {
+    fs.writeFileSync(file, bad);
+    assert.strictEqual((await call('ana', '/chat/message/save', { ...chat, role: 'user', content: 'NUEVO' })).status, 409, bad);
+    assert.strictEqual((await call('ana', '/chat/history?projectId=Danado&chatId=chat-1')).status, 409, bad);
+    const sent = await call('ana', '/chat', { ...chat, message: 'NUEVO' });
+    assert.strictEqual(sent.status, 409, bad);
+    assert.strictEqual(JSON.parse(sent.text).code, 'CHAT_DAMAGED');
+    assert.strictEqual((await call('ana', '/chat/rename', { ...chat, newTitle: 'otro' })).status, 409, bad);
+    assert.strictEqual((await call('ana', '/chat/export', chat)).status, 409, bad);
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), bad);
+  }
+  const list = await call('ana', '/chats?projectId=Danado');
+  assert.strictEqual(list.status, 200);
+  assert.match(list.text, /"damaged":true/);
+  assert.match(list.text, /sano/);
+  assert.strictEqual((await call('ana', '/project/export', { projectId: 'Danado' })).status, 200);
+  assert.strictEqual((await call('ana', '/chat/delete', chat)).status, 200);
+  assert.ok(!fs.existsSync(file));
+  assert.deepStrictEqual(fs.readdirSync(path.dirname(file)).filter((f) => f.endsWith('.tmp')), []);
+});
+
+test('un perfil dañado se aparta sin perder sus bytes', () => {
+  const memory = require('../services/memory.service');
+  const dir = path.join(root, 'data', 'users', 'ana');
+  fs.writeFileSync(path.join(dir, 'profile.json'), '{roto');
+  assert.strictEqual(memory.loadProfile({ userId: 'ana' }).name, '');
+  const aside = fs.readdirSync(dir).find((f) => f.startsWith('profile.json.danado-'));
+  assert.strictEqual(fs.readFileSync(path.join(dir, aside), 'utf8'), '{roto');
+});
+
+test('General está reservado y los chats generales quedan intactos', async () => {
+  await call('ana', '/chat/message/save', { projectId: 'general', chatId: 'chat-g', role: 'user', content: 'ORIGINAL' });
+  const file = path.join(root, 'data', 'users', 'ana', 'projects', 'general', 'chats', 'chat-g.json');
+  const original = fs.readFileSync(file, 'utf8');
+  for (const projectId of ['General', 'GENERAL', 'general']) {
+    assert.strictEqual((await call('ana', '/project/create', { projectId })).status, 409, projectId);
+    assert.strictEqual((await call('ana', '/project/delete', { projectId })).status, 409, projectId);
+    assert.strictEqual((await call('ana', '/project/rename', { oldProjectId: projectId, newProjectId: 'x1' })).status, 409, projectId);
+    assert.strictEqual((await call('ana', '/project/rename', { oldProjectId: 'Caso', newProjectId: projectId })).status, 409, projectId);
+  }
+  const data = JSON.stringify({ v: 1, projectId: 'General', files: { 'chats/a.json': { enc: 'utf8', data: '{}' } } });
+  assert.strictEqual(JSON.parse((await call('ana', '/project/import', { data })).text).projectId, 'General-2');
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), original);
+});
+
 test('nombres de usuario: sin rutas ni duplicados por mayúsculas', async () => {
   await assert.rejects(auth.createUser('..', 'x'));
   await assert.rejects(auth.createUser('a/b', 'x'));

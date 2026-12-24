@@ -49,7 +49,7 @@ const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFrag
 const { countTokens } = require('../services/localai/llama.provider');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
 const fileOwner = require('../services/fileOwner.service');
-const { isSafeSegment } = require('../utils/pathSegment');
+const { isSafeSegment, isReservedProject } = require('../utils/pathSegment');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
 const _searchCooldowns = new Map();
 const SEARCH_COOLDOWN_MS = 3000;
@@ -412,6 +412,7 @@ async function chat(req, res) {
     trace.userId = memoryOptions.userId;
     trace.projectId = memoryOptions.projectId;
     trace.chatId = memoryOptions.chatId;
+    if (memory.chatExists(memoryOptions)) memory.loadChatMemory(memoryOptions);
     // Consentimiento por usuario (Servicios → Búsqueda web, junto al
     // selector de usuario; default OFF para todos) — la pregunta del
     // usuario NO se guarda en el trace de diagnóstico salvo que un admin lo
@@ -1535,7 +1536,7 @@ async function chat(req, res) {
     // qué hacer. Encontrado en pruebas de v3.0.0 (ver DECISIONS.md).
     const isMissingModelError = error.code === 'ENOENT' && /\.gguf$/i.test(error.path || '');
 
-    const userFacingError = isContextShiftError
+    const userFacingError = error.code === 'CHAT_DAMAGED' ? error.message : isContextShiftError
       ? 'El contexto del proyecto es demasiado grande para este mensaje. Desactiva algunos archivos del Context Snapshot o reduce el número de archivos indexados.'
       : error.code === 'MODEL_FILE_MISSING'
         ? `No se encontró el archivo de modelo "${error.fileName}". Elige otro perfil o pide que lo vuelvan a ubicar en Configuración → Modelos.`
@@ -1551,7 +1552,7 @@ async function chat(req, res) {
       res.write(`data: [ERROR] ${userFacingError}\n\n`);
       res.end();
     } else {
-      res.status(500).json({ ok: false, error: userFacingError });
+      res.status(error.code === 'CHAT_DAMAGED' ? 409 : 500).json({ ok: false, error: userFacingError, ...(error.code === 'CHAT_DAMAGED' && { code: error.code }) });
     }
 
   } finally {
@@ -1565,6 +1566,7 @@ function getChatHistory(req, res) {
     return res.json({ ok: true, history });
   } catch (error) {
     console.error('Error al obtener historial:', error);
+    if (error.code === 'CHAT_DAMAGED') return res.status(409).json({ ok: false, error: error.message, code: error.code });
     return res.status(500).json({ ok: false, error: 'Error interno al obtener historial' });
   }
 }
@@ -1665,6 +1667,7 @@ function exportChat(req, res) {
     return res.json({ ok: true, fileName, chatId: memoryOptions.chatId });
   } catch (error) {
     console.error('Error exportando chat:', error);
+    if (error.code === 'CHAT_DAMAGED') return res.status(409).json({ ok: false, error: error.message, code: error.code });
     return res.status(500).json({ ok: false, error: 'Error interno al exportar el chat' });
   }
 }
@@ -1877,7 +1880,8 @@ function exportProject(req, res) {
     // datos) que el export individual — así cada .md suelto también se puede
     // importar solo, sin el .tempestproj.
     let mdCount = 0;
-    for (const { chatId } of memory.listChats(options)) {
+    for (const { chatId, damaged } of memory.listChats(options)) {
+      if (damaged) continue;
       const chatMemory = memory.loadChatMemory({ ...options, chatId });
       const md = buildChatMarkdown(chatMemory, chatId);
       const slug = (chatMemory.title || chatId)
@@ -1927,7 +1931,9 @@ function importProject(req, res) {
     const base = isSafeSegment(candidate) ? candidate : 'proyecto';
     let projectId = base;
     let n = 2;
-    while (fs.existsSync(memory.getPaths({ ...baseOptions, projectId }).projectDir)) projectId = `${base}-${n++}`;
+    while (isReservedProject(projectId) || fs.existsSync(memory.getPaths({ ...baseOptions, projectId }).projectDir)) {
+      projectId = `${base}-${n++}`;
+    }
 
     const { projectDir } = memory.getPaths({ ...baseOptions, projectId });
     fs.mkdirSync(projectDir, { recursive: true });
@@ -1986,7 +1992,12 @@ function createProject(req, res) {
 
 function deleteProject(req, res) {
   const { projectId } = req.body;
-  memory.deleteProject(projectId, buildMemoryOptions(req));
+  try {
+    memory.deleteProject(projectId, buildMemoryOptions(req));
+  } catch (error) {
+    if (error.code !== 'NAME_TAKEN') throw error;
+    return res.status(409).json({ ok: false, error: error.message });
+  }
   res.json({ ok: true });
 }
 
@@ -2000,6 +2011,7 @@ function renameChat(req, res) {
     return res.json({ ok: true });
   } catch (error) {
     console.error('Error al renombrar chat:', error);
+    if (error.code === 'CHAT_DAMAGED') return res.status(409).json({ ok: false, error: error.message, code: error.code });
     return res.status(500).json({ ok: false, error: error.message || 'Error al renombrar chat' });
   }
 }
@@ -2075,6 +2087,7 @@ function saveMessage(req, res) {
     return res.json({ ok: true });
   } catch (error) {
     console.error('Error al guardar mensaje:', error);
+    if (error.code === 'CHAT_DAMAGED') return res.status(409).json({ ok: false, error: error.message, code: error.code });
     return res.status(500).json({ ok: false, error: 'Error interno al guardar mensaje' });
   }
 }

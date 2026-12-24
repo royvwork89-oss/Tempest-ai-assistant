@@ -173,6 +173,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
   - Fase 1 APLICADA (23/12, NEXUS): 304 pruebas automáticas; sin probar en la app (entregada a QA). «Antes» 76A. Pendiente: «después», ARCHITECTURE.md (con permiso) y guardado.
   - QA «después» de fase 1 (23/12): dato principal pasa. Corregido el aviso de archivo recortado (305 pruebas; sin probar en la app, captura «antes» 76D). Pendientes de decisión: burbuja vacía al preguntar qué archivos hay (77D), dos hallazgos del revisor (ruta sin validar; reemplazo sin aviso). Parche sin `=======`: sin «antes», no tocado.
   - Respuesta vacía (77D), aprobada y corregida (23/12) en `frontend/modules/messageRenderer.js`: una línea «Archivo: …» sola abría un bloque sin contenido y no se dibujaba nada. Comprobado con un DOM simulado; sin probar en la app. Pendiente aparte: esa pregunta va al modelo de código. El usuario pide avisar siempre al chat coordinador.
+  - Aviso de archivo recortado probado en la app (turno 13): sale (85D); el 3B igual inventa el dato. Pendiente de decisión del usuario.
   - Por medir: si el General de Storm (7B) resume tan bien como Documentos (8B).
   - Hecho (23/12, aprobado): el chat «Tempest funcionalidades» coordina; tablero en `claude/coordinacion.md` (responsables, QA, reservas y turnos) y regla en `CLAUDE.md`. El orden entre seguridad y cliente-servidor quedó en `ROADMAP.md` → «Modo Servidor/Cliente».
   - Preparación del guardado del doblaje (23/12, NEXUS): 291/291 pruebas automáticas. `.gitignore` (`models/`) oculta los 45 archivos de `vendor/chatterbox/models/`; arreglo pendiente de aprobación. Revisor (Claude Sonnet 5.6), menores sin corregir ni probar: `/outputs/dubbing/<id>` no comprueba dueño, la subida no limita tamaño y ffmpeg/ffprobe sin `-protocol_whitelist`.
@@ -200,6 +201,16 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Pérdida de datos, «antes» (23/12, NEXUS, servidor aislado): reproducidos los dos fallos (87A: proyecto en otras mayúsculas vacía los chats al crear e importar; 88A: con el registro de dueños ilegible, el siguiente registro borra los anteriores). Falta el «después».
 
 - Pérdida de datos, «después» (23/12, NEXUS): pasan los dos fallos en copia aislada (87D, 88D) y los avisos en la app real (89D, 90D; renombrar solo mayúsculas conserva los chats). Corrección sin commit. Sin probar: desktop, empaquetado.
+
+- Pérdida de datos, «antes» (23/12, NEXUS, servidor aislado): reproducidos el chat con JSON dañado que el siguiente mensaje sobrescribe (91A) y el proyecto «General» que comparte y borra los chats generales en un usuario sin chats previos (92A). Falta el «después».
+
+- Pérdida de datos, «después» (23/12, NEXUS, servidor aislado): chat dañado y «General» pasan (91D, 92D). Falta verlo en la app real; desktop y empaquetado sin probar.
+
+- «Antes» de hora/router, barra lateral y Excel (23/12, NEXUS, dev, Breeze): capturas 93A-101A. La hora y la memoria responden a frases que no las piden, el pedido sobre un PDF va a Código pesado, la barra no ordena por último mensaje ni recuerda colapsados, y la suma por ciudad en xlsx y csv da cifras falsas. Falta que el usuario confirme las capturas.
+
+- Avisos en la app (23/12, NEXUS): chat dañado al abrir y «General» pasan (102D, 104D). Al enviar en un chat dañado el aviso es falso: dice que no hay conexión con el backend (103A).
+
+- Aviso al enviar en un chat dañado (23/12, NEXUS, app): corregido y probado (103D).
 
 ## Dónde se probó (v4.0.1)
 
@@ -361,6 +372,12 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 ## Borrador para DECISIONS.md
 
+### Chat dañado y proyecto «General» (23/12, NEXUS)
+
+- Chat ilegible: evaluadas apartarlo y empezar vacío, o bloquearlo sin tocarlo. Elegida **bloquear** (409) con escritura atómica. Perfil y memoria del proyecto sí se apartan (`.danado-*`), porque bloquearlos impediría conversar.
+- «General»: evaluadas mover la carpeta interna de los chats generales (exige migración) o reservar el nombre. Elegida **reservar**; una carpeta «General» existente queda visible.
+- «Antes» 91A y 92A. `node --test` 320/320 (un fallo intermedio: `loadChatMemory` sin el bloqueo, corregido). «Después» de QA pasó en copia aislada (91D, 92D) y los avisos de abrir y de «General» en la app (102D, 104D). Al enviar en un chat dañado decía «sin conexión» (103A): corregido, 320/320; «después» pasó en la app (103D). Sin probar: desktop y empaquetado.
+
 ### Pérdida de datos por nombres y por el registro de dueños (23/12, NEXUS)
 
 - Nombres: evaluadas comparar en minúsculas, preguntar al disco y crear sin error. Elegida **preguntar al disco** (`existsSync`), que aplica las reglas reales de Windows. Descartada crear sin error: oculta la colisión.
@@ -426,3 +443,10 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - 23/12: plan de acciones sobre archivos con permiso en claude/plan-acciones-archivos.md (sin implementar; version 5.0 decidida por el usuario). Incluye permiso por usuario que da el administrador.
 
 - Revisor (Opus) antes de v4.1.0.11 (23/12), previos al cambio y sin corregir: (1) alta: con el JSON de un chat danado, readJson devuelve vacio y el siguiente mensaje lo sobrescribe; writeJson no es atomico; (2) media: un proyecto llamado "General" puede compartir la carpeta de los chats generales y borrarlo los borra. Baja: con file-owners.json ilegible, los no administradores pierden acceso hasta repararlo a mano.
+
+- 23/12: el usuario quiere trabajar la app cliente (Tempest Cliente) en cuanto haya oportunidad; sin fecha ni cambio de version.
+
+- 23/12: el usuario pospone la app de celular hasta tener red domestica (evita gastar datos moviles). Tempest Cliente de escritorio no cambia.
+
+- Revisor (Opus) antes de v4.1.0.12 (23/12), sin corregir: media: en un chat danado, un documento o doblaje se muestra pero no se guarda, sin aviso (api.js saveMessageToHistory no mira el 409). Bajas: perfil o memoria de proyecto danados se apartan y solo avisa la consola; exportar omite el .md de chats danados.
+- 23/12: el usuario confirmo las capturas 93A a 101A.

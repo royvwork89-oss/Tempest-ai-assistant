@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
-const { isSafeSegment } = require('../utils/pathSegment');
+const { isSafeSegment, isReservedProject } = require('../utils/pathSegment');
 const fileOwner = require('./fileOwner.service');
 
 const DEFAULT_USER_ID = 'local-user';
@@ -19,25 +19,46 @@ function ensureDir(dirPath) {
   }
 }
 
-function readJson(filePath, fallback) {
-  try {
-    if (!fs.existsSync(filePath)) {
-      writeJson(filePath, fallback);
-      return fallback;
-    }
-
-    const rawData = fs.readFileSync(filePath, 'utf-8');
-    return JSON.parse(rawData);
-  } catch (error) {
-    console.error(`Error al leer JSON: ${filePath}`, error);
+function readJson(filePath, fallback, onUnreadable) {
+  if (!fs.existsSync(filePath)) {
+    writeJson(filePath, fallback);
     return fallback;
+  }
+
+  try {
+    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+    throw new SyntaxError('estructura no válida');
+  } catch (error) {
+    console.error(`Error al leer JSON: ${filePath}`, error.code || error.name);
+    return onUnreadable(filePath, fallback, error);
   }
 }
 
+function setAside(filePath, fallback, error) {
+  if (error.code) throw error;
+  fs.renameSync(filePath, `${filePath}.danado-${Date.now()}`);
+  return fallback;
+}
+
+function rejectDamagedChat() {
+  throw Object.assign(
+    new Error('El archivo de este chat está dañado o no se puede leer. No se modificó.'),
+    { code: 'CHAT_DAMAGED' }
+  );
+}
+
 function writeJson(filePath, data) {
+  const temp = `${filePath}.tmp`;
   try {
     ensureDir(path.dirname(filePath));
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+    fs.writeFileSync(temp, JSON.stringify(data, null, 2), 'utf-8');
+    try {
+      fs.renameSync(temp, filePath);
+    } catch {
+      fs.copyFileSync(temp, filePath);
+      fs.unlinkSync(temp);
+    }
   } catch (error) {
     console.error(`Error al guardar JSON: ${filePath}`, error);
   }
@@ -134,7 +155,7 @@ function addUnique(array, value) {
 
 function loadProfile(options = {}) {
   const paths = getPaths(options);
-  return readJson(paths.profileFile, getInitialProfile());
+  return readJson(paths.profileFile, getInitialProfile(), setAside);
 }
 
 function saveProfile(profile, options = {}) {
@@ -145,7 +166,7 @@ function saveProfile(profile, options = {}) {
 
 function loadProjectMemory(options = {}) {
   const paths = getPaths(options);
-  return readJson(paths.projectMemoryFile, getInitialProjectMemory());
+  return readJson(paths.projectMemoryFile, getInitialProjectMemory(), setAside);
 }
 
 function saveProjectMemory(projectMemory, options = {}) {
@@ -159,7 +180,7 @@ function loadChatMemory(options = {}) {
   return readJson(paths.chatFile, {
     ...getInitialChatMemory(),
     chatId: paths.chatId
-  });
+  }, rejectDamagedChat);
 }
 
 function saveChatMemory(chatMemory, options = {}) {
@@ -525,13 +546,24 @@ function listChats(options = {}) {
     .filter(file => file.endsWith('.json'))
     .map(file => {
       const chatId = file.replace('.json', '');
-      const chatMemory = loadChatMemory({ ...options, chatId });
-      return { chatId, title: chatMemory.title || chatId };
+      try {
+        const chatMemory = loadChatMemory({ ...options, chatId });
+        return { chatId, title: chatMemory.title || chatId };
+      } catch (error) {
+        if (error.code !== 'CHAT_DAMAGED') throw error;
+        return { chatId, title: `${chatId} (archivo dañado)`, damaged: true };
+      }
     });
 }
 
 function nameTaken(message) {
   return Object.assign(new Error(message), { code: 'NAME_TAKEN' });
+}
+
+function assertNotReserved(...projectIds) {
+  if (projectIds.some(isReservedProject)) {
+    throw nameTaken('«General» es el espacio de los chats sin proyecto. Usa otro nombre.');
+  }
 }
 
 function createChat(chatId, options = {}) {
@@ -614,7 +646,7 @@ function deleteChat(chatId, options = {}) {
   // Antes de borrar el JSON del chat, borrar los archivos generados que referencia
   if (fs.existsSync(paths.chatFile)) {
     try {
-      const chatMemory = readJson(paths.chatFile, getInitialChatMemory());
+      const chatMemory = loadChatMemory({ ...options, chatId });
       const history = Array.isArray(chatMemory.chatHistory) ? chatMemory.chatHistory : [];
       const fileUrls = extractGeneratedFileUrls(history);
 
@@ -645,6 +677,7 @@ function listProjects(options = {}) {
 }
 
 function createProject(projectId, options = {}) {
+  assertNotReserved(projectId);
   const paths = getPaths({ ...options, projectId });
   const fs = require('fs');
 
@@ -665,6 +698,7 @@ function createProject(projectId, options = {}) {
 }
 
 function deleteProject(projectId, options = {}) {
+  assertNotReserved(projectId);
   const paths = getPaths({ ...options, projectId });
   const fs = require('fs');
 
@@ -690,6 +724,7 @@ function renameChat(chatId, newTitle, options = {}) {
 }
 
 function renameProject(oldProjectId, newProjectId, options = {}) {
+  assertNotReserved(oldProjectId, newProjectId);
   const oldPaths = getPaths({ ...options, projectId: oldProjectId });
   const newPaths = getPaths({ ...options, projectId: newProjectId });
 

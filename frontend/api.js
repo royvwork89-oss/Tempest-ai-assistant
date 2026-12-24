@@ -77,7 +77,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
     let errorCode = null;
     try {
       const errData = await fetchRes.json();
-      errorCode = errData.error || null;
+      errorCode = errData.code === 'CHAT_DAMAGED' ? errData.code : errData.error || null;
       errorMessage = errData.message || errData.error || errorMessage;
     } catch { /* sin body */ }
 
@@ -231,7 +231,7 @@ export async function getChatHistory() {
     headers: authHeaders()
   });
 
-  if (!response.ok) {
+  if (!response.ok && response.status !== 409) {
     throw new Error('Error obteniendo historial');
   }
 

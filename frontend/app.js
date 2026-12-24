@@ -303,6 +303,11 @@ async function loadChatHistory() {
 
     refreshChatDocuments();
     const data = await getChatHistory();
+    if (data.code === 'CHAT_DAMAGED') {
+      chatBox.innerHTML = '';
+      addErrorMessage(chatBox, data.error);
+      return;
+    }
     if (!data.ok || !Array.isArray(data.history)) return;
     chatBox.innerHTML = '';
     data.history.forEach(msg => {

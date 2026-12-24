@@ -18,4 +18,8 @@ function isValidNewName(value) {
     && !RESERVED.test(value);
 }
 
-module.exports = { isSafeSegment, isValidNewName };
+function isReservedProject(value) {
+  return /^general[. ]*$/i.test(String(value || ''));
+}
+
+module.exports = { isSafeSegment, isValidNewName, isReservedProject };
