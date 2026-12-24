@@ -131,6 +131,9 @@ function _renderRequest(r, full = false) {
     ${full && r.durationMs != null ? `<div class="dev-row"><span class="dev-label">Duración</span><span class="dev-value ${durationClass}">${r.durationMs.toLocaleString()} ms</span></div>` : ''}
     ${full ? `<div class="dev-row"><span class="dev-label">Tokens entrada</span><span class="dev-value">${r.tokensIn ?? '—'}</span></div>` : ''}
     ${full ? `<div class="dev-row"><span class="dev-label">Tokens salida</span><span class="dev-value">${r.tokensOut ?? '—'}</span></div>` : ''}
+    ${full && r.systemPromptTokens != null ? `<div class="dev-row"><span class="dev-label">Tokens sistema</span><span class="dev-value">${r.systemPromptTokens}</span></div>` : ''}
+    ${full && r.historyMaxTokens != null ? `<div class="dev-row"><span class="dev-label">Tokens historial</span><span class="dev-value">${r.historyTokensUsed ?? 0} / ${r.historyMaxTokens}</span></div>` : ''}
+    ${full && r.historyMessagesTotal != null ? `<div class="dev-row"><span class="dev-label">Mensajes historial</span><span class="dev-value">${r.historyMessagesIncluded ?? 0} / ${r.historyMessagesTotal}</span></div>` : ''}
     ${full && r.timingPrompt != null ? `<div class="dev-row"><span class="dev-label">T. prompt (ms)</span><span class="dev-value">${r.timingPrompt.toFixed(1)}</span></div>` : ''}
     ${full && r.timingGeneration != null ? `<div class="dev-row"><span class="dev-label">T. generación (ms)</span><span class="dev-value">${r.timingGeneration.toFixed(1)}</span></div>` : ''}
     ${full ? `<div class="dev-row"><span class="dev-label">Finish reason</span><span class="dev-tag dev-tag--ok">${r.finishReason ?? '—'}</span></div>` : ''}

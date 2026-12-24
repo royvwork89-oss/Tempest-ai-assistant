@@ -40,7 +40,8 @@ import { initModals } from './modules/modals.js';
 import { initTranscription } from './modules/transcription.js';
 import { initDubbing } from './modules/dubbing.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
-import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage } from './modules/chat.js';
+import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage, resendMessage } from './modules/chat.js';
+import { initMessageActions } from './modules/messageActions.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
 import { initSettings } from './modules/settings.js';
@@ -90,6 +91,12 @@ const assistantsState = {
   openai: { enabled: false, model: null },
   google: { enabled: false, model: null }
 };
+
+window.addEventListener('project-renamed', ({ detail }) => {
+  if (pendingAutoRename?.projectId === detail.oldId) {
+    pendingAutoRename = { ...pendingAutoRename, projectId: detail.newId };
+  }
+});
 
 const sidebarDeps = {
   onLoadSidebar: () => loadSidebar(sidebarDeps),
@@ -303,7 +310,18 @@ async function loadChatHistory() {
     }
 
     refreshChatDocuments();
+    const requested = getChatState();
     const data = await getChatHistory();
+    const current = getChatState();
+    if (current.projectId !== requested.projectId || current.chatId !== requested.chatId) return;
+    if (data.error === 'chat_missing') {
+      setActiveChat({ projectId: 'general', chatId: null, mode: 'landing' });
+      pendingAutoRename = null;
+      renderWelcomeScreen();
+      showErrorToast('Ese chat ya no existe.');
+      await loadSidebar(sidebarDeps);
+      return;
+    }
     if (data.code === 'CHAT_DAMAGED') {
       chatBox.innerHTML = '';
       addErrorMessage(chatBox, data.error);
@@ -366,6 +384,15 @@ onEngineStatus((status) => {
 renderWelcomeScreen();
 
 initChat(chatDeps);
+
+initMessageActions({
+  chatBox,
+  userInput,
+  getAttachedFiles,
+  resendMessage,
+  autoResizeUserInput,
+  isBusy: () => isSendingMessage() || getSendingState() || userInput.disabled
+});
 
 initCreateMode({
   bar: document.getElementById('createModeBar'),

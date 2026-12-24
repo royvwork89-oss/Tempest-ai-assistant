@@ -15,6 +15,17 @@ export function setActiveChat({ projectId, chatId, mode = 'chat' }) {
   chatState.mode = mode;
 }
 
+export function renameActiveProject(oldId, newId) {
+  if (chatState.projectId === oldId) chatState.projectId = newId;
+}
+
+export function leaveDeleted({ projectId, chatIds }) {
+  if (chatState.projectId !== projectId) return false;
+  if (chatIds && !chatIds.includes(chatState.chatId)) return false;
+  setActiveChat({ projectId: chatIds ? projectId : 'general', chatId: null, mode: 'landing' });
+  return true;
+}
+
 export function getMemoryPayload() {
   return {
     userId: chatState.userId,

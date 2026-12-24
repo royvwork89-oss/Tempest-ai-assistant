@@ -1,5 +1,5 @@
 import { deleteChat, deleteProject, renameChat, renameProject } from '../api.js';
-import { setActiveChat } from '../chatState.js';
+import { setActiveChat, leaveDeleted, renameActiveProject } from '../chatState.js';
 import {
   setPendingDelete,
   setPendingBulkDelete,
@@ -22,6 +22,24 @@ function validateName(name) {
   return null;
 }
 
+const BUSY_TEXT = 'Espera a que termine la respuesta.';
+
+async function succeeded(request) {
+  try {
+    return Boolean((await request())?.ok);
+  } catch (error) {
+    console.error('[modals] la operación falló:', error);
+    return false;
+  }
+}
+
+function moveVisibleQuestions(oldId, newId) {
+  document.querySelectorAll('.message-row.user').forEach((row) => {
+    const key = row.dataset.chatKey;
+    if (key?.startsWith(`${oldId}/`)) row.dataset.chatKey = `${newId}${key.slice(oldId.length)}`;
+  });
+}
+
 export function initModals(deps) {
   const {
     deleteConfirmModal,
@@ -38,7 +56,6 @@ export function initModals(deps) {
     userInput,
     loadSidebar,
     getSidebarDeps,
-    initAttachments,
     renderWelcomeScreen,
     setPendingAutoRename
   } = deps;
@@ -50,23 +67,28 @@ export function initModals(deps) {
     deleteConfirmModal.classList.add('hidden');
   };
 
+  const leaveActive = (target) => {
+    if (!leaveDeleted(target)) return;
+    setPendingAutoRename(null);
+    renderWelcomeScreen();
+  };
+
   confirmDeleteBtn.onclick = async () => {
+    if (getSendingState()) {
+      showErrorToast(BUSY_TEXT);
+      return;
+    }
     const bulk = getPendingBulkDelete();
     if (bulk) {
+      const deleted = [];
       for (const chatId of bulk.chatIds) {
-        await deleteChat(chatId, bulk.projectId);
+        if (await succeeded(() => deleteChat(chatId, bulk.projectId))) deleted.push(chatId);
       }
       setPendingBulkDelete(null);
       clearSelection();
       deleteConfirmModal.classList.add('hidden');
-      renderWelcomeScreen();
-      initAttachments({
-        fileInput,
-        addFileBtn,
-        attachmentPreview: document.getElementById('attachmentPreview'),
-        chatBox,
-        toolMenuPanel
-      });
+      if (deleted.length < bulk.chatIds.length) showErrorToast('No se pudieron eliminar todos los chats.');
+      leaveActive({ projectId: bulk.projectId, chatIds: deleted });
       await loadSidebar(getSidebarDeps());
       return;
     }
@@ -74,15 +96,18 @@ export function initModals(deps) {
     const pending = getPendingDelete();
     if (!pending) return;
 
-    if (pending.type === 'chat') await deleteChat(pending.id, pending.projectId);
-    if (pending.type === 'project') {
-      const result = await deleteProject(pending.id);
-      if (!result.ok) showErrorToast(result.error || 'No se pudo eliminar.');
-    }
+    const isProject = pending.type === 'project';
+    const done = await succeeded(() => (isProject ? deleteProject(pending.id) : deleteChat(pending.id, pending.projectId)));
 
     setPendingDelete(null);
     deleteConfirmModal.classList.add('hidden');
-    renderWelcomeScreen();
+    if (!done) showErrorToast('No se pudo eliminar.');
+    else if (isProject) {
+      clearSelection();
+      leaveActive({ projectId: pending.id });
+    } else {
+      leaveActive({ projectId: pending.projectId, chatIds: [pending.id] });
+    }
     await loadSidebar(getSidebarDeps());
   };
 
@@ -186,14 +211,30 @@ export function openRenameModal({ type, id, title, projectId, onLoadSidebar }) {
     const errorEl = modal.querySelector('.rename-modal-error');
     if (errorEl) errorEl.remove();
 
-    const result = type === 'chat'
-      ? await renameChat(id, newName, projectId)
-      : await renameProject(id, newName);
-    if (!result.ok) {
-      showErrorToast(result.error || 'No se pudo renombrar.');
+    if (getSendingState()) {
+      showErrorToast(BUSY_TEXT);
       return;
     }
-    if (type === 'project') renameExpandedProject(id, newName);
+
+    let result;
+    try {
+      result = type === 'chat'
+        ? await renameChat(id, newName, projectId)
+        : await renameProject(id, newName);
+    } catch (err) {
+      console.error('[modals] error al renombrar:', err);
+    }
+    if (!result?.ok) {
+      showErrorToast(result?.error || 'No se pudo renombrar.');
+      return;
+    }
+    if (type === 'project') {
+      renameActiveProject(id, newName);
+      renameExpandedProject(id, newName);
+      moveVisibleQuestions(id, newName);
+      clearSelection();
+      window.dispatchEvent(new CustomEvent('project-renamed', { detail: { oldId: id, newId: newName } }));
+    }
     close();
     await onLoadSidebar();
   };

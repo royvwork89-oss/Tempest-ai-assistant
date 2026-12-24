@@ -28,7 +28,7 @@ const {
   saveMessage
 } = require('../controllers/chat.controller');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
-const { validateIds, requireNewName } = require('../middleware/validateIds.middleware');
+const { validateIds, requireNewName, requireExistingChat, requireExistingProject } = require('../middleware/validateIds.middleware');
 const { sanitizeProjectImport } = require('../middleware/projectImport.middleware');
 const { UPLOADS_DIR } = require('../config/appPaths');
 
@@ -59,22 +59,22 @@ const upload = multer({
   }
 });
 
-router.post('/chat', authMiddleware, upload.array('attachments', 8), validateIds, chat);
-router.get('/chat/history', authMiddleware, validateIds, getChatHistory);
+router.post('/chat', authMiddleware, upload.array('attachments', 8), validateIds, requireExistingChat, chat);
+router.get('/chat/history', authMiddleware, validateIds, requireExistingChat, getChatHistory);
 router.get('/chat/documents', authMiddleware, validateIds, listChatDocuments);
 router.post('/chat/documents/status', authMiddleware, validateIds, setChatDocumentStatus);
-router.post('/chat/message/save', authMiddleware, validateIds, saveMessage);
+router.post('/chat/message/save', authMiddleware, validateIds, requireExistingChat, saveMessage);
 
 router.get('/chats', authMiddleware, validateIds, listChats);
-router.post('/chat/create', authMiddleware, validateIds, requireNewName('chatId'), createChat);
+router.post('/chat/create', authMiddleware, validateIds, requireNewName('chatId'), requireExistingProject, createChat);
 router.post('/chat/delete', authMiddleware, validateIds, deleteChat);
-router.post('/chat/export', authMiddleware, validateIds, exportChat);
-router.post('/chat/import', authMiddleware, validateIds, importChat);
+router.post('/chat/export', authMiddleware, validateIds, requireExistingChat, exportChat);
+router.post('/chat/import', authMiddleware, validateIds, requireExistingProject, importChat);
 
 router.get('/projects', authMiddleware, validateIds, listProjects);
 router.post('/project/create', authMiddleware, validateIds, requireNewName('projectId'), createProject);
 router.post('/project/delete', authMiddleware, validateIds, deleteProject);
-router.post('/chat/rename', authMiddleware, validateIds, renameChat);
+router.post('/chat/rename', authMiddleware, validateIds, requireExistingChat, renameChat);
 router.post('/project/rename', authMiddleware, validateIds, requireNewName('newProjectId'), renameProject);
 router.post('/project/export', authMiddleware, validateIds, exportProject);
 router.post('/project/import', authMiddleware, validateIds, sanitizeProjectImport, importProject);

@@ -1,4 +1,5 @@
 import { renderMixedContent, renderMessageActions } from './modules/messageRenderer.js';
+import { getChatState } from './chatState.js';
 
 export function addMessage(chatBox, sender, text) {
   const row = document.createElement('div');
@@ -23,12 +24,18 @@ export function addMessage(chatBox, sender, text) {
   bubble.appendChild(actions);
 
   row.appendChild(bubble);
+  if (sender === 'Tú') {
+    const { projectId, chatId } = getChatState();
+    row.dataset.chatKey = `${projectId}/${chatId}`;
+    row.dataset.sourceText = String(text || '');
+  }
   chatBox.appendChild(row);
 
   chatBox.scrollTo({
     top: chatBox.scrollHeight,
     behavior: 'smooth'
   });
+  return row;
 }
 
 // ─── Aviso: análisis de imágenes no disponible ──────────────────────────────

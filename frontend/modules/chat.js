@@ -98,7 +98,8 @@ export async function ensureGeneralChatExists() {
     setPendingAutoRename({ ...pending, chatId: id });
 
   const targetProjectId = state.projectId || 'general';
-  await createChat(id, targetProjectId);
+  const created = await createChat(id, targetProjectId);
+  if (!created?.ok) throw new Error(created?.message || created?.error || 'No se pudo crear el chat');
   setActiveChat({ projectId: targetProjectId, chatId: id, mode: targetProjectId === 'general' ? 'chat' : 'project' });
 
   setPendingAutoRename({ type: 'chat', projectId: targetProjectId, chatId: id });
@@ -108,7 +109,11 @@ export async function ensureGeneralChatExists() {
 }
 
 function detectDocumentRequest(message) {
-  const text = String(message || '').toLowerCase();
+  const text = String(message || '')
+    .split('\n')
+    .filter(line => !line.startsWith('>'))
+    .join('\n')
+    .toLowerCase();
 
   const wantsDocument =
     text.includes('documento') ||
@@ -138,7 +143,11 @@ function detectDocumentRequest(message) {
   return { format };
 }
 
-async function sendMessage() {
+export function resendMessage(text) {
+  return sendMessage(text);
+}
+
+async function sendMessage(override = null) {
   if (_sending) return;
   _sending = true;
 
@@ -153,9 +162,10 @@ async function sendMessage() {
     getPendingAutoRename, setPendingAutoRename,
   } = _deps;
 
-  const message = userInput.value.trim();
-  const files = getAttachedFiles();
-  const createMode = getCreateMode();
+  const isResend = typeof override === 'string';
+  const message = (isResend ? override : userInput.value).trim();
+  const files = isResend ? [] : getAttachedFiles();
+  const createMode = isResend ? null : getCreateMode();
 
   if (!message && files.length === 0) {
     _sending = false;
@@ -178,7 +188,16 @@ async function sendMessage() {
     return;
   }
 
-  await ensureGeneralChatExists();
+  setSendingState(true);
+  try {
+    await ensureGeneralChatExists();
+  } catch (error) {
+    console.error('[chat] no se pudo crear el chat:', error);
+    showErrorToast('No se pudo crear el chat.');
+    _sending = false;
+    setSendingState(false);
+    return;
+  }
   const sentChat = getChatState();
   moveChatToTop(sentChat.projectId || 'general', sentChat.chatId);
 
@@ -197,11 +216,16 @@ async function sendMessage() {
     ? `${message || 'Analiza los archivos adjuntos.'}\n\n📎 Archivos adjuntos: ${files.map(file => file.name).join(', ')}`
     : message;
 
-  addMessage(chatBox, 'Tú', visibleMessage);
+  const userRow = addMessage(chatBox, 'Tú', visibleMessage);
+  userRow.dataset.sourceText = message;
+  if (files.length > 0) userRow.dataset.hadFiles = '1';
+  if (createMode) userRow.dataset.createMode = createMode.key;
 
-  userInput.value = '';
-  autoResizeUserInput();
-  clearCreateMode();
+  if (!isResend) {
+    userInput.value = '';
+    autoResizeUserInput();
+    clearCreateMode();
+  }
 
   const documentRequest = createMode ? null : detectDocumentRequest(message);
 
@@ -410,6 +434,13 @@ async function sendMessage() {
         } else {
           bubble.remove();
         }
+        await loadSidebar(getSidebarDeps());
+      } else if (streamError?.code === 'chat_missing') {
+        bubble.remove();
+        setActiveChat({ projectId: 'general', chatId: null, mode: 'landing' });
+        setPendingAutoRename(null);
+        if (!isResend) userInput.value = message;
+        addErrorMessage(chatBox, 'Ese chat o proyecto ya no existe. Envía de nuevo para empezar un chat.');
         await loadSidebar(getSidebarDeps());
       } else if (PATCH_REJECTION_CODES.has(streamError?.code) || streamError?.code === 'CHAT_DAMAGED') {
         // Rechazo esperado del backend, no una falla: el mensaje ya viene

@@ -28,6 +28,9 @@ export async function tryAutoRename({ getPendingAutoRename, setPendingAutoRename
       return;
     }
 
+    const stillPending = () => getPendingAutoRename()?.chatId === renameTarget.chatId;
+    if (stillPending()) renameTarget.projectId = getPendingAutoRename().projectId;
+
     const chatsData = await listChats(renameTarget.projectId);
     const existingTitles = Array.isArray(chatsData.chats)
       ? chatsData.chats.filter(c => c.chatId !== renameTarget.chatId).map(c => c.title)
@@ -36,7 +39,7 @@ export async function tryAutoRename({ getPendingAutoRename, setPendingAutoRename
     await renameChat(renameTarget.chatId, uniqueTitle, renameTarget.projectId);
 
     // chatId nunca cambia — ya no se necesita actualizar chatState ni proteger contra colisión
-    setPendingAutoRename(null);
+    if (stillPending()) setPendingAutoRename(null);
     if (loadSidebar) {
       await loadSidebar(getSidebarDeps());
     }

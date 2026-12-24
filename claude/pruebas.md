@@ -477,6 +477,45 @@ Los cuatro fallos se reproducen; en 4a la cifra acierta pero la da el modelo. Si
 - **Resultado:** pasó; 1200, Lima 600 y Cusco 400, 500, 400, 250 y control 300. `node --test` 357/357.
 - **Conclusión y siguiente paso:** sin probar en la app; falta «después» de QA y revisor.
 
+### «Antes» de proyecto o chat renombrado o borrado que reaparece (23/12, NEXUS, dev, Breeze; turno 24)
+
+App real con datos temporales, borrados al terminar. App abierta a las 20:17 (v4.1.0.16). Manejo por el depurador; el cuadro de configuración que abre «Nuevo proyecto» quedó abierto mientras se manejaba. Autorización nocturna del usuario.
+
+| Caso | Resultado |
+| --- | --- |
+| 1 renombrar el proyecto con su chat abierto y enviar | falla (122A): reaparece `Alfa` y ahí queda el mensaje |
+| 2 igual con solo la carpeta elegida | falla (123A): el chat nace en `Gama`, no en `Delta` |
+| 3 borrar el proyecto activo y enviar | falla (124A): reaparece |
+| 4 borrar el chat activo, en General y en un proyecto | falla (125A, 126A): vuelve como «Nuevo chat» |
+| 5 borrado múltiple que incluye el activo | falla (127A): vuelve como «Nuevo chat», bajo el saludo de bienvenida |
+| 6 borrar el chat B con A abierto y escribir en la bienvenida | falla (128A): el mensaje queda en A |
+| 7 borrar con el backend caído (simulado) | sin «antes»: la página ya tenía el código editado; cerró el cuadro y avisó «No se pudo eliminar» |
+| 8 renombrar justo al terminar la primera respuesta, 3 intentos | sin «antes»: la página ya tenía el código editado; el título no quedó en `chat-…` |
+
+Entre 20:19 y 20:26 se editaron archivos del frontend y del backend con la app abierta. Casos 1 a 6 se ejecutaron antes de las ediciones de las 20:25 (desde el 4, con los cambios de 20:19 en ui.js y messageRenderer.js); el backend en memoria era el de las 20:17. 125A y 126A se tomaron al final sobre los datos del caso 4.
+
+### Turno 25: router «antes», Excel y barra «después», acciones por mensaje y diez preguntas (23/12, NEXUS, dev, Breeze)
+
+App real reiniciada a las 20:36 con datos temporales, borrados al terminar. v4.1.0.16 más cambios sin commit de otros chats. Manejo por el depurador. Autorización nocturna del usuario.
+
+| Prueba | Resultado |
+| --- | --- |
+| Router: `escribe un correo para pedir vacaciones` | antes: Código rápido (129A) |
+| Router: `corrige este párrafo: …` | antes: Código rápido (130A) |
+| Router: `cuéntame sobre Roma` | antes: Explicación (131A) |
+| Excel, consultas de 116A a 121A | pasan las seis (116D-121D): subtotales excluidos, combinadas, porcentaje, máximo, media y control |
+| Barra, casos 1 a 6 | pasan (122D-128D): nada reaparece; borrar otro chat no cambia la pantalla |
+| Barra, enviar con el nombre viejo tras renombrar (renombrado por la API, como otra ventana) | pasa (132D): avisa, no recrea nada y conserva el texto |
+| Barra, caso 7 con el fetch simulado y caso 8, 1 intento | pasan (133D): avisa; el título queda bien |
+| Acciones 1, 2, 4, 5, 7, 8, 9 | pasan; portapapeles y descarga interceptados (no se tocaron los del usuario) |
+| Acciones 3 (modo imagen marcado a mano, sin generar) | pasa (134D) |
+| Acciones 6: citar «archivo pdf» y enviar | pasa: no genera documento; el modelo responde con el nombre del archivo anterior |
+| Aparte: `¿Qué es un archivo pdf?` | falla: genera un PDF sin pedirlo (136D), `detectDocumentRequest` en `frontend/modules/chat.js` |
+
+Diez preguntas en un chat con un documento largo **inventado** (44.851 caracteres, 37 fragmentos; no es comparable tal cual con el pódcast del 25/11): 10 de 10 sin copiar ni contestar la anterior (137D). T1, T3, T4, T6, T9 y T10 correctas; T2 añade una frase de relleno del propio texto; T5 y T8 (temas ausentes) responde la compuerta; T7 `¿Y eso cuándo fue?` responde 1973. Historial incluido de 0 a 18 mensajes; `qwen2.5-3b-q5`, ventana 8192.
+
+Además: tras «hola de nuevo» el título automático quedó en `None`. Sin probar: desktop, empaquetado, generar una imagen real y reintentarla.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

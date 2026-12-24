@@ -1,7 +1,8 @@
 'use strict';
 
 const fs = require('fs');
-const { isSafeSegment, isValidNewName } = require('../utils/pathSegment');
+const { isSafeSegment, isValidNewName, isReservedProject } = require('../utils/pathSegment');
+const memory = require('../services/memory.service');
 
 const ID_FIELDS = ['projectId', 'chatId', 'oldProjectId', 'newProjectId', 'oldChatId', 'newChatId'];
 
@@ -44,4 +45,35 @@ function validateProjectParam(req, res, next, value) {
   return next();
 }
 
-module.exports = { validateIds, validateProjectParam, requireNewName };
+function requestTarget(req) {
+  return {
+    userId: req.user?.id || memory.DEFAULT_USER_ID,
+    projectId: req.body?.projectId || req.query?.projectId,
+    chatId: req.body?.chatId || req.query?.chatId || memory.DEFAULT_CHAT_ID
+  };
+}
+
+function projectExists(target) {
+  return isReservedProject(target.projectId) || memory.listProjects(target).includes(target.projectId);
+}
+
+function rejectMissing(req, res) {
+  removeUploads(req);
+  return res.status(404).json({ ok: false, error: 'chat_missing', message: 'Este chat o proyecto ya no existe.' });
+}
+
+function requireExistingProject(req, res, next) {
+  const target = requestTarget(req);
+  if (target.projectId && !projectExists(target)) return rejectMissing(req, res);
+  return next();
+}
+
+function requireExistingChat(req, res, next) {
+  const target = requestTarget(req);
+  if (!target.projectId) return next();
+  const found = target.chatId === memory.DEFAULT_CHAT_ID ? projectExists(target) : memory.chatExists(target);
+  if (!found) return rejectMissing(req, res);
+  return next();
+}
+
+module.exports = { validateIds, validateProjectParam, requireNewName, requireExistingChat, requireExistingProject };

@@ -103,7 +103,9 @@ Turno 20 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: repeti
 Turno 21 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de barra lateral y «antes» de corrección de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 22 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 23 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de los cuatro fallos de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
-Turno 24 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de renombrado o borrado que reaparece): en curso 23/12.
+Turno 24 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de renombrado o borrado que reaparece): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 25 (QA, app con datos temporales, puertos 3005 y 9222, GPU: «antes» del router, «después» de Excel y de la barra): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 26 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de seguridad): en curso 23/12. Nadie edite backend/ hasta que diga liberado.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
@@ -134,3 +136,5 @@ Reserva de Hora y router («escribe un correo», 23/12, plan listo, en espera de
 Regla (usuario: "Si, agregala", 23/12): en cambios delicados (seguridad, perdida de datos, calculos, varios modulos) un segundo subagente Opus revisa el PLAN antes de implementar: que rompe en otras partes, que caso falta y si hay una via mas simple. No aplica a textos ni botones.
 
 Sin preguntas hasta las 7:00 (usuario, textual: "si autoriso y nesesito que ya no me pida mas autorisacion de qui asta las 7am que se reinicia"): ningun chat pregunta al usuario; decide lo prudente y lo anota en avance.md. Lo que siga prohibido (descargar, borrar datos, main/dev, publicar, documentacion oficial) no se pide: se omite y se anota como pendiente para despues de las 7:00.
+
+Regla (sugerida por QA, 23/12): mientras un turno de QA esta "en curso", nadie edita frontend/ ni backend/ (cada recarga o reinicio toma el codigo del disco).

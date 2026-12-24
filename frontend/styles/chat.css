@@ -138,6 +138,45 @@
   cursor: not-allowed !important;
 }
 
+.message-popover {
+  position: fixed;
+  z-index: 400;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: #020617;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.message-popover button {
+  margin: 0;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.message-popover button:hover {
+  background: #1e293b;
+}
+
+.message-popover p {
+  margin: 4px 10px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.message-share-menu {
+  flex-direction: column;
+}
+
 /* ── Área de input ── */
 .chat-input-area {
   padding: 12px 24px 20px;

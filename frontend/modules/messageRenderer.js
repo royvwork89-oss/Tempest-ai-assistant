@@ -74,6 +74,15 @@ function toggleSpeech(btn, text) {
   speechSynthesis.speak(utterance);
 }
 
+function makeMessageActionBtn(icon, tooltip, action, text) {
+  const btn = makeActionBtn(icon, tooltip);
+  btn.onclick = () => btn.dispatchEvent(new CustomEvent('message-action', {
+    bubbles: true,
+    detail: { action, text: String(text || '') }
+  }));
+  return btn;
+}
+
 export function renderMessageActions(sender, text) {
   const actions = document.createElement('div');
   actions.className = 'message-actions';
@@ -97,10 +106,10 @@ export function renderMessageActions(sender, text) {
   }
 
   if (sender === 'Tú') {
-    actions.appendChild(makeActionBtn(ICONS.edit, 'Editar', true));
+    actions.appendChild(makeMessageActionBtn(ICONS.edit, 'Editar', 'edit', text));
   } else {
-    actions.appendChild(makeActionBtn(ICONS.share, 'Compartir', true));
-    actions.appendChild(makeActionBtn(ICONS.retry, 'Intentarlo nuevamente', true));
+    actions.appendChild(makeMessageActionBtn(ICONS.share, 'Compartir', 'share', text));
+    actions.appendChild(makeMessageActionBtn(ICONS.retry, 'Intentarlo nuevamente', 'retry', text));
   }
 
   return actions;

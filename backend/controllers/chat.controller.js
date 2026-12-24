@@ -40,6 +40,7 @@ const {
   setHardwareProfile: persistHardwareProfile
 } = require('../services/settings.service');
 const { isDevModeEnabled, logRequest } = require('../services/devMode.service');
+const { isVramError, VRAM_ERROR_MESSAGE } = require('../utils/vramError');
 // Consentimiento de log de pregunta/respuesta — por usuario, no un switch
 // global (ver DECISIONS.md → "Trace de ejecución por request —
 // consentimiento de log por usuario"). Gestionado desde Servicios →
@@ -1403,11 +1404,9 @@ async function chat(req, res) {
         }
         break;
       } catch (streamErr) {
-        const isMemoryError = streamErr.name === 'InsufficientMemoryError' ||
-          /too large for the available VRAM/i.test(streamErr.message || '');
-
-        if (isMemoryError && !memoryRetried && replyLength === 0) {
+        if (isVramError(streamErr) && !memoryRetried && replyLength === 0) {
           memoryRetried = true;
+          trace.memoryRetried = true;
           const baseContextSize = contextSizeOverride || getEffectiveContextSize(streamOptions.primaryModel);
           contextSizeOverride = Math.max(1024, Math.floor(baseContextSize / 2));
           console.warn(`[MEMORY RETRY] InsufficientMemoryError con modelo=${streamOptions.primaryModel} (contextSize base=${baseContextSize}) — reintentando con contextSize=${contextSizeOverride}`);
@@ -1572,7 +1571,8 @@ async function chat(req, res) {
       variant: variant || null,
       model: selectedModel || null,
       ok: false,
-      errorMessage: error?.message || String(error)
+      errorMessage: error?.message || String(error),
+      ...(isVramError(error) && { errorCode: 'vram' })
     });
 
     const isContextShiftError = error.message?.includes('Failed to compress chat history') ||
@@ -1596,7 +1596,7 @@ async function chat(req, res) {
         ? `No se encontró el archivo de modelo "${error.fileName}". Elige otro perfil o pide que lo vuelvan a ubicar en Configuración → Modelos.`
         : isMissingModelError
         ? `El modelo "${selectedModel || ''}" todavía no está descargado. Andá a Configuración → Modelos para descargarlo.`
-        : 'Error interno del servidor';
+        : isVramError(error) ? VRAM_ERROR_MESSAGE : 'Error interno del servidor';
 
     if (isContextShiftError) {
       console.warn('[CONTEXT SHIFT] Error capturado — contexto excede ventana del modelo:', error.message);

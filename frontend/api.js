@@ -233,7 +233,7 @@ export async function getChatHistory() {
     headers: authHeaders()
   });
 
-  if (!response.ok && response.status !== 409) {
+  if (!response.ok && response.status !== 409 && response.status !== 404) {
     throw new Error('Error obteniendo historial');
   }
 

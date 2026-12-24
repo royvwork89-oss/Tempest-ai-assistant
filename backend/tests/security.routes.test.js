@@ -85,6 +85,8 @@ test('antes 5: borrar un chat solo borra transcripciones propias', async () => {
   owners.claim(own, 'ana');
   owners.claim(foreign, 'beto');
   const chat = { projectId: 'demo', chatId: 'chat-canario' };
+  await call('ana', '/project/create', { projectId: 'demo' });
+  await call('ana', '/chat/create', chat);
   for (const link of ['/outputs/../canario.txt', '/outputs/transcriptions/Canci%C3%B3n%20de%20ana.txt', '/outputs/transcriptions/ajena.txt']) {
     await call('ana', '/chat/message/save', { ...chat, role: 'assistant', content: `[Ver documento](http://localhost:3005${link})` });
   }
@@ -127,6 +129,7 @@ test('importar desde otro equipo no trae carpetas ni snapshot', async () => {
 test('crear o importar en otras mayúsculas no pisa nada', async () => {
   const chat = { projectId: 'Caso', chatId: 'chat-1' };
   await call('ana', '/project/create', { projectId: 'Caso' });
+  await call('ana', '/chat/create', chat);
   await call('ana', '/chat/message/save', { ...chat, role: 'user', content: 'ORIGINAL' });
   const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'Caso');
   const original = fs.readFileSync(path.join(dir, 'chats', 'chat-1.json'), 'utf8');
@@ -149,6 +152,9 @@ test('renombrar: solo mayúsculas sí, sobre otro proyecto no', async () => {
 
 test('un chat dañado no se sobrescribe y se puede borrar', async () => {
   const chat = { projectId: 'Danado', chatId: 'chat-1' };
+  await call('ana', '/project/create', { projectId: 'Danado' });
+  await call('ana', '/chat/create', chat);
+  await call('ana', '/chat/create', { ...chat, chatId: 'sano' });
   await call('ana', '/chat/message/save', { ...chat, role: 'user', content: 'ORIGINAL' });
   await call('ana', '/chat/message/save', { ...chat, chatId: 'sano', role: 'user', content: 'x' });
   const file = path.join(root, 'data', 'users', 'ana', 'projects', 'Danado', 'chats', 'chat-1.json');
@@ -185,6 +191,7 @@ test('un perfil dañado se aparta sin perder sus bytes', () => {
 });
 
 test('General está reservado y los chats generales quedan intactos', async () => {
+  await call('ana', '/chat/create', { projectId: 'general', chatId: 'chat-g' });
   await call('ana', '/chat/message/save', { projectId: 'general', chatId: 'chat-g', role: 'user', content: 'ORIGINAL' });
   const file = path.join(root, 'data', 'users', 'ana', 'projects', 'general', 'chats', 'chat-g.json');
   const original = fs.readFileSync(file, 'utf8');
@@ -203,4 +210,35 @@ test('nombres de usuario: sin rutas ni duplicados por mayúsculas', async () => 
   await assert.rejects(auth.createUser('..', 'x'));
   await assert.rejects(auth.createUser('a/b', 'x'));
   await assert.rejects(auth.createUser('ANA', 'x'));
+});
+
+test('un chat o proyecto borrado no se vuelve a crear', async () => {
+  const chat = { projectId: 'Borrado', chatId: 'chat-1' };
+  await call('ana', '/project/create', { projectId: 'Borrado' });
+  await call('ana', '/chat/create', chat);
+  await call('ana', '/chat/delete', chat);
+  const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'Borrado');
+  const missing = async () => {
+    for (const [url, body] of [
+      ['/chat', { ...chat, message: 'x' }],
+      ['/chat/message/save', { ...chat, role: 'user', content: 'x' }],
+      ['/chat/history?projectId=Borrado&chatId=chat-1'],
+      ['/chat/rename', { ...chat, newTitle: 'x' }],
+      ['/chat/export', chat]
+    ]) {
+      const res = await call('ana', url, body);
+      assert.strictEqual(res.status, 404, url);
+      assert.match(res.text, /chat_missing/);
+    }
+    assert.ok(!fs.existsSync(path.join(dir, 'chats', 'chat-1.json')));
+  };
+  await missing();
+  await call('ana', '/project/delete', { projectId: 'Borrado' });
+  await missing();
+  assert.strictEqual((await call('ana', '/chat/create', chat)).status, 404);
+  assert.ok(!fs.existsSync(dir));
+});
+
+test('un usuario nuevo puede leer General sin carpeta previa', async () => {
+  assert.strictEqual((await call('beto', '/chat/history?projectId=general&chatId=default')).status, 200);
 });

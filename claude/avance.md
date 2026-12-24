@@ -12,8 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
-- 23/12 (NEXUS, dev): arreglado «proyecto o chat renombrado o borrado que reaparece» (capturas 122A-126A): la interfaz actualiza el chat activo y el backend responde 404 `chat_missing` sin recrear. 366 pruebas. Falta el «después» en la app (mismas consultas). Desktop sin probar. Sin commit.
-- 23/12 (NEXUS, dev): acciones por mensaje aplicadas (barra al seleccionar texto con Copiar y Citar, Editar, Compartir, Intentar nuevamente). Solo frontend; sintaxis comprobada. **Sin probar** en la app y en desktop. Sin commit.
+- 23/12 (NEXUS, dev): arreglado «proyecto o chat renombrado o borrado que reaparece» (capturas 122A-126A): la interfaz actualiza el chat activo y el backend responde 404 `chat_missing` sin recrear. 366 pruebas. «Después» de QA en la app (NEXUS, dev, turno 25): pasa, casos 1-6 (122D-128D), nombre viejo (132D), 7 simulado y 8 (133D). Desktop sin probar.
+- 23/12 (NEXUS, dev): acciones por mensaje aplicadas (barra al seleccionar texto con Copiar y Citar, Editar, Compartir, Intentar nuevamente). Solo frontend. QA (NEXUS, dev, turno 25): pasan los nueve puntos (modo imagen marcado a mano; copiar y guardar interceptados). Desktop sin probar.
 - 23/12 (NEXUS, dev): barra lateral, 6 pendientes aplicados (orden por último mensaje, subir al enviar, proyectos abiertos recordados, proyectos arriba, «Seleccionar chats» con «Cancelar», «Eliminar proyecto»). 343 pruebas; la orden de `listChats` comprobada con datos temporales. Interfaz **sin probar** (falta el «después» de 93A-96A). Desktop sin probar. Sin commit.
 - 17/12 (NEXUS): `CLAUDE.md`, `ARCHITECTURE.md` y `README.md` corregidos para describir los motores actuales (llama.cpp, Ollama, LocalAI y Python); la sesión de imágenes había supuesto que LocalAI no existía por el texto viejo de `CLAUDE.md`. `claude/contratos.md` suma el contrato de la lista de perfiles (`hardwareClass`, filtro de pantalla y pestañas solo para administrador). Pendiente de permiso: `MODELS.md` aún dice «Ollama — solo para visión».
 
@@ -238,6 +238,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Excel/CSV, bloqueo del repaso (23/12): una fila «Total» que también podría ser un dato ya no se excluye, no se calcula (decisión del coordinador, plan revisado por un segundo subagente Claude Opus 5.6). Sumas acumuladas: 50 000 filas en 0,3 s. `node --test` 367/367; **sin probar** en la app, sin commit. Efecto: «Total»/«Subtotal» en 2.ª columna con fila completa ahora se rechaza.
 
+- «Antes» del renombrado o borrado que reaparece (23/12, NEXUS, app): casos 1 a 6 reproducidos (122A-128A). Casos 7 y 8 sin «antes»: corrieron con el frontend ya editado.
+
+- Turno 25 (23/12, NEXUS, app): Excel (116D-121D), barra (122D-128D, 132D, 133D) y acciones por mensaje pasan; «antes» del router en 129A-131A; diez preguntas 10/10 con documento inventado. Falla aparte: preguntar qué es un archivo pdf genera un PDF.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -272,6 +276,7 @@ binario real de NeMo Speech.
 
 ## Pendiente
 
+- Sin asignar (visto por QA, 136D): «¿Qué es un archivo pdf?» genera un PDF sin pedirlo (`detectDocumentRequest`, `frontend/modules/chat.js`).
 - **Motor Python (siguiente):** probar en pantalla Instalar/Cancelar/reanudar/Quitar, el cierre normal de
   Electron con el sidecar vivo y el desktop. Margen de VRAM justo en 6 GB (5,9 de 6,1 GiB usados en el
   pico): vigilar imágenes grandes. OCR alternativo en Python, fuera de este incremento.
@@ -534,3 +539,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - No se corrige: «o» entre columnas, exclusiones, fechas exactas, «últimos N», «200 mil» (se avisa). «Escribe un correo con el total de Lima» va al modelo, que puede inventar la cifra.
 
 - 23/12, revisor (Opus) sobre la correccion de Excel (QA turno 22 pasa): aun da cifras erroneas sin aviso. Reproducido: subtotales sumados dos veces; celdas combinadas; columna con formato % comparada como fraccion; valores Media/Mayor/Menor ganan a la operacion; "ingreso - gasto" se suman; coincidencia parcial de columna; "precio de Mesa" suma. Medios: intercepta preguntas ajenas a la tabla. No se guardo, pendiente de decision del usuario. Aparte (QA): "escribe un correo" va a modo Codigo por CODER_STRICT_TRIGGERS en mode.router.js.
+
+- 23/12, revisor antes de v4.1.0.17, menores sin corregir: documento pedido en chat ya borrado se genera sin guardarse ni avisar (chat.js ~259/277); la existencia del chat solo se comprueba al entrar (otra ventana podria recrearlo); /chat/documents sin esa comprobacion. QA: "Que es un archivo pdf?" genera un PDF sin pedirlo (136D).
