@@ -720,3 +720,31 @@
   font-size: 12px;
   padding: 0;
 }
+
+
+.analysis-title,
+.analysis-notice {
+  font-size: 0.85em;
+  opacity: 0.8;
+  margin: 4px 0;
+}
+
+.analysis-scroll {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.analysis-table {
+  border-collapse: collapse;
+}
+
+.analysis-table th,
+.analysis-table td {
+  border: 1px solid currentColor;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.analysis-table .is-number {
+  text-align: right;
+}

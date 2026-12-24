@@ -27,6 +27,7 @@ function detectBestModel({
   variant       = null,
   files         = [],
   contextSize   = 0,
+  contextFileTypes = [],
   autoProfile   = 'balanceado',
   hardware      = 'desktop',
   excludeModels = [],
@@ -39,7 +40,7 @@ function detectBestModel({
       ? 'coder/patch'
       : mode;
     console.log(`[MODEL ROUTER DEBUG] effectiveMode=${effectiveMode} mode=${mode} variant=${variant}`);
-    const task = detect({ rawMessage, mode: effectiveMode, files, contextSize, needsLargeContext, hasChatDocs });
+    const task = detect({ rawMessage, mode: effectiveMode, files, contextSize, contextFileTypes, needsLargeContext, hasChatDocs });
 
     // 2. Mapear tarea + autoProfile → alias lógico. En un perfil del usuario la
     // velocidad o la calidad ya las decide el modelo elegido en cada función.

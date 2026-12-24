@@ -56,7 +56,7 @@ const FUNCTIONS = [
     triggers: [], signals: ['Modo código en patch'] },
   { key: 'explain', label: 'Explicación', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['explain'], aliases: ['explain-deep'],
-    triggers: words(TRIGGERS.explain), signals: ['Modo explicar', 'Proyecto con archivos sobre todo documentales'] },
+    triggers: words(TRIGGERS.explain), signals: ['Modo explicar', 'Pedido de código en un proyecto sobre todo documental'] },
   { key: 'documents', label: 'Documentos', kind: 'chat', engines: CHAT_ENGINES, whenOff: 'general',
     taskProfiles: ['doc-read', 'large-context'], aliases: ['doc-read', 'large-context'],
     triggers: [], signals: ['Documentos en el chat', 'Adjunto que no cabe en la ventana normal'] },

@@ -49,8 +49,11 @@
 | backend/server.js, config/apiVersion.js, services/localai/models.catalog.js, frontend/api.js, app.js, index.html, modules/modelProfiles.js, shell/main.js, preload.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | services/dubbing/, routes/dubbing.routes.js, python/sidecar/, frontend/modules/dubbing.js, services/profiles/, tests/dubbing.*, shell/dubbing.delivery.js | doblaje | 23/12 | 23/12 (v4.1.0.5) |
 | backend/services/dubbing/dubbing.service.js, backend/tests/dubbing.service.test.js, frontend/modules/dubbing.js (arreglo del doble clic en «Remezclar») | doblaje | 23/12 | 23/12 (sin commit; 306 pruebas; falta «después» de QA) |
+| chat.controller.js, memory.service.js, frontend/api.js, app.js, modules/chat.js, modules/analysisView.js, styles/chat.css, services/tables/, tests/tables.test.js, contratos.md (solo «ANÁLISIS DE TABLAS») | análisis Excel/CSV (fase 1) | 23/12 | 23/12 (sin commit; 341 pruebas; falta «después» de QA) |
 
 Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket TTS por CPU (function.registry.js, capability.matrix.js, profiles/, modelProfiles.js, models.catalog.js, api.js, index.html, contratos.md) y prueba de Parakeet (espera la descarga del usuario).
+| backend/services/mode.router.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
+| backend/controllers/chat.controller.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 
 ## Turno de pruebas (laptop)
 | Chat | Recurso | Desde | Liberado |
@@ -83,6 +86,10 @@ Turno 15 (QA, puerto 3005, servidor aislado sin app ni GPU: «después» de chat
 Turno 16 (QA, app abierta con datos temporales aparte, puertos 3005 y 9222, GPU: «antes» de hora/router, barra lateral y Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 17 (QA, app abierta con datos temporales, puertos 3005 y 9222: avisos de chat dañado y «General»): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 18 (QA, app abierta con datos temporales, puertos 3005 y 9222: «después» de 103A): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 19 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de hora/router y Excel fase 1): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 20 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: repetir 99D y el aviso de 100D): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
+
+Regla (pedida por el usuario, 23/12): todos los chats hacen sus planes y analisis de diseno con Opus (subagente con model "opus", como en CLAUDE.md -> "Analisis"), sin pedir permiso.

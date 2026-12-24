@@ -212,6 +212,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Aviso al enviar en un chat dañado (23/12, NEXUS, app): corregido y probado (103D).
 
+- Excel/CSV calculado por código, fase 1 (23/12, NEXUS; plan con Claude Opus 5.6, fases 1 y 2 aprobadas): aplicada sobre v4.1.0.12, `node --test` 341/341; en la app **sin probar**, sin commit. «Antes» 100A-101A (consulta: «suma el monto por ciudad» con `ventas-prueba.xlsx` y `.csv`, 600 filas inventadas). Falta el «después» de QA y la fase 2 (gráficas).
+
+- «Después» (23/12, NEXUS, app): hora y memoria pasan (97D, 98D); Excel y CSV calculan bien, la tabla sigue al recargar y admite seguimiento (100D, 101D, 105D). Fallan: el pedido de código en un proyecto documental sigue en Código pesado (99D, lo decide `mode.router.js`) y bajo la tabla sale un aviso falso de que el adjunto no se conserva.
+
+- Router y aviso de Excel (23/12, NEXUS, app): los dos fallos del turno 19 quedan corregidos (106D, 107D).
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -341,14 +347,14 @@ uno en DECISIONS.md → "v3.1.0" y ROADMAP.md → "🩹 v3.2.1 — Pendientes de
 
 **Sin asignar a ninguna versión** (issues de GitHub, los crea el usuario — ver DECISIONS.md y
 `claude/contratos.md` para el detalle):
-8. Bug: `contextFileTypes` no llega a `detect()` (`model.router/index.js`).
+8. Bug: `contextFileTypes` no llega a `detect()` (`model.router/index.js`). **Parcial (23/12): el tipo de archivo ya llega al router, pero en la app `mode.router.js` pasa antes a modo Código (99D). Aprobado y corregido el 23/12, sin commit; falta el «después».**
 9. Bug de Patch Mode: el router decide con una regex en vez de `findItemNamedInMessage()`
    (`mode.router.js:235`).
 10. **Instalador (03/12, desktop):** la pantalla "Análisis de imágenes con IA Opcional" (NSIS) ofrece
     descargar Ollama pero no menciona CUDA. Sin CUDA, Ollama puede correr visión en CPU sin que quede
     claro por qué es lento. Evaluar agregar una sugerencia de instalar CUDA junto al enlace.
 
-**Hallazgo sin asignar a versión** (07/12, laptop, lo decide el usuario): el detector de la hora
+**Hallazgo sin asignar a versión** (07/12, laptop, lo decide el usuario): (**corregido el 23/12**, sin commit; falta el «después») el detector de la hora
 (`getCurrentTimeAnswer`, `memory.answers.js`) busca "que hora" dentro de cualquier palabra
 ("aunque horas") y revisa el mensaje con el texto del adjunto incluido; en 3.0.11 respondía la hora
 con el podcast adjunto. Detalle en `claude/pruebas.md` → v3.1.1.
@@ -371,6 +377,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Respuestas fijas y tipos de archivo en el router (23/12, NEXUS)
+
+- Respuestas fijas (hora, fecha, memoria): evaluadas límites de palabra y exigir que el mensaje entero sea la pregunta. Elegida **mensaje entero** con saludos y cortesía opcionales. Descartados los límites de palabra: «a qué hora abre el banco» y «porque quiero aprender» seguían fallando según el caso. Limitación: una forma no listada va al modelo, que no tiene la hora.
+- `contextFileTypes`: se perdía en `model.router/index.js`. Evaluadas solo reenviarlo y acotar además el forzado. Elegido **acotar**: solo un pedido de código va a `explain`. Descartado solo reenviar: hasta «hola» cambiaba de modelo en un proyecto con PDF. Limitación: en un proyecto mixto con más documentos (`.md`, `.txt` cuentan) que código, el modo General ya no usa el modelo de código.
+- «Antes» 97A-99A. `node --test` 339/339 (las nuevas fallaban 4 casos antes del arreglo). «Después» en la app, desktop y empaquetado: sin probar. **Error:** la prueba llamaba a `detectBestModel` con modo general y no pasaba por `detectMode`; en la app 99D falló.
+- Modo automático (99D): evaluadas cambiar solo el modelo o no pasar a Código. Elegido **no pasar a Código** en un proyecto documental sin snapshot. Descartado cambiar solo el modelo: quedaban las instrucciones de código hasta para «escribe una carta». Limitación: en un proyecto con más documentos que código, sin snapshot, hay que elegir el modo Código a mano.
 
 ### Chat dañado y proyecto «General» (23/12, NEXUS)
 
@@ -450,3 +463,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 - Revisor (Opus) antes de v4.1.0.12 (23/12), sin corregir: media: en un chat danado, un documento o doblaje se muestra pero no se guarda, sin aviso (api.js saveMessageToHistory no mira el 409). Bajas: perfil o memoria de proyecto danados se apartan y solo avisa la consola; exportar omite el .md de chats danados.
 - 23/12: el usuario confirmo las capturas 93A a 101A.
+
+- Hora, memoria y tipos de archivo del router (23/12, NEXUS): hora y memoria pasan en la app (97D, 98D). El pedido de código sobre un proyecto PDF sigue en Código pesado (99D): `mode.router.js` lo convierte en coder antes. Sin commit. Corregido después 99D con `documentProject` en `detectMode` (aprobado por el usuario), `node --test` 343/343; falta repetir el «después».
+
+### Análisis de Excel/CSV por código (23/12, fase 1)
+
+- Elegida: reglas deterministas sobre la tabla original y motor de operaciones cerradas. Descartadas: solo JSON del modelo (el 3B puede elegir mal la columna), solo botones, código o SQL del modelo (inseguro).
+- Error evitado: `xlsx` 0.18.5 lee mal un CSV en español (`1.234,56` da 1.23456), por eso el CSV tiene lector propio.
+- Límites: vocabulario acotado (si no entiende, avisa), sin explicación ni gráficas todavía, `xlsx` sigue con vulnerabilidades públicas.
+
+- 23/12, revisor (Opus) antes de v4.1.0.13: Excel/CSV fase 1 INCOMPLETA, calcula mal sin avisar (reproducido con datos sinteticos). Altas en tables/question.parser.js: ignora valores de 1 caracter ("grupo B" suma todos); "de enero a marzo" omite febrero; pierde el signo en "mayor a -30"; "mayor a 0.125" filtra >125; "o" se aplica como "y"; secuestra el chat con un CSV activo ("escribe un correo para Lima"). Medias: decimales mal leidos en table.types.js; regex de readErrorTurn sin limite; tabla grande bloquea ~1,2 s cada mensaje. Hora y router: sin hallazgos.

@@ -345,6 +345,64 @@ Sin probar: borrar el dañado desde la app, desktop, empaquetado. Siguiente paso
 
 App real con datos y sesión temporales, borrados al terminar. Cambio aplicado antes: corrección del aviso por seguridad (sin commit). Resultado: pasó (103D): la burbuja dice «El archivo de este chat está dañado o no se puede leer. No se modificó.», sin aviso de falta de conexión, y el archivo queda igual. Manejo por el depurador. Sin probar: desktop, empaquetado.
 
+### Hora, memoria y router: pruebas automáticas (23/12, NEXUS, dev, sin app)
+
+Cambio aplicado antes: ninguno. Documento: ninguno. `tests/memory.answers.test.js` y `tests/router.context.test.js` con el código sin corregir: 5 pasan, 4 fallan (hora, hora dentro de frase, memoria dentro de frase, pedido de código en proyecto documental). Con la corrección: `node --test` 339/339. Resultado: pasó. Siguiente paso: «después» de QA en la app (97D-99D). Sin probar: app, desktop, empaquetado.
+
+### Excel/CSV calculado por código: fase 1 aplicada (solo pruebas automáticas)
+
+- **Fecha:** 23/12/2026. **Equipo:** laptop (NEXUS), sin app ni GPU.
+- **Documento:** tablas inventadas creadas por la prueba y por el generador (600 filas).
+- **Consulta:** «suma el monto por ciudad» (llamando al servicio, no desde el chat).
+- **Cambio aplicado antes:** fase 1 (`services/tables/`, enganches en controlador y frontend).
+- **Resultado:** pasó; `node --test` 341/341 y las cuatro sumas coinciden con las del generador en xlsx y csv.
+- **Conclusión y siguiente paso:** sin probar en la app; falta el «después» de QA con 100A-101A.
+
+### Excel/CSV: aviso «valen solo para este mensaje» bajo la tabla (corregido, sin probar en la app)
+
+- **Fecha:** 23/12/2026. **Equipo:** laptop (NEXUS).
+- **Documento:** tabla inventada de 600 filas. **Consulta:** «suma el monto por ciudad».
+- **Resultado previo (QA, app):** sumas exactas, tabla tras recargar y seguimiento pasan; falla el aviso (captura 100D).
+- **Cambio aplicado:** la respuesta calculada envía `documents` en `[DONE]` (`chat.controller.js`). `node --test` 341/341.
+- **Siguiente paso:** QA repite la consulta; debe salir «quedó guardado en este chat».
+
+### «Después» de hora/router y Excel fase 1 (23/12, NEXUS, dev, Breeze; turno 19)
+
+App real con datos y sesión temporales, borrados al terminar. Cambios aplicados antes: hora/router y Excel fase 1, sin commit. Manejo por el depurador. Aprobado por el usuario en el chat coordinador.
+
+| Consulta | Resultado | Dato |
+| --- | --- | --- |
+| `aunque horas despues llego` | pasó (97D) | ya no responde la hora |
+| `porque quiero aprender` | pasó (98D) | ya no responde los objetivos |
+| `a que hora abre el banco` / `que hora es` | pasó | modelo / «Son las …» |
+| `hola` en proyecto solo con PDF | pasó | General |
+| `refactoriza el temario` en ese proyecto, Auto | falló (99D) | Código pesado, `qwen2.5-coder-3b-q8`. `mode.router.js` tiene `refactoriza` y pasa a modo coder antes del router de modelos; la prueba automática no pasa por ahí |
+| `suma el monto por ciudad`, xlsx y csv | pasó (100D, 101D) | cuatro cifras exactas (suman 745.059,76; la tabla no trae fila de total), 600 de 600 filas |
+| La tabla tras recargar | pasó | en los dos chats |
+| Seguimiento `y el promedio de monto por ciudad` sin adjuntar | pasó (105D) | calcula sobre el documento guardado |
+| Aviso bajo la tabla | falló (100D) | dice que los adjuntos valen solo para ese mensaje, y el documento sí quedó guardado (`frontend/ui.js`, `ATTACHMENT_SCOPE_TEXT`) |
+
+Sin probar: Excel con varias hojas, preguntas no entendidas, topes de tamaño, desktop, empaquetado.
+
+### Router documental en la app: «después» (23/12, NEXUS, dev; QA)
+
+Consulta: `refactoriza el temario`, Auto, proyecto solo con PDF. Cambio aplicado antes: `contextFileTypes` reenviado y forzado acotado. Resultado: falló (99D), sigue en Código pesado. Comprobado con `detectMode`: `refactoriza`, `escribe` y `crea` devuelven coder/strict antes del router de modelos. Siguiente paso: que la detección automática de modo tenga en cuenta el proyecto documental (pendiente de aprobación). Hora y memoria: pasaron (97D, 98D).
+
+### Modo automático en proyecto documental: pruebas automáticas (23/12, NEXUS, dev, sin app)
+
+Cambio aplicado antes: `documentProject` en `detectMode`, calculado en `chat.controller.js`. Primera corrida: 342/343 (expectativa mal escrita: «crea un resumen» con PDF adjunto da Explicación). Corregida la prueba: `node --test` 343/343. Resultado: pasó. Siguiente paso: QA repite `refactoriza el temario` en la app. Sin probar: app, desktop, empaquetado.
+
+### Router y aviso de Excel: segundo «después» (23/12, NEXUS, dev, Breeze; turno 20)
+
+App real con datos y sesión temporales, borrados al terminar. Cambios aplicados antes: hora corrigió `mode.router.js` y Excel el aviso (sin commit). Manejo por el depurador.
+
+| Consulta | Resultado | Dato |
+| --- | --- | --- |
+| `refactoriza el temario`, Auto, proyecto solo con PDF | pasó (106D) | Explicación, `llama-3.2-3b-q8` |
+| `suma el monto por ciudad`, xlsx: aviso bajo la tabla | pasó (107D) | «quedó guardado en este chat»; cifras exactas |
+
+Observado, sin relación con el cambio: la respuesta de Explicación dice haber revisado y actualizado documentos que no modificó; el chat del Excel recibió el título «1. Suma 2. Mont». Sin probar: csv en esta repetición, pedido de código en un proyecto con código desde la app, desktop, empaquetado.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

@@ -25,6 +25,12 @@ const HEAVY_CONTEXT_THRESHOLD = 20000;
 const DOC_EXTENSIONS = new Set(['pdf','docx','doc','xlsx','xls','pptx','ppt','txt','md','csv','odt','rtf']);
 const CODE_EXTENSIONS = new Set(['js','ts','jsx','tsx','py','java','go','rs','c','cpp','h','cs','php','rb','sh','bash','sql','json','yaml','yml','toml','ini','env','html','css','vue','svelte']);
 
+function isDocumentContext(contextFileTypes = []) {
+  const docCount  = contextFileTypes.filter(e => DOC_EXTENSIONS.has(e)).length;
+  const codeCount = contextFileTypes.filter(e => CODE_EXTENSIONS.has(e)).length;
+  return docCount > codeCount;
+}
+
 /**
  * Detecta el perfil de tarea basándose en los inputs del request.
  *
@@ -45,13 +51,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
   const totalSize = msg.length + contextSize + files.reduce((acc, f) => acc + (f.size || 0), 0);
   const isHeavyContext = totalSize > HEAVY_CONTEXT_THRESHOLD;
 
-  // --- Detectar si el contexto del proyecto es predominantemente documental ---
-  let isDocumentContext = false;
-  if (contextFileTypes.length > 0) {
-    const docCount  = contextFileTypes.filter(e => DOC_EXTENSIONS.has(e)).length;
-    const codeCount = contextFileTypes.filter(e => CODE_EXTENSIONS.has(e)).length;
-    isDocumentContext = docCount > codeCount;
-  }
+  const documentContext = isDocumentContext(contextFileTypes);
 
   // --- Clasificación por modo + mensaje ---
 
@@ -143,7 +143,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
 
   // Modo general: analizar el mensaje para afinar
   // Si el contexto del proyecto es documental, nunca elegir modelo de código
-  if (HEAVY_CODE_TRIGGERS.test(msg) && !isDocumentContext) {
+  if (HEAVY_CODE_TRIGGERS.test(msg) && !documentContext) {
     return {
       profile: 'coder-heavy',
       isHeavyContext,
@@ -152,7 +152,7 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
     };
   }
 
-  if (LIGHT_CODE_TRIGGERS.test(msg) && !isDocumentContext) {
+  if (LIGHT_CODE_TRIGGERS.test(msg) && !documentContext) {
     return {
       profile: 'coder-fast',
       isHeavyContext,
@@ -161,12 +161,12 @@ function detect({ rawMessage = '', mode = 'general', files = [], contextSize = 0
     };
   }
 
-  // Contexto documental → forzar explain aunque el mensaje suene a código
-  if (isDocumentContext) {
+  // Contexto documental: un pedido de código va a explain
+  if (documentContext && (HEAVY_CODE_TRIGGERS.test(msg) || LIGHT_CODE_TRIGGERS.test(msg))) {
     return {
       profile: 'explain',
       isHeavyContext,
-      reason: 'contexto del proyecto es predominantemente documental — forzado a explain',
+      reason: 'pedido de código en un proyecto documental — va a explain',
     };
   }
 
@@ -196,4 +196,4 @@ function pickMediaFunction({ message, hasFiles, coderMode, forced }) {
   return null;
 }
 
-module.exports = { detect, pickMediaFunction };
+module.exports = { detect, pickMediaFunction, isDocumentContext };

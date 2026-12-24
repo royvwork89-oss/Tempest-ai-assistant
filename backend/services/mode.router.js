@@ -188,7 +188,7 @@ function mentionsExistingFile(text) {
  *        Sin este dato, los verbos de ADD_VERBS no activan patch.
  * @returns {{ mode: 'coder'|'explain'|'general', variant: 'strict'|'hybrid'|null, reason: string }}
  */
-function detectMode({ rawMessage = '', files = [], configMode = null, hasProjectContext = false, hasSemanticPatchMatch = false, namesProjectFile = false } = {}) {
+function detectMode({ rawMessage = '', files = [], configMode = null, hasProjectContext = false, hasSemanticPatchMatch = false, namesProjectFile = false, documentProject = false } = {}) {
 
     // 1. Override manual del frontend
     if (configMode && ['coder', 'explain', 'general', 'coder/patch'].includes(configMode)) {
@@ -245,6 +245,7 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     const imageFiles = hasFiles ? files.filter(f => isImageFile(f.originalname)) : [];
     const hasCodeFiles  = codeFiles.length > 0;
     const hasImageFiles = imageFiles.length > 0;
+    const avoidCode = documentProject && !hasProjectContext && !hasCodeFiles;
 
     // 1e. Solo imágenes (sin texto o sin código) — modo visual
     if (hasImageFiles && !hasCodeFiles) {
@@ -260,7 +261,7 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     }
 
     // 3. Adjuntos + verbo técnico
-    if (hasFiles && hasStrictCodeTrigger(text)) {
+    if (!avoidCode && hasFiles && hasStrictCodeTrigger(text)) {
         return { mode: 'coder', variant: 'strict', reason: 'adjunto + verbo técnico' };
     }
 
@@ -270,7 +271,7 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     }
 
     // 5. Trigger mixto: código explícito + explicación
-    if (hasStrictCodeTrigger(text) && hasExplainTrigger(text)) {
+    if (!avoidCode && hasStrictCodeTrigger(text) && hasExplainTrigger(text)) {
         return { mode: 'coder', variant: 'hybrid', reason: 'trigger mixto: explicación + código explícito' };
     }
 
@@ -280,7 +281,7 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     }
 
     // 7. Solo código
-    if (hasStrictCodeTrigger(text)) {
+    if (!avoidCode && hasStrictCodeTrigger(text)) {
         return { mode: 'coder', variant: 'strict', reason: 'trigger de código' };
     }
 

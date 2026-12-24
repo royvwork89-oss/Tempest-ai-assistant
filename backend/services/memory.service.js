@@ -189,7 +189,7 @@ function saveChatMemory(chatMemory, options = {}) {
   return chatMemory;
 }
 
-function addChatHistoryMessage(role, content, options = {}) {
+function addChatHistoryMessage(role, content, options = {}, extra = {}) {
   const chatMemory = loadChatMemory(options);
 
   chatMemory.chatHistory = Array.isArray(chatMemory.chatHistory)
@@ -197,6 +197,7 @@ function addChatHistoryMessage(role, content, options = {}) {
     : [];
 
   chatMemory.chatHistory.push({
+    ...extra,
     role,
     content,
     timestamp: new Date().toISOString()

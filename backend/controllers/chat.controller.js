@@ -13,11 +13,13 @@ const {
 const chatDocs = require('../services/chatdocs/chat-docs.service');
 const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
+const tableService = require('../services/tables/table.service');
+const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
-const { pickMediaFunction } = require('../services/model.router/task.detector');
+const { pickMediaFunction, isDocumentContext } = require('../services/model.router/task.detector');
 const imageGeneration = require('../services/image.generation.service');
 const videoGeneration = require('../services/video.generation.service');
 const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
@@ -278,6 +280,18 @@ function loadProjectSnapshotItems(projectId, userId) {
   }
 }
 
+function loadContextFileTypes(projectId, userId) {
+  if (!projectId || projectId === 'general') return [];
+  try {
+    const indexPath = path.join(DATA_DIR, 'users', userId, 'projects', projectId, 'context/index.json');
+    return (JSON.parse(fs.readFileSync(indexPath, 'utf8')).items || [])
+      .filter(i => i.enabled !== false)
+      .map(i => (i.name || '').split('.').pop().toLowerCase());
+  } catch (_) {
+    return [];
+  }
+}
+
 function loadProjectFileItems(projectId, userId) {
   if (!projectId || projectId === 'general') return [];
   try {
@@ -458,6 +472,8 @@ async function chat(req, res) {
     const hasProjectContext = projectSnapshotItems.length > 0;
     const hasProjectFiles = loadProjectFileItems(memoryOptions.projectId, memoryOptions.userId).length > 0;
 
+    const contextFileTypes = loadContextFileTypes(memoryOptions.projectId, memoryOptions.userId);
+
     let semanticPatchMatch = null;
     if (hasProjectContext && !forcedFunction) {
       const projectDataPath = path.join(DATA_DIR, 'users', memoryOptions.userId, 'projects', memoryOptions.projectId);
@@ -472,6 +488,7 @@ async function chat(req, res) {
       files,
       configMode: effectiveConfigMode,
       hasProjectContext,
+      documentProject: isDocumentContext(contextFileTypes),
       hasSemanticPatchMatch: !!semanticPatchMatch,
       namesProjectFile: !!findItemNamedInMessage(rawTrimmed, projectSnapshotItems)
     }));
@@ -503,6 +520,10 @@ async function chat(req, res) {
     let docPreviousFragments = {};
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
+    let tableDir = null;
+    const tableReads = new Map();
+    const attachedTableIds = [];
+    const tableErrors = [];
     if (chatDocsEligible) {
       const preferredModel = config.primaryModel || projectPreferences.defaultModel || 'auto';
       const provisionalModel = preferredModel !== 'auto'
@@ -518,12 +539,24 @@ async function chat(req, res) {
         dirInfo: chatDocsDirInfo,
         message: rawTrimmed,
         docFiles: files,
-        extractFull: (file) => extractText(file, chatDocsStore.MAX_STORAGE_CHARS),
+        extractFull: async (file) => {
+          const tableRead = tableService.isTableFile(file) ? tableService.readFile(file) : null;
+          const item = await extractText(file, chatDocsStore.MAX_STORAGE_CHARS);
+          if (tableRead && !item.error) tableReads.set(chatDocsStore.hashContent(item.content), await tableRead);
+          return item;
+        },
         provisionalBudgetChars: chatDocs.tokensToProvisionalChars(provisionalTokens),
         hasProjectContext: hasProjectContext || hasProjectFiles,
         fragmentTokens: docFragmentTokens,
       });
       docPreviousFragments = chatDocsStore.getLastFragments(chatDocsDirInfo);
+      tableDir = path.join(chatDocsDirInfo.projectDir, 'chat-docs', memoryOptions.chatId);
+      for (const [hash, read] of tableReads) {
+        const doc = chatDocsStore.listDocuments(chatDocsDirInfo).find((d) => d.contentHash === hash);
+        if (!doc) continue;
+        if (read.error) tableErrors.push(`No pude preparar «${doc.name}» para calcular: ${read.error}.`);
+        else if (tableStore.save(tableDir, doc.id, read.tables)) attachedTableIds.push(doc.id);
+      }
       chatDocsPrepared = chatDocs.skipDocumentsForSmallTalk(chatDocsPrepared, rawTrimmed);
       // Compuerta: si ninguna palabra de la pregunta aparece en el texto, no se
       // llama al modelo (un 3B con el documento entero inventa en vez de decir
@@ -613,6 +646,30 @@ async function chat(req, res) {
         sent: typeof a.sentChars === 'number' ? a.sentChars : null,
         total: typeof a.originalChars === 'number' ? a.originalChars : null,
       }));
+
+    // ── Cálculo sobre Excel/CSV: lo hace el código, sin modelo ──
+    const tableTurn = chatDocsEligible && [undefined, 'no_match'].includes(chatDocsPrepared?.shortCircuit?.reason)
+      ? tableService.readErrorTurn(rawTrimmed, tableErrors) || tableService.answerTurn({
+        message: rawTrimmed,
+        dir: tableDir,
+        documents: chatDocsStore.listDocuments(chatDocsDirInfo),
+        attachedIds: attachedTableIds,
+      })
+      : null;
+    if (tableTurn) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders();
+      res.write(`data: ${JSON.stringify(tableTurn.text)}\n\n`);
+      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], analysis: tableTurn.analysis || null, documents: chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: null }) })}\n\n`);
+      res.end();
+      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
+      memory.addChatHistoryMessage('assistant', tableTurn.text, memoryOptions, tableTurn.analysis ? { analysis: tableTurn.analysis } : {});
+      trace.tableAnalysis = { kind: tableTurn.kind, reason: tableTurn.reason || null, rowsUsed: tableTurn.analysis?.rowsUsed ?? null };
+      logRequest({ ...trace, ok: true, skippedGeneration: true });
+      return;
+    }
 
     // ── Crear video: va antes que imagen y no invoca al chat ──
     const mediaFunction = pickMediaFunction({ message: rawTrimmed, hasFiles: files.length > 0, coderMode: String(effectiveConfigMode || '').startsWith('coder'), forced: forcedFunction });
@@ -960,7 +1017,6 @@ async function chat(req, res) {
     const resolvedModel = config.primaryModel || projectPreferences.defaultModel || 'auto';
 
     let contextSize = 0;
-    let contextFileTypes = [];
     let largeContextSize = null;
     selectedModel = resolvedModel;
     if (resolvedModel === 'auto') {
@@ -976,8 +1032,6 @@ async function chat(req, res) {
           items.forEach(item => {
             if (item.enabled !== false) {
               if (!isProjectFile(item)) contextSize += item.sizeBytes || 0;
-              const ext = (item.name || '').split('.').pop().toLowerCase();
-              contextFileTypes.push(ext);
             }
           });
           contextSize += estimateFilesChars(items);

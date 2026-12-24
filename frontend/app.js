@@ -3,6 +3,7 @@
 import './modules/rendererLogger.js';
 
 import { getChatHistory } from './api.js';
+import { showAnalysis } from './modules/analysisView.js';
 
 import { setActiveChat, getChatState } from './chatState.js';
 import { addMessage, addDocumentCard, showErrorToast, addErrorMessage } from './ui.js';
@@ -318,6 +319,7 @@ async function loadChatHistory() {
         addDocumentCard(chatBox, docCard);
       } else {
         addMessage(chatBox, sender, msg.content);
+        showAnalysis(chatBox.lastElementChild, msg.analysis);
       }
     });
   } catch (error) {
