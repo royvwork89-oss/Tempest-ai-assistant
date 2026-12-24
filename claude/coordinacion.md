@@ -111,6 +111,7 @@ Turno 26 (QA, puerto 3005, servidor aislado sin app ni GPU: «antes» de segurid
 Turno 27 (QA, app con datos temporales, puertos 3005 y 9222, GPU: «después» del router y de 136D): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 28 (QA, puertos 3005 y 9222, datos temporales: «después» de seguridad, servidor aislado y luego app): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 29 (QA, app con datos temporales, puertos 3005 y 9222, GPU: router repetido y seguridad): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 30 (QA, app con datos temporales: turno final del router): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.

@@ -590,6 +590,10 @@ v4.1.0.17 más cambios sin commit. App reiniciada con datos temporales, borrados
 
 Seguridad (servidor aislado, «otro equipo» simulado): los siete casos dan lo mismo que en el turno 28; además `PATCH` de un elemento de carpeta vinculada con `enabled` true, 1 o "true" y `alwaysInclude` 1 da 403, y apagarlo sigue permitido (168D).
 
+### Turno 30: router, turno final (23/12, NEXUS, dev, Breeze)
+
+App reiniciada con datos temporales. Diez consultas, un chat nuevo cada una: pasan las diez (169D-178D, en el orden pedido). Correo, corregir y Roma van a General; MySQL y la función a Código rápido; la receta y «quiero que hagas un documento word» generan archivo; «¿Qué es un archivo pdf?», «resume este pdf» y «crea una función que genere un pdf» no. El contenido del Word trata sobre cómo crear un documento Word (la petición no daba tema).
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

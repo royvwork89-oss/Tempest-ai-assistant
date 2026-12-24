@@ -250,6 +250,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Turno 29 (23/12, NEXUS): router tras la corrección pasa (159D-167D) y seguridad sigue pasando (168D). Aparte: «hazlo en un documento word» no usa lo anterior del chat.
 
+- Turno 30 (23/12, NEXUS): router final, diez de diez (169D-178D).
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
