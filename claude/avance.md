@@ -221,6 +221,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Barra lateral, «después» (23/12, NEXUS, app): pasa (93D-96D, además de crear y renombrar proyecto). «Antes» de la corrección de Excel: consultas 1, 2, 4, 5 y 6 reproducen el fallo (108A-112A).
 
+- Excel/CSV, corrección de la fase 1 (23/12, NEXUS; plan con Claude Opus 5.6, aprobado; «antes» 108A-112A): lector de preguntas reescrito y números dudosos rechazados. `node --test` 353/353; las seis consultas del «antes» dan lo correcto llamando al servicio. En la app **sin probar**, sin commit; falta el «después» de QA.
+
+- Corrección de Excel, «después» (23/12, NEXUS, app): pasan las consultas 1-6 y la suma por ciudad en xlsx y csv (108D-115D). Aparte: «escribe un correo» lo atiende Código rápido.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -486,3 +490,11 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - 23/12, revisor (Opus) antes de v4.1.0.13: Excel/CSV fase 1 INCOMPLETA, calcula mal sin avisar (reproducido con datos sinteticos). Altas en tables/question.parser.js: ignora valores de 1 caracter ("grupo B" suma todos); "de enero a marzo" omite febrero; pierde el signo en "mayor a -30"; "mayor a 0.125" filtra >125; "o" se aplica como "y"; secuestra el chat con un CSV activo ("escribe un correo para Lima"). Medias: decimales mal leidos en table.types.js; regex de readErrorTurn sin limite; tabla grande bloquea ~1,2 s cada mensaje. Hora y router: sin hallazgos.
 
 - 23/12, revisor (Opus) antes de v4.1.0.14 (barra lateral), por lectura. Previo al cambio y GRAVE, sin reproducir: al renombrar o borrar el proyecto o chat activo no se actualiza chatState (modals.js ~77-86 y ~196-198); el siguiente mensaje va al id antiguo, recrea la carpeta y parte la conversacion. Bajas: nombres de proyectos abiertos quedan en localStorage al cerrar sesion; si falla la red al listar un proyecto abierto no se repinta la lista; renombrar un proyecto cierra la seleccion sin avisar.
+
+### Excel/CSV: corrección de cálculos erróneos sin aviso (23/12)
+
+- Evaluadas: parchear cada regla o reescribir el lector por cláusulas. Elegida reescribir: los parches dejaban abierta la misma familia (lo que no se reconocía se descartaba en silencio).
+- Decisiones del usuario: decimal dudoso (`1.234`) no se calcula; «cuántas ciudades hay» pregunta; ante la duda no se calcula ni se intercepta.
+- No se corrige: «o» entre columnas, exclusiones, fechas exactas, «últimos N», «200 mil» (se avisa). «Escribe un correo con el total de Lima» va al modelo, que puede inventar la cifra.
+
+- 23/12, revisor (Opus) sobre la correccion de Excel (QA turno 22 pasa): aun da cifras erroneas sin aviso. Reproducido: subtotales sumados dos veces; celdas combinadas; columna con formato % comparada como fraccion; valores Media/Mayor/Menor ganan a la operacion; "ingreso - gasto" se suman; coincidencia parcial de columna; "precio de Mesa" suma. Medios: intercepta preguntas ajenas a la tabla. No se guardo, pendiente de decision del usuario. Aparte (QA): "escribe un correo" va a modo Codigo por CODER_STRICT_TRIGGERS en mode.router.js.

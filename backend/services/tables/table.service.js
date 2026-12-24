@@ -1,10 +1,11 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { Worker } = require('worker_threads');
 const engine = require('./table.engine');
 const store = require('./table.store');
-const { parseQuestion, tokenize, stem, MONTHS } = require('./question.parser');
+const { parseQuestion, hasCalcIntent, lex, MONTHS } = require('./question.parser');
 
 const TABLE_EXTENSIONS = new Set(['.xlsx', '.csv']);
 const READ_TIMEOUT_MS = 20000;
@@ -36,8 +37,11 @@ function readFile(file, { timeoutMs = READ_TIMEOUT_MS } = {}) {
 }
 
 function formatNumber(value) {
-  return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' }).format(value);
+  const digits = value !== 0 && Math.abs(value) < 1 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 2 };
+  return new Intl.NumberFormat('es-ES', { ...digits, useGrouping: 'always' }).format(value);
 }
+
+const formatExact = (value) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 10, useGrouping: 'always' }).format(value);
 
 function formatCell(value) {
   if (value === null || value === undefined) return '—';
@@ -49,9 +53,10 @@ function buildNotices(table, plan, result) {
   if (table.excludedTotals) notices.push(`Se excluyeron ${table.excludedTotals} filas de total o subtotal del archivo.`);
   if (table.missingFormulas) notices.push(`${table.missingFormulas} fórmulas no tienen valor guardado y cuentan como vacías.`);
   const involved = new Set([plan.groupBy, ...plan.filters.map((f) => f.column), ...plan.metrics.map((m) => m.column), plan.sort?.column]);
+  if (table.errorCells) notices.push(`${table.errorCells} celdas con error en la hoja cuentan como vacías.`);
+  if (result.tiesCut) notices.push('Hay empates en el último puesto: se muestran solo algunos.');
   for (const column of table.columns.filter((c) => involved.has(c.name))) {
     if (column.invalid) notices.push(`${column.invalid} celdas de «${column.name}» no se pudieron leer y no se contaron.`);
-    if (column.ambiguousDecimal) notices.push(`En «${column.name}» se tomó «${column.ambiguousDecimal}» como separador decimal; revísalo.`);
     if (column.ambiguousDate) notices.push(`En «${column.name}» las fechas se leyeron como día/mes/año.`);
   }
   if (result.totalResultRows > result.rows.length && !plan.limit) {
@@ -69,9 +74,9 @@ function describePlan(plan) {
   for (const f of plan.filters) {
     if (f.op === 'month') parts.push(`en ${f.value.map((m) => MONTHS[m - 1]).join(' y ')}`);
     else if (f.op === 'year') parts.push(`del año ${f.value.join(' y ')}`);
-    else if (f.op === 'between') parts.push(`con ${f.column} entre ${formatNumber(f.value[0])} y ${formatNumber(f.value[1])}`);
+    else if (f.op === 'between') parts.push(`con ${f.column} entre ${formatExact(f.value[0])} y ${formatExact(f.value[1])}`);
     else if (f.op === 'in') parts.push(`con ${f.column} = ${f.value.join(' o ')}`);
-    else parts.push(`con ${f.column} ${signs[f.op]} ${formatNumber(f.value)}`);
+    else parts.push(`con ${f.column} ${signs[f.op]} ${formatExact(f.value)}`);
   }
   if (plan.limit) parts.push(`(primeros ${plan.limit})`);
   return parts.join(' ');
@@ -98,56 +103,54 @@ function helpText(source, table, reason) {
 
 function pickSheet(tables, message) {
   if (tables.length === 1) return tables[0];
-  const stems = ` ${tokenize(message).map(stem).join(' ')} `;
-  const named = tables.filter((t) => stems.includes(` ${tokenize(t.sheet).map(stem).join(' ')} `));
+  const stems = ` ${lex(message).map((t) => t.stem).join(' ')} `;
+  const named = tables.filter((t) => stems.includes(` ${lex(t.sheet).map((x) => x.stem).join(' ')} `));
   return named.length === 1 ? named[0] : null;
 }
 
-function withoutSheetName(message, sheet) {
-  const sheetStems = tokenize(sheet).map(stem);
-  const words = tokenize(message);
-  for (let i = 0; i + sheetStems.length <= words.length; i++) {
-    if (sheetStems.every((s, j) => stem(words[i + j]) === s)) {
-      words.splice(i, sheetStems.length);
-      break;
-    }
-  }
-  return words.join(' ');
-}
-
-function withoutFileName(message, fileName, tables) {
-  const { name, ext } = path.parse(fileName);
-  const escape = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const isColumn = tables.some((t) => t.columns.some((c) => stem(engine.fold(c.name)) === stem(engine.fold(name))));
-  const full = message.replace(new RegExp(escape(name + ext), 'gi'), ' ');
-  return isColumn ? full : full.replace(new RegExp(escape(name), 'gi'), ' ');
-}
-
 function readErrorTurn(message, errors) {
-  const asksCalculation = /\b(suma|total|promedio|cuant|maxim|minim|top)/.test(engine.fold(message));
-  return errors.length && asksCalculation ? { kind: 'ask', reason: 'read', text: errors.join('\n') } : null;
+  return errors.length && hasCalcIntent(message) ? { kind: 'ask', reason: 'read', text: errors.join('\n') } : null;
+}
+
+let cached = null;
+
+function loadTables(dir, docId) {
+  const filePath = path.join(dir || '', `${docId}.table.json`);
+  let stamp;
+  try {
+    const stat = fs.statSync(filePath);
+    stamp = `${filePath}|${stat.mtimeMs}|${stat.size}`;
+  } catch {
+    return null;
+  }
+  if (cached?.stamp !== stamp) cached = { stamp, tables: store.load(dir, docId) };
+  return cached.tables;
 }
 
 function answerTurn({ message, dir, documents, attachedIds = [] }) {
-  const candidates = documents
-    .filter((d) => d.status === 'active' && TABLE_EXTENSIONS.has(path.extname(d.name).toLowerCase()))
-    .map((d) => ({ doc: d, tables: store.load(dir, d.id) }))
-    .filter((c) => c.tables?.length);
+  if (!hasCalcIntent(message)) return null;
+  const candidates = documents.filter((d) => d.status === 'active' && TABLE_EXTENSIONS.has(path.extname(d.name).toLowerCase()));
   if (!candidates.length) return null;
 
   const folded = engine.fold(message);
-  const named = candidates.filter((c) => folded.includes(engine.fold(path.parse(c.doc.name).name)));
-  const attached = candidates.filter((c) => attachedIds.includes(c.doc.id));
-  const last = candidates.filter((c) => c.doc.id === store.getLastUsed(dir));
+  const named = candidates.filter((d) => folded.includes(engine.fold(path.parse(d.name).name)));
+  const attached = candidates.filter((d) => attachedIds.includes(d.id));
+  const last = candidates.filter((d) => d.id === store.getLastUsed(dir));
   const pool = [named, attached, last, candidates].find((list) => list.length);
   if (pool.length > 1) return null;
 
-  const { doc, tables } = pool[0];
-  const nameless = named.length ? withoutFileName(message, doc.name, tables) : message;
+  const [doc] = pool;
+  const tables = loadTables(dir, doc.id);
+  if (!tables?.length) {
+    return store.isOutdated(dir, doc.id)
+      ? { kind: 'ask', reason: 'outdated', text: `Para calcular sobre «${doc.name}» vuelve a adjuntarlo: se guardó con una versión anterior.` }
+      : null;
+  }
 
-  let table = pickSheet(tables, nameless);
+  const table = pickSheet(tables, message);
   const probe = table || tables[0];
-  let parsed = parseQuestion(table && tables.length > 1 ? withoutSheetName(nameless, table.sheet) : nameless, probe);
+  const names = [path.parse(doc.name).name, ...(table && tables.length > 1 ? [table.sheet] : [])];
+  const parsed = parseQuestion(message, probe, { names });
   if (parsed.status === 'noIntent') return null;
 
   const source = { docId: doc.id, name: doc.name, sheet: probe.sheet };

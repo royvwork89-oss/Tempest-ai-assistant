@@ -66,7 +66,16 @@ function compareValues(a, b) {
   return typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(String(a), String(b));
 }
 
+function assertSafe(table, plan) {
+  if (table.unsafe) throw planError(`No es seguro calcular: ${table.unsafe}`);
+  const involved = [plan.groupBy, plan.sort?.column, ...(plan.filters || []).map((f) => f.column), ...(plan.metrics || []).map((m) => m.column)];
+  for (const column of table.columns) {
+    if (column.unsafe && involved.includes(column.name)) throw planError(`No es seguro calcular con «${column.name}»: ${column.unsafe}`);
+  }
+}
+
 function run(table, plan) {
+  assertSafe(table, plan);
   const filters = (plan.filters || []).map((f) => ({ ...f, index: columnIndex(table, f.column) }));
   const rows = table.rows.filter((row) => filters.every((f) => matches(f, row[f.index], table.columns[f.index].type)));
   const metrics = (plan.metrics || []).map((metric) => {
@@ -118,7 +127,9 @@ function run(table, plan) {
 
   const totalResultRows = result.length;
   const limit = Math.min(plan.limit || MAX_RESULT_ROWS, MAX_RESULT_ROWS);
-  return { columns, rows: result.slice(0, limit), totalResultRows, rowsUsed: rows.length, rowsTotal: table.rows.length };
+  const sortedAt = plan.limit && plan.sort ? columns.length - 1 : -1;
+  const tiesCut = sortedAt >= 0 && result.length > limit && result[limit - 1][sortedAt] === result[limit][sortedAt];
+  return { tiesCut, columns, rows: result.slice(0, limit), totalResultRows, rowsUsed: rows.length, rowsTotal: table.rows.length };
 }
 
 module.exports = { run, fold, LABELS, MAX_RESULT_ROWS };

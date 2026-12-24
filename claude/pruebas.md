@@ -430,6 +430,30 @@ App real con datos y sesión temporales, borrados al terminar. Barra lateral: ca
 
 Las cinco reproducen el fallo. Las consultas 5 y 6 salieron primero en el chat del otro CSV por un error del guion de prueba; se repitieron en un chat nuevo, con igual resultado, y el segundo adjunto se quitó del primer chat antes de capturar 108A y 110A. Sin probar: consulta 3 (control), importar proyectos y chats, eliminar chats en lote, desktop, empaquetado.
 
+### Excel/CSV: corrección de cálculos erróneos (servicio y pruebas automáticas)
+
+- **Fecha:** 23/12/2026. **Equipo:** laptop (NEXUS), sin app ni GPU.
+- **Documento:** tablas inventadas. **Consulta:** las seis de 108A-112A y control.
+- **Cambio aplicado antes:** reescritura de `question.parser.js` y ajustes en tipos, lector, motor, almacén y servicio.
+- **Resultado:** pasó; 500, 600, 700, flujo normal, 2,5 y 2,725. `node --test` 353/353.
+- **Conclusión y siguiente paso:** sin probar en la app; falta el «después» de QA.
+
+### «Después» de la corrección de Excel (23/12, NEXUS, dev, Breeze; turno 22)
+
+App real reiniciada, con datos y sesión temporales, borrados al terminar. Corrección aplicada antes, sin commit. Un chat nuevo por archivo. Manejo por el depurador. Aprobado por el usuario en el chat coordinador.
+
+| Consulta | Resultado | Dato |
+| --- | --- | --- |
+| 1 `suma el monto del grupo B` | pasó (108D) | 500, `Grupo = B` |
+| 2 `suma el monto de enero a marzo` | pasó (109D) | 600, 3 de 4 filas |
+| 3 `suma el monto en Lima o Cusco` (control) | pasó (113D) | 700 |
+| 4 `escribe un correo para Lima` | pasó (110D) | responde el modelo, no el cálculo |
+| 5 `suma el monto con monto mayor a 0.125` | pasó (111D) | 2,5 |
+| 6 `suma el monto con monto mayor a -30` | pasó (112D) | 2,73, 4 de 4 filas |
+| `suma el monto por ciudad`, xlsx y csv | pasó (114D, 115D) | cuatro cifras exactas, 600 de 600 |
+
+Observado, ajeno a Excel: la consulta 4 la atiende Código rápido (`qwen2.5-coder-3b-q8`) porque `escribe` está en `CODER_STRICT_TRIGGERS` de `mode.router.js`. Sin probar: desktop, empaquetado, Excel de varias hojas, topes de tamaño.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

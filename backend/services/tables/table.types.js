@@ -35,22 +35,22 @@ function uniqueNames(header) {
 }
 
 function splitNumberText(raw) {
-  let text = String(raw).trim();
-  const currency = text.match(CURRENCY_RE)?.[1].toUpperCase() || null;
+  let text = String(raw).replace(/\u00a0|\u202f/g, ' ').replace(/\u2212/g, '-').trim();
+  const currency = text.match(CURRENCY_RE)?.[1].toUpperCase().replace('S/.', 'S/') || null;
   text = text.replace(CURRENCY_RE, '').trim();
   const negative = /^\(.*\)$/.test(text);
-  if (negative) text = text.slice(1, -1);
+  if (negative) text = text.slice(1, -1).trim();
+  if (negative && /^[+-]/.test(text)) return null;
   const percent = text.endsWith('%');
   text = text.replace(/%$/, '').replace(/^([+-])\s+/, '$1').trim();
   if (!text || !NUMBER_RE.test(text) || /^[+-]?0\d/.test(text)) return null;
   return { text, currency, negative, percent };
 }
 
-function detectDecimalMark(parts, delimiter) {
+function detectDecimalMark(parts) {
   let commaDecimal = 0;
   let dotDecimal = 0;
-  let ambiguousComma = false;
-  let ambiguousDot = false;
+  let ambiguous = 0;
   for (const { text } of parts) {
     const commas = (text.match(/,/g) || []).length;
     const dots = (text.match(/\./g) || []).length;
@@ -58,22 +58,25 @@ function detectDecimalMark(parts, delimiter) {
       if (text.lastIndexOf(',') > text.lastIndexOf('.')) commaDecimal++; else dotDecimal++;
     } else if (commas > 1) dotDecimal++;
     else if (dots > 1) commaDecimal++;
-    else if (commas === 1) {
-      if (/,\d{3}$/.test(text) && !/^[+-]?0,/.test(text)) ambiguousComma = true; else commaDecimal++;
-    } else if (dots === 1) {
-      if (/\.\d{3}$/.test(text) && !/^[+-]?0\./.test(text)) ambiguousDot = true; else dotDecimal++;
+    else if (commas || dots) {
+      if (/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(text)) ambiguous++;
+      else if (commas) commaDecimal++;
+      else dotDecimal++;
     }
   }
-  if (commaDecimal && dotDecimal) return { mark: commaDecimal >= dotDecimal ? ',' : '.', ambiguous: true };
-  if (commaDecimal) return { mark: ',', ambiguous: false };
-  if (dotDecimal) return { mark: '.', ambiguous: false };
-  if (delimiter === ';') return { mark: ',', ambiguous: false };
-  if (ambiguousComma) return { mark: '.', ambiguous: true };
-  if (ambiguousDot) return { mark: '.', ambiguous: true };
-  return { mark: '.', ambiguous: false };
+  if (commaDecimal && dotDecimal) return { mark: ',', unsafe: 'mezcla formatos de número' };
+  if (commaDecimal) return { mark: ',' };
+  if (dotDecimal) return { mark: '.' };
+  return ambiguous ? { mark: ',', unsafe: 'no se sabe si el punto o la coma son decimales' } : { mark: '.' };
 }
 
+const STRICT_NUMBER = {
+  ',': /^[+-]?((\d{1,3}(\.\d{3})+|\d{1,3}( \d{3})+|\d{1,3}('\d{3})+|\d+)(,\d+)?|,\d+)$/,
+  '.': /^[+-]?((\d{1,3}(,\d{3})+|\d{1,3}( \d{3})+|\d{1,3}('\d{3})+|\d+)(\.\d+)?|\.\d+)$/,
+};
+
 function toNumber({ text, negative }, mark) {
+  if (!STRICT_NUMBER[mark].test(text)) return null;
   const thousands = mark === ',' ? /[.' ]/g : /[,' ]/g;
   const value = Number(text.replace(thousands, '').replace(mark, '.'));
   if (!Number.isFinite(value)) return null;
@@ -106,41 +109,48 @@ function toDate(match, monthFirst) {
   return validDate(year, Number(monthFirst ? a : b), Number(monthFirst ? b : a));
 }
 
-function typeColumn(name, values, delimiter) {
+function typeColumn(name, values) {
   const filled = values.filter((v) => !isEmpty(v));
   const column = { name, type: 'text' };
   const asText = () => ({
     column,
-    values: values.map((v) => (isEmpty(v) ? null : String(v?.date ?? v).trim())),
+    values: values.map((v) => (isEmpty(v) ? null : String(v?.date ?? v?.number ?? v).trim())),
   });
   if (!filled.length) return asText();
 
+  const formatted = (v) => typeof v === 'object' && v !== null && v.number !== undefined;
   const parts = values.map((v) => (typeof v === 'string' ? splitNumberText(v) : null));
-  const numeric = filled.filter((v) => typeof v === 'number').length + parts.filter(Boolean).length;
+  const parsedParts = parts.filter(Boolean);
+  const numeric = filled.filter((v) => typeof v === 'number' || formatted(v)).length + parsedParts.length;
   if (numeric / filled.length >= TYPE_THRESHOLD) {
-    const { mark, ambiguous } = detectDecimalMark(parts.filter(Boolean), delimiter);
-    const currencies = new Set(parts.filter(Boolean).map((p) => p.currency).filter(Boolean));
+    const { mark, unsafe } = detectDecimalMark(parsedParts);
+    const units = filled.filter(formatted).map((v) => v.unit);
+    const currencies = new Set([...parsedParts.map((p) => p.currency), ...units.filter((u) => u !== '%')].filter(Boolean));
+    const textPercents = parsedParts.filter((p) => p.percent).length;
+    const cellPercents = units.filter((u) => u === '%').length;
+    const converted = values.map((v, i) => {
+      if (typeof v === 'number') return v;
+      if (formatted(v)) return v.number;
+      return parts[i] ? toNumber(parts[i], mark) : null;
+    });
     column.type = 'number';
     column.invalid = filled.length - numeric;
-    if (ambiguous) column.ambiguousDecimal = mark;
     if (currencies.size > 1) column.mixedCurrency = [...currencies];
     else if (currencies.size === 1) column.currency = [...currencies][0];
-    if (parts.some((p) => p?.percent)) column.percent = true;
-    return {
-      column,
-      values: values.map((v, i) => {
-        if (typeof v === 'number') return v;
-        return parts[i] ? toNumber(parts[i], mark) : null;
-      }),
-    };
+    if (textPercents) column.percent = true;
+    const rejected = values.some((v, i) => parts[i] && converted[i] === null);
+    if (unsafe) column.unsafe = unsafe;
+    else if (rejected) column.unsafe = 'tiene números escritos de forma irregular';
+    else if ((textPercents && textPercents !== numeric) || (cellPercents && cellPercents !== numeric)) column.unsafe = 'mezcla porcentajes y números';
+    return { column, values: converted };
   }
 
   const matches = values.map((v) => (typeof v === 'string' ? v.match(DATE_RE) : null));
-  const dates = filled.filter((v) => typeof v === 'object').length + matches.filter(Boolean).length;
+  const dates = filled.filter((v) => typeof v === 'object' && v.date).length + matches.filter(Boolean).length;
   if (dates / filled.length >= TYPE_THRESHOLD) {
     const { monthFirst, ambiguous } = detectDateOrder(matches.filter(Boolean));
     const parsed = values.map((v, i) => {
-      if (v && typeof v === 'object') return v.date;
+      if (v && typeof v === 'object') return v.date || null;
       return matches[i] ? toDate(matches[i], monthFirst) : null;
     });
     column.type = 'date';
@@ -163,12 +173,19 @@ function buildTable(sheet) {
     const first = row.find((v) => !isEmpty(v));
     return !(typeof first === 'string' && TOTAL_ROW_RE.test(first.trim()));
   });
+  const headerWidth = header.reduce((last, v, i) => (isEmpty(v) ? last : i + 1), 0);
+  let unsafe = null;
+  if (sheet.delimiter && body.some((row) => row.some((v, i) => i >= headerWidth && !isEmpty(v)))) {
+    unsafe = 'hay filas con más columnas que el encabezado';
+  } else if (body.some((row) => /^(gran total|total|suma)\b/i.test(String(row.find((v) => !isEmpty(v)) ?? '').trim()))) {
+    unsafe = 'hay una fila que puede ser un total';
+  }
   if (body.length > MAX_ROWS) throw new TableLimitError(`La hoja «${sheet.name}» tiene más de ${MAX_ROWS} filas`);
   if (!body.length) return null;
 
   const width = Math.max(header.length, ...body.map((r) => r.length));
   const names = uniqueNames(Array.from({ length: width }, (_, i) => header[i] ?? null));
-  const typed = names.map((name, i) => typeColumn(name, body.map((r) => r[i] ?? null), sheet.delimiter));
+  const typed = names.map((name, i) => typeColumn(name, body.map((r) => r[i] ?? null)));
   const keep = typed
     .map((_, i) => i)
     .filter((i) => !isEmpty(header[i]) || typed[i].values.some((v) => v !== null));
@@ -179,6 +196,8 @@ function buildTable(sheet) {
     rows: body.map((_, r) => keep.map((i) => typed[i].values[r])),
     excludedTotals: beforeTotals - body.length,
     missingFormulas: sheet.missingFormulas || 0,
+    errorCells: sheet.errorCells || 0,
+    unsafe,
   };
 }
 

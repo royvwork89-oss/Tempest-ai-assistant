@@ -28,6 +28,13 @@ function serialToIso(serial, date1904) {
   return new Date(Date.UTC(1899, 11, 30) + Math.round(days * 86400000)).toISOString().slice(0, 10);
 }
 
+function formatUnit(format) {
+  const clean = String(format || '').replace(/\[\$-[^\]]*\]/g, '');
+  const currency = clean.match(/US\$|S\/|[$€£¥]/)?.[0];
+  if (currency) return currency;
+  return /%/.test(clean) ? '%' : null;
+}
+
 function readWorkbook(filePath) {
   const XLSX = require('xlsx');
   const workbook = XLSX.readFile(filePath, { cellNF: true, cellDates: false, sheetRows: MAX_ROWS + HEADER_SCAN_ROWS + 1 });
@@ -37,6 +44,7 @@ function readWorkbook(filePath) {
     const sheet = workbook.Sheets[name];
     const rows = [];
     let missingFormulas = 0;
+    let errorCells = 0;
     if (sheet['!ref']) {
       const range = XLSX.utils.decode_range(sheet['!ref']);
       assertSize(range.e.r - range.s.r + 1, range.e.c - range.s.c + 1, name);
@@ -46,9 +54,12 @@ function readWorkbook(filePath) {
           const cell = sheet[XLSX.utils.encode_cell({ r, c })];
           if (!cell || cell.t === 'e' || cell.t === 'z' || cell.v === undefined) {
             if (cell?.f && cell.v === undefined) missingFormulas += 1;
+            if (cell?.t === 'e') errorCells += 1;
             row.push(null);
           } else if (cell.t === 'n' && cell.z && XLSX.SSF.is_date(cell.z)) {
             row.push({ date: serialToIso(cell.v, date1904) });
+          } else if (cell.t === 'n' && formatUnit(cell.z)) {
+            row.push({ number: cell.v, unit: formatUnit(cell.z) });
           } else {
             row.push(cell.v);
           }
@@ -56,7 +67,7 @@ function readWorkbook(filePath) {
         if (row.some((v) => v !== null && v !== '')) rows.push(row);
       }
     }
-    return { name, rows, missingFormulas };
+    return { name, rows, missingFormulas, errorCells };
   });
 }
 

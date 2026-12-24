@@ -341,6 +341,8 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `[DONE].analysis` y el mensaje del historial: `{version:1, source:{docId,name,sheet}, plan, understood, columns[{label,type}], rows[][], chart:null, notices[], rowsUsed, rowsTotal, explanation:null}`. `content` lleva la misma tabla en texto. `addChatHistoryMessage` acepta un cuarto parámetro `extra` que no puede pisar `role` ni `content`. El frontend lo pinta solo con `textContent` (`modules/analysisView.js`).
 - Topes: 10 MB, 50.000 filas, 100 columnas. Al superarlos no se calcula; nunca un total parcial.
 - `trace.tableAnalysis`: tipo, motivo y filas usadas, sin valores ni nombres de columnas.
+- Lector de preguntas (corrección del 23/12): `hasCalcIntent` corta antes de leer la tabla (los pedidos de redacción nunca se interceptan); `parseQuestion` solo calcula si cada palabra, número y signo tiene un papel y cada columna mencionada también. Ante la duda devuelve aviso, no cifra.
+- Una columna con formatos mezclados o decimal dudoso queda `unsafe` y no se opera; una tabla con filas más anchas que el encabezado o un posible total sin excluir, tampoco. `<docId>.table.json` es versión 2; las de versión 1 piden volver a adjuntar.
 
 ## BARRA LATERAL
 
