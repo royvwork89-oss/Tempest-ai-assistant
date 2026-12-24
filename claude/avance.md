@@ -12,6 +12,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+- 23/12 (NEXUS, dev): arreglado «proyecto o chat renombrado o borrado que reaparece» (capturas 122A-126A): la interfaz actualiza el chat activo y el backend responde 404 `chat_missing` sin recrear. 366 pruebas. Falta el «después» en la app (mismas consultas). Desktop sin probar. Sin commit.
+- 23/12 (NEXUS, dev): acciones por mensaje aplicadas (barra al seleccionar texto con Copiar y Citar, Editar, Compartir, Intentar nuevamente). Solo frontend; sintaxis comprobada. **Sin probar** en la app y en desktop. Sin commit.
 - 23/12 (NEXUS, dev): barra lateral, 6 pendientes aplicados (orden por último mensaje, subir al enviar, proyectos abiertos recordados, proyectos arriba, «Seleccionar chats» con «Cancelar», «Eliminar proyecto»). 343 pruebas; la orden de `listChats` comprobada con datos temporales. Interfaz **sin probar** (falta el «después» de 93A-96A). Desktop sin probar. Sin commit.
 - 17/12 (NEXUS): `CLAUDE.md`, `ARCHITECTURE.md` y `README.md` corregidos para describir los motores actuales (llama.cpp, Ollama, LocalAI y Python); la sesión de imágenes había supuesto que LocalAI no existía por el texto viejo de `CLAUDE.md`. `claude/contratos.md` suma el contrato de la lista de perfiles (`hardwareClass`, filtro de pantalla y pestañas solo para administrador). Pendiente de permiso: `MODELS.md` aún dice «Ollama — solo para visión».
 
@@ -225,6 +227,17 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Corrección de Excel, «después» (23/12, NEXUS, app): pasan las consultas 1-6 y la suma por ciudad en xlsx y csv (108D-115D). Aparte: «escribe un correo» lo atiende Código rápido.
 
+- «Antes» de los cuatro fallos de Excel (23/12, NEXUS, app): todos se reproducen (116A-120A); el control sigue bien (121A).
+
+- Excel/CSV, cuatro fallos graves del revisor (23/12, NEXUS; plan con Claude Opus 5.6, autorización nocturna, «antes» 116A-121A): subtotales, celdas combinadas, formato % y valores iguales a operaciones. `node --test` 357/357; las consultas del «antes» dan lo correcto llamando al servicio. En la app **sin probar**, sin commit; falta el «después» de QA y revisor.
+- Pendientes v3.2.1 y Dev Panel (23/12, NEXUS; plan con Claude Opus 5.6, autorización nocturna): Dev Panel muestra tokens de sistema, tokens y mensajes de historial (`devPanel.js`); si falta VRAM tras el reintento, el chat muestra un mensaje claro y el log suma `errorCode: 'vram'` y `memoryRetried` (`utils/vramError.js`, `chat.controller.js`), sin corregir la causa. `node --test` 361/361. En la app **sin probar**, sin commit. Ya resueltos en código (falta sacarlos de ROADMAP, con permiso): «fue», nombre fijo del saludo, alias en los logs, «guarda este documento», «analiza estos documentos». Historial con documentos: sin tocar; no se recomienda la opción D; antes hay que repetir el chat de 10 preguntas (captura «antes» pedida a QA por el coordinador, autorizada por el usuario; sin resultado todavía).
+
+- Excel/CSV fase 2 (23/12, NEXUS, ampliación de la noche): gráficas SVG de barras o líneas con botones bajo la tabla (`chartSvg.js`, `analysisView.js`). `node --test` 361/361 con documento simulado; dibujo y aspecto **sin probar** en la app; sin commit.
+
+- Excel/CSV, dos regresiones del revisor (23/12): la coma une valores («Alta, Media») y las filas reales con «Total/Parcial» o «Subtotal sin IGV» ya no se excluyen; una cifra combinada se ve en los listados. `node --test` 364/364; **sin probar** en la app, sin commit. Límite: un total desactualizado en la 2.ª columna, en fila sin huecos, se cuenta como dato y se avisa.
+
+- Excel/CSV, bloqueo del repaso (23/12): una fila «Total» que también podría ser un dato ya no se excluye, no se calcula (decisión del coordinador, plan revisado por un segundo subagente Claude Opus 5.6). Sumas acumuladas: 50 000 filas en 0,3 s. `node --test` 367/367; **sin probar** en la app, sin commit. Efecto: «Total»/«Subtotal» en 2.ª columna con fila completa ahora se rechaza.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -384,6 +397,29 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Proyecto o chat borrado que reaparecía (23/12, NEXUS)
+
+- Causa: la interfaz no actualizaba el chat activo al borrar o renombrar, y leer un archivo ausente lo creaba.
+- Solo interfaz o interfaz más backend: elegido ambos; la interfaz sola no cubre otro cliente ni un historial en vuelo.
+- Exentas las peticiones sin `projectId` y el chat `default` de un proyecto existente o de General.
+- Limitaciones: borrar desde otro cliente durante imagen o video aún recrea (guardado en `chat.controller.js`); ajustes y archivos de contexto recrean la carpeta; el aviso de doblaje va al chat activo al terminar.
+
+### Seguridad en red, segunda vuelta (23/12 noche, NEXUS)
+
+- Regla: desde otro equipo, como máximo el administrador (lo conservador, fijada por el coordinador). Vincular carpetas y aplicar parches ya es más estricto: solo el propio equipo, y se mantiene.
+- Auditoría con Opus: quedan huecos (ruta de modelo libre o UNC, .exe UNC, exportación de proyecto que se pisa entre usuarios, `/health` con rutas, `snapshot/toggle`, `initProject` sin usuario). Se corrigen tras el «antes» de QA.
+- Decidido por el coordinador con la regla nocturna (no es respuesta del usuario; puede cambiarlo): las rutas de admin que reciben carpetas o ejecutables, solo desde el propio equipo; tope de subida configurable.
+- Tope elegido: audio a transcribir 4 GB y video a doblar 20 GB (`TEMPEST_MAX_AUDIO_MB`, `TEMPEST_MAX_VIDEO_MB`); documentos siguen en 10 MB. Límite: se ajusta por variable de entorno, no desde Configuración. Sin probar.
+- TLS: solo plan.
+- Segundo revisor (Opus): el plan cambia — en remoto se rechazan solo rutas nuevas (rechazar toda ruta rompía editar perfiles y motores), el modelo por petición no admite rutas, y los topes exigen ampliar `requestTimeout` de Node. Sin aplicar.
+
+### Acciones por mensaje (23/12, NEXUS)
+
+- Editar y reintentar: reescribir el historial o enviar un turno nuevo. Elegido el turno nuevo (nada se borra, sin endpoint nuevo).
+- Compartir: enlace, correo, `navigator.share` o local. Elegido local: copiar y guardar .md.
+- Selección: barra propia con Copiar y Citar; descartados el envío directo y el menú nativo.
+- Limitación: tras recargar, el historial no indica si la consulta tenía adjuntos; solo se reconoce el texto automático, y en los demás casos se reenvía sin ellos.
 
 ### Barra lateral (23/12, NEXUS)
 

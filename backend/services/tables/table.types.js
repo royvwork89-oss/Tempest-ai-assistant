@@ -9,12 +9,13 @@ const NUMBER_RE = /^[+-]?\d{1,3}([.,' ]\d{3})*([.,]\d+)?$|^[+-]?\d*([.,]\d+)?$/;
 const DATE_RE = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?$/;
 
 const isEmpty = (v) => v === null || v === undefined || v === '';
+const isMerge = (v) => typeof v === 'object' && v !== null && v.merged !== undefined;
 
 function findHeaderRow(rows) {
   const limit = Math.min(rows.length, HEADER_SCAN_ROWS);
   const width = Math.max(0, ...rows.slice(0, limit * 2).map((r) => r.filter((v) => !isEmpty(v)).length));
   for (let i = 0; i < limit; i++) {
-    const filled = rows[i].filter((v) => !isEmpty(v));
+    const filled = rows[i].filter((v) => !isEmpty(v) && !isMerge(v));
     if (filled.length < Math.max(1, Math.ceil(width * 0.6))) continue;
     const labels = filled.filter((v) => typeof v === 'string' && !/^[+-]?[\d.,\s]+$/.test(v));
     if (labels.length >= Math.ceil(filled.length * 0.7)) return i;
@@ -130,18 +131,18 @@ function typeColumn(name, values) {
     const cellPercents = units.filter((u) => u === '%').length;
     const converted = values.map((v, i) => {
       if (typeof v === 'number') return v;
-      if (formatted(v)) return v.number;
+      if (formatted(v)) return v.unit === '%' ? Number((v.number * 100).toPrecision(15)) : v.number;
       return parts[i] ? toNumber(parts[i], mark) : null;
     });
     column.type = 'number';
     column.invalid = filled.length - numeric;
     if (currencies.size > 1) column.mixedCurrency = [...currencies];
     else if (currencies.size === 1) column.currency = [...currencies][0];
-    if (textPercents) column.percent = true;
+    if (textPercents || cellPercents) column.percent = true;
     const rejected = values.some((v, i) => parts[i] && converted[i] === null);
     if (unsafe) column.unsafe = unsafe;
     else if (rejected) column.unsafe = 'tiene números escritos de forma irregular';
-    else if ((textPercents && textPercents !== numeric) || (cellPercents && cellPercents !== numeric)) column.unsafe = 'mezcla porcentajes y números';
+    else if (column.percent && textPercents + cellPercents !== numeric) column.unsafe = 'mezcla porcentajes y números';
     return { column, values: converted };
   }
 
@@ -162,39 +163,154 @@ function typeColumn(name, values) {
   return asText();
 }
 
+const textCells = (row) => row
+  .filter((v) => typeof v === 'string' && v.trim())
+  .map((v) => v.trim())
+  .filter((v) => !splitNumberText(v) && !DATE_RE.test(v));
+
+const hasDate = (row) => row.some((v) => v?.date !== undefined || (typeof v === 'string' && DATE_RE.test(v.trim())));
+
+function totalRow(row) {
+  const texts = textCells(row);
+  if (!texts.length) return null;
+  const subtotal = texts.find((t) => /^sub\s?total/i.test(t));
+  if (subtotal) return { label: subtotal, sure: true };
+  const exact = texts.find((t) => TOTAL_ROW_RE.test(t));
+  if (exact) return { label: exact, sure: texts.length === 1, verifiable: false };
+  const alone = texts.length === 1 && !hasDate(row);
+  if (/^(gran total|total(es)?|suma)\b/i.test(texts[0])) return { label: texts[0], sure: false, verifiable: alone };
+  const trailing = texts.find((t) => /\btotal(es)?\s*:?$/i.test(t));
+  return trailing && alone ? { label: trailing, sure: false, verifiable: true } : null;
+}
+
+function runningSums(columns) {
+  const totals = columns.map(() => 0);
+  let count = 0;
+  return {
+    add(row) {
+      count += 1;
+      columns.forEach((column, c) => { if (column.type === 'number') totals[c] += row[c] ?? 0; });
+    },
+    compare(row, least) {
+      const result = { all: false, some: false };
+      if (count < least) return result;
+      let checked = 0;
+      let matched = 0;
+      columns.forEach((column, c) => {
+        if (column.type !== 'number' || row[c] === null) return;
+        checked += 1;
+        if (Math.abs(totals[c] - row[c]) >= 0.005) return;
+        matched += 1;
+        if (row[c] !== 0) result.some = true;
+      });
+      result.all = checked > 0 && matched === checked;
+      return result;
+    },
+  };
+}
+
+function addsUp(columns, rows, at, from) {
+  if (at - from < 2) return false;
+  let checked = 0;
+  for (let c = 0; c < columns.length; c++) {
+    if (columns[c].type !== 'number' || rows[at][c] === null) continue;
+    const sum = rows.slice(from, at).reduce((total, row) => total + (row[c] ?? 0), 0);
+    if (Math.abs(sum - rows[at][c]) >= 0.005) return false;
+    checked += 1;
+  }
+  return checked > 0;
+}
+
+function unlabeledTotal(body, columns, rows) {
+  const last = body.length - 1;
+  if (last < 2 || textCells(body[last]).length || hasDate(body[last])) return false;
+  if (!body[last].some((v, c) => !isEmpty(v) && columns[c]?.type === 'number')) return false;
+  const usuallyFilled = columns.some((column, c) => column.type !== 'number' && isEmpty(body[last][c])
+    && body.slice(0, last).filter((row) => !isEmpty(row[c])).length >= last * TYPE_THRESHOLD);
+  return usuallyFilled || addsUp(columns, rows, last, 0);
+}
+
 function buildTable(sheet) {
   if (!sheet.rows.length) return null;
   const headerIndex = findHeaderRow(sheet.rows);
   const header = sheet.rows[headerIndex];
   let body = sheet.rows.slice(headerIndex + 1);
 
-  const beforeTotals = body.length;
-  body = body.filter((row) => {
-    const first = row.find((v) => !isEmpty(v));
-    return !(typeof first === 'string' && TOTAL_ROW_RE.test(first.trim()));
-  });
+  const excludedLabels = [];
+  const boundaries = new Set();
+  const kept = [];
+  const plain = body.filter((row) => !totalRow(row));
+  const usual = header.map((name, c) => !isEmpty(name)
+    && plain.filter((row) => !isEmpty(row[c])).length >= plain.length * TYPE_THRESHOLD);
+  const dataLike = (row, label) => String(row.find((v) => !isEmpty(v))).trim() !== label
+    && !usual.some((filled, c) => filled && isEmpty(row[c]));
+  for (const row of body) {
+    const total = totalRow(row);
+    if (total?.sure && !dataLike(row, total.label)) {
+      excludedLabels.push(total.label);
+      boundaries.add(kept.length);
+    } else kept.push(row);
+  }
+  body = kept;
   const headerWidth = header.reduce((last, v, i) => (isEmpty(v) ? last : i + 1), 0);
   let unsafe = null;
   if (sheet.delimiter && body.some((row) => row.some((v, i) => i >= headerWidth && !isEmpty(v)))) {
     unsafe = 'hay filas con más columnas que el encabezado';
-  } else if (body.some((row) => /^(gran total|total|suma)\b/i.test(String(row.find((v) => !isEmpty(v)) ?? '').trim()))) {
-    unsafe = 'hay una fila que puede ser un total';
+  } else if ([header, body[0] || []].some((row) => row.some((v) => isMerge(v) && !v.number))) {
+    unsafe = 'el encabezado ocupa varias filas';
   }
   if (body.length > MAX_ROWS) throw new TableLimitError(`La hoja «${sheet.name}» tiene más de ${MAX_ROWS} filas`);
   if (!body.length) return null;
 
   const width = Math.max(header.length, ...body.map((r) => r.length));
   const names = uniqueNames(Array.from({ length: width }, (_, i) => header[i] ?? null));
-  const typed = names.map((name, i) => typeColumn(name, body.map((r) => r[i] ?? null)));
+  const typed = names.map((name, i) => {
+    const values = body.map((r) => r[i] ?? null);
+    const result = typeColumn(name, values.map((v) => (isMerge(v) ? v.merged : v)));
+    if (values.some((v) => v?.number && isMerge(v))) result.column.unsafe = 'tiene cifras en celdas combinadas';
+    return result;
+  });
   const keep = typed
     .map((_, i) => i)
     .filter((i) => !isEmpty(header[i]) || typed[i].values.some((v) => v !== null));
 
+  const columns = typed.map((t) => t.column);
+  const values = body.map((_, r) => typed.map((t) => t.values[r]));
+  const drop = new Set();
+  const countedLabels = [];
+  let block = runningSums(columns);
+  const whole = runningSums(columns);
+  body.forEach((row, r) => {
+    if (boundaries.has(r)) block = runningSums(columns);
+    const total = totalRow(row);
+    if (total) {
+      const least = drop.size || boundaries.size ? 1 : 2;
+      const inBlock = block.compare(values[r], least);
+      const inWhole = whole.compare(values[r], 2);
+      if (dataLike(row, total.label)) {
+        if (inBlock.some || inWhole.some) unsafe = unsafe || `no se sabe si la fila «${total.label}» es un total o un dato`;
+        else countedLabels.push(total.label);
+      } else if (total.verifiable && (inBlock.all || inWhole.all)) {
+        drop.add(r);
+        excludedLabels.push(total.label);
+        block = runningSums(columns);
+        return;
+      } else {
+        unsafe = unsafe || `la fila «${total.label}» puede ser un total`;
+      }
+    }
+    block.add(values[r]);
+    whole.add(values[r]);
+  });
+  if (!unsafe && unlabeledTotal(body, columns, values)) unsafe = 'la última fila parece un total sin rótulo';
+
   return {
     sheet: sheet.name,
-    columns: keep.map((i) => typed[i].column),
-    rows: body.map((_, r) => keep.map((i) => typed[i].values[r])),
-    excludedTotals: beforeTotals - body.length,
+    columns: keep.map((i) => columns[i]),
+    rows: values.filter((_, r) => !drop.has(r)).map((row) => keep.map((i) => row[i])),
+    excludedTotals: excludedLabels.length,
+    excludedLabels,
+    countedLabels,
     missingFormulas: sheet.missingFormulas || 0,
     errorCells: sheet.errorCells || 0,
     unsafe,

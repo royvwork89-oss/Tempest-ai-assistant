@@ -125,6 +125,12 @@ function run(table, plan) {
     result.sort((a, b) => compareValues(a[0], b[0]));
   }
 
+  const percent = new Set(table.columns.filter((c) => c.percent && !c.name.includes('%')).map((c) => c.name));
+  const sources = plan.groupBy || metrics.length
+    ? [...(plan.groupBy ? [null] : []), ...metrics.map((m) => (NUMERIC_OPS.has(m.op) ? m.column : null))]
+    : table.columns.map((c) => c.name);
+  columns = columns.map((c, i) => (percent.has(sources[i]) ? { ...c, label: `${c.label} (%)` } : c));
+
   const totalResultRows = result.length;
   const limit = Math.min(plan.limit || MAX_RESULT_ROWS, MAX_RESULT_ROWS);
   const sortedAt = plan.limit && plan.sort ? columns.length - 1 : -1;

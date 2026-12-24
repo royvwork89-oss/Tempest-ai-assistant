@@ -51,12 +51,21 @@
 | backend/services/dubbing/dubbing.service.js, backend/tests/dubbing.service.test.js, frontend/modules/dubbing.js (arreglo del doble clic en «Remezclar») | doblaje | 23/12 | 23/12 (sin commit; 306 pruebas; falta «después» de QA) |
 | chat.controller.js, memory.service.js, frontend/api.js, app.js, modules/chat.js, modules/analysisView.js, styles/chat.css, services/tables/, tests/tables.test.js, contratos.md (solo «ANÁLISIS DE TABLAS») | análisis Excel/CSV (fase 1) | 23/12 | 23/12 (sin commit; 341 pruebas; falta «después» de QA) |
 | backend/services/tables/, tests/tables.test.js, tests/tables.correccion.test.js | análisis Excel/CSV (corrección fase 1, aprobada) | 23/12 | 23/12 (sin commit; 353 pruebas; falta «después» de QA) |
+| backend/services/tables/, tests/tables.correccion.test.js | Excel: cuatro fallos graves (autorización nocturna) | 23/12 | 23/12 (sin commit; 357 pruebas; falta «después» de QA y revisor) |
+| frontend/modules/chartSvg.js (nuevo), analysisView.js, backend/tests/chart.svg.test.js (nuevo) | Excel: fase 2, gráficas | 23/12 | 23/12 (sin commit; 361 pruebas; sin probar en la app) |
+| backend/services/tables/, tests/tables.correccion.test.js | Excel: dos regresiones del revisor | 23/12 | 23/12 (sin commit; 364 pruebas) |
+| backend/services/tables/, tests/tables.correccion.test.js | Excel: bloqueo del repaso (total ambiguo) | 23/12 | 23/12 (sin commit; 367 pruebas) |
 
 Pendientes del chat de doblaje que pedirán reserva y turno al activarse: Pocket TTS por CPU (function.registry.js, capability.matrix.js, profiles/, modelProfiles.js, models.catalog.js, api.js, index.html, contratos.md) y prueba de Parakeet (espera la descarga del usuario).
 | backend/services/mode.router.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 | backend/controllers/chat.controller.js | hora y router (99D, aplicado) | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
 
 | frontend/modules/sidebar.js, modals.js, chat.js, index.html, styles/sidebar.css, memory.service.js, chat.controller.js | barra lateral (6 pendientes) y contratos.md (solo «BARRA LATERAL») | 23/12 | 23/12 (sin commit; 343 pruebas; falta «después» de QA) |
+
+| frontend/modules/messageActions.js (nuevo), messageRenderer.js, chat.js, ui.js, app.js, styles/chat.css | barra lateral: acciones por mensaje (y contratos.md, solo «ACCIONES POR MENSAJE») | 23/12 | 23/12 (sin commit; sin probar) |
+| frontend/modules/devPanel.js, chat.controller.js (solo error de VRAM), utils/vramError.js, tests/vram.error.test.js | Pendientes (v3.2.1 y Dev Panel) | 23/12 | 23/12 (sin commit; 361 pruebas; sin probar) |
+
+| chatState.js, modals.js, sidebar.js, chat.js, autoRename.js, app.js, messageActions.js, api.js, validateIds.middleware.js, chat.routes.js, tests/security.*, contratos.md | barra lateral: proyecto que reaparece (capturas 122A-126A) | 23/12 | 23/12 (sin commit; 366 pruebas; falta «después» de QA) |
 
 ## Turno de pruebas (laptop)
 | Chat | Recurso | Desde | Liberado |
@@ -93,8 +102,35 @@ Turno 19 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «desp
 Turno 20 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: repetir 99D y el aviso de 100D): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 21 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de barra lateral y «antes» de corrección de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
 Turno 22 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «después» de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 23 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de los cuatro fallos de Excel): liberado 23/12; app cerrada, puertos libres, datos temporales borrados.
+Turno 24 (QA, app abierta con datos temporales, puertos 3005 y 9222, GPU: «antes» de renombrado o borrado que reaparece): en curso 23/12.
 
 ## Cola para desktop
 - Pruebas de desktop de documentos, doblaje y cliente-servidor.
 
 Regla (pedida por el usuario, 23/12): todos los chats hacen sus planes y analisis de diseno con Opus (subagente con model "opus", como en CLAUDE.md -> "Analisis"), sin pedir permiso.
+
+## Autorizacion nocturna (vence el 24/12 a las 7:00, hora de Mazatlan)
+Pregunta al usuario: "Autorizas ese plan y esos tres permisos hasta manana a las 7:00?" Respuesta textual: "Si, autorizo".
+- QA abre la app con datos temporales sin preguntar cada vez.
+- Los chats editan en cuanto exista la captura del antes; el usuario las revisa despues.
+- El coordinador guarda y sube a work lo que pase QA y revisor.
+- Prohibido: descargar, borrar datos del usuario, tocar main/dev, publicar versiones. Documentacion oficial: solo con aprobacion.
+Orden, de dos en dos: (1) cuatro fallos de Excel, (2) proyecto/chat renombrado o borrado que reaparece, (3) "escribe un correo" va a modo Codigo, (4) plan de TLS sin editar.
+
+## Ampliacion de la noche (23/12)
+Pedido textual del usuario: "ahora implementaciones lo mas posible para quemar los tokenst antes que se reinicie y ya manana las prueba que queden en escritorio se hacen". Mismos limites de la Autorizacion nocturna. Se puede guardar con pruebas automaticas + revisor aunque falte probar en la app, marcandolo "sin probar" en el commit.
+| Chat | Trabajo | Archivos propios |
+|---|---|---|
+| Excel | 4 fallos y despues fase 2 (graficas, ya aprobada) | services/tables/, analysisView.js |
+| Barra lateral | proyecto que reaparece y despues acciones por mensaje (ROADMAP ~610-613) | sidebar.js, modals.js, chat.js, ui.js |
+| Hora y router | "escribe un correo" y triggers del router (ROADMAP ~1658-1662) | mode.router.js, model.router/ |
+| Pendientes (reserva) | ROADMAP v3.2.1 (~1448-1461) y filas del Dev Panel (~1691) | chatdocs/, devPanel.js, localai.service.js |
+| Seguridad | puntos "(Antes)" de cliente-servidor (~1560-1563); TLS solo plan | routes/, middleware/, shell/ |
+chat.controller.js: reservar, editar y liberar enseguida.
+
+Reserva de Hora y router («escribe un correo», 23/12, plan listo, en espera del «antes» de QA): services/mode.router.js, model.router/function.registry.js, model.router/task.detector.js, tests/router.context.test.js, contratos.md (sección del router). En chat.controller.js solo dos líneas (import y llamada a detectMode), al editar.
+
+Regla (usuario: "Si, agregala", 23/12): en cambios delicados (seguridad, perdida de datos, calculos, varios modulos) un segundo subagente Opus revisa el PLAN antes de implementar: que rompe en otras partes, que caso falta y si hay una via mas simple. No aplica a textos ni botones.
+
+Sin preguntas hasta las 7:00 (usuario, textual: "si autoriso y nesesito que ya no me pida mas autorisacion de qui asta las 7am que se reinicia"): ningun chat pregunta al usuario; decide lo prudente y lo anota en avance.md. Lo que siga prohibido (descargar, borrar datos, main/dev, publicar, documentacion oficial) no se pide: se omite y se anota como pendiente para despues de las 7:00.

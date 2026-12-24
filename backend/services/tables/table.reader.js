@@ -32,7 +32,28 @@ function formatUnit(format) {
   const clean = String(format || '').replace(/\[\$-[^\]]*\]/g, '');
   const currency = clean.match(/US\$|S\/|[$€£¥]/)?.[0];
   if (currency) return currency;
-  return /%/.test(clean) ? '%' : null;
+  return /%/.test(clean.replace(/\\.|"[^"]*"|_.|\*./g, '')) ? '%' : null;
+}
+
+const NUMERIC_CELL_RE = /^(?:US\$|S\/\.?|[$€£¥])?\s*[(+-]?\s*\d[\d.,' ]*\s*[%)]?\s*[$€£¥]?$/;
+
+function markMerges(grid, merges, origin) {
+  for (const { s, e } of merges) {
+    const top = s.r - origin.r;
+    const left = s.c - origin.c;
+    const value = grid[top]?.[left];
+    if (value === null || value === undefined || value === '') continue;
+    const numeric = typeof value === 'number' || value.number !== undefined
+      || (typeof value === 'string' && NUMERIC_CELL_RE.test(value.trim()));
+    const bottom = Math.min(e.r - origin.r, grid.length - 1);
+    const right = Math.min(e.c - origin.c, grid[top].length - 1);
+    for (let r = top; r <= bottom; r++) {
+      for (let c = left; c <= (numeric ? right : left); c++) {
+        if (numeric) grid[r][c] = { merged: value, number: true };
+        else if (r > top) grid[r][c] = { merged: value };
+      }
+    }
+  }
 }
 
 function readWorkbook(filePath) {
@@ -48,6 +69,7 @@ function readWorkbook(filePath) {
     if (sheet['!ref']) {
       const range = XLSX.utils.decode_range(sheet['!ref']);
       assertSize(range.e.r - range.s.r + 1, range.e.c - range.s.c + 1, name);
+      const grid = [];
       for (let r = range.s.r; r <= range.e.r; r++) {
         const row = [];
         for (let c = range.s.c; c <= range.e.c; c++) {
@@ -64,8 +86,11 @@ function readWorkbook(filePath) {
             row.push(cell.v);
           }
         }
-        if (row.some((v) => v !== null && v !== '')) rows.push(row);
+        grid.push(row);
       }
+      const filled = grid.map((row) => row.some((v) => v !== null && v !== ''));
+      markMerges(grid, sheet['!merges'] || [], range.s);
+      rows.push(...grid.filter((_, i) => filled[i]));
     }
     return { name, rows, missingFormulas, errorCells };
   });

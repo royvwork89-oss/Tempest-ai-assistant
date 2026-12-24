@@ -5,7 +5,7 @@ const path = require('path');
 
 const ID_RE = /^[a-z0-9-]+$/;
 const LAST_FILE = 'tables.last';
-const VERSION = 2;
+const VERSION = 3;
 
 function tablePath(dir, docId) {
   return dir && ID_RE.test(String(docId)) ? path.join(dir, `${docId}.table.json`) : null;

@@ -9,6 +9,7 @@ muestra muestrame mostrar calcula calcular calculame saca sacame haz hazme pon v
 favor porfa este esta estos estas ese esa eso esto archivo excel csv tabla hoja documento adjunto datos dato columna fila filas
 registro registros valor valores todo todos toda todas hay tiene tienen tengo ya ahora nos`.split(/\s+/));
 
+const OPERATION_WORD_RE = /^(media|promedio|mayor|mayores|menor|menores|maximo|maxima|minimo|minima|total|totales|suma|cuenta|cantidad|mas|menos|top|mensual|anual|diario)$/;
 const TABLE_WORDS = new Set(['excel', 'csv', 'tabla', 'hoja', 'archivo', 'filas', 'registros']);
 const WRITING_RE = /\b(escrib\w*|redact\w*|traduc\w*|explic\w*|resum[ei]\w*|correo|carta|email)\b/;
 const INTENT_RE = /\b(suma(s|r|me|toria)?|total(es|iza|izar)?|acumulado|promedio|media|maxim[oa]s?|minim[oa]s?|mayor(es)?|menor(es)?|mas|menos|cuant[oa]s?|cuenta(me)?|contar|conteo|cantidad|numero de|distint[oa]s|diferentes|unic[oa]s|top|primer[oa]s?|ultim[oa]s?|agrup(a|ar|ame|ado|ada|ados|adas)|desglos(e|a|ado|ada)|orden(a|ar|ame|ado|ada|ados|adas)|entre|superior(es)?|inferior(es)?|por (mes|ano|dia|fecha)|mensual(es)?|anual(es)?|diari[oa]s?)\b|[<>]/;
@@ -36,8 +37,12 @@ function parseNumberToken(raw) {
 function lex(message) {
   const tokens = [];
   const pattern = /(\d+(?:[/-]\d+)+)|((?:(?<=^|[\s(=<>])-)?\d+(?:[.,]\d+)*)(\s*%)?|(>=|<=|>|<|=)|([a-z0-9ñ_]+)|([$€£¥%+*&#@|\\^~-](?=\S)|[$€£¥%+*&#@|\\^~])/g;
+  let end = 0;
   for (const match of fold(message).matchAll(pattern)) {
     const [raw, range, number, percent, operator, word] = match;
+    const comma = fold(message).slice(end, match.index).includes(',');
+    const count = tokens.length;
+    end = match.index + raw.length;
     if (range) tokens.push({ raw, stem: raw, kind: 'bad' });
     else if (number !== undefined) {
       const value = parseNumberToken(number);
@@ -46,6 +51,7 @@ function lex(message) {
     } else if (operator) tokens.push({ raw: operator, stem: operator, kind: 'op' });
     else if (word) tokens.push({ raw: word, stem: stem(word), kind: 'word' });
     else if (raw !== '-') tokens.push({ raw, stem: raw, kind: 'bad' });
+    if (comma && tokens.length > count) tokens[count].comma = true;
   }
   return tokens;
 }
@@ -176,7 +182,48 @@ function parseQuestion(message, table, options = {}) {
     if (!phrases.has(key)) phrases.set(key, { phrase: value.phrase, hits: [] });
     phrases.get(key).hits.push(value);
   }
-  for (const { phrase, hits } of [...phrases.values()].sort((a, b) => b.phrase.length - a.phrase.length)) {
+  const addFilter = (chosen, at, length) => {
+    take(at, length);
+    const { column } = chosen[0];
+    const values = chosen.map((h) => h.value);
+    const existing = filters.find((f) => f.column === column);
+    if (existing) existing.value.push(...values);
+    else filters.push({ column, op: 'in', value: values });
+    valueSpans.push({ at, end: at + length, column });
+  };
+  const operationLike = ({ phrase }) => phrase.every((p) => tokens.some((t) => t.stem === p && OPERATION_WORD_RE.test(t.raw)));
+  const firstAt = ({ phrase }) => tokens.findIndex((t) => t.stem === phrase[0]);
+  const ordered = [...phrases.values()].sort((a, b) => operationLike(a) - operationLike(b)
+    || (operationLike(a) ? firstAt(a) - firstAt(b) : b.phrase.length - a.phrase.length));
+  for (const entry of ordered) {
+    const { phrase, hits } = entry;
+    if (operationLike(entry)) {
+      for (const { at, length } of findAll(phrase)) {
+        const end = at + length;
+        if (raw(at - 1) === 'de' && /^(mayor|menor) a (mayor|menor)$/.test(`${raw(at)} ${raw(at + 1)} ${raw(at + 2)}`)) continue;
+        if (raw(at - 2) === 'a' && /^(mayor|menor)$/.test(raw(at - 3) || '')) continue;
+        const before = /^(=|es)$/.test(raw(at - 1) || '') ? at - 1 : at;
+        const owner = mentions.find((m) => m.end === before && hits.some((h) => h.column === m.column.name));
+        let next = end;
+        while (/^(de|del|el|la)$/.test(raw(next) || '')) next += 1;
+        const measured = mentions.some((m) => m.at === next && m.column.type === 'number');
+        const link = /^(y|o)$/.test(raw(at - 1) || '') ? at - 1 : tokens[at].comma ? at : null;
+        const joined = link === null ? null
+          : valueSpans.find((v) => v.end === link && hits.some((h) => h.column === v.column));
+        const averaged = raw(at) === 'media' && mentions.some((m) => m.end === at && m.column.type === 'number');
+        const doubtful = ((owner || (joined && link === at)) && measured)
+          || (!owner && !joined && !measured && (/^(en|con|de|=)$/.test(raw(at - 1) || '') || averaged || /^(mensual|anual|diario)$/.test(raw(at))));
+        if (doubtful) {
+          if (!mentions.length && !tokens.some((t) => TABLE_WORDS.has(t.raw))) return { status: 'noIntent' };
+          return { status: 'ambiguous', options: hits.map((h) => `${h.column} = ${h.value}`).concat('la operación') };
+        }
+        const column = owner?.column.name || joined?.column;
+        if (!column) continue;
+        if (owner) owner.role = 'filter';
+        addFilter(hits.filter((h) => h.column === column), at, length);
+      }
+      continue;
+    }
     const needsColumn = phrase.join('').length < 2 || (phrase.length === 1 && (FILLER.has(phrase[0]) || /^(a|o|y|e|no|si|por|sin)$/.test(phrase[0])));
     for (const { at, length } of findAll(phrase)) {
       const adjacent = mentionBefore(at);
@@ -184,14 +231,8 @@ function parseQuestion(message, table, options = {}) {
       if (needsColumn && !near.length) continue;
       const chosen = near.length ? near : hits;
       if (new Set(chosen.map((h) => h.column)).size > 1) return { status: 'ambiguous', options: chosen.map((h) => `${h.column} = ${h.value}`) };
-      take(at, length);
       if (near.length) adjacent.role = 'filter';
-      const { column } = chosen[0];
-      const values = chosen.map((h) => h.value);
-      const existing = filters.find((f) => f.column === column);
-      if (existing) existing.value.push(...values);
-      else filters.push({ column, op: 'in', value: values });
-      valueSpans.push({ at, end: at + length, column });
+      addFilter(chosen, at, length);
     }
   }
   valueSpans.sort((a, b) => a.at - b.at);
@@ -346,6 +387,10 @@ function parseQuestion(message, table, options = {}) {
     }
     if (target.column.type !== 'number') return refuse(`comparar «${target.column.name}»`);
     if (comparison.percent && !target.column.percent) return refuse('%');
+    const bounds = [].concat(comparison.value);
+    if (target.column.percent && !comparison.percent && bounds.some((v) => v !== 0 && Math.abs(v) < 1)) {
+      return refuse('un decimal sin % en una columna de porcentajes (¿0,05 % o 5 %?)');
+    }
     filters.push({ column: target.column.name, op: comparison.op, value: comparison.value });
   }
 

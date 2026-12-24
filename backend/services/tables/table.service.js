@@ -50,12 +50,27 @@ function formatCell(value) {
 
 function buildNotices(table, plan, result) {
   const notices = [`Filas usadas: ${result.rowsUsed} de ${result.rowsTotal}.`];
-  if (table.excludedTotals) notices.push(`Se excluyeron ${table.excludedTotals} filas de total o subtotal del archivo.`);
+  if (table.excludedTotals) {
+    const labels = (table.excludedLabels || []).slice(0, 5).map((l) => `«${l}»`).join(', ');
+    notices.push(`Se excluyeron ${table.excludedTotals} filas de total o subtotal del archivo: ${labels}.`);
+  }
+  if (table.countedLabels?.length) {
+    const labels = [...new Set(table.countedLabels)].slice(0, 5).map((l) => `«${l}»`).join(', ');
+    notices.push(`${table.countedLabels.length} filas con ${labels} se contaron como datos, no como totales.`);
+  }
   if (table.missingFormulas) notices.push(`${table.missingFormulas} fórmulas no tienen valor guardado y cuentan como vacías.`);
   const involved = new Set([plan.groupBy, ...plan.filters.map((f) => f.column), ...plan.metrics.map((m) => m.column), plan.sort?.column]);
   if (table.errorCells) notices.push(`${table.errorCells} celdas con error en la hoja cuentan como vacías.`);
   if (result.tiesCut) notices.push('Hay empates en el último puesto: se muestran solo algunos.');
+  for (const name of new Set([plan.groupBy, ...plan.filters.map((f) => f.column)])) {
+    const index = table.columns.findIndex((c) => c.name === name && c.type === 'text');
+    const blank = index < 0 ? 0 : table.rows.filter((row) => row[index] === null).length;
+    if (blank) notices.push(`${blank} filas sin valor en «${name}».`);
+  }
   for (const column of table.columns.filter((c) => involved.has(c.name))) {
+    if (column.percent && plan.metrics.some((m) => m.column === column.name && (m.op === 'sum' || m.op === 'avg'))) {
+      notices.push(`Cálculo simple de los porcentajes de «${column.name}», sin ponderar.`);
+    }
     if (column.invalid) notices.push(`${column.invalid} celdas de «${column.name}» no se pudieron leer y no se contaron.`);
     if (column.ambiguousDate) notices.push(`En «${column.name}» las fechas se leyeron como día/mes/año.`);
   }
@@ -65,7 +80,8 @@ function buildNotices(table, plan, result) {
   return notices;
 }
 
-function describePlan(plan) {
+function describePlan(plan, table) {
+  const unit = (name) => (table.columns.find((c) => c.name === name)?.percent ? ' %' : '');
   const parts = plan.metrics.length
     ? plan.metrics.map((m) => (m.op === 'count' ? 'conteo de filas' : `${engine.LABELS[m.op].toLowerCase()} de ${m.column}`))
     : ['lista de filas'];
@@ -74,9 +90,9 @@ function describePlan(plan) {
   for (const f of plan.filters) {
     if (f.op === 'month') parts.push(`en ${f.value.map((m) => MONTHS[m - 1]).join(' y ')}`);
     else if (f.op === 'year') parts.push(`del año ${f.value.join(' y ')}`);
-    else if (f.op === 'between') parts.push(`con ${f.column} entre ${formatExact(f.value[0])} y ${formatExact(f.value[1])}`);
+    else if (f.op === 'between') parts.push(`con ${f.column} entre ${formatExact(f.value[0])} y ${formatExact(f.value[1])}${unit(f.column)}`);
     else if (f.op === 'in') parts.push(`con ${f.column} = ${f.value.join(' o ')}`);
-    else parts.push(`con ${f.column} ${signs[f.op]} ${formatExact(f.value)}`);
+    else parts.push(`con ${f.column} ${signs[f.op]} ${formatExact(f.value)}${unit(f.column)}`);
   }
   if (plan.limit) parts.push(`(primeros ${plan.limit})`);
   return parts.join(' ');
@@ -171,7 +187,7 @@ function answerTurn({ message, dir, documents, attachedIds = [] }) {
       version: 1,
       source,
       plan: parsed.plan,
-      understood: describePlan(parsed.plan),
+      understood: describePlan(parsed.plan, table),
       columns: result.columns,
       rows: result.rows,
       chart: null,

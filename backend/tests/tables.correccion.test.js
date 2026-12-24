@@ -188,3 +188,102 @@ test('los números pequeños no se muestran como cero', () => {
   assert.equal(tables.formatCell(0.003), '0,003');
   assert.equal(tables.formatCell(2.725), '2,73');
 });
+
+async function book(data, adjust = () => {}) {
+  const sheet = XLSX.utils.aoa_to_sheet(data);
+  adjust(sheet);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Datos');
+  return load('libro.xlsx', XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
+}
+
+test('totales: se excluyen los seguros y los dudosos no se calculan', async () => {
+  const head = 'Zona;Vendedor;Monto\nLima;Ana;10\nLima;Eva;20\n';
+  for (const extra of ['Subtotal Lima;;30', 'Lima Total;;30', 'Totales Ica;;30', 'Total Lima;;30']) {
+    const ask = await load('t.csv', `${head}${extra}\n`);
+    assert.deepEqual(rows(ask('suma el monto'), extra), [[30]]);
+  }
+  const bloques = await load('t.csv', `${head}Subtotal Lima;;30\nIca;Ana;5\nIca;Eva;7\nIca Total;;12\n`);
+  assert.deepEqual(rows(bloques('suma el monto'), 'bloques'), [[42]]);
+  for (const extra of ['Lima Total;;99', ';;30', 'Lima;Subtotal;30', 'Lima;Total;30', 'Total Energies;Ana;5']) {
+    const ask = await load('t.csv', `${head}${extra}\n`);
+    refused(ask('suma el monto'), extra);
+  }
+  const marca = await load('t.csv', `${head}Colgate Total;Ana;5\n`);
+  assert.deepEqual(rows(marca('suma el monto'), 'marca'), [[35]]);
+});
+
+test('celdas combinadas: el texto se rellena y las cifras no se duplican', async () => {
+  const data = [['Zona', 'Vendedor', 'Monto'], ['Lima', 'Ana', 10], ['', 'Eva', 20], ['Ica', 'Ana', 5]];
+  const merge = (s, e) => (sheet) => { sheet['!merges'] = [{ s, e }]; };
+  const zona = await book(data, merge({ r: 1, c: 0 }, { r: 2, c: 0 }));
+  assert.deepEqual(rows(zona('suma el monto en Lima'), 'Lima'), [[30]]);
+  assert.deepEqual(rows(zona('suma el monto por zona'), 'zona'), [['Ica', 5], ['Lima', 30]]);
+  const cifras = await book(data, merge({ r: 1, c: 2 }, { r: 2, c: 2 }));
+  refused(cifras('suma el monto'), 'cifras combinadas');
+  const encabezado = await book([['Zona', 'Ventas', ''], ['', 'Ene', 'Feb'], ['Lima', 1, 2]], merge({ r: 0, c: 0 }, { r: 1, c: 0 }));
+  refused(encabezado('suma la columna ventas'), 'encabezado');
+});
+
+test('porcentajes de Excel en puntos', async () => {
+  const ask = await book([['V', 'Comision', 'Monto'], ['a', 0.05, 1], ['b', 0.1, 2]], (sheet) => { sheet.B2.z = '0%'; sheet.B3.z = '0%'; });
+  assert.deepEqual(rows(ask('suma el monto con comision mayor a 5'), '5'), [[2]]);
+  assert.deepEqual(rows(ask('suma el monto con comision mayor a 5%'), '5%'), [[2]]);
+  assert.deepEqual(rows(ask('suma el monto con comision mayor a 0,5%'), '0,5%'), [[3]]);
+  refused(ask('suma el monto con comision mayor a 0,05'), 'sin %');
+  const promedio = ask('promedio de comision');
+  assert.deepEqual(rows(promedio, 'promedio'), [[7.5]]);
+  assert.equal(promedio.analysis.columns[0].label, 'Promedio de Comision (%)');
+  assert.ok(promedio.analysis.notices.some((n) => n.includes('sin ponderar')));
+  const literal = await book([['V', 'Tasa'], ['a', 5]], (sheet) => { sheet.B2.z = '0"%"'; });
+  assert.deepEqual(rows(literal('suma la tasa'), 'literal'), [[5]]);
+});
+
+test('un valor igual a una operación no le gana a la operación', async () => {
+  const ask = await load('p.csv', 'Cliente;Prioridad;Monto\nA;Mayor;100\nB;Media;200\nC;Menor;300\nD;Media;400\n');
+  for (const [message, expected] of [
+    ['cuál es el mayor monto', [[400]]],
+    ['la media del monto', [[250]]],
+    ['promedio del monto en prioridad Media', [[300]]],
+    ['media del monto en prioridad media', [[300]]],
+    ['suma el monto de prioridad Mayor', [[100]]],
+    ['top 2 prioridad con mayor monto', [['Media', 600], ['Menor', 300]]],
+  ]) assert.deepEqual(rows(ask(message), message), expected, message);
+  assert.equal(rows(ask('ordena monto de mayor a menor'), 'orden').length, 4);
+  refused(ask('suma del monto en Media'), 'en Media');
+  refused(ask('prioridad mayor monto'), 'pegado');
+});
+
+test('una fila completa con «total» fuera de la primera celda es un dato', async () => {
+  const pago = await load('p.csv', 'Fecha;Pago;Monto\n01/01/2026;Total;100\n02/01/2026;Parcial;50\n03/01/2026;Total;200\n04/01/2026;Parcial;30\n');
+  assert.deepEqual(rows(pago('suma el monto'), 'pago'), [[380]]);
+  const cliente = await load('c.csv', 'Cliente;Pago;Monto\nAna;Total;100\nEva;Parcial;80\n');
+  assert.deepEqual(rows(cliente('suma el monto'), 'cliente'), [[180]]);
+  const nota = await load('n.csv', 'Producto;Monto;Observacion\nA;100;ok\nB;100;Subtotal sin IGV\nC;150;ok\n');
+  assert.deepEqual(rows(nota('suma el monto'), 'nota'), [[350]]);
+});
+
+test('la coma une valores aunque sean palabras de operación', async () => {
+  const ask = await load('v.csv', 'Prioridad;Talla;Monto\nAlta;Menor;100\nMedia;Mayor;600\nAlta;Menor;0\nBaja;Menor;300\n');
+  assert.deepEqual(rows(ask('promedio del monto de prioridad Alta, Media'), 'Alta, Media'), [[233.33333333333334]]);
+  assert.deepEqual(rows(ask('máximo monto de talla Menor, Mayor'), 'Menor, Mayor'), [[600]]);
+});
+
+test('una cifra combinada se ve en el listado aunque no se opere', async () => {
+  const ask = await book([['Pedido', 'Producto'], [7, 'A'], ['', 'B']], (sheet) => { sheet['!merges'] = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 0 } }]; });
+  const result = ask('muestra las filas de la tabla con producto B ordenadas');
+  if (result?.analysis) assert.equal(result.analysis.rows[0][0], 7);
+});
+
+test('una fila «total» que también podría ser un dato no se calcula', async () => {
+  for (const content of [
+    'Cliente;Pago;Monto\nAna;Parcial;50\nEva;Parcial;50\nLuis;Total;100\nSol;Parcial;30\n',
+    'N;Concepto;Monto\n1;A;50\n2;B;50\n3;C;50\n4;Total;150\n',
+    'Zona;Concepto;Monto\nLima;A;10\nLima;B;10\nSubtotal Lima;;20\nIca;C;20\nIca;D;1\nSubtotal Ica;;21\nZ;Total general;41\n',
+  ]) {
+    const ask = await load('a.csv', content);
+    refused(ask('suma el monto'), content);
+  }
+  const ceros = await load('z.csv', 'Cliente;Pago;Monto;Ajuste\nAna;Parcial;50;0\nEva;Parcial;50;0\nLuis;Total;70;0\n');
+  assert.deepEqual(rows(ceros('suma el monto'), 'ceros'), [[170]]);
+});

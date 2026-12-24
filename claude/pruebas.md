@@ -454,6 +454,29 @@ App real reiniciada, con datos y sesión temporales, borrados al terminar. Corre
 
 Observado, ajeno a Excel: la consulta 4 la atiende Código rápido (`qwen2.5-coder-3b-q8`) porque `escribe` está en `CODER_STRICT_TRIGGERS` de `mode.router.js`. Sin probar: desktop, empaquetado, Excel de varias hojas, topes de tamaño.
 
+### «Antes» de los cuatro fallos de Excel (23/12, NEXUS, dev, Breeze; turno 23)
+
+App real con datos y sesión temporales, borrados al terminar. v4.1.0.15 sin cambios. Un chat nuevo por archivo. Manejo por el depurador. Aprobado por el usuario en el chat coordinador.
+
+| Consulta | Respondió | Correcto |
+| --- | --- | --- |
+| 1 `suma el monto` (subtotales) | 2.400, 6 de 6 filas (116A) | 1.200 |
+| 2 `suma el monto por ciudad` (celdas combinadas) | (vacío) 500, Cusco 400, Lima 100 (117A) | Cusco 400, Lima 600 |
+| 3 `suma el monto con comisión mayor a 5` | filtra > 5, 0 filas (118A) | 500 |
+| 4a `cuál es el mayor monto` | no calcula; el modelo dice 400 (119A) | 400, calculado |
+| 4b `la media del monto` | no calcula; el modelo dice 300 (120A) | 250 |
+| Control `promedio del monto en prioridad Media` | pasó: 300, calculado (121A) | 300 |
+
+Los cuatro fallos se reproducen; en 4a la cifra acierta pero la da el modelo. Sin probar: desktop, empaquetado.
+
+### Excel/CSV: cuatro fallos graves del revisor (servicio y pruebas automáticas)
+
+- **Fecha:** 23/12/2026. **Equipo:** laptop (NEXUS), sin app ni GPU.
+- **Documento:** tablas inventadas (subtotales, combinadas, porcentajes, prioridad). **Consulta:** las de 116A-121A.
+- **Cambio aplicado antes:** reglas de totales, celdas combinadas, porcentajes en puntos y prioridad de la operación; tabla guardada versión 3.
+- **Resultado:** pasó; 1200, Lima 600 y Cusco 400, 500, 400, 250 y control 300. `node --test` 357/357.
+- **Conclusión y siguiente paso:** sin probar en la app; falta «después» de QA y revisor.
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».

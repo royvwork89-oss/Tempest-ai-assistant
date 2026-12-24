@@ -1,3 +1,5 @@
+import { renderChart } from './chartSvg.js';
+
 const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
 
 function element(tag, className, text) {
@@ -29,6 +31,8 @@ export function renderAnalysis(analysis) {
     }
     scroller.appendChild(table);
     root.appendChild(scroller);
+    const chart = renderChart(analysis, format);
+    if (chart) root.appendChild(chart);
   } else {
     root.appendChild(element('div', 'analysis-empty', 'Ninguna fila cumple esas condiciones.'));
   }

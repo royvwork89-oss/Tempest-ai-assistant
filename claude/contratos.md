@@ -342,10 +342,25 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Topes: 10 MB, 50.000 filas, 100 columnas. Al superarlos no se calcula; nunca un total parcial.
 - `trace.tableAnalysis`: tipo, motivo y filas usadas, sin valores ni nombres de columnas.
 - Lector de preguntas (corrección del 23/12): `hasCalcIntent` corta antes de leer la tabla (los pedidos de redacción nunca se interceptan); `parseQuestion` solo calcula si cada palabra, número y signo tiene un papel y cada columna mencionada también. Ante la duda devuelve aviso, no cifra.
-- Una columna con formatos mezclados o decimal dudoso queda `unsafe` y no se opera; una tabla con filas más anchas que el encabezado o un posible total sin excluir, tampoco. `<docId>.table.json` es versión 2; las de versión 1 piden volver a adjuntar.
+- Una columna con formatos mezclados o decimal dudoso queda `unsafe` y no se opera; una tabla con filas más anchas que el encabezado o un posible total sin excluir, tampoco. `<docId>.table.json` es versión 3; las anteriores piden volver a adjuntar.
+- Totales: se excluyen (nombrándolos) «Subtotal…», «Total» solo en su fila y «X Total» cuyas cifras cuadran con su bloque; el resto de filas con «total» y una última fila sin rótulo dejan la tabla `unsafe`. Celdas combinadas: el texto se rellena, una cifra combinada deja la columna `unsafe`. Columnas con formato %: se guardan en puntos (5 = 5 %). Un valor igual a una palabra de operación solo filtra si va pegado a su columna.
+- Excepción: una fila sin huecos cuyo rótulo no está en la primera celda es un dato (se cuenta y se avisa); si además alguna cifra cuadra como total, la tabla queda `unsafe` y no se calcula. La coma une valores de una misma columna igual que «y».
+- Gráfica (fase 2): la deriva el navegador de `analysis` (`frontend/modules/chartSvg.js`): solo con `plan.groupBy`, de 2 a 40 puntos, primera columna numérica tras la agrupada; líneas si agrupa por fecha sin ordenar, barras en el resto. `analysis.chart` sigue en `null`.
 
 ## BARRA LATERAL
 
 - `GET /chats` devuelve `{ chatId, title, lastMessageAt, damaged? }` ordenado de más reciente a más antiguo. `lastMessageAt` (ms) es la fecha del último mensaje del historial; si no hay, la del archivo. `memory.listChats` no ordena (la exportación de proyectos depende de su orden).
 - Los elementos de chat llevan `data-chat-id` y `data-project-id`; `moveChatToTop` los usa al enviar.
 - Proyectos abiertos en `localStorage` `tempest.expandedProjects.<usuario>`. Crear, importar o renombrar un proyecto actualiza esa lista; los borrados se podan al cargar.
+
+## ACCIONES POR MENSAJE
+
+- Los botones de `renderMessageActions` emiten `message-action` (`{action, text}`, sube por el DOM) y `modules/messageActions.js` los atiende. `messageRenderer.js` no importa `chat.js`.
+- La fila de una consulta (`.message-row.user`) lleva `data-chat-key` (`proyecto/chat`), `data-source-text` y, si se envió en vivo, `data-had-files` y `data-create-mode`.
+- Nada reescribe ni borra historial: editar rellena el cuadro y reintentar envía un turno nuevo. Con adjuntos, imagen o video no se envía solo.
+- `detectDocumentRequest` ignora las líneas que empiezan con `>` (citas).
+
+## CHAT O PROYECTO QUE NO EXISTE
+
+- `requireExistingChat` / `requireExistingProject` (`validateIds.middleware.js`) responden 404 `{ error: "chat_missing", message }` en `/chat`, historial, guardar mensaje, renombrar, exportar, crear e importar chat. Guardar o enviar exige haber creado antes el chat.
+- La interfaz usa `leaveDeleted` y `renameActiveProject` (`chatState.js`); renombrar un proyecto emite `project-renamed`.
