@@ -625,3 +625,6 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Pruebas: node --test 383/383; app y desktop sin probar.
 
 - 24/12 (licencias para ofrecer la app): Qwen2.5-3B-Instruct y Qwen2.5-Coder-3B son "qwen-research" (no comercial), comprobado en Hugging Face; son los modelos base de Breeze. Qwen2.5 7B/14B/VL-7B, Qwen3 4B/8B, Qwen3-VL-2B y Z-Image son Apache 2.0; MMAudio es CC BY-NC (MODELS.md). Cambiar los modelos de Breeze: sin decidir.
+
+- 24/12 (NEXUS): Qwen3-4B Q4 pasa una prueba corta fuera de la app (carga, chat, texto y código). Falta probarlo en la app con un perfil clonado.
+- 24/12 (NEXUS): Qwen3-4B en la app, parcial: una pregunta sobre un texto devuelve respuesta vacía (2/2). Causa sin verificar; no recomendarlo aún.

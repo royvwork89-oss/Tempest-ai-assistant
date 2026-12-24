@@ -6,6 +6,19 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
+### Qwen3-4B Q4 dentro de la app (24/12, NEXUS, dev, npm start con datos temporales)
+- Perfil clonado de Breeze, función general con el GGUF propio. Consultas: qué es una factura; correo pidiendo cotización; 18% de 2500; días de la semana; dato de un texto de una línea. Cambio previo: ninguno.
+- Resultado: parcial. 4 consultas correctas; la del dato del texto devolvió respuesta vacía 2 de 2 veces (fuera de la app respondía «14»).
+- Datos: respuestas 6-9 s; todas empiezan con dos saltos de línea; finaliza con [DONE] sin error. La primera respuesta tras activar el perfil la dio todavía el modelo anterior.
+- Siguiente: averiguar la causa de la respuesta vacía (posible bloque de razonamiento de Qwen3, sin verificar). No recomendarlo aún. App cerrada y datos temporales borrados.
+
+### Qwen3-4B Q4 fuera de la app (24/12, NEXUS, node-llama-cpp de backend, contexto 4096)
+- Documento: texto inventado de una línea. Consultas: qué es una factura; días de vacaciones del texto; función JS que suma montos. Cambio previo: ninguno.
+- Resultado: pasó (3/3 correctas). Carga 5.6 s en CUDA; respuestas 4.1-7.8 s.
+- Observado: líneas en blanco al inicio de cada respuesta (posible bloque de razonamiento del modelo, sin verificar); aviso de token '</s>' al cargar.
+- Sin probar: en la app, con prompts de Tempest, documentos reales y perfil. Siguiente: probarlo como modelo propio en un perfil clonado.
+
+
 - 24/12 · NEXUS · sin documento · textos con guiones, tabla, sangría y bucles repetidos (prueba automática, sin app) · antes: la regex cortaba con separadores · cambio: isLoopingText() · pasó (3/3; suite 408/408) · falta probar en la app.
 - 23/12 · NEXUS · sin documento · «cómo va la arquitectura románica», «quiero migrar a Canadá», «parchea la función login» (script, sin app) · antes: coder-heavy, coder-heavy, coder-fast · cambio: disparadores ambiguos y «parchea» · después: general, general, coder-patch · pasó (suite 383/383) · falta probar en la app.
 
