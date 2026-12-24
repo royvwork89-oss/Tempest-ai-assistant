@@ -248,6 +248,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Seguridad, segunda vuelta (23/12, NEXUS): «después» de los siete fallos pasa (151D-157D); abrir carpeta, exportar y guardar perfil siguen funcionando en la app (158D).
 
+- Turno 29 (23/12, NEXUS): router tras la corrección pasa (159D-167D) y seguridad sigue pasando (168D). Aparte: «hazlo en un documento word» no usa lo anterior del chat.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -424,7 +426,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Tope elegido: audio a transcribir 4 GB y video a doblar 20 GB (`TEMPEST_MAX_AUDIO_MB`, `TEMPEST_MAX_VIDEO_MB`); documentos siguen en 10 MB. Límite: se ajusta por variable de entorno, no desde Configuración. Sin probar.
 - TLS: solo plan.
 - Aplicado tras el «antes» (138A–144A): ruta UNC, modelo por petición sin rutas, rutas nuevas y `.exe` de red rechazados desde otro equipo, `/health` sin rutas, `snapshot/toggle`, topes de subida. 376/376 en NEXUS; sin probar en la app. Se editó backend/ con el turno 27 de QA ya abierto (avisado).
-- Después se aplicó lo de `chat.controller.js` (usuario en `initProject`, modelo sin rutas) y la carpeta `outputs/exports/<usuario>/`: 378/378 en NEXUS. «Después» de QA pasó (151D–158D). Luego se cerró el hueco del revisor (desde otro equipo, 1 o "true" reactivaban archivos): solo se admite `false`; probado con pruebas, sin probar en la app. No se hizo: rutas visibles a no administradores (`/engine/status`, proveedor, ubicación), tope propio para `sample`, aviso de tamaño en la interfaz, las dos opciones inexistentes del selector de modelo por proyecto.
+- Después se aplicó lo de `chat.controller.js` (usuario en `initProject`, modelo sin rutas) y la carpeta `outputs/exports/<usuario>/`: 378/378 en NEXUS. «Después» de QA pasó (151D–158D). Luego se cerró el hueco del revisor (desde otro equipo, 1 o "true" reactivaban archivos): solo se admite `false`; QA lo comprobó (168D, «otro equipo» simulado). No se hizo: rutas visibles a no administradores (`/engine/status`, proveedor, ubicación), tope propio para `sample`, aviso de tamaño en la interfaz, las dos opciones inexistentes del selector de modelo por proyecto.
 - Segundo revisor (Opus): el plan cambia — en remoto se rechazan solo rutas nuevas (rechazar toda ruta rompía editar perfiles y motores), el modelo por petición no admite rutas, y los topes exigen ampliar `requestTimeout` de Node. Sin aplicar.
 
 ### Acciones por mensaje (23/12, NEXUS)
@@ -559,3 +561,5 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Estado: 372 pruebas; sin commit; sin probar en la app, desktop ni empaquetado.
 - Revisor (23/12): corregidas regresiones de código (tabla mysql, juego, programa/método/clase para, optimiza, Python pegado) y de documentos («hazlo», «elabora», «entrégame», «explícame… y genera»; «resume este pdf» ya no genera). 378 pruebas; sin probar en la app.
 - Revisor, segunda vuelta (23/12): «quiero que hagas…», «necesito que me generes…», «quiero el documento en word» vuelven a generar; «crea una función que genere un pdf» ya no. Pruebas del router 5/5; sin probar en la app.
+
+- 23/12, QA turno 29: router y seguridad pasan en la app (159D-168D) sobre v4.1.0.18. Pendiente sin corregir: "hazlo en un documento word" crea un .docx sobre como hacer un documento Word, no con lo anterior del chat.

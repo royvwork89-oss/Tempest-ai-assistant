@@ -574,6 +574,22 @@ Sin probar: otro equipo real, instalador, desktop.
 
 Aviso: al cerrar la ventana, la app de desarrollo terminó con código 3 y «PostQueuedCompletionStatus: (6)» en consola, después de abrir carpetas, exportar y cambiar de modelo. Visto en 1 de 22 arranques; causa sin investigar.
 
+### Turno 29: router tras la corrección y seguridad otra vez (23/12, NEXUS, dev, Breeze)
+
+v4.1.0.17 más cambios sin commit. App reiniciada con datos temporales, borrados al terminar. Sin descargas.
+
+| Consulta | Resultado |
+| --- | --- |
+| correo de vacaciones, corregir párrafo, cuéntame sobre Roma | pasan (159D-161D): General |
+| `¿Qué es un archivo pdf?` | pasa (162D): sin archivo |
+| `genera un pdf con una receta` | pasa (163D): crea el PDF |
+| `escribe una función que sume dos números` | pasa (164D): Código rápido |
+| `crea una tabla de usuarios en mysql` | pasa (165D): Código rápido |
+| `hazlo en un documento word` (tras una lista de compras) | genera el `.docx` (166D), pero el contenido trata de cómo crear un documento en Word, no de la lista |
+| `resume este pdf` sin adjunto y con un PDF adjunto | pasa (167D): no genera archivo; sin adjunto pide adjuntar, con adjunto resume |
+
+Seguridad (servidor aislado, «otro equipo» simulado): los siete casos dan lo mismo que en el turno 28; además `PATCH` de un elemento de carpeta vinculada con `enabled` true, 1 o "true" y `alwaysInclude` 1 da 403, y apagarlo sigue permitido (168D).
+
 ## v4.0.1
 
 Sección cerrada con el cierre de v4.0.1 (17/12/2026). Los intentos de abajo quedan como estaban; lo que siguió sin probarse está en `claude/avance.md` → «Dónde se probó (v4.0.1)».
