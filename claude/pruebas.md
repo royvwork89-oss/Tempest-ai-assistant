@@ -67,6 +67,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - Consultas: lista; garantía, lentes y precio (docx, pdf, xlsx); carpeta de 230 archivos; función apagada; usuario sin admin. Cambio previo: lista sin modelo.
 - Resultado: **parcial**. Pasan lista, PDF, Word, Excel y usuario sin admin. Fallan: carpeta de 230 (el archivo buscado quedó fuera por el límite de 200 y el modelo inventó) y paráfrasis con la búsqueda apagada (respuesta genérica).
 
+### Dato no encontrado en el proyecto (25/12, NEXUS, dev, datos temporales, Breeze)
+- Antes (203A): «¿Cada cuándo se checan los apagafuegos?» → inventó. Cambio: respuesta sin modelo.
+- Después (203D): pasa. Dos sin respuesta avisan; dos paráfrasis con dato responden; «¿Qué es una API?» y «En general:» van al modelo.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

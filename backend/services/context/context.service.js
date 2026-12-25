@@ -6,6 +6,8 @@ const { DATA_DIR } = require('../../config/appPaths');
 const { DEFAULTS: LINKED_FOLDER_DEFAULTS } = require('./linked-folder.service');
 const { MAX_FRAGMENTS_PER_FILE, matchesFiles } = require('./file.selector');
 const folderMap = require('./folder.map');
+const folderIndex = require('./folder.index');
+const notFound = require('./not.found');
 const { loadLinkedFolderManifest } = require('./linked-folder.service');
 const MAX_USER_LIST_CHARS = 20000;
 const uploadProvider = require('./providers/upload.provider');
@@ -147,6 +149,21 @@ async function projectFileList(projectId, userId, question) {
   return { count: listed.length, text: folderMap.render(listed, MAX_USER_LIST_CHARS, { forUser: true }) + cut };
 }
 
+async function projectNotFound(projectId, userId, question) {
+  if (!projectId || projectId === 'general' || !notFound.isFactQuestion(question)) return null;
+  const { items } = loadIndex(projectId, userId);
+  if (items.some((i) => i.enabled !== false && !isProjectFile(i))) return null;
+  const projectDataPath = getProjectDataPath(projectId, userId);
+  const linkedBlocks = await linkedFolderProvider.provide({ items, projectDataPath });
+  const blocks = [...await uploadProvider.provide({ items, projectDataPath }), ...linkedBlocks];
+  if (blocks.length === 0 || blocks.some((b) => b.alwaysInclude)) return null;
+  const words = notFound.factWords(question);
+  if (!words || matchesFiles(blocks, words)) return null;
+  if ((await folderIndex.preselect({ projectDataPath, blocks: linkedBlocks, question })).length > 0) return null;
+  const truncated = !!loadLinkedFolderManifest(projectDataPath)?.truncated;
+  return notFound.notice({ words: words.split(' '), truncated });
+}
+
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */
 async function getProjectContext({ projectId, userMessage, question = userMessage, userId = 'local-user', dynamicMaxChars = null, meta = null }) {
   if (!projectId || projectId === 'general') return '';
@@ -188,4 +205,4 @@ function initProject(projectId, userId = 'local-user') {
   }
 }
 
-module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
+module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };

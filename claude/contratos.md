@@ -246,6 +246,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - La compuerta «sin coincidencia» de los documentos del chat se salta si `projectFilesMatch()` encuentra la pregunta en los archivos del proyecto. `EXTRACTOR_VERSION` 3 obliga a releer la carpeta.
 - Carpeta vinculada: el manifest guarda `error` y `extractor` (versión). Los archivos con error se reintentan en cada escaneo, no entran en `context/items` ni los entrega `linked-folder.provider`; `POST /context/linked-folder/refresh` devuelve `failed`. Subir `EXTRACTOR_VERSION` obliga a extraer todo de nuevo.
 - Mapa de carpeta: cada archivo del manifest y su bloque llevan `description` (sin IA, nunca valores de configuración; `folder.map.describe`). Una pregunta de inventario sin adjuntos ni documentos del chat la contesta `chat.controller` sin modelo (`projectFileList`, con aviso si el escaneo recortó; `fileList` en el log); dentro de `selectFiles` da `report.mode='map'`; sin coincidencias, `'located'`. `selectFiles({ preferred })` recibe rutas de `folder.index.preselect`, que usa la función `docSearch` (apagada o sin modelo: solo palabras) y guarda `context/linkedFolder.vectors.json`.
+- Dato no encontrado en el proyecto: `projectNotFound` contesta sin modelo cuando la pregunta pide un dato concreto (`not.found.isFactQuestion`), no hay snapshot, adjuntos, documentos del chat, búsqueda web ni archivos «siempre», y ni las palabras ni `folder.index` encuentran nada. «En general:» lo evita. `notFound` en el log.
 
 ## PERFILES DE MODELO Y MOTOR (v4.0.0)
 
