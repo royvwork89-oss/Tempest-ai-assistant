@@ -71,6 +71,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - Antes (203A): «¿Cada cuándo se checan los apagafuegos?» → inventó. Cambio: respuesta sin modelo.
 - Después (203D): pasa. Dos sin respuesta avisan; dos paráfrasis con dato responden; «¿Qué es una API?» y «En general:» van al modelo.
 
+- 25/12 · NEXUS · dos carpetas inventadas · «¿Cuánto es la renta mensual del local?» y «¿Cada cuánto se revisa el extintor?», agregar una subcarpeta, quitar «Manuales» y repetir en chat nuevo · cambio antes: varias carpetas · **pasó** · ambas correctas; anidada 409; tras quitarla «No encontré eso»; la lista muestra solo lo que queda; el archivo real sigue en disco · siguiente: probar con un proyecto real.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

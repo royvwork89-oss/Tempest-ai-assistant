@@ -105,10 +105,10 @@ function remote(user, method, url, body) {
 }
 
 test('antes 1 y 2: desde otro equipo no se tocan carpetas ni se aplican parches', async () => {
-  for (const url of ['context/linked-folder/refresh', 'context/linked-folder/toggle', 'context/snapshot', 'patch/apply']) {
+  for (const url of ['context/linked-folder/refresh', 'context/snapshot', 'patch/apply']) {
     assert.strictEqual((await remote('ana', 'POST', `/project/demo/${url}`, { path: root })).status, 403, url);
   }
-  assert.strictEqual((await remote('ana', 'PATCH', '/project/demo/settings', { linkedFolder: { enabled: true } })).status, 403);
+  assert.strictEqual((await remote('ana', 'DELETE', '/project/demo/context/linked-folder/abc')).status, 403);
   assert.strictEqual((await remote('ana', 'PATCH', '/project/demo/settings', { preferences: { defaultMode: 'auto' } })).status, 200);
   const local = await call('ana', '/project/demo/context/linked-folder/refresh', { path: path.join(root, 'no-existe') });
   assert.strictEqual(local.status, 400);
@@ -118,12 +118,19 @@ test('importar desde otro equipo no trae carpetas ni snapshot', async () => {
   const entry = (value) => ({ enc: 'utf8', data: JSON.stringify(value) });
   const data = JSON.stringify({ v: 1, projectId: 'importado', files: {
     'projectContext.json': entry({ snapshotRoot: 'C:/x' }),
+    'projectSettings.json': entry({ linkedFolders: [{ id: 'a', path: 'C:/x', label: 'x' }] }),
+    'context/index.json': entry({ items: [{ source: 'linked-folder', relPath: 'x/a.txt' }] }),
+    'context/linkedFolder.json': entry({ files: {} }),
+    'context/linked-folder-files/0123456789abcdef0123456789abcdef.txt': entry('dato'),
     'chats/a.json': entry({ chatHistory: [] })
   } });
   assert.strictEqual((await remote('ana', 'POST', '/project/import', { data })).status, 200);
   const dir = path.join(root, 'data', 'users', 'ana', 'projects', 'importado');
   assert.ok(fs.existsSync(path.join(dir, 'chats', 'a.json')));
   assert.ok(!fs.existsSync(path.join(dir, 'projectContext.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'context', 'linkedFolder.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'context', 'linked-folder-files')));
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'context', 'index.json'), 'utf8')).items, []);
 });
 
 test('crear o importar en otras mayúsculas no pisa nada', async () => {

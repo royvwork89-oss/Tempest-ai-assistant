@@ -89,7 +89,7 @@ test('importación remota quita carpetas y snapshot; la local los conserva', () 
   };
   const remote = sanitizeProjectFiles(files, { remote: true });
   assert.ok(!remote['projectContext.json']);
-  assert.strictEqual(JSON.parse(remote['projectSettings.json'].data).linkedFolder.path, '');
+  assert.strictEqual(JSON.parse(remote['projectSettings.json'].data).linkedFolders.length, 0);
   assert.strictEqual(JSON.parse(remote['context/index.json'].data).items.length, 1);
   const local = sanitizeProjectFiles(files, { remote: false });
   assert.ok(local['projectContext.json']);

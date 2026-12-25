@@ -532,3 +532,6 @@
 .dubbing-results a {
   color: #93c5fd;
 }
+
+.context-folder-path { word-break: break-all; white-space: normal; }
+.context-code-details summary { cursor: pointer; padding: 8px 0; color: #94a3b8; }

@@ -31,7 +31,7 @@ function sanitizeProjectFiles(files, { remote }) {
     if (!isCanonical(rel) || seen.has(key)) throw new Error('rutas');
     seen.add(key);
 
-    if (remote && key === 'projectcontext.json') continue;
+    if (remote && (key === 'projectcontext.json' || key.startsWith('context/linkedfolder') || key.startsWith('context/linked-folder-files/'))) continue;
 
     if (key === 'context/index.json') {
       const index = JSON.parse(decode(entry));
@@ -41,7 +41,7 @@ function sanitizeProjectFiles(files, { remote }) {
           if (ref && !CONTENT_REF.test(ref)) throw new Error('contenido');
         }
       }
-      out[rel] = encode({ ...index, items: remote ? items.filter((i) => i?.source !== 'snapshot') : items });
+      out[rel] = encode({ ...index, items: remote ? items.filter((i) => i?.source !== 'snapshot' && i?.source !== 'linked-folder') : items });
       continue;
     }
 
@@ -54,7 +54,10 @@ function sanitizeProjectFiles(files, { remote }) {
 
     if (remote && key === 'projectsettings.json') {
       const settings = JSON.parse(decode(entry));
-      if (settings?.linkedFolder) settings.linkedFolder = { ...settings.linkedFolder, path: '', enabled: false };
+      if (settings) {
+        delete settings.linkedFolder;
+        settings.linkedFolders = [];
+      }
       out[rel] = encode(settings);
       continue;
     }

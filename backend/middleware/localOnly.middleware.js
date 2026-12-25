@@ -18,8 +18,4 @@ function localOnly(req, res, next) {
   return isLocal(req) ? next() : reject(res);
 }
 
-function localLinkedFolder(req, res, next) {
-  return req.body?.linkedFolder && !isLocal(req) ? reject(res) : next();
-}
-
-module.exports = { isLocal, reject, localOnly, localLinkedFolder };
+module.exports = { isLocal, reject, localOnly };

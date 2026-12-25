@@ -37,23 +37,14 @@ export async function openContextFilesModal(projectId) {
   projectName.textContent = projectId;
   modal.classList.remove('hidden');
 
-  // ── Carpeta del proyecto (un solo input compartido por Código y Documentos) ──
-  // Decisión final (ver DECISIONS.md): dentro de UN MISMO proyecto, Código y
-  // Documentos comparten la misma ruta a propósito — el usuario normalmente
-  // escanea la misma carpeta para ambos. Lo que NUNCA debe compartirse es este
-  // valor ENTRE proyectos distintos: como el modal reutiliza los mismos
-  // elementos del DOM para todos los proyectos (mismo patrón ya documentado
-  // para snapshotToggle/snapshotBtn/closeBtn), el input se limpia explícitamente
-  // acá abajo ANTES de prellenarlo — si no, el proyecto B hereda lo que quedó
-  // escrito al ver el proyecto A. Bug reportado: "los 3 proyectos comparten la
-  // misma ruta en el input".
+  // ── Carpeta del código. Como el modal reutiliza los mismos elementos del DOM
+  // para todos los proyectos, el input se limpia antes de prellenarlo.
   const folderInput   = document.getElementById('contextProjectFolderInput');
   const folderBrowse  = document.getElementById('contextProjectFolderBrowse');
   const folderBtn     = document.getElementById('contextProjectFolderBtn');
   folderInput.value = '';
 
   const snapshotStatus     = document.getElementById('contextSnapshotStatus');
-  const linkedFolderStatus = document.getElementById('contextLinkedFolderStatus');
   const embeddingsStatus   = document.getElementById('contextEmbeddingsStatus');
   clearTimeout(embeddingsPollTimer);
 
@@ -64,13 +55,6 @@ export async function openContextFilesModal(projectId) {
   const newSnapToggle = snapshotToggle.cloneNode(false);
   snapshotToggle.replaceWith(newSnapToggle);
   snapshotToggle = newSnapToggle;
-
-  let linkedFolderToggle = document.getElementById('contextLinkedFolderToggle');
-  linkedFolderToggle.checked  = false;
-  linkedFolderToggle.disabled = true;
-  const newLFToggle = linkedFolderToggle.cloneNode(false);
-  linkedFolderToggle.replaceWith(newLFToggle);
-  linkedFolderToggle = newLFToggle;
 
   async function getProjectSettings() {
     try {
@@ -87,16 +71,6 @@ export async function openContextFilesModal(projectId) {
       body: JSON.stringify({ enabled: snapshotToggle.checked })
     });
     await refreshSnapshotStatus();
-    await renderItems();
-  });
-
-  linkedFolderToggle.addEventListener('change', async () => {
-    await fetch(`${BASE_URL}/project/${projectId}/context/linked-folder/toggle`, {
-      method: 'POST',
-      headers: authH({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ enabled: linkedFolderToggle.checked })
-    });
-    await refreshLinkedFolderStatus();
     await renderItems();
   });
 
@@ -299,126 +273,159 @@ export async function openContextFilesModal(projectId) {
     }
   }
 
-  // ── Estado de la carpeta vinculada ────────────────────────
-  async function refreshLinkedFolderStatus() {
-    const settings = await getProjectSettings();
-    const lf = settings?.linkedFolder;
+  // ── Carpetas agregadas ────────────────────────────────────
+  const addInput     = document.getElementById('contextFolderAddInput');
+  const addBrowse    = document.getElementById('contextFolderAddBrowse');
+  const folderList   = document.getElementById('contextFolderList');
+  const folderStatus = document.getElementById('contextFolderStatus');
+  let addBtn     = document.getElementById('contextFolderAddBtn');
+  let refreshBtn = document.getElementById('contextFolderRefreshBtn');
+  const freshAdd = addBtn.cloneNode(true);
+  addBtn.replaceWith(freshAdd);
+  addBtn = freshAdd;
+  const freshRefresh = refreshBtn.cloneNode(true);
+  refreshBtn.replaceWith(freshRefresh);
+  refreshBtn = freshRefresh;
+  addInput.value = '';
+  setFolderStatus('');
+  attachFolderBrowser(addInput, addBrowse);
 
-    if (!lf || !lf.path) {
-      linkedFolderStatus.textContent = 'Sin escanear.';
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--empty';
-      linkedFolderToggle.checked  = false;
-      linkedFolderToggle.disabled = true;
-      return;
-    }
-
-    folderInput.value = folderInput.value || lf.path;
-
-    if (lf.status === 'error') {
-      linkedFolderStatus.textContent = `✗ Error: ${lf.lastError || 'desconocido'}`;
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--error';
-      linkedFolderToggle.checked  = false;
-      linkedFolderToggle.disabled = true;
-      return;
-    }
-
-    if (!lf.lastIndexed) {
-      linkedFolderStatus.textContent = 'Vinculada, sin escanear todavía.';
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--empty';
-      linkedFolderToggle.checked  = false;
-      linkedFolderToggle.disabled = true;
-      return;
-    }
-
-    // Carpeta escaneada pero sin documentos soportados — nada que activar/pausar.
-    if (!lf.totalFiles) {
-      linkedFolderStatus.textContent = 'Sin documentos soportados en esta carpeta.';
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--empty';
-      linkedFolderToggle.checked  = false;
-      linkedFolderToggle.disabled = true;
-      linkedFolderToggle.title    = 'Esta carpeta no tiene PDF/DOCX/PPTX/imágenes para indexar';
-      return;
-    }
-
-    linkedFolderToggle.disabled = false;
-    linkedFolderToggle.checked  = !!lf.enabled;
-
-    const d         = new Date(lf.lastIndexed);
-    const fmt       = d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
-    const truncNote = lf.truncated ? ' · límite alcanzado' : '';
-    linkedFolderStatus.textContent = lf.enabled
-      ? `✓ ${lf.totalFiles} archivos · ${fmt}${truncNote}`
-      : `⏸ Pausado · ${lf.totalFiles} archivos · ${fmt}${truncNote}`;
-    linkedFolderStatus.className = lf.enabled
-      ? 'snapshot-status snapshot-status--ok'
-      : 'snapshot-status snapshot-status--empty';
+  function setFolderStatus(text, kind = 'empty') {
+    folderStatus.textContent = text;
+    folderStatus.className   = `snapshot-status snapshot-status--${kind}`;
   }
 
-  // Snapshot primero (prioridad para prellenar el input), después carpeta
-  // vinculada (solo prellena si snapshot no lo hizo) — ambas dentro de la
-  // MISMA apertura del modal, sobre un input que arrancó vacío.
-  await refreshSnapshotStatus();
-  await refreshLinkedFolderStatus();
+  function renderFolders(folders) {
+    folderList.innerHTML = '';
+    refreshBtn.disabled  = folders.length === 0;
+    for (const folder of folders) {
+      const row = document.createElement('div');
+      row.className = 'context-file-row';
 
-  // ── Botón "Escanear carpeta" — dispara ambos scans contra la misma ruta ──
+      const info = document.createElement('div');
+      info.className = 'context-file-info';
+      const route = document.createElement('span');
+      route.className   = 'context-file-name context-folder-path';
+      route.textContent = folder.path;
+      info.appendChild(route);
+
+      const note = folder.status === 'error'
+        ? `✗ ${folder.lastError || 'No se pudo leer'}`
+        : folder.truncated ? '⚠ No se leyó completa: se alcanzó un límite' : '';
+      if (note) {
+        const small = document.createElement('span');
+        small.className   = 'context-file-size';
+        small.textContent = note;
+        info.appendChild(small);
+      }
+
+      const del = document.createElement('button');
+      del.className   = 'context-file-delete context-folder-delete';
+      del.textContent = '✕';
+      del.title       = 'Quitar del proyecto (tu carpeta no se toca)';
+      del.onclick = () => removeFolder(folder.id);
+
+      row.appendChild(info);
+      row.appendChild(del);
+      folderList.appendChild(row);
+    }
+  }
+
+  async function loadFolders() {
+    const settings = await getProjectSettings();
+    renderFolders(settings?.linkedFolders || []);
+  }
+
+  async function folderRequest(url, options, working) {
+    addBtn.disabled = true;
+    refreshBtn.disabled = true;
+    setFolderStatus(working);
+    try {
+      const res = await fetch(`${BASE_URL}/project/${projectId}/context/linked-folder${url}`, options);
+      return await res.json();
+    } catch (err) {
+      return { ok: false, error: err.message };
+    } finally {
+      addBtn.disabled = false;
+      setFolderStatus('');
+    }
+  }
+
+  async function scanFolders(body) {
+    const data = await folderRequest('/refresh', {
+      method: 'POST',
+      headers: authH({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    }, 'Leyendo…');
+    await loadFolders();
+    await renderItems();
+    if (!data.ok) {
+      setFolderStatus(`✗ ${data.error || 'desconocido'}`, 'error');
+      return false;
+    }
+    const unread = failedText({ failed: data.failed });
+    if (unread) setFolderStatus(unread.slice(3), 'error');
+    return true;
+  }
+
+  async function removeFolder(folderId) {
+    const data = await folderRequest(`/${folderId}`, { method: 'DELETE', headers: authH() }, 'Quitando…');
+    await loadFolders();
+    if (!data.ok) return setFolderStatus(`✗ ${data.error || 'desconocido'}`, 'error');
+    if (data.snapshotPaused) {
+      await refreshSnapshotStatus();
+      setFolderStatus('También pausé el código que venía de esa carpeta.');
+    }
+  }
+
+  addBtn.onclick = async () => {
+    const root = addInput.value.trim();
+    if (!root) return setFolderStatus('✗ Escribe o selecciona una carpeta primero.', 'error');
+    if (await scanFolders({ path: root })) addInput.value = '';
+  };
+  refreshBtn.onclick = () => scanFolders({});
+
+  await refreshSnapshotStatus();
+  await loadFolders();
+
+  // ── Botón "Escanear código" ───────────────────────────────
   const newFolderBtn = folderBtn.cloneNode(true);
   folderBtn.replaceWith(newFolderBtn);
 
   newFolderBtn.onclick = async () => {
     const root = folderInput.value.trim();
     if (!root) {
-      snapshotStatus.textContent     = '✗ Escribe o seleccioná una carpeta primero.';
-      snapshotStatus.className       = 'snapshot-status snapshot-status--error';
-      linkedFolderStatus.textContent = '✗ Escribe o seleccioná una carpeta primero.';
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--error';
+      snapshotStatus.textContent = '✗ Escribe o selecciona una carpeta primero.';
+      snapshotStatus.className   = 'snapshot-status snapshot-status--error';
       return;
     }
 
-    newFolderBtn.disabled    = true;
-    newFolderBtn.textContent = 'Escaneando...';
-    snapshotStatus.textContent     = 'Escaneando código...';
-    snapshotStatus.className       = 'snapshot-status';
-    linkedFolderStatus.textContent = 'Escaneando documentos...';
-    linkedFolderStatus.className   = 'snapshot-status';
+    newFolderBtn.disabled      = true;
+    newFolderBtn.textContent   = 'Escaneando...';
+    snapshotStatus.textContent = 'Escaneando código...';
+    snapshotStatus.className   = 'snapshot-status';
 
-    // En paralelo, con allSettled — si uno falla el otro igual se completa
-    // (son dos sistemas independientes por dentro; patch mode no se toca).
-    const [snapResult, lfResult] = await Promise.allSettled([
-      fetch(`${BASE_URL}/project/${projectId}/context/snapshot`, {
+    let data;
+    try {
+      data = await fetch(`${BASE_URL}/project/${projectId}/context/snapshot`, {
         method: 'POST',
         headers: authH({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ snapshotRoot: root }),
-      }).then(r => r.json()),
-      fetch(`${BASE_URL}/project/${projectId}/context/linked-folder/refresh`, {
-        method: 'POST',
-        headers: authH({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ path: root }),
-      }).then(r => r.json()),
-    ]);
+      }).then(r => r.json());
+    } catch (err) {
+      data = { ok: false, error: err.message };
+    }
 
-    if (snapResult.status === 'rejected' || !snapResult.value?.ok) {
-      const err = snapResult.status === 'rejected' ? snapResult.reason?.message : snapResult.value?.error;
-      snapshotStatus.textContent = `✗ Error: ${err || 'desconocido'}`;
+    if (data.ok) {
+      await refreshSnapshotStatus();
+    } else {
+      snapshotStatus.textContent = `✗ Error: ${data.error || 'desconocido'}`;
       snapshotStatus.className   = 'snapshot-status snapshot-status--error';
     }
-    if (lfResult.status === 'rejected' || !lfResult.value?.ok) {
-      const err = lfResult.status === 'rejected' ? lfResult.reason?.message : lfResult.value?.error;
-      linkedFolderStatus.textContent = `✗ Error: ${err || 'desconocido'}`;
-      linkedFolderStatus.className   = 'snapshot-status snapshot-status--error';
-    }
-
-    const snapOk = snapResult.status === 'fulfilled' && snapResult.value?.ok;
-    const lfOk   = lfResult.status === 'fulfilled' && lfResult.value?.ok;
-    if (snapOk) await refreshSnapshotStatus();
-    if (lfOk)   await refreshLinkedFolderStatus();
-    await renderItems();
-    const unread = lfOk ? failedText({ failed: lfResult.value.failed }) : '';
-    if (unread) uploadStatus.textContent = unread.slice(3);
 
     newFolderBtn.disabled    = false;
-    newFolderBtn.textContent = '↻ Escanear carpeta';
+    newFolderBtn.textContent = '↻ Escanear código';
   };
-  // ── /Carpeta del proyecto ─────────────────────────────────
 
   // ── Lista de archivos ─────────────────────────────────────
   async function renderItems() {
@@ -428,14 +435,14 @@ export async function openContextFilesModal(projectId) {
     let items = [];
     try {
       const res = await listContextItems(projectId);
-      items = res.items || [];
+      items = (res.items || []).filter(i => i.source === 'upload');
     } catch (_) {
       list.innerHTML = '<p class="context-empty">Error al cargar archivos.</p>';
       return;
     }
 
     if (items.length === 0) {
-      list.innerHTML = '<p class="context-empty">No hay archivos de contexto. Sube archivos para que Tempest los use en este proyecto.</p>';
+      list.innerHTML = '<p class="context-empty">No hay archivos agregados a mano. Sube archivos o arrástralos aquí.</p>';
       return;
     }
 
@@ -449,13 +456,6 @@ export async function openContextFilesModal(projectId) {
       const name = document.createElement('span');
       name.className   = 'context-file-name';
       name.textContent = item.name;
-      if (item.source === 'snapshot' || item.source === 'linked-folder') {
-        const badge = document.createElement('span');
-        badge.className   = 'context-source-badge';
-        badge.textContent = item.source === 'snapshot' ? 'snapshot' : 'carpeta';
-        name.appendChild(badge);
-      }
-
       const size = document.createElement('span');
       size.className   = 'context-file-size';
       size.textContent = item.sizeBytes ? `${(item.sizeBytes / 1024).toFixed(1)} KB` : '';
@@ -537,7 +537,7 @@ export async function openContextFilesModal(projectId) {
     let currentItems = [];
     try {
       const res = await listContextItems(projectId);
-      currentItems = res.items || [];
+      currentItems = (res.items || []).filter(i => i.source === 'upload');
     } catch (_) {}
 
     const MAX_FILES = 20;

@@ -79,7 +79,7 @@
 
 - Es cliente toda app cuya dirección configurada no sea `http://localhost:3005`. No carga `backend/server.js` ni modelo; `setupEnvironment()` sí corre (logs propios). Si el servidor no responde: Reintentar / Usar este equipo (borra `client.json`) / Salir.
 - `preload.js` no expone en cliente las funciones de disco (`LOCAL_DISK`); toda función nueva que toque archivos del equipo debe añadirse a esa lista o manejar su ausencia.
-- `html.client-mode` oculta carpeta del proyecto, carpeta vinculada y «Aplicar» de parches; los modelos propios se agregan en el servidor. Es solo de interfaz: el servidor no distingue clientes.
+- `html.client-mode` oculta carpeta del proyecto, carpetas agregadas y «Aplicar» de parches; los modelos propios se agregan en el servidor. Es solo de interfaz: el servidor no distingue clientes.
 - Exportar chat o proyecto deja el archivo en el servidor.
 
 ## DIRECCIÓN DEL SERVIDOR (v4.0, Servidor/Cliente entrega 3)
@@ -123,15 +123,15 @@ Cada punto se verificó contra el código el 24/11/2026. Las líneas citadas son
 - Un `file-owners.json` ilegible no se sobrescribe: no se anota ni se migra, y solo el administrador abre archivos (salvo doblajes) hasta repararlo.
 - Un chat ilegible nunca se sobrescribe: `loadChatMemory` lanza `CHAT_DAMAGED` (409), `/chats` lo marca `damaged` y se puede borrar. `profile.json` y `projectMemory.json` dañados se apartan como `.danado-*`. `writeJson` escribe en `.tmp` y renombra.
 - «General» (cualquier grafía) está reservado para los chats sin proyecto: no se crea, renombra ni borra, e importarlo lo deja como `General-2`.
-- Desde otro equipo (`localPaths.middleware`): una ruta de carpeta, ejecutable o modelo solo se acepta si ya está guardada o registrada; `null` restablece. `snapshot/toggle` y activar elementos de snapshot o carpeta vinculada son del propio equipo.
+- Desde otro equipo (`localPaths.middleware`): una ruta de carpeta, ejecutable o modelo solo se acepta si ya está guardada o registrada; `null` restablece. `snapshot/toggle` y activar elementos de snapshot son del propio equipo.
 - Las entradas de modelo por petición o preferencia (`model.input.js`) admiten `auto` o un id, nunca una ruta; los modelos propios entran por el perfil.
 - `/health` no publica rutas del disco; a otro equipo le da errores genéricos.
 - Subidas: audio 4 GB (`TEMPEST_MAX_AUDIO_MB`), video 20 GB (`TEMPEST_MAX_VIDEO_MB`), 413 al superarlos; `requestTimeout` 2 h.
 - Exportaciones en `outputs/exports/<userId>/projects|chats/<id>/`; `open-project-folder` y `open-chat-folder` reciben el id y el usuario. Las carpetas antiguas `project-exports/` y `chat-exports/` no se mueven.
 - Al borrar un chat solo se borran las transcripciones de `outputs/transcriptions/` que sean del usuario.
-- Snapshot, carpeta vinculada (actualizar, activar y `linkedFolder` en settings), aplicar parches y `/fs/browse` solo desde el equipo servidor (`localOnly`, por `req.socket.remoteAddress`; 403 `REMOTE`). Toda ruta nueva que lea o escriba una carpeta del equipo lo lleva. Un proxy o túnel local contaría como el propio equipo.
+- Snapshot, carpetas agregadas (`linked-folder/refresh` y `DELETE linked-folder/:folderId`), aplicar parches y `/fs/browse` solo desde el equipo servidor (`localOnly`, por `req.socket.remoteAddress`; 403 `REMOTE`). Toda ruta nueva que lea o escriba una carpeta del equipo lo lleva. Un proxy o túnel local contaría como el propio equipo.
 - En el servidor la app debe abrirse con `localhost`: con la IP de la red cuenta como otro equipo.
-- `POST /project/import` pasa por `projectImport.middleware.js`: rechaza rutas y referencias no válidas; desde otro equipo quita snapshot y carpeta vinculada.
+- `POST /project/import` pasa por `projectImport.middleware.js`: rechaza rutas y referencias no válidas; desde otro equipo quita snapshot y todo lo de las carpetas (rutas, manifest, textos, vectores y elementos).
 
 ## CHATID INMUTABLE (v2.11.0)
 
@@ -245,6 +245,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Archivos de contexto (fase 1): subidos y carpeta guardan hasta `MAX_STORAGE_CHARS`; los providers entregan el texto completo con `hash` y `legacy`. `services/context/file.selector.js` elige las partes (máximo 3 por archivo y 6 en total; «siempre» hasta la mitad; un saludo no envía nada). `assemble()` devuelve `{ text, report }`; `getProjectContext` recibe `question` (la pregunta sin adjuntos) y deja `meta.contextFiles`.
 - La compuerta «sin coincidencia» de los documentos del chat se salta si `projectFilesMatch()` encuentra la pregunta en los archivos del proyecto. `EXTRACTOR_VERSION` 3 obliga a releer la carpeta.
 - Carpeta vinculada: el manifest guarda `error` y `extractor` (versión). Los archivos con error se reintentan en cada escaneo, no entran en `context/items` ni los entrega `linked-folder.provider`; `POST /context/linked-folder/refresh` devuelve `failed`. Subir `EXTRACTOR_VERSION` obliga a extraer todo de nuevo.
+- Carpetas agregadas (v4.1): `settings.linkedFolders[]` = `{id, path, label, status, lastError, lastIndexed, totalFiles, totalSizeBytes, truncated}`. Manifest único (`version: 2`, `folders` por id); la clave de cada archivo es `label/ruta` y lleva `folderId`; el texto guardado usa `md5(folderId:ruta)`. `refresh`: `{path}` agrega o relee, `{id}` una, sin cuerpo todas; 409 `FOLDER_NESTED` y `FOLDER_BUSY`. 500 archivos por carpeta y 2000 por proyecto. `loadSettings` convierte una `linkedFolder` anterior. Quitar una carpeta pausa el snapshot si venía de ella. La ventana solo lista las rutas y los archivos `upload`; el snapshot de código tiene su propio campo.
 - Mapa de carpeta: cada archivo del manifest y su bloque llevan `description` (sin IA, nunca valores de configuración; `folder.map.describe`). Una pregunta de inventario sin adjuntos ni documentos del chat la contesta `chat.controller` sin modelo (`projectFileList`, con aviso si el escaneo recortó; `fileList` en el log); dentro de `selectFiles` da `report.mode='map'`; sin coincidencias, `'located'`. `selectFiles({ preferred })` recibe rutas de `folder.index.preselect`, que usa la función `docSearch` (apagada o sin modelo: solo palabras) y guarda `context/linkedFolder.vectors.json`.
 - Dato no encontrado en el proyecto: `projectNotFound` contesta sin modelo cuando la pregunta pide un dato concreto (`not.found.isFactQuestion`), no hay snapshot, adjuntos, documentos del chat, búsqueda web ni archivos «siempre», y ni las palabras ni `folder.index` encuentran nada. «En general:» lo evita. `notFound` en el log.
 

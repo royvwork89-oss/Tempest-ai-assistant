@@ -12,6 +12,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Varias carpetas por proyecto (25/12, NEXUS, aprobado por el usuario)
+- Ventana: arriba solo las rutas, cada una con ✕, más «Agregar» y «Actualizar»; abajo solo lo subido a mano; el código de Patch Mode, plegado y con su propia carpeta. Par de capturas 206A/206D.
+- 446/446 y prueba en la app (dev, datos temporales). **Sin probar:** desktop, instalador, proyecto real convertido desde la app, más de 500 por carpeta o 2000 por proyecto.
+- DECISIONS (borrador): evaluado un manifest por carpeta (descartado: cambia todos los lectores y repite claves) y uno único con `label/ruta` (elegido). Código separado de las rutas porque escanear documentos creaba snapshot y apagaba «No encontré eso». Rutas anidadas rechazadas. Error resuelto: escribir rangos de reemplazo mal ordenados duplicó líneas; lo detectó `node --check`.
+
 ### Borrador para DECISIONS.md — carpeta vinculada (25/12)
 - **Ubicar archivos.** Evaluado: leer todo y elegir por palabras (lo anterior), mapa sin IA, resumen con IA, índice por significado. Elegido: mapa determinista más un vector bge-m3 por archivo, creado en la primera pregunta. Descartado: resumen con IA (lento y puede inventar) y nomic (error de longitud, residente en GPU).
 - **Lista de archivos.** La escribe Tempest; el 3B omitía carpetas.

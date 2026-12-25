@@ -6,7 +6,7 @@
 // es una fuente de documentos/contexto general, sin ese contrato. Ver DECISIONS.md
 // ("Lectura de carpeta vinculada por proyecto") para la comparación completa.
 //
-// Solo se ejecuta bajo demanda (botón "Actualizar carpeta vinculada"), nunca por mensaje.
+// Solo se ejecuta bajo demanda (al agregar una ruta o pulsar "Actualizar"), nunca por mensaje.
 // linked-folder.provider.js es la contraparte liviana: solo lee lo que este servicio ya
 // generó, nunca toca el filesystem.
 
@@ -60,6 +60,7 @@ const DEFAULTS = {
 const HARD_VISIT_CEILING = 5000;
 
 const PREVIOUS_MAX_FILES = 200;
+const MAX_PROJECT_FILES = 2000;
 
 // Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
 const EXTRACTOR_VERSION = 3;
@@ -183,6 +184,102 @@ function contentIdFor(relPath) {
   return crypto.createHash('md5').update(relPath).digest('hex');
 }
 
+function saveManifest(projectDataPath, manifest) {
+  const folders = Object.values(manifest.folders);
+  const files = Object.values(manifest.files);
+  manifest.version = 2;
+  manifest.generatedAt = new Date().toISOString();
+  manifest.truncated = folders.some((f) => f.truncated);
+  manifest.totalFiles = files.length;
+  manifest.totalSizeBytes = files.reduce((sum, f) => sum + (f.sizeBytes || 0), 0);
+  manifest.contentHash = hashOfList(files.map((f) => f.hash));
+  const p = getManifestPath(projectDataPath);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(manifest, null, 2));
+}
+
+function hashOfList(hashes) {
+  return 'sha256:' + crypto.createHash('sha256').update(hashes.slice().sort().join('')).digest('hex');
+}
+
+function folderKey(folderPath) {
+  let real = path.resolve(folderPath);
+  try { real = fs.realpathSync(real); } catch (_) {}
+  return process.platform === 'win32' ? real.toLowerCase() : real;
+}
+
+function findOverlap(folders, folderPath) {
+  const target = folderKey(folderPath);
+  const inside = (child, parent) => child.startsWith(parent.endsWith(path.sep) ? parent : parent + path.sep);
+  for (const folder of folders) {
+    const other = folderKey(folder.path);
+    if (other === target) return { folder, same: true };
+    if (inside(target, other) || inside(other, target)) return { folder, same: false };
+  }
+  return null;
+}
+
+function uniqueLabel(folderPath, taken) {
+  const used = new Set(taken.map((label) => label.toLowerCase()));
+  const resolved = path.resolve(folderPath);
+  const base = path.basename(resolved) || resolved.replace(/[\\/:]/g, '') || 'Carpeta';
+  const parent = path.basename(path.dirname(resolved));
+  const candidates = [base, ...(parent ? [`${base} (${parent})`] : [])];
+  let label = candidates.find((c) => !used.has(c.toLowerCase()));
+  for (let n = 2; !label; n++) if (!used.has(`${base} (${n})`.toLowerCase())) label = `${base} (${n})`;
+  return label;
+}
+
+function migrateManifest(projectDataPath, folder) {
+  const manifest = loadLinkedFolderManifest(projectDataPath);
+  if (!manifest || manifest.version >= 2) return manifest;
+  const files = {};
+  for (const [relPath, meta] of Object.entries(manifest.files || {})) {
+    const key = `${folder.label}/${relPath}`;
+    files[key] = { ...meta, relativePath: key, folderId: folder.id };
+  }
+  const next = {
+    folders: {
+      [folder.id]: {
+        folderRoot: manifest.folderRoot || folder.path,
+        generatedAt: manifest.generatedAt,
+        truncated: !!manifest.truncated,
+      },
+    },
+    files,
+  };
+  saveManifest(projectDataPath, next);
+  return next;
+}
+
+function deleteContent(projectDataPath, entries) {
+  for (const entry of entries) {
+    try {
+      fs.unlinkSync(path.join(getContentDir(projectDataPath), `${entry.contentId}.txt`));
+    } catch (err) {
+      console.warn(`[linked-folder] No se pudo borrar contenido cacheado de ${entry.relativePath}: ${err.message}`);
+    }
+  }
+}
+
+function removeLinkedFolder(projectDataPath, folderId) {
+  const manifest = loadLinkedFolderManifest(projectDataPath);
+  if (!manifest?.folders) return manifest;
+  const gone = Object.entries(manifest.files).filter(([, meta]) => meta.folderId === folderId);
+  for (const [key] of gone) delete manifest.files[key];
+  delete manifest.folders[folderId];
+  deleteContent(projectDataPath, gone.map(([, meta]) => meta));
+  saveManifest(projectDataPath, manifest);
+
+  const vectorsPath = path.join(projectDataPath, 'context', 'linkedFolder.vectors.json');
+  try {
+    const cache = JSON.parse(fs.readFileSync(vectorsPath, 'utf-8'));
+    for (const [key] of gone) delete cache.files?.[key];
+    fs.writeFileSync(vectorsPath, JSON.stringify(cache));
+  } catch (_) {}
+  return manifest;
+}
+
 function loadLinkedFolderManifest(projectDataPath) {
   const p = getManifestPath(projectDataPath);
   if (!fs.existsSync(p)) return null;
@@ -224,8 +321,15 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   // realpath de la raíz UNA sola vez — usado como referencia estable para el containment
   // check de symlinks internos, sin importar si la raíz misma vive detrás de un symlink.
   const realRoot = fs.realpathSync(resolvedRoot);
+  fs.readdirSync(resolvedRoot);
 
-  const existing = loadLinkedFolderManifest(projectDataPath) || { files: {} };
+  const folder = options.folder || { id: '', label: '' };
+  const prefix = folder.label ? `${folder.label}/` : '';
+  const belongs = (meta) => (meta.folderId || '') === folder.id;
+  const before = loadLinkedFolderManifest(projectDataPath);
+  const otherFiles = Object.values(before?.files || {}).filter((meta) => !belongs(meta)).length;
+  opts.maxFiles = Math.max(0, Math.min(opts.maxFiles, MAX_PROJECT_FILES - otherFiles));
+  const existing = before || { files: {} };
 
   const crawled = [];
   const visited = { count: 0, truncated: false };
@@ -251,17 +355,18 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   const hashes = [];
 
   for (const file of selected) {
-    const prev = existing.files?.[file.relativePath];
+    const key = prefix + file.relativePath;
+    const prev = existing.files?.[key];
     const changed = !prev || prev.mtimeMs !== file.mtimeMs || prev.sizeBytes !== file.sizeBytes
       || !!prev.error || prev.extractor !== EXTRACTOR_VERSION;
-    const contentId = contentIdFor(file.relativePath);
+    const contentId = prev?.contentId || contentIdFor(folder.id ? `${folder.id}:${file.relativePath}` : file.relativePath);
 
     let content, hash, charCount, error = null;
     let description = prev?.description;
 
     if (changed) {
       ({ content, error } = await extractFileContent(file.absolutePath, file.relativePath));
-      if (error) failed.push({ name: file.relativePath, error });
+      if (error) failed.push({ name: key, error });
       hash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
       fs.writeFileSync(path.join(contentDir, `${contentId}.txt`), content, 'utf-8');
       charCount = content.length;
@@ -275,8 +380,9 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
       }
     }
 
-    newFiles[file.relativePath] = {
-      relativePath: file.relativePath,
+    newFiles[key] = {
+      relativePath: key,
+      folderId: folder.id,
       absolutePath: file.absolutePath,
       ext: file.ext,
       contentId,
@@ -293,34 +399,22 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     totalSize += file.sizeBytes;
   }
 
-  // Limpiar contenido cacheado de archivos que salieron del set (borrados, renombrados,
-  // excluidos por un ignoreGlob nuevo, o desplazados por el límite de maxFiles)
-  const staleEntries = Object.values(existing.files || {}).filter(f => !newFiles[f.relativePath]);
-  for (const stale of staleEntries) {
-    try {
-      fs.unlinkSync(path.join(contentDir, `${stale.contentId}.txt`));
-    } catch (err) {
-      // No aborta el refresh por un archivo huérfano que no se pudo limpiar (permiso,
-      // antivirus con lock, etc.) — pero se loguea: antes quedaba en silencio total.
-      console.warn(`[linked-folder] No se pudo borrar contenido cacheado de ${stale.relativePath}: ${err.message}`);
-    }
-  }
+  const current = loadLinkedFolderManifest(projectDataPath) || { files: {} };
+  const staleEntries = Object.values(current.files || {}).filter((f) => belongs(f) && !newFiles[f.relativePath]);
+  deleteContent(projectDataPath, staleEntries);
 
   const removed = staleEntries.length;
-  const contentHash = 'sha256:' + crypto.createHash('sha256').update(hashes.slice().sort().join('')).digest('hex');
+  const contentHash = hashOfList(hashes);
+  const generatedAt = new Date().toISOString();
+  const others = Object.entries(current.files || {}).filter(([, meta]) => !belongs(meta));
 
-  const manifest = {
-    generatedAt: new Date().toISOString(),
-    folderRoot: resolvedRoot,
-    options: opts,
-    totalFiles: Object.keys(newFiles).length,
-    totalSizeBytes: totalSize,
-    contentHash,
-    truncated,
-    files: newFiles,
-  };
-
-  fs.writeFileSync(getManifestPath(projectDataPath), JSON.stringify(manifest, null, 2));
+  saveManifest(projectDataPath, {
+    folders: {
+      ...(current.folders || {}),
+      [folder.id]: { folderRoot: resolvedRoot, generatedAt, truncated, options: opts },
+    },
+    files: { ...Object.fromEntries(others), ...newFiles },
+  });
 
   if (truncated) {
     // Antes este mensaje siempre decía "maxFiles alcanzado" sin importar la causa
@@ -337,16 +431,21 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
 
   return {
     added, updated, removed, failed,
-    total: manifest.totalFiles,
+    total: Object.keys(newFiles).length,
     totalSizeBytes: totalSize,
     contentHash,
-    generatedAt: manifest.generatedAt,
+    generatedAt,
     truncated,
   };
 }
 
 module.exports = {
   generateLinkedFolderIndex,
+  removeLinkedFolder,
+  migrateManifest,
+  findOverlap,
+  uniqueLabel,
+  MAX_PROJECT_FILES,
   loadLinkedFolderManifest,
   readLinkedFolderFileContent,
   EXTRACTOR_VERSION,

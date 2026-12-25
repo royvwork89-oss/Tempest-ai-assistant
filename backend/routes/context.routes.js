@@ -9,7 +9,7 @@ const router = express.Router();
 const { authMiddleware, adminMiddleware } = require('../middleware/auth.middleware');
 
 const { validateProjectParam, requireExistingProjectParam } = require('../middleware/validateIds.middleware');
-const { localOnly, localLinkedFolder } = require('../middleware/localOnly.middleware');
+const { localOnly } = require('../middleware/localOnly.middleware');
 const { localItemEnable } = require('../middleware/contextAccess.middleware');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
 
@@ -30,14 +30,14 @@ router.post('/project/:projectId/context/upload', authMiddleware, requireExistin
 router.patch('/project/:projectId/context/item/:id',      authMiddleware, requireExistingProjectParam, localItemEnable, ctrl.updateItem);
 router.delete('/project/:projectId/context/item/:id',     authMiddleware, requireExistingProjectParam, ctrl.deleteItem);
 router.get('/project/:projectId/settings',               authMiddleware, requireExistingProjectParam, ctrl.getSettings);
-router.patch('/project/:projectId/settings',              authMiddleware, requireExistingProjectParam, localLinkedFolder, validDefaultModel, ctrl.updateSettings);
+router.patch('/project/:projectId/settings',              authMiddleware, requireExistingProjectParam, validDefaultModel, ctrl.updateSettings);
 router.post('/project/:projectId/context/snapshot',        authMiddleware, requireExistingProjectParam, localOnly, ctrl.createSnapshot);
 router.get('/project/:projectId/context/snapshot/status', authMiddleware, requireExistingProjectParam, ctrl.getSnapshotStatus);
 router.post('/project/:projectId/patch/apply',             authMiddleware, requireExistingProjectParam, localOnly, ctrl.applyPatch);
 router.get('/project/:projectId/patch/applied',            authMiddleware, requireExistingProjectParam, ctrl.getAppliedPatches);
 router.post('/project/:projectId/context/snapshot/toggle', authMiddleware, requireExistingProjectParam, localOnly, ctrl.toggleSnapshot);
 router.post('/project/:projectId/context/linked-folder/refresh', authMiddleware, requireExistingProjectParam, localOnly, ctrl.refreshLinkedFolder);
-router.post('/project/:projectId/context/linked-folder/toggle',  authMiddleware, requireExistingProjectParam, localOnly, ctrl.toggleLinkedFolder);
+router.delete('/project/:projectId/context/linked-folder/:folderId', authMiddleware, requireExistingProjectParam, localOnly, ctrl.removeLinkedFolder);
 router.get('/fs/browse', authMiddleware, adminMiddleware, localOnly, ctrl.browsePath);
 
 module.exports = router;

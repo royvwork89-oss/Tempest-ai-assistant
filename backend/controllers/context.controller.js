@@ -208,19 +208,6 @@ async function updateSettings(req, res) {
     if (req.body.contextRules) current.contextRules = { ...current.contextRules, ...req.body.contextRules };
     if (req.body.preferences) current.preferences = { ...current.preferences, ...req.body.preferences };
 
-    // linkedFolder: solo config editable acá. "path" y los campos de estado
-    // (status/lastError/lastIndexed/contentHash/totalFiles/totalSizeBytes) son
-    // propiedad de refreshLinkedFolder — evita que un PATCH genérico desincronice
-    // el settings del manifest real en disco.
-    if (req.body.linkedFolder) {
-      const allowedLF = ['enabled', 'scanMode', 'maxDepth', 'maxFiles', 'maxFileSize', 'ignoreGlobs'];
-      const patch = {};
-      for (const key of allowedLF) {
-        if (key in req.body.linkedFolder) patch[key] = req.body.linkedFolder[key];
-      }
-      current.linkedFolder = { ...current.linkedFolder, ...patch };
-    }
-
     fs.writeFileSync(settingsPath, JSON.stringify(current, null, 2));
     res.json({ ok: true, settings: current });
   } catch (err) {
@@ -228,152 +215,178 @@ async function updateSettings(req, res) {
   }
 }
 
-// POST /project/:projectId/context/linked-folder/refresh
-// body opcional: { path, maxDepth, maxFiles, maxFileSize, ignoreGlobs }
-// Sin "path" en el body, refresca la carpeta ya vinculada (settings.linkedFolder.path).
-async function refreshLinkedFolder(req, res) {
-  try {
-    const { projectId } = req.params;
-    const userId = req.user?.id || 'local-user';
-    const projectDataPath = getProjectDataPath(projectId, userId);
-    const settingsPath = path.join(projectDataPath, 'projectSettings.json');
-    const settings = loadSettings(projectId, userId);
-    const current = settings.linkedFolder;
+const busyProjects = new Set();
 
-    const bodyPath = typeof req.body?.path === 'string' ? req.body.path.trim() : '';
-    const folderPath = bodyPath || current.path;
-
-    if (!folderPath) {
-      return res.status(400).json({ ok: false, error: 'No hay carpeta vinculada. Enviá "path" para vincular una.' });
-    }
-
-    // Validación de la carpeta raíz — el containment check de archivos internos
-    // (symlinks, etc.) vive en linked-folder.service.js
-    const resolved = path.resolve(folderPath);
-    let stat;
-    try { stat = fs.statSync(resolved); } catch (_) {
-      return res.status(400).json({ ok: false, error: `La ruta no existe: ${folderPath}` });
-    }
-    if (!stat.isDirectory()) {
-      return res.status(400).json({ ok: false, error: `La ruta no es una carpeta: ${folderPath}` });
-    }
-
-    const scanOptions = {
-      maxDepth:    req.body?.maxDepth    ?? current.maxDepth,
-      maxFiles:    req.body?.maxFiles    ?? current.maxFiles,
-      maxFileSize: req.body?.maxFileSize ?? current.maxFileSize,
-      ignoreGlobs: req.body?.ignoreGlobs ?? current.ignoreGlobs,
+function syncLinkedItems(index, manifest) {
+  const files = manifest?.files || {};
+  const known = new Map(index.items.filter(i => i.source === 'linked-folder').map(i => [i.relPath, i]));
+  let next = parseInt(makeId(index).replace('f_', ''), 10);
+  const linked = [];
+  for (const [relPath, meta] of Object.entries(files)) {
+    if (meta.error) continue;
+    const item = known.get(relPath) || {
+      id: `f_${String(next++).padStart(3, '0')}`,
+      source: 'linked-folder',
+      name: relPath.split('/').pop(),
+      relPath,
+      includeWhenMentioned: true,
+      priority: 'normal',
+      contentRef: null,
+      metaRef: null,
+      lastUsedAtMs: null,
+      embeddingId: null,
     };
+    Object.assign(item, {
+      enabled: true,
+      alwaysInclude: false,
+      hash: meta.hash,
+      mtimeMs: meta.mtimeMs,
+      sizeBytes: meta.sizeBytes,
+      charCount: meta.charCount,
+    });
+    linked.push(item);
+  }
+  index.items = [...index.items.filter(i => i.source !== 'linked-folder'), ...linked];
+}
 
-    const { generateLinkedFolderIndex, loadLinkedFolderManifest } = require('../services/context/linked-folder.service');
+function writeFolders(projectId, userId, mutate) {
+  const settings = loadSettings(projectId, userId);
+  settings.linkedFolders = mutate(settings.linkedFolders);
+  delete settings.linkedFolder;
+  fs.writeFileSync(path.join(getProjectDataPath(projectId, userId), 'projectSettings.json'), JSON.stringify(settings, null, 2));
+  return settings.linkedFolders;
+}
 
-    let result;
-    try {
-      result = await generateLinkedFolderIndex(projectDataPath, resolved, scanOptions);
-    } catch (err) {
-      // Error de escaneo (permisos, ruta inválida a mitad de camino, etc.) — se persiste
-      // para que la UI lo muestre, sin tocar lo que ya estaba indexado antes de este intento.
-      settings.linkedFolder = { ...current, path: resolved, status: 'error', lastError: err.message };
-      fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-      return res.status(400).json({ ok: false, error: err.message });
-    }
+// POST /project/:projectId/context/linked-folder/refresh
+// { path } agrega la carpeta o la vuelve a leer, { id } lee una, sin cuerpo lee todas.
+async function refreshLinkedFolder(req, res) {
+  const { projectId } = req.params;
+  const userId = req.user?.id || 'local-user';
+  const lockKey = `${userId}:${projectId}`;
+  if (busyProjects.has(lockKey)) {
+    return res.status(409).json({ ok: false, code: 'FOLDER_BUSY', error: 'Ya estoy leyendo las carpetas de este proyecto.' });
+  }
+  busyProjects.add(lockKey);
+  try {
+    const projectDataPath = getProjectDataPath(projectId, userId);
+    const linkedService = require('../services/context/linked-folder.service');
+    const folders = loadSettings(projectId, userId).linkedFolders;
+    const bodyPath = typeof req.body?.path === 'string' ? req.body.path.trim() : '';
+    let targets;
 
-    const manifest = loadLinkedFolderManifest(projectDataPath);
-    const index = loadIndex(projectId, userId);
-
-    const existingByRelPath = new Map(
-      index.items.filter(i => i.source === 'linked-folder').map(i => [i.relPath, i])
-    );
-
-    for (const [relPath, meta] of Object.entries(manifest.files)) {
-      if (meta.error) continue;
-      const prevItem = existingByRelPath.get(relPath);
-      if (prevItem) {
-        if (!current.enabled) prevItem.enabled = true;
-        prevItem.charCount = meta.charCount;
-        prevItem.hash = meta.hash;
-        prevItem.mtimeMs = meta.mtimeMs;
-        prevItem.sizeBytes = meta.sizeBytes;
-        continue;
+    if (bodyPath) {
+      const resolved = path.resolve(bodyPath);
+      let stat;
+      try { stat = fs.statSync(resolved); } catch (_) {
+        return res.status(400).json({ ok: false, error: `La ruta no existe: ${bodyPath}` });
       }
-      const id = makeId(index);
-      index.items.push({
-        id,
-        source: 'linked-folder',
-        name: relPath.split('/').pop(),
-        relPath,
-        enabled: true,
-        alwaysInclude: false,
-        includeWhenMentioned: true,
-        priority: 'normal',
-        hash: meta.hash,
-        mtimeMs: meta.mtimeMs,
-        sizeBytes: meta.sizeBytes,
-        charCount: meta.charCount,
-        contentRef: null,
-        metaRef: null,
-        lastUsedAtMs: null,
-        embeddingId: null,
-      });
+      if (!stat.isDirectory()) {
+        return res.status(400).json({ ok: false, error: `La ruta no es una carpeta: ${bodyPath}` });
+      }
+      const overlap = linkedService.findOverlap(folders, resolved);
+      if (overlap && !overlap.same) {
+        return res.status(409).json({
+          ok: false,
+          code: 'FOLDER_NESTED',
+          error: `Esa carpeta se cruza con una ya agregada: ${overlap.folder.path}. Quita una de las dos.`,
+        });
+      }
+      targets = [overlap?.folder || {
+        id: crypto.randomBytes(6).toString('hex'),
+        path: resolved,
+        label: linkedService.uniqueLabel(resolved, folders.map(f => f.label)),
+      }];
+    } else if (req.body?.id) {
+      targets = folders.filter(f => f.id === req.body.id);
+      if (targets.length === 0) return res.status(404).json({ ok: false, error: 'Esa carpeta no está en el proyecto.' });
+    } else {
+      targets = folders;
+      if (targets.length === 0) return res.status(400).json({ ok: false, error: 'No hay carpetas agregadas.' });
     }
 
-    // Archivos que salieron del manifest (borrados, excluidos por un ignoreGlob nuevo,
-    // o desplazados por maxFiles) — se quitan del index para no ofrecer items huérfanos.
-    index.items = index.items.filter(i => i.source !== 'linked-folder'
-      || (manifest.files[i.relPath] && !manifest.files[i.relPath].error));
+    const totals = { added: 0, updated: 0, removed: 0, total: 0 };
+    const failed = [];
+    const errors = [];
 
+    for (const target of targets) {
+      let entry;
+      try {
+        const options = {};
+        for (const key of ['maxDepth', 'maxFiles', 'maxFileSize', 'ignoreGlobs']) {
+          if (target[key] !== undefined) options[key] = target[key];
+        }
+        const result = await linkedService.generateLinkedFolderIndex(projectDataPath, target.path, { ...options, folder: target });
+        for (const key of Object.keys(totals)) totals[key] += result[key];
+        failed.push(...result.failed);
+        entry = {
+          ...target,
+          status: 'ok',
+          lastError: null,
+          lastIndexed: result.generatedAt,
+          totalFiles: result.total,
+          totalSizeBytes: result.totalSizeBytes,
+          truncated: !!result.truncated,
+        };
+      } catch (err) {
+        errors.push({ path: target.path, error: err.message });
+        if (bodyPath && !folders.some(f => f.id === target.id)) continue;
+        entry = { ...target, status: 'error', lastError: err.message };
+      }
+      writeFolders(projectId, userId, (list) => list.some(f => f.id === entry.id)
+        ? list.map(f => (f.id === entry.id ? entry : f))
+        : [...list, entry]);
+    }
+
+    const index = loadIndex(projectId, userId);
+    syncLinkedItems(index, linkedService.loadLinkedFolderManifest(projectDataPath));
     saveIndex(projectId, index, userId);
 
-    settings.linkedFolder = {
-      ...current,
-      path: resolved,
-      enabled: true,
-      maxDepth: scanOptions.maxDepth,
-      maxFiles: scanOptions.maxFiles,
-      maxFileSize: scanOptions.maxFileSize,
-      ignoreGlobs: scanOptions.ignoreGlobs,
-      lastIndexed: result.generatedAt,
-      contentHash: result.contentHash,
-      totalFiles: result.total,
-      totalSizeBytes: result.totalSizeBytes,
-      truncated: !!result.truncated,
-      status: 'ok',
-      lastError: null,
-    };
-    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-
-    res.json({ ok: true, ...result });
+    const list = loadSettings(projectId, userId).linkedFolders;
+    if (errors.length === targets.length) {
+      return res.status(400).json({ ok: false, error: errors.map(e => e.error).join('; '), folders: list });
+    }
+    res.json({ ok: true, ...totals, failed, errors, folders: list });
   } catch (err) {
     console.error('[ContextCtrl] refreshLinkedFolder error:', err);
     res.status(500).json({ ok: false, error: err.message });
+  } finally {
+    busyProjects.delete(lockKey);
   }
 }
 
-// POST /project/:projectId/context/linked-folder/toggle
-async function toggleLinkedFolder(req, res) {
+// DELETE /project/:projectId/context/linked-folder/:folderId
+async function removeLinkedFolder(req, res) {
+  const { projectId, folderId } = req.params;
+  const userId = req.user?.id || 'local-user';
+  if (busyProjects.has(`${userId}:${projectId}`)) {
+    return res.status(409).json({ ok: false, code: 'FOLDER_BUSY', error: 'Espera a que termine de leer las carpetas.' });
+  }
   try {
-    const { projectId } = req.params;
-    const userId = req.user?.id || 'local-user';
-    const { enabled } = req.body;
     const projectDataPath = getProjectDataPath(projectId, userId);
-    const settingsPath = path.join(projectDataPath, 'projectSettings.json');
-    const settings = loadSettings(projectId, userId);
+    const linkedService = require('../services/context/linked-folder.service');
+    const folder = loadSettings(projectId, userId).linkedFolders.find(f => f.id === folderId);
+    if (!folder) return res.status(404).json({ ok: false, error: 'Esa carpeta no está en el proyecto.' });
 
-    if (!settings.linkedFolder?.path) {
-      return res.status(400).json({ ok: false, error: 'No hay carpeta vinculada' });
-    }
-
-    settings.linkedFolder.enabled = !!enabled;
-    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-
+    const manifest = linkedService.removeLinkedFolder(projectDataPath, folderId);
     const index = loadIndex(projectId, userId);
-    index.items.forEach(item => {
-      if (item.source === 'linked-folder') item.enabled = !!enabled;
-    });
+    syncLinkedItems(index, manifest);
+
+    let snapshotPaused = false;
+    const snapshot = require('../services/context/snapshot.service').loadManifest(projectDataPath);
+    if (snapshot?.snapshotRoot && linkedService.findOverlap([folder], snapshot.snapshotRoot)) {
+      for (const item of index.items) {
+        if (item.source === 'snapshot' && item.enabled !== false) {
+          item.enabled = false;
+          snapshotPaused = true;
+        }
+      }
+    }
     saveIndex(projectId, index, userId);
 
-    res.json({ ok: true, enabled: !!enabled });
+    const folders = writeFolders(projectId, userId, (list) => list.filter(f => f.id !== folderId));
+    res.json({ ok: true, folders, snapshotPaused });
   } catch (err) {
+    console.error('[ContextCtrl] removeLinkedFolder error:', err);
     res.status(500).json({ ok: false, error: err.message });
   }
 }
@@ -684,4 +697,4 @@ async function browsePath(req, res) {
   }
 }
 
-module.exports = { listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, refreshLinkedFolder, toggleLinkedFolder };
+module.exports = { listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, refreshLinkedFolder, removeLinkedFolder };
