@@ -59,6 +59,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - Resultado: pasó, 422/422 (5 nuevas). Sin probar en la app.
 - Siguiente: humo en la app con un documento largo y medición con fragmentos reales.
 
+### Mapa de carpeta (25/12, NEXUS, dev, datos temporales, Breeze, 5 archivos inventados en subcarpetas)
+- Consultas: qué archivos hay; qué hay en la carpeta ventas; limpieza del filtro de la máquina de aire; pago tardío; pregunta ajena. Cambio previo: mapa e índice nuevos.
+- Resultado: **parcial**. Paráfrasis correctas (parecido 0,625 y 0,554; la ajena 0,190 no usa el índice). La lista completa omitió `ventas/` (fallo del modelo de 3B).
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

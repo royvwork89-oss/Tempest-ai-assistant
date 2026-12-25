@@ -245,6 +245,7 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Archivos de contexto (fase 1): subidos y carpeta guardan hasta `MAX_STORAGE_CHARS`; los providers entregan el texto completo con `hash` y `legacy`. `services/context/file.selector.js` elige las partes (máximo 3 por archivo y 6 en total; «siempre» hasta la mitad; un saludo no envía nada). `assemble()` devuelve `{ text, report }`; `getProjectContext` recibe `question` (la pregunta sin adjuntos) y deja `meta.contextFiles`.
 - La compuerta «sin coincidencia» de los documentos del chat se salta si `projectFilesMatch()` encuentra la pregunta en los archivos del proyecto. `EXTRACTOR_VERSION` 3 obliga a releer la carpeta.
 - Carpeta vinculada: el manifest guarda `error` y `extractor` (versión). Los archivos con error se reintentan en cada escaneo, no entran en `context/items` ni los entrega `linked-folder.provider`; `POST /context/linked-folder/refresh` devuelve `failed`. Subir `EXTRACTOR_VERSION` obliga a extraer todo de nuevo.
+- Mapa de carpeta: cada archivo del manifest y su bloque llevan `description` (sin IA, nunca valores de configuración; `folder.map.describe`). Una pregunta de inventario da `report.mode='map'` sin contenido; sin coincidencias, `'located'`. `selectFiles({ preferred })` recibe rutas de `folder.index.preselect`, que usa la función `docSearch` (apagada o sin modelo: solo palabras) y guarda `context/linkedFolder.vectors.json`.
 
 ## PERFILES DE MODELO Y MOTOR (v4.0.0)
 

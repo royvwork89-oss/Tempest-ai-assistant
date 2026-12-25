@@ -12,6 +12,17 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Decisiones tomadas por Claude (usuario dormido) — REVISAR (25/12, NEXUS)
+- **Mapa de carpeta, primera entrega** (diseño analizado con Claude Opus 5.6): `folder.map.js` y `folder.index.js` nuevos; cambios en `linked-folder.service.js`, su provider, `file.selector.js`, `assembler.js` y `doc.embedder.js` (`rankTexts`).
+- El índice usa la función «Búsqueda en documentos» (mismo interruptor, modelo y corte). Descartado: función nueva aparte y usar nomic. Para revertir: `git revert` del commit v4.1.0.47.
+- Se indexa en la primera pregunta, no al escanear. Un vector por archivo (ruta, descripción y primeros 1500 caracteres).
+- El mapa solo se envía cuando preguntas qué hay; no en todos los mensajes.
+- Límites sin cambiar: 6 niveles (ahora se avisa en el escaneo) y 200 archivos.
+- **Probado** (datos temporales, API, 5 archivos inventados): subcarpetas, dos paráfrasis correctas, «carpeta ventas» correcta; 441/441 pruebas.
+- **Falló:** a «¿Qué archivos hay en la carpeta?» el 3B omitió la carpeta `ventas/`. Propuesta: que Tempest escriba la lista sin pasar por el modelo.
+- **Sin probar:** en la interfaz, carpeta grande, PDF u Office, desktop. Los archivos ilegibles no salen en el mapa. No corregido: el error de nomic con mensajes largos (falta tu captura).
+
+
 - 23/12 (NEXUS, dev): arreglado «proyecto o chat renombrado o borrado que reaparece» (capturas 122A-126A): la interfaz actualiza el chat activo y el backend responde 404 `chat_missing` sin recrear. 366 pruebas. «Después» de QA en la app (NEXUS, dev, turno 25): pasa, casos 1-6 (122D-128D), nombre viejo (132D), 7 simulado y 8 (133D). Desktop sin probar.
 - 23/12 (NEXUS, dev): acciones por mensaje aplicadas (barra al seleccionar texto con Copiar y Citar, Editar, Compartir, Intentar nuevamente). Solo frontend. QA (NEXUS, dev, turno 25): pasan los nueve puntos (modo imagen marcado a mano; copiar y guardar interceptados). Desktop sin probar.
 - 23/12 (NEXUS, dev): barra lateral, 6 pendientes aplicados (orden por último mensaje, subir al enviar, proyectos abiertos recordados, proyectos arriba, «Seleccionar chats» con «Cancelar», «Eliminar proyecto»). 343 pruebas; la orden de `listChats` comprobada con datos temporales. Interfaz **sin probar** (falta el «después» de 93A-96A). Desktop sin probar. Sin commit.

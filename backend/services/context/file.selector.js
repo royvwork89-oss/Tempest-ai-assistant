@@ -1,8 +1,10 @@
 'use strict';
 
+const path = require('path');
 const retriever = require('../chatdocs/chat-docs.retriever');
 const { findNamedDocument } = require('../chatdocs/chat-docs.selector');
 const { allocateCaps } = require('../chatdocs/chat-docs.service');
+const folderMap = require('./folder.map');
 
 const MAX_FRAGMENTS_PER_FILE = 3;
 const MAX_FRAGMENTS = 6;
@@ -106,7 +108,7 @@ function matchesFiles(blocks, question = '') {
   return !!words && retriever.rankChunks(files.flatMap((f) => f.chunks), words).ranked.length > 0;
 }
 
-function selectFiles({ blocks, question = '', maxChars }) {
+function selectFiles({ blocks, question = '', maxChars, preferred = [] }) {
   const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], chunks: retriever.splitIntoChunks(b.content) }));
   const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
   if (files.length === 0) return { blocks: [], note: '', report };
@@ -118,8 +120,14 @@ function selectFiles({ blocks, question = '', maxChars }) {
   const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
   const named = files.filter((f) => f.includeWhenMentioned && findNamedDocument(question, [f]));
   let note = '';
+  const entries = files.map((f) => ({ file: f, relPath: f.relPath, description: f.description ?? folderMap.describe({ ext: path.extname(f.relPath), content: f.content }) }));
+  const listed = named.length === 0 ? folderMap.inventory(question, entries) : null;
+  const chosen = preferred.map((p) => files.find((f) => f.relPath === p)).filter(Boolean);
 
-  if (retriever.isGlobalQuestion(question) || (!words && FILES_WORD_RE.test(question))) {
+  if (listed) {
+    report.mode = 'map';
+    note = folderMap.render(listed, Math.max(Math.floor(room / 2), 300));
+  } else if (retriever.isGlobalQuestion(question) || (!words && FILES_WORD_RE.test(question))) {
     report.mode = 'global';
     note = `Archivos del proyecto (${files.length}): ${listNames(files)}.`;
     room -= note.length;
@@ -137,7 +145,9 @@ function selectFiles({ blocks, question = '', maxChars }) {
       left -= first.taken.length;
       room -= first.used;
     }
-    const others = takeRanked(files, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
+    const pool = chosen.length > 0 ? chosen : files;
+    let others = takeRanked(pool, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
+    if (chosen.length > 0 && !others.matched) others = takeRanked(files, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
     room -= others.used;
     const taken = [...first.taken, ...others.taken];
     if (taken.length === 1) {
@@ -152,6 +162,12 @@ function selectFiles({ blocks, question = '', maxChars }) {
     else if (named.length > 0) {
       report.mode = 'named';
       const pending = named.filter((f) => f.ranges.length === 0);
+      const caps = allocateCaps(pending.map((f) => f.content.length), room);
+      pending.forEach((f, i) => takeSample(f, caps[i]));
+    } else if (chosen.length > 0 || (words && !others.matched && folderMap.locate(entries, words).length > 0)) {
+      report.mode = 'located';
+      const found = chosen.length > 0 ? chosen.slice(0, folderMap.MAX_LOCATED) : folderMap.locate(entries, words).map((e) => e.file);
+      const pending = found.filter((f) => f.ranges.length === 0);
       const caps = allocateCaps(pending.map((f) => f.content.length), room);
       pending.forEach((f, i) => takeSample(f, caps[i]));
     } else if (others.matched) {

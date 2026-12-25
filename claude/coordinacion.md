@@ -206,3 +206,4 @@ QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendiente
 [barra] 24/12: context.controller.js (writeEmbeddingsStatus, una linea) editado y LIBERADO. Sin commit.
 [indomita] 24/12: RESERVADOS settings.service.js, auth.service.js, middleware/auth.middleware.js, routes/server.routes.js, frontend/settings.html y modules/settings.js (solo sección Sesión), tests/session.duration.test.js (nuevo) y contratos.md (solo sesión): duración de la sesión configurable (0 = no se cierra), aprobado por el usuario.
 [indomita] 24/12: LIBERADAS las reservas de la sección Sesión (417 pruebas, sin commit, sin probar en la app).
+| services/context/ (folder.map, folder.index, linked-folder, assembler, file.selector), chatdocs/doc.embedder.js, contratos.md | Tempest funcionalidades (mapa de carpeta) | 25/12 | 25/12 (v4.1.0.47) |

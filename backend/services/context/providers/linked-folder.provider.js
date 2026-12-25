@@ -35,6 +35,7 @@ async function provide({ items, projectDataPath }) {
       priority: item.priority || 'normal',
       content,
       source: 'linked-folder',
+      description: fileEntry.description,
       hash: fileEntry.hash,
       legacy: fileEntry.extractor !== EXTRACTOR_VERSION && content.includes('[... TRUNCADO: se enviaron ~7500 de '),
     });

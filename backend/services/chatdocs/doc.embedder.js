@@ -5,6 +5,7 @@
 // Cualquier fallo devuelve null y el llamador sigue con BM25.
 
 const fs = require('fs');
+const path = require('path');
 const retriever = require('./chat-docs.retriever');
 const vectors = require('./chat-docs.vectors');
 
@@ -150,4 +151,29 @@ async function search({ dirInfo, docId, text, query, modelId, signal }) {
   }
 }
 
-module.exports = { search, isAvailable, release, setDeps, interleave };
+async function rankTexts({ items, cache, query, modelId, signal }) {
+  const d = _deps();
+  try {
+    const modelPath = modelId && d.modelPath(modelId);
+    if (!modelPath || !fs.existsSync(modelPath) || items.length === 0) return null;
+    const model = `${path.basename(modelPath)}:${fs.statSync(modelPath).size}`;
+    const known = cache?.model === model ? cache.files : {};
+    const missing = items.filter((item) => known[item.key]?.hash !== item.hash);
+    let fresh = [];
+    if (missing.length > 0) {
+      fresh = await _index(d, modelPath, missing, signal);
+      if (!fresh) return null;
+    }
+    const added = new Map(missing.map((item, i) => [item.key, fresh[i]]));
+    const files = Object.fromEntries(items.map((item) => [item.key, { hash: item.hash, vector: added.get(item.key) || known[item.key].vector }]));
+
+    const wanted = await (await _queryModel(d, modelPath)).embed(query);
+    const scored = items.map((item) => ({ key: item.key, score: cosine(wanted, files[item.key].vector) })).sort((a, b) => b.score - a.score);
+    return { order: scored.map((s) => s.key), top: scored[0].score, indexed: missing.length > 0, cache: { model, files } };
+  } catch (err) {
+    console.warn('[doc.embedder] No se pudo ordenar por significado:', err.message);
+    return null;
+  }
+}
+
+module.exports = { search, rankTexts, isAvailable, release, setDeps, interleave };

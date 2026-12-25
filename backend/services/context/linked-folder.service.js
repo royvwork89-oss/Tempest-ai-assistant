@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const { extractText } = require('../attachment.service');
 const { MAX_STORAGE_CHARS } = require('../chatdocs/chat-docs.store');
 const { isPathSafe } = require('./providers/fs.provider');
+const folderMap = require('./folder.map');
 
 // ─── Configuración ────────────────────────────────────────────────────────────
 
@@ -90,7 +91,7 @@ function matchesIgnoreGlobs(relPath, globs) {
  * Devuelve { entries, truncated } — truncated=true si se pegó contra HARD_VISIT_CEILING.
  */
 function crawl(rootPath, realRootPath, currentPath, depth, ignoreGlobs, maxDepth, results, visited) {
-  if (maxDepth != null && depth > maxDepth) return;
+  if (maxDepth != null && depth > maxDepth) { visited.deep = true; return; }
   if (visited.count >= HARD_VISIT_CEILING) { visited.truncated = true; return; }
 
   let entries;
@@ -237,7 +238,7 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   // sin importar la causa real — si el corte fue por tamaño (oversizedCount>0) o
   // por cantidad (withinSize.length>opts.maxFiles), el log ahora distingue cuál fue.
   const truncatedByCount = withinSize.length > opts.maxFiles;
-  const truncated = visited.truncated || truncatedByCount || oversizedCount > 0;
+  const truncated = visited.truncated || !!visited.deep || truncatedByCount || oversizedCount > 0;
 
   const contentDir = getContentDir(projectDataPath);
   fs.mkdirSync(contentDir, { recursive: true });
@@ -254,6 +255,7 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     const contentId = contentIdFor(file.relativePath);
 
     let content, hash, charCount, error = null;
+    let description = prev?.description;
 
     if (changed) {
       ({ content, error } = await extractFileContent(file.absolutePath, file.relativePath));
@@ -261,10 +263,14 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
       hash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
       fs.writeFileSync(path.join(contentDir, `${contentId}.txt`), content, 'utf-8');
       charCount = content.length;
+      description = folderMap.describe({ ext: file.ext, content });
       if (prev) updated++; else added++;
     } else {
       hash = prev.hash;
       charCount = prev.charCount;
+      if (description === undefined) {
+        description = folderMap.describe({ ext: file.ext, content: readLinkedFolderFileContent(projectDataPath, contentId) || '' });
+      }
     }
 
     newFiles[file.relativePath] = {
@@ -277,6 +283,7 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
       sizeBytes: file.sizeBytes,
       charCount,
       extractor: EXTRACTOR_VERSION,
+      description,
       ...(error ? { error } : {}),
     };
 
@@ -320,6 +327,7 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     const causes = [];
     if (oversizedCount > 0) causes.push(`${oversizedCount} archivo(s) superan maxFileSize=${(opts.maxFileSize / (1024 * 1024)).toFixed(0)}MB`);
     if (truncatedByCount) causes.push(`más de maxFiles=${opts.maxFiles} candidatos dentro del límite de tamaño`);
+    if (visited.deep) causes.push(`hay carpetas a más de ${opts.maxDepth} niveles que no se leyeron`);
     if (visited.truncated) causes.push(`HARD_VISIT_CEILING=${HARD_VISIT_CEILING} alcanzado durante el recorrido`);
     console.warn(`[linked-folder] Escaneo truncado — causa(s): ${causes.join('; ')}. ` +
       `Se indexaron los ${selected.length} archivos más recientes.`);

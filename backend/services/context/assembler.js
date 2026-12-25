@@ -5,6 +5,7 @@ const snapshotProvider     = require('./providers/snapshot.provider');
 const linkedFolderProvider = require('./providers/linked-folder.provider');
 const { budget }           = require('./budgeter');
 const { selectFiles }      = require('./file.selector');
+const folderIndex          = require('./folder.index');
 const { isSmallTalk }      = require('../chatdocs/chat-docs.retriever');
 
 const PROSE_RE = /\.(md|txt)$/i;
@@ -32,14 +33,16 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const codeSent = new Set(snapshotBlocks.filter((b) => !PROSE_RE.test(b.relPath)).map((b) => snapshotHash.get(b.relPath)));
   const filesMax = Math.min(filesMaxChars ?? maxChars, codeSent.size > 0 ? Math.floor(maxChars / 2) : maxChars);
 
+  const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });
   const files = selectFiles({
+    preferred,
     blocks: [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash)),
     question,
     maxChars: filesMax,
   });
   const filesSent = new Set(files.blocks.map((b) => b.hash).filter(Boolean));
   const others = [...fsBlocks, ...snapshotBlocks.filter((b) => !filesSent.has(snapshotHash.get(b.relPath)))];
-  const remaining = maxChars - files.report.sentChars;
+  const remaining = maxChars - files.report.sentChars - files.note.length;
   const selected = others.length > 0 && remaining >= 500 ? budget(others, rules, userMessage, remaining) : [];
   if (files.blocks.length === 0 && !files.note && selected.length === 0) return { text: '', report: files.report };
 
