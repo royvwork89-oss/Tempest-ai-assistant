@@ -6,6 +6,12 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 2: BM25 contra bge-m3 (24/12, NEXUS, script `backend/scripts/eval-busqueda.js`, fuera de la app)
+- Documento inventado de 24 capítulos (24 fragmentos reales de `splitIntoChunks`); 24 preguntas literales, 24 con otras palabras y 8 sin respuesta. Cambio previo: ninguno.
+- Enviado al modelo, literales / otras palabras: BM25 24/24 y 3/24; bge-m3 23/24 y 23/24; fusión RRF 24/24 y 19/24; intercalada 24/24 y 22/24.
+- Indexar: 0,8 s (CUDA), 199-204 s (CPU, 2 corridas). Consulta: 16 ms (CUDA), 513 ms (CPU).
+- Resultado: pasó como medición. Limitaciones: un solo documento inventado, con texto de relleno repetido; las preguntas «con otras palabras» evitan a propósito las del texto.
+
 ### Fase 1: orden externo de fragmentos (24/12, NEXUS, dev, node --test)
 - Sin documento ni consulta en la app. Cambio previo: `externalOrder` en el buscador y el servicio de documentos.
 - Resultado: pasó, 422/422 (5 nuevas). Sin probar en la app.

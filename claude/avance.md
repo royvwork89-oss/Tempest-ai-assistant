@@ -364,6 +364,7 @@ binario real de NeMo Speech.
 
 ## v4.1 — Rerank en Node y sidecar FastAPI (plan aprobado por el usuario el 15/12/2026; se trabaja después de cerrar la v4.0)
 - **24/12 (NEXUS), nuevo orden aprobado por el usuario:** (1) entrada para un orden externo; (2) medir BM25, bge-m3 y fusiones con los fragmentos reales y preguntas literales, parafraseadas y sin respuesta; (3) función «Búsqueda en documentos»; (4) «Reordenar resultados»; (5) sidecar solo si hace falta. Análisis con Claude Opus 5.6.
+- **Fase 2, medida en NEXUS (24/12):** `bge-m3` encuentra 23/24 preguntas dichas con otras palabras (BM25: 3/24); en las literales BM25 24/24 y `bge-m3` 23/24. La fusión RRF empeora las parafraseadas (19/24). Intercalar ambas listas: 24/24 y 22/24. Indexar 24 fragmentos: 0,8 s en GPU y 200 s en CPU; consulta 16 ms y 513 ms. **Para la fase 3:** indexar en GPU; un umbral de parecido no separa bien las preguntas sin respuesta (0,45 rechaza 4/8 sin perder ninguna; 0,5 rechaza 6/8 y pierde 5/48).
 - **Fase 1 hecha:** `externalOrder` en `pickFragments` y `externalOrders` en `renderForModel`; sin orden externo no cambia nada. 422/422 pruebas. **Sin probar** en la app.
 - **Para la función (3):** `checkNoMatchGate` y `hasUsableMatch` cortan por palabras antes de cualquier buscador; hay que adaptarlos. Los embeddings siempre devuelven algo: hace falta un umbral para conservar «no encontré».
 - **Decisión del usuario:** el plan del FastAPI va en la v4.1, no dentro de la 4.0. Sin código escrito todavía. Ya está en ROADMAP.md → "v4.1".
