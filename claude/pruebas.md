@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 3, entrega 5: bloque en el editor de perfiles (24/12, NEXUS, dev, datos temporales, sin bge-m3 descargado)
+- Cambio previo: bloque nuevo en el editor. Breeze clonado y recomendado desde la ventana del navegador en localhost.
+- Resultado: pasó (clon apagado → encendido con bge-m3 y 0,45 guardado; recomendado permite apagar; botón «Descargar modelo de búsqueda (0,6 GB)»). Sin probar: descargar, usuario sin admin, Electron, desktop.
+
 ### Fase 3, entrega 4: búsqueda conectada al chat (24/12, NEXUS, dev, npm start con datos temporales, Breeze)
 - Documento inventado de 8 capítulos (21 181 caracteres). Cambio previo: conexión en servicio y controlador.
 - «¿Cuánto descanso pagado me toca cuando ya llevo dos años?» correcto (9,3 s, indexando); «Un proveedor viene a verme, ¿qué distintivo…?» correcto (1,5 s, sin palabras en común); «¿Cuánto cuesta el menú del comedor?» correcto (1,4 s).

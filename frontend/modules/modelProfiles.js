@@ -369,11 +369,12 @@ async function openEditor(id) {
       videoGen: p.functions.videoGen ? structuredClone(p.functions.videoGen) : null,
       videoSound: p.functions.videoSound ? structuredClone(p.functions.videoSound) : null,
       dubbing: p.functions.dubbing ? structuredClone(p.functions.dubbing) : null,
+      docSearch: p.functions.docSearch ? structuredClone(p.functions.docSearch) : null,
       loadModelId: json.loadModelId || null,
       info: {}
     };
   } else {
-    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, videoSound: null, dubbing: null, info: {} };
+    _draft = { id: null, origin: 'user', name: '', active: false, parallel: false, ...Object.fromEntries(chatKeys().map((key) => [key, null])), general: emptyFunction(), vision: null, recommendedVision: null, imageGen: null, videoGen: null, videoSound: null, dubbing: null, docSearch: null, info: {} };
   }
   _view = 'edit';
   _lastEstimate = null;
@@ -1044,6 +1045,59 @@ function videoSoundSection() {
     locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
 }
 
+const SEARCH_MODEL = 'bge-m3';
+const SEARCH_PARAMS = [
+  { key: 'threshold', label: 'Parecido mínimo para responder (0 a 1)', min: 0, max: 1, step: 0.05, value: 0.45 }
+];
+
+function docSearchSection() {
+  const f = _functions.find((x) => x.key === 'docSearch');
+  if (!f) return null;
+  const fn = _draft.docSearch;
+  const locked = readOnly();
+  const on = isOn(fn);
+  const toggle = h('input', { type: 'checkbox', id: 'mpOn-docSearch', checked: on });
+  toggle.addEventListener('change', () => {
+    if (locked) return toggleFunction('docSearch', toggle.checked);
+    _draft.docSearch = toggle.checked
+      ? { enabled: true, engine: 'node-llama-cpp', model: fn?.model || { modelId: null, path: null }, mmprojPath: null, params: fn?.params || {} }
+      : (fn ? { ...fn, enabled: false } : null);
+    renderEditor();
+  });
+  const header = h('label', { class: 'mp-checkrow mp-function-title' }, toggle, ' ', f.label);
+  const about = h('p', { class: 'settings-hint', text: 'Encuentra en los documentos largos del chat lo que preguntas aunque lo digas con otras palabras. El índice se crea en la primera pregunta, que tarda más.' });
+  const state = h('div', {});
+  api('GET', '/models/catalog').then(({ json }) => {
+    const entry = (json.models || []).find((m) => m.modelId === SEARCH_MODEL);
+    if (!entry || entry.exists || !state.isConnected) return;
+    state.append(h('p', { class: 'settings-hint', text: 'Modelo no descargado: mientras tanto se busca solo por las palabras del texto.' }));
+    if (_isAdmin) state.append(imageDownload(SEARCH_MODEL, 'búsqueda'));
+  });
+  if (!on) {
+    return h('div', { class: 'mp-function' }, header,
+      h('p', { class: 'settings-hint', text: 'Apagada: se busca solo por las palabras del texto.' }),
+      about, state, triggerInfo(f));
+  }
+  const select = h('select', { id: 'mpModel-docSearch', class: 'settings-select', disabled: locked },
+    h('option', { value: '', selected: !hasModel(fn), text: '— elige el modelo de búsqueda —' }),
+    h('option', { value: SEARCH_MODEL, selected: fn.model.modelId === SEARCH_MODEL, text: 'bge-m3 Q8_0 (recomendado)' }));
+  select.addEventListener('change', () => {
+    fn.model = { modelId: select.value || null, path: null };
+    if (select.value && Object.keys(fn.params).length === 0) {
+      for (const def of SEARCH_PARAMS) fn.params[def.key] = { value: def.value, origin: 'suggested', suggested: def.value };
+    }
+    renderEditor();
+  });
+  return h('div', { class: 'mp-function' }, header,
+    about,
+    triggerInfo(f),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Motor' }), h('select', { id: 'mpEngine-docSearch', class: 'settings-select', disabled: locked }, h('option', { value: 'node-llama-cpp', selected: true, text: 'llama.cpp (incluido)' }))),
+    h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Modelo' }), select),
+    state,
+    SEARCH_PARAMS.map((def) => paramRow('docSearch', def)),
+    locked ? h('p', { class: 'settings-hint', text: 'Perfil recomendado: para cambiar los parámetros, clona este perfil y edita el clon.' }) : null);
+}
+
 const DUBBING_VOICE = 'chatterbox-mtl-v3';
 const DUBBING_TRANSLATOR_MODEL = 'translategemma-4b-q4';
 const DUBBING_PARAMS = [
@@ -1139,6 +1193,7 @@ function renderEditor() {
       : h('p', { class: 'settings-hint', text: 'Cada función tiene su modelo y sus parámetros; se aplican al activar el perfil. Una función apagada la atiende General.' }),
     h('div', { class: 'settings-row' }, h('span', { class: 'settings-label', text: 'Nombre' }), nameInput),
     ..._functions.filter((f) => f.kind === 'chat').map(functionSection),
+    docSearchSection(),
     visionSection(),
     imageGenSection(),
     videoGenSection(),
@@ -1303,6 +1358,11 @@ async function persistDraft() {
     return showEditorError('Elige el modelo de voz de Doblar audio o apaga la función.');
   }
 
+  if (isOn(_draft.docSearch) && !_draft.docSearch.model?.modelId) {
+    document.getElementById('mpModel-docSearch')?.classList.add('mp-invalid');
+    return showEditorError('Elige el modelo de Búsqueda en documentos o apaga la función.');
+  }
+
   const est = await runEstimate();
   if (_draft !== draft) return;
   if (est && (est.profileLevel === 'red' || est.profileLevel === 'yellow')) {
@@ -1324,6 +1384,7 @@ async function persistDraft() {
   if (_draft.videoGen) functions.videoGen = _draft.videoGen;
   if (_draft.videoSound) functions.videoSound = _draft.videoSound;
   if (_draft.dubbing) functions.dubbing = _draft.dubbing;
+  if (_draft.docSearch) functions.docSearch = _draft.docSearch;
   const payload = { name: _draft.name.trim(), parallel: _draft.parallel === true, functions };
   const res = _draft.id
     ? await api('PUT', `/model-profiles/${encodeURIComponent(_draft.id)}`, payload)
