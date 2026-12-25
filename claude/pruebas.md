@@ -6,6 +6,12 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 3, entrega 1: compuerta y consulta sin capas en GPU (24/12, NEXUS, `eval-busqueda.js mixto`, fuera de la app)
+- Mismo documento y preguntas de la fase 2, con `qwen2.5-3b` q5 cargado. Cambio previo: modo `mixto` en el script.
+- Vectores GPU contra `gpuLayers: 0`: parecido 1,00000 en 3 fragmentos. Consulta 56 ms.
+- Compuerta doble: nunca corta 0/8 y 0/48; 0,45: 2/8 y 0/48; 0,5: 2/8 y 2/48; solo palabras (hoy): 2/8 y 7/48 (rechaza / pierde).
+- Resultado: pasó. Sin medir: VRAM usada y si la consulta usa la GPU para cálculo aun con 0 capas.
+
 ### Fase 2: BM25 contra bge-m3 (24/12, NEXUS, script `backend/scripts/eval-busqueda.js`, fuera de la app)
 - Documento inventado de 24 capítulos (24 fragmentos reales de `splitIntoChunks`); 24 preguntas literales, 24 con otras palabras y 8 sin respuesta. Cambio previo: ninguno.
 - Enviado al modelo, literales / otras palabras: BM25 24/24 y 3/24; bge-m3 23/24 y 23/24; fusión RRF 24/24 y 19/24; intercalada 24/24 y 22/24.

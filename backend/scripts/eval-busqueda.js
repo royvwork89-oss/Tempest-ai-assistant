@@ -1,6 +1,7 @@
 'use strict';
 
-// Uso: node scripts/eval-busqueda.js <ruta del modelo de embeddings .gguf> [cpu]
+// Uso: node scripts/eval-busqueda.js <embeddings.gguf> [cpu|mixto] [chat.gguf]
+// mixto: indexa en GPU y consulta en CPU. Con chat.gguf, ese modelo queda cargado en GPU mientras se consulta.
 // Compara BM25, embeddings y sus combinaciones sobre un documento inventado.
 
 const retriever = require('../services/chatdocs/chat-docs.retriever');
@@ -88,7 +89,7 @@ const rrf = (lists, weights) => {
 const interleave = (a, b) => [...new Set(Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter((x) => x !== undefined))];
 
 async function main() {
-  const [modelPath, mode] = process.argv.slice(2);
+  const [modelPath, mode, chatPath] = process.argv.slice(2);
   if (!modelPath) throw new Error('Falta la ruta del modelo de embeddings');
 
   const chunks = retriever.splitIntoChunks(buildDocument());
@@ -106,8 +107,21 @@ async function main() {
   for (const chunk of chunks) vectors.push(await embed(chunk.text));
   const indexMs = Date.now() - t;
 
+  let queryEmbed = embed;
+  let queryContext = null;
+  let queryModel = null;
+  if (mode === 'mixto') {
+    if (chatPath) await (await llama.loadModel({ modelPath: chatPath })).createContext({ contextSize: 4096 });
+    queryModel = await llama.loadModel({ modelPath, gpuLayers: 0 });
+    queryContext = await queryModel.createEmbeddingContext();
+    queryEmbed = async (text) => (await queryContext.getEmbeddingFor(text)).vector;
+    const same = [];
+    for (const i of [0, 7, 15]) same.push(cosine(vectors[i], await queryEmbed(chunks[i].text)).toFixed(5));
+    console.log(`mismo fragmento en GPU y CPU, parecido: ${same.join(', ')}`);
+  }
+
   const similarity = async (query) => {
-    const q = await embed(query);
+    const q = await queryEmbed(query);
     return vectors.map((v, index) => ({ index, score: cosine(q, v) })).sort((a, b) => b.score - a.score);
   };
 
@@ -151,7 +165,17 @@ async function main() {
       }
     }
   }
-  for (const query of UNANSWERABLE) best.sinRespuesta.push((await similarity(query))[0].score);
+  const gate = { respondidas: [], sinRespuesta: [] };
+  for (const query of UNANSWERABLE) {
+    const top = (await similarity(query))[0].score;
+    best.sinRespuesta.push(top);
+    gate.sinRespuesta.push({ words: retriever.rankChunks(chunks, query).ranked.length > 0, top });
+  }
+  SECTIONS.forEach((section, s) => {
+    for (const [group, column] of [['literal', 3], ['otras', 4]]) {
+      gate.respondidas.push({ words: retriever.rankChunks(chunks, section[column]).ranked.length > 0, top: best[group][s] });
+    }
+  });
 
   console.log(`consulta ${Math.round(queryMs / queries)} ms de media`);
   for (const [name, r] of Object.entries(results)) {
@@ -169,6 +193,15 @@ async function main() {
     console.log(`  umbral ${threshold}: rechaza ${blocked}/${best.sinRespuesta.length} sin respuesta y pierde ${lost}/${best.literal.length + best.otras.length} con respuesta`);
   }
 
+  console.log('compuerta doble (sin palabras encontradas Y parecido bajo el umbral)');
+  for (const threshold of [0, 0.45, 0.5, 1]) {
+    const cut = (list) => list.filter((q) => !q.words && q.top < threshold).length;
+    const label = threshold === 0 ? 'nunca corta' : threshold === 1 ? 'solo palabras (hoy)' : `umbral ${threshold}`;
+    console.log(`  ${label.padEnd(20)} rechaza ${cut(gate.sinRespuesta)}/${gate.sinRespuesta.length} sin respuesta y pierde ${cut(gate.respondidas)}/${gate.respondidas.length} con respuesta`);
+  }
+
+  if (queryContext) await queryContext.dispose();
+  if (queryModel) await queryModel.dispose();
   await context.dispose();
   await model.dispose();
 }
