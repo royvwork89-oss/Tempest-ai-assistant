@@ -5,6 +5,9 @@ const { assemble } = require('./assembler');
 const { DATA_DIR } = require('../../config/appPaths');
 const { DEFAULTS: LINKED_FOLDER_DEFAULTS } = require('./linked-folder.service');
 const { MAX_FRAGMENTS_PER_FILE, matchesFiles } = require('./file.selector');
+const folderMap = require('./folder.map');
+const { loadLinkedFolderManifest } = require('./linked-folder.service');
+const MAX_USER_LIST_CHARS = 20000;
 const uploadProvider = require('./providers/upload.provider');
 const linkedFolderProvider = require('./providers/linked-folder.provider');
 const { TARGET_CHUNK_CHARS } = require('../chatdocs/chat-docs.retriever');
@@ -124,6 +127,26 @@ async function projectFilesMatch(projectId, userId, question) {
   return matchesFiles(blocks, question);
 }
 
+async function projectFileList(projectId, userId, question) {
+  if (!projectId || projectId === 'general') return null;
+  const { items } = loadIndex(projectId, userId);
+  const projectDataPath = getProjectDataPath(projectId, userId);
+  const blocks = [
+    ...await uploadProvider.provide({ items, projectDataPath }),
+    ...await linkedFolderProvider.provide({ items, projectDataPath }),
+  ];
+  const entries = blocks.map((b) => ({
+    relPath: b.relPath || b.name,
+    description: b.description ?? folderMap.describe({ ext: path.extname(b.relPath || b.name), content: b.content }),
+  }));
+  const listed = entries.length > 0 ? folderMap.inventory(question, entries) : null;
+  if (!listed) return null;
+  const cut = loadLinkedFolderManifest(projectDataPath)?.truncated
+    ? '\n\nLa carpeta tiene más de lo que leo: quedaron archivos fuera (límite de 200 archivos, 6 niveles de subcarpetas o tamaño).'
+    : '';
+  return { count: listed.length, text: folderMap.render(listed, MAX_USER_LIST_CHARS, { forUser: true }) + cut };
+}
+
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */
 async function getProjectContext({ projectId, userMessage, question = userMessage, userId = 'local-user', dynamicMaxChars = null, meta = null }) {
   if (!projectId || projectId === 'general') return '';
@@ -165,4 +188,4 @@ function initProject(projectId, userId = 'local-user') {
   }
 }
 
-module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
+module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };

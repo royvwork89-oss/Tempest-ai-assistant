@@ -16,7 +16,7 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
-const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
@@ -791,6 +791,23 @@ async function chat(req, res) {
     // cuál quiere. Responder con el modelo sería inventar. El aviso viaja como
     // una respuesta normal y se guarda en el historial (si no, la pregunta
     // quedaría huérfana al recargar). Ver chat-docs.service.js.
+    const fileList = files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles
+      ? await projectFileList(memoryOptions.projectId, memoryOptions.userId, rawTrimmed)
+      : null;
+    if (fileList) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders();
+      res.write(`data: ${JSON.stringify(fileList.text)}\n\n`);
+      res.write(`data: [DONE] ${JSON.stringify({ attachments: [], model: null, visionUnavailable: false, truncatedAttachments: [] })}\n\n`);
+      res.end();
+      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
+      memory.addChatHistoryMessage('assistant', fileList.text, memoryOptions);
+      logRequest({ ...trace, ok: true, skippedGeneration: true, fileList: fileList.count });
+      return;
+    }
+
     if (chatDocsPrepared?.shortCircuit) {
       const sc = chatDocsPrepared.shortCircuit;
       console.log(`[CHAT DOCS] cortocircuito: ${sc.reason}`);

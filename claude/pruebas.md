@@ -63,6 +63,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - Consultas: qué archivos hay; qué hay en la carpeta ventas; limpieza del filtro de la máquina de aire; pago tardío; pregunta ajena. Cambio previo: mapa e índice nuevos.
 - Resultado: **parcial**. Paráfrasis correctas (parecido 0,625 y 0,554; la ajena 0,190 no usa el índice). La lista completa omitió `ventas/` (fallo del modelo de 3B).
 
+### Mapa de carpeta, segunda ronda (25/12, NEXUS, dev, datos temporales, Breeze)
+- Consultas: lista; garantía, lentes y precio (docx, pdf, xlsx); carpeta de 230 archivos; función apagada; usuario sin admin. Cambio previo: lista sin modelo.
+- Resultado: **parcial**. Pasan lista, PDF, Word, Excel y usuario sin admin. Fallan: carpeta de 230 (el archivo buscado quedó fuera por el límite de 200 y el modelo inventó) y paráfrasis con la búsqueda apagada (respuesta genérica).
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

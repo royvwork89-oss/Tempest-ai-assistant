@@ -21,6 +21,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - **Probado** (datos temporales, API, 5 archivos inventados): subcarpetas, dos paráfrasis correctas, «carpeta ventas» correcta; 441/441 pruebas.
 - **Falló:** a «¿Qué archivos hay en la carpeta?» el 3B omitió la carpeta `ventas/`. Propuesta: que Tempest escriba la lista sin pasar por el modelo.
 - **Sin probar:** en la interfaz, carpeta grande, PDF u Office, desktop. Los archivos ilegibles no salen en el mapa. No corregido: el error de nomic con mensajes largos (falta tu captura).
+- **Segunda ronda (25/12, el usuario dejó a Claude a cargo):** la lista de archivos ahora la escribe Tempest sin el modelo y avisa si quedaron fuera. Para revertir: `git revert` de v4.1.0.48.
+- Probado: PDF, Word y Excel; usuario sin admin; búsqueda apagada; 6 niveles sí y el 7.º no; lista en la ventana del navegador.
+- **Limitación importante:** con 230 archivos solo entran los 200 más recientes; el dato de un archivo viejo quedó fuera y el 3B respondió algo genérico inventado. Con la búsqueda apagada y una paráfrasis también inventa. Decidir: subir el límite y/o contestar «no está» sin modelo.
+- Sigue sin probar: desktop, Electron, carpetas reales grandes (código) y la descarga de bge-m3.
 
 
 - 23/12 (NEXUS, dev): arreglado «proyecto o chat renombrado o borrado que reaparece» (capturas 122A-126A): la interfaz actualiza el chat activo y el backend responde 404 `chat_missing` sin recrear. 366 pruebas. «Después» de QA en la app (NEXUS, dev, turno 25): pasa, casos 1-6 (122D-128D), nombre viejo (132D), 7 simulado y 8 (133D). Desktop sin probar.
