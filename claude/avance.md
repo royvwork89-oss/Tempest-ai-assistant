@@ -12,6 +12,13 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Borrador para DECISIONS.md — carpeta vinculada (25/12)
+- **Ubicar archivos.** Evaluado: leer todo y elegir por palabras (lo anterior), mapa sin IA, resumen con IA, índice por significado. Elegido: mapa determinista más un vector bge-m3 por archivo, creado en la primera pregunta. Descartado: resumen con IA (lento y puede inventar) y nomic (error de longitud, residente en GPU).
+- **Lista de archivos.** La escribe Tempest; el 3B omitía carpetas.
+- **Dato que no está.** Respuesta sin modelo solo en preguntas de dato concreto; «En general:» la salta. El 3B inventaba.
+- Errores: `\b` tras vocal acentuada no corta palabra en JavaScript.
+- Limitaciones: 500 archivos y 6 niveles; los ilegibles no salen en el mapa; sin aplicar en proyectos con snapshot de código.
+
 ### Decisiones tomadas por Claude (usuario dormido) — REVISAR (25/12, NEXUS)
 - **Mapa de carpeta, primera entrega** (diseño analizado con Claude Opus 5.6): `folder.map.js` y `folder.index.js` nuevos; cambios en `linked-folder.service.js`, su provider, `file.selector.js`, `assembler.js` y `doc.embedder.js` (`rankTexts`).
 - El índice usa la función «Búsqueda en documentos» (mismo interruptor, modelo y corte). Descartado: función nueva aparte y usar nomic. Para revertir: `git revert` del commit v4.1.0.47.
@@ -21,6 +28,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - **Probado** (datos temporales, API, 5 archivos inventados): subcarpetas, dos paráfrasis correctas, «carpeta ventas» correcta; 441/441 pruebas.
 - **Falló:** a «¿Qué archivos hay en la carpeta?» el 3B omitió la carpeta `ventas/`. Propuesta: que Tempest escriba la lista sin pasar por el modelo.
 - **Sin probar:** en la interfaz, carpeta grande, PDF u Office, desktop. Los archivos ilegibles no salen en el mapa. No corregido: el error de nomic con mensajes largos (falta tu captura).
+- **Mensajes largos (25/12):** el embebido local acorta el texto si no cabe (antes devolvía nulo) y el snapshot busca con la pregunta, no con el adjunto. Evidencia 204A/204D.
+- **Límite de la carpeta: 500 archivos** (antes 200; un 200 guardado se toma como el valor viejo). Medido con 520 txt chicos: escaneo 0,5 s, primer índice 19 s, por mensaje 0,35 s. Sin medir con PDF u OCR.
+- El «No encontré» de documentos del chat ya no dice que busca solo por palabras. `package.json` excluye `models-localai/` del instalador (**sin probar**: no se compiló).
+- **Pendiente tuyo:** documentos oficiales (ARCHITECTURE, FLOW, ROADMAP, DECISIONS, MODELS): no los toqué; borrador abajo.
+
 - **«No lo encontré» (25/12, opción A, aprobada al decir «no me pidas permiso»):** en un proyecto, una pregunta de dato concreto sin coincidencias se contesta sin modelo; «En general:» la manda al modelo. Capturas 203A (inventaba «cada cuatro meses») y 203D. Descartado: cortar toda pregunta sin coincidencia o solo las que dicen «archivos». Límites: una pregunta general de dato («¿quién pintó…?») también se corta; no aplica si el proyecto tiene snapshot de código.
 - **Segunda ronda (25/12, el usuario dejó a Claude a cargo):** la lista de archivos ahora la escribe Tempest sin el modelo y avisa si quedaron fuera. Para revertir: `git revert` de v4.1.0.48.
 - Probado: PDF, Word y Excel; usuario sin admin; búsqueda apagada; 6 niveles sí y el 7.º no; lista en la ventana del navegador.

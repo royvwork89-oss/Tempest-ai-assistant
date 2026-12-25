@@ -70,6 +70,7 @@
       "!backend/test_llava.json",
       "!dist/**/*",
       "!modelos/**/*",
+      "!models-localai/**/*",
       "!ollama/**/*",
       "ollama/llava.Modelfile",
       "ollama/qwen2.5-vl-7b-q4.Modelfile",

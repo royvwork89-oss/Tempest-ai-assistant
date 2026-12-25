@@ -601,7 +601,7 @@ async function chat(req, res) {
         });
         if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, rawTrimmed))) {
           console.log(`[CHAT DOCS] sin coincidencia: ${gate.words.join(', ')} no aparece(n) en el texto`);
-          chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names) + (docSearch.modelMissing ? ` ${chatDocs.NOTICES.searchModelMissing}` : '') };
+          chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names, docSearch.trace.length > 0) + (docSearch.modelMissing ? ` ${chatDocs.NOTICES.searchModelMissing}` : '') };
         }
       }
       // ¿Hace falta la ventana ampliada? Se compara lo que se enviaría (fragmentos

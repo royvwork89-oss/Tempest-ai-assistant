@@ -53,15 +53,15 @@ const NOTICES = {
   noDocuments: () =>
     'No tengo ningún documento activo en este chat. Adjunta el archivo otra vez para que pueda leerlo.',
   searchModelMissing: 'Para buscar también por significado, descarga bge-m3 en Configuración → Modelos.',
-  noMatch: (words, names) => {
+  noMatch: (words, names, byMeaning = false) => {
     const quoted = words.map((w) => `"${w}"`);
     const list = quoted.length <= 1
       ? quoted.join('')
       : `${quoted.slice(0, -1).join(', ')} ni ${quoted[quoted.length - 1]}`;
     const where = names.length === 1 ? `en el documento "${names[0]}"` : 'en los documentos de este chat';
     return (
-      `No encontré ${list} ${where}. Busco por las palabras del texto: si el documento usa otra palabra ` +
-      `para eso, pregunta con esa. Si tu pregunta no es sobre el documento, quítalo de la lista de documentos del chat.`
+      `No encontré ${list} ${where}. ${byMeaning ? 'Busqué por palabras y por significado. Si está, dilo de otra forma o ' : 'Busco por las palabras del texto: si el documento usa otra palabra '}` +
+      `${byMeaning ? 'usa una palabra del texto.' : 'para eso, pregunta con esa.'} Si tu pregunta no es sobre el documento, quítalo de la lista de documentos del chat.`
     );
   },
   limit: (names, max) =>
