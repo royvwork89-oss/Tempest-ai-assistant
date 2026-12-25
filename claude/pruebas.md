@@ -6,6 +6,12 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 3, entrega 4: búsqueda conectada al chat (24/12, NEXUS, dev, npm start con datos temporales, Breeze)
+- Documento inventado de 8 capítulos (21 181 caracteres). Cambio previo: conexión en servicio y controlador.
+- «¿Cuánto descanso pagado me toca cuando ya llevo dos años?» correcto (9,3 s, indexando); «Un proveedor viene a verme, ¿qué distintivo…?» correcto (1,5 s, sin palabras en común); «¿Cuánto cuesta el menú del comedor?» correcto (1,4 s).
+- «¿Se otorgan vales de gasolina?»: «No encontré». Con la función apagada, la pregunta del proveedor vuelve a «No encontré».
+- Resultado: pasó. Datos: parecidos 0,621 / 0,514 / 0,667. Sin probar: desktop, varios documentos, cancelar.
+
 ### Fase 3, entrega 3: indexador, índice y turno de GPU (24/12, NEXUS, node --test y script con bge-m3 real)
 - Cambio previo: módulos nuevos. Primera corrida: 430/432 (faltaba exportar `getChatDocsDir`; `search` devolvía `null`). Corregido.
 - Real: 4 fragmentos, 2 preguntas dichas con otras palabras. El correcto quedó segundo en ambas (enviado igualmente); parecidos 0,482 y 0,34. 8-10 s la primera, 0,1 s la siguiente.

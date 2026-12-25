@@ -103,6 +103,15 @@ function interleave(first, second) {
   return [...new Set(mixed.filter((x) => x !== undefined))];
 }
 
+function isAvailable(modelId) {
+  try {
+    const modelPath = _deps().modelPath(modelId);
+    return !!modelPath && fs.existsSync(modelPath);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * @returns {Promise<null|{order:number[], top:number, lexical:boolean, indexed:boolean}>}
  *   order: fragmentos para externalOrder; top: parecido del mejor; lexical: BM25
@@ -141,4 +150,4 @@ async function search({ dirInfo, docId, text, query, modelId, signal }) {
   }
 }
 
-module.exports = { search, release, setDeps, interleave };
+module.exports = { search, isAvailable, release, setDeps, interleave };

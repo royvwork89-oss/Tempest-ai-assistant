@@ -536,6 +536,7 @@ async function chat(req, res) {
     let docPreviousFragments = {};
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
+    let docSearch = { orders: {}, trace: [], modelMissing: false };
     let tableDir = null;
     const tableReads = new Map();
     const attachedTableIds = [];
@@ -575,6 +576,18 @@ async function chat(req, res) {
         else if (tableStore.save(tableDir, doc.id, read.tables)) attachedTableIds.push(doc.id);
       }
       chatDocsPrepared = chatDocs.skipDocumentsForSmallTalk(chatDocsPrepared, rawTrimmed);
+      if (!chatDocsPrepared.shortCircuit) {
+        docSearch = await chatDocs.searchDocuments({
+          config: require('../services/profiles/profile.service').getActiveProfile()?.functions?.docSearch,
+          dirInfo: chatDocsDirInfo,
+          selection: chatDocsPrepared.selection,
+          readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
+          message: rawTrimmed,
+          fragmentTokens: docFragmentTokens,
+          signal: abortController.signal,
+        });
+        if (docSearch.trace.length || docSearch.modelMissing) trace.docSearch = { docs: docSearch.trace, modelMissing: docSearch.modelMissing };
+      }
       // Compuerta: si ninguna palabra de la pregunta aparece en el texto, no se
       // llama al modelo (un 3B con el documento entero inventa en vez de decir
       // "no aparece"). Ver DECISIONS.md → documentos del chat.
@@ -584,10 +597,11 @@ async function chat(req, res) {
           readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
           message: rawTrimmed,
           fragmentTokens: docFragmentTokens,
+          externalOrders: docSearch.orders,
         });
         if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, rawTrimmed))) {
           console.log(`[CHAT DOCS] sin coincidencia: ${gate.words.join(', ')} no aparece(n) en el texto`);
-          chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names) };
+          chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names) + (docSearch.modelMissing ? ` ${chatDocs.NOTICES.searchModelMissing}` : '') };
         }
       }
       // ¿Hace falta la ventana ampliada? Se compara lo que se enviaría (fragmentos
@@ -608,6 +622,7 @@ async function chat(req, res) {
           query: rawTrimmed,
           previousFragments: docPreviousFragments,
           fragmentTokens: docFragmentTokens,
+          externalOrders: docSearch.orders,
         });
         docsNeedLargeWindow = estimatedTokens > normalBudgetTokens;
         console.log(`[CHAT DOCS] estimado=${estimatedTokens}tok presupuesto ventana normal=${normalBudgetTokens}tok → ventana ampliada: ${docsNeedLargeWindow ? 'sí' : 'no'}`);
@@ -1113,6 +1128,7 @@ async function chat(req, res) {
         query: rawTrimmed,
         previousFragments: docPreviousFragments,
         fragmentTokens: docFragmentTokens,
+        externalOrders: docSearch.orders,
       });
       messageWithoutDocs = finalMessage;
       if (chatDocsRendered.block) finalMessage = `${finalMessage}\n\n${chatDocsRendered.block}`;

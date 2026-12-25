@@ -52,6 +52,7 @@ const NOTICES = {
     `El archivo guardado de "${name}" ya no está disponible. Vuelve a adjuntarlo para que pueda leerlo.`,
   noDocuments: () =>
     'No tengo ningún documento activo en este chat. Adjunta el archivo otra vez para que pueda leerlo.',
+  searchModelMissing: 'Para buscar también por significado, descarga bge-m3 en Configuración → Modelos.',
   noMatch: (words, names) => {
     const quoted = words.map((w) => `"${w}"`);
     const list = quoted.length <= 1
@@ -246,8 +247,9 @@ function skipDocumentsForSmallTalk(prepared, message) {
 // fragmentos) y NINGUNA palabra con contenido de la pregunta aparece en ninguno.
 // Con documentos cortos el modelo ve el texto entero y puede reconocer un
 // sinónimo, así que ahí no se interviene. Devuelve { words, names } o null.
-function checkNoMatchGate({ selection, readText, message, fragmentTokens = null }) {
+function checkNoMatchGate({ selection, readText, message, fragmentTokens = null, externalOrders = {} }) {
   if (!fragmentTokens || selection?.outcome !== 'select') return null;
+  if ((selection.included || []).some((d) => externalOrders[d.id])) return null;
   const docs = selection.included || [];
   if (docs.length === 0) return null;
   if (selection.compare || retriever.isGlobalQuestion(message) || retriever.isSaveRequest(message) || !retriever.looksLikeDocQuestion(message)) return null;
@@ -262,6 +264,32 @@ function checkNoMatchGate({ selection, readText, message, fragmentTokens = null 
     for (const w of found.words) words.set(w.stem, w.word);
   }
   return { words: [...words.values()], names: docs.map((d) => d.name) };
+}
+
+// Búsqueda por significado en los documentos largos del turno. `config` es la
+// función docSearch del perfil activo. Un documento solo entra en `orders` si su
+// mejor fragmento llega al corte; lo demás se queda con BM25.
+async function searchDocuments({ config, dirInfo, selection, readText, message, fragmentTokens = null, signal, search }) {
+  const result = { orders: {}, trace: [], modelMissing: false };
+  const modelId = config?.enabled ? config.model?.modelId : null;
+  if (!modelId || !fragmentTokens || selection?.outcome !== 'select' || selection.compare) return result;
+  if (retriever.isGlobalQuestion(message) || retriever.isSaveRequest(message)) return result;
+  if (retriever.rankChunks([], message).queryTerms.length === 0) return result;
+
+  const embedder = require('./doc.embedder');
+  const threshold = config.params?.threshold?.value ?? 0.45;
+  for (const doc of selection.included || []) {
+    const text = readText(doc.id);
+    if (text == null || Math.ceil(text.length / CHARS_PER_TOKEN_ESTIMATE) <= fragmentTokens) continue;
+    if (!(search || embedder.isAvailable(modelId))) { result.modelMissing = true; break; }
+    const started = Date.now();
+    const found = await (search || embedder.search)({ dirInfo, docId: doc.id, text, query: message, modelId, signal });
+    if (!found) continue;
+    const used = found.top >= threshold;
+    if (used) result.orders[doc.id] = found.order;
+    result.trace.push({ top: Number(found.top.toFixed(3)), lexical: found.lexical, used, indexed: found.indexed, ms: Date.now() - started });
+  }
+  return result;
 }
 
 // ─── Fase 2: armar el bloque con la ventana final ────────────────────────────
@@ -315,9 +343,10 @@ function buildFragmentPart({ doc, text, total, tokens, query, previous, external
   const absentNote = absent.length > 0
     ? ` Palabras de la pregunta que NO aparecen en ninguna parte del documento: ${absent.map((w) => `"${w.word}"`).join(', ')}.`
     : '';
+  const semanticNote = pick.source === 'semantic' ? ' Puede estar dicho con otras palabras; si la respuesta no está en estos fragmentos, dilo y no la inventes.' : '';
   const header =
     `[Documento __INDEX__: ${doc.name} — FRAGMENTOS: recibiste ${indexes.length} de ${chunks.length} fragmentos ` +
-    `(caracteres ${rangeText} de ${total}), ${why}. Lo demás del documento NO lo tienes.${absentNote}]`;
+    `(caracteres ${rangeText} de ${total}), ${why}. Lo demás del documento NO lo tienes.${absentNote}${semanticNote}]`;
 
   return {
     tokens: sentTokens,
@@ -340,13 +369,13 @@ function buildFragmentPart({ doc, text, total, tokens, query, previous, external
 
 // Estima cuántos tokens enviaría este turno, para decidir ANTES de elegir modelo
 // si hace falta la ventana ampliada. Usa 3.5 caracteres por token (conservador).
-function estimateSentTokens({ selection, readText, query = '', previousFragments = {}, fragmentTokens = null }) {
+function estimateSentTokens({ selection, readText, query = '', previousFragments = {}, fragmentTokens = null, externalOrders = {} }) {
   let total = 0;
   for (const doc of selection?.included || []) {
     const text = readText(doc.id);
     if (text == null) continue;
     const tokens = Math.ceil(text.length / CHARS_PER_TOKEN_ESTIMATE);
-    if (fragmentTokens && tokens > fragmentTokens && retriever.hasUsableMatch(text, query, previousFragments?.[doc.id])) {
+    if (fragmentTokens && tokens > fragmentTokens && (externalOrders[doc.id] || retriever.hasUsableMatch(text, query, previousFragments?.[doc.id]))) {
       total += fragmentTokens;
     } else {
       total += tokens;
@@ -383,13 +412,13 @@ function allocateCaps(needs, budget) {
   return caps;
 }
 
-function planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare }) {
+function planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare, externalOrders }) {
   const items = docs.map((doc) => {
     const text = readText(doc.id);
     if (text == null) return { tokens: 0, long: false, matches: false };
     const tokens = countTokens(text);
     const long = !!fragmentTokens && tokens > fragmentTokens;
-    const matches = retriever.hasUsableMatch(text, query, compare ? undefined : previousFragments?.[doc.id]);
+    const matches = !!externalOrders?.[doc.id] || retriever.hasUsableMatch(text, query, compare ? undefined : previousFragments?.[doc.id]);
     return { tokens, long, matches };
   });
   const someMatch = !compare && items.some((it) => it.matches);
@@ -461,7 +490,7 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
   let index = 0;
   const compare = !!selection?.compare;
   const docs = selection?.included || [];
-  const caps = planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare });
+  const caps = planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare, externalOrders });
 
   for (const [position, doc] of docs.entries()) {
     const cap = caps[position];
@@ -648,6 +677,7 @@ module.exports = {
   prepareTurn,
   skipDocumentsForSmallTalk,
   checkNoMatchGate,
+  searchDocuments,
   allocateCaps,
   renderForModel,
   summarizeForCompare,
