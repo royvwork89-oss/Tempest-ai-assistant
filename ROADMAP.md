@@ -1573,15 +1573,12 @@ Alcance definido por el usuario el 15/12/2026; se trabaja después de cerrar la 
 solo reordena los fragmentos que BM25 ya encontró: no resuelve sinónimos. Plan completo y
 riesgos en `claude/avance.md` → "v4.1". Cualquier fallo del rerank vuelve al orden BM25 actual.
 
-- [ ] Fase 1: `rerankOrder` en `pickFragments` y selector de proveedor (`none` por defecto),
-      sin cambiar el comportamiento actual
-- [ ] Fase 2: proveedor de rerank en Node (`createRankingContext` de node-llama-cpp) con
-      `llama-nemotron-rerank-1b-v2` y un puesto auxiliar en el gestor de ciclo de vida
-- [ ] Fase 3: microservicio opcional Python + FastAPI, solo CPU, con contrato HTTP versionado
-      en 127.0.0.1 con token, ciclo de vida propio (arranque al primer uso, cierre del árbol de
-      procesos, PID guardado) y selector de proveedor en Configuración
-- [ ] Fase 4: evaluación en Python (recall@k y MRR de BM25 contra BM25 + rerank) sobre el
-      documento de prueba publicable; embeddings híbridos solo si la medición lo justifica
+- [ ] Fase 1: entrada para un orden externo de fragmentos, sin cambiar el comportamiento actual
+- [ ] Fase 2: medir BM25, `bge-m3` y sus combinaciones con los fragmentos reales y preguntas
+      literales, parafraseadas y sin respuesta
+- [ ] Fase 3: función «Búsqueda en documentos», con umbral para conservar «no encontré»
+- [ ] Fase 4: función «Reordenar resultados»
+- [ ] Fase 5, solo si hace falta: microservicio opcional Python + FastAPI, con su selector
 - [ ] Documentar en `claude/contratos.md`: documentos del chat, perfiles y motor, sección
       "Rerank / sidecar RAG" y la excepción del embedder nomic fuera del gestor
 - [ ] Función «Búsqueda en documentos» en los perfiles de modelos: el embedder deja de estar
