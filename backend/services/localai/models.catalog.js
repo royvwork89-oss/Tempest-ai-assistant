@@ -168,6 +168,9 @@ const EXTRA_MODELS = {
   'nomic-embed': {
     resolvePath: () => path.join(getModelBaseDir('nomic-embed'), 'nomic-embed-text-v1.5.Q4_K_M.gguf')
   },
+  'bge-m3': {
+    resolvePath: () => path.join(getModelBaseDir('bge-m3'), 'bge-m3-Q8_0.gguf')
+  },
   'sd15-fp16': {
     resolvePath: () => path.join(getModelBaseDir('sd15-fp16'), 'v1-5-pruned-emaonly-fp16.safetensors')
   },
@@ -444,6 +447,12 @@ const DOWNLOAD_INFO = {
     sizeBytes: 84106624,
     required: true
   },
+  'bge-m3': {
+    url: 'https://huggingface.co/gpustack/bge-m3-GGUF/resolve/2d48f1737679ad900d5c26c5aad5410e9c70fdca/bge-m3-Q8_0.gguf',
+    sha256: '950f4a8e5e19477a6d3c26d2f162233c20002c601f75e4b002e3239997821167',
+    sizeBytes: 634553760,
+    required: false
+  },
   'sd15-fp16': {
     url: 'https://huggingface.co/Comfy-Org/stable-diffusion-1.5/resolve/9cfd069101959ca3828bf9c04a4419870832b74f/v1-5-pruned-emaonly-fp16.safetensors',
     sha256: 'e9476a13728cd75d8279f6ec8bad753a66a1957ca375a1464dc63b37db6e3916',
@@ -569,6 +578,7 @@ const MODEL_LABELS = {
   'wan22-ti2v-5b-q8': 'Wan 2.2 TI2V 5B Q8 (crea videos en equipos de 12 GB; incluye codificador de texto y VAE)',
   'ffmpeg-bin': 'ffmpeg (corta y convierte el audio antes de transcribir)',
   'nomic-embed': 'nomic-embed (búsqueda por significado en los archivos del proyecto)',
+  'bge-m3': 'bge-m3 Q8_0 (búsqueda por significado en los documentos del chat; licencia MIT)',
   'sd15-fp16': 'Stable Diffusion 1.5 (crea imágenes con «Generar imagen»)',
   'z-image-turbo-q8': 'Z-Image Turbo Q8 (crea imágenes en equipos de 12 GB)',
   'llava-1.6-mmproj': 'Complemento de visión para llava-1.6 (se suma al modelo, no lo reemplaza)',
@@ -588,7 +598,7 @@ const VISION_MODEL_IDS = new Set([
 // Modelos que se ofrecen como descarga opcional en equipos donde no son el
 // recomendado: se ven en Modelos, pero no entran en «Descargar todos».
 const OPTIONAL_ELSEWHERE = new Set(['mmaudio-large-44k-v2']);
-const ALWAYS_OPTIONAL = new Set(['chatterbox-mtl-v3', 'translategemma-4b-q4']);
+const ALWAYS_OPTIONAL = new Set(['chatterbox-mtl-v3', 'translategemma-4b-q4', 'bge-m3']);
 
 function isDownloadAllCandidate(entry, profile) {
   return !entry.optional && (entry.profile === profile || entry.profile === 'both');

@@ -67,7 +67,16 @@ function _autoDubbing(modelId) {
   return { enabled: false, engine: 'python', model: { modelId: modelId || null, path: null }, mmprojPath: null, translator: { source: 'translategemma' }, params };
 }
 
+const SEARCH_THRESHOLD = 0.45;
+
+function _autoDocSearch(modelId) {
+  const params = { threshold: { value: SEARCH_THRESHOLD, origin: 'suggested', suggested: SEARCH_THRESHOLD } };
+  return { enabled: true, engine: 'node-llama-cpp', model: { modelId: modelId || null, path: null }, mmprojPath: null, params };
+}
+
 const MEDIA_FUNCTIONS = ['imageGen', 'videoGen', 'videoSound', 'dubbing'];
+// Un clon no las hereda: en un perfil de usuario nacen apagadas y sin modelo.
+const NOT_CLONED = [...MEDIA_FUNCTIONS, 'docSearch'];
 
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
@@ -89,6 +98,7 @@ function buildAutoProfile(hardwareClass) {
       patch: fn('coder-patch', 'node-llama-cpp'),
       explain: fn('explain-deep', 'node-llama-cpp'),
       documents: fn('doc-read', 'node-llama-cpp'),
+      docSearch: _autoDocSearch(table['doc-search']?.modelId),
       vision: fn('visual', 'ollama'),
       imageGen: _autoImageGen(table['image-gen'].modelId),
       videoGen: _autoVideoGen(table['video-gen']?.modelId),
@@ -175,7 +185,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoDubbing(_withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current))));
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoDocSearch(_withAutoDubbing(_withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current)))));
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -245,6 +255,19 @@ function _withAutoDubbing(data) {
     for (const p of d.profiles.filter(stale)) {
       const kept = p.functions.dubbing;
       p.functions.dubbing = { ..._autoDubbing(expected(p)), enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
+}
+
+function _withAutoDocSearch(data) {
+  const expected = (p) => matrix.MATRIX[p.hardwareClass]['doc-search']?.modelId || null;
+  const stale = (p) => p.origin === 'auto' && (!p.functions?.docSearch || p.functions.docSearch.model?.modelId !== expected(p));
+  if (!data.profiles.some(stale)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles.filter(stale)) {
+      const kept = p.functions.docSearch;
+      p.functions.docSearch = { ..._autoDocSearch(expected(p)), enabled: kept ? kept.enabled === true : true };
     }
   });
   return store.read();
@@ -418,7 +441,7 @@ function duplicateProfile(id, existsByModelId, name) {
   };
   for (const key of Object.keys(source.functions).filter((k) => k !== 'general')) {
     const fn = source.functions[key];
-    if (!MEDIA_FUNCTIONS.includes(key) && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
+    if (!NOT_CLONED.includes(key) && fn && existsByModelId.get(fn.model.modelId)) functions[key] = { ...fn, enabled: fn.enabled !== false };
   }
   return createProfile(
     { name: _uniqueName(wanted, d.profiles), parallel: false, functions },
@@ -580,7 +603,7 @@ function createAutoFromDownloads(existsByModelId) {
   }
   const functions = {};
   for (const [key, fn] of Object.entries(base.functions)) {
-    if (MEDIA_FUNCTIONS.includes(key)) continue;
+    if (NOT_CLONED.includes(key)) continue;
     functions[key] = existsByModelId.get(fn.model.modelId) ? fn : { ...fn, enabled: false };
   }
   return createProfile({ name: _uniqueName(`Automático ${AUTO_NAMES[hardwareClass]}`, d.profiles), parallel: false, functions });

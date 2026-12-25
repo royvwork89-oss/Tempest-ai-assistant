@@ -192,6 +192,22 @@ function _validateDubbing(fn, errors) {
   }
 }
 
+const SEARCH_MODELS = ['bge-m3'];
+
+function _validateSearch(fn, errors) {
+  if (fn.engine !== 'node-llama-cpp') errors.push('docSearch: solo funciona con el motor llama.cpp');
+  const model = fn.model || {};
+  if (model.path) errors.push('docSearch: el modelo se elige del catálogo, no por ruta');
+  if (model.modelId && !SEARCH_MODELS.includes(model.modelId)) errors.push(`docSearch: modelo desconocido "${model.modelId}"`);
+  if (fn.enabled && !model.modelId) errors.push('docSearch: falta el modelo');
+  for (const [name, param] of Object.entries(fn.params || {})) {
+    if (name !== 'threshold') { errors.push(`docSearch: parámetro no válido para esta función "${name}"`); continue; }
+    const value = param && param.value;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) errors.push('docSearch.threshold: valor fuera de rango (0 a 1)');
+    if (param && !['read', 'suggested', 'edited'].includes(param.origin)) errors.push(`docSearch.threshold: origen inválido "${param.origin}"`);
+  }
+}
+
 const PYTHON_VISION_PARAMS = ['maxNewTokens', 'temperature', 'repeatPenalty'];
 const ENGINES = ['node-llama-cpp', 'ollama', 'localai', 'python'];
 
@@ -202,6 +218,7 @@ function _validateFunction(key, fn, knownModelIds, errors) {
   if (key === 'videoGen') return _validateVideo(fn, knownModelIds, errors);
   if (key === 'videoSound') return _validateSound(fn, errors);
   if (key === 'dubbing') return _validateDubbing(fn, errors);
+  if (key === 'docSearch') return _validateSearch(fn, errors);
   const def = FUNCTIONS.find((f) => f.key === key);
   if (fn.engine === 'python' && def && !def.engines.includes('python')) errors.push(`${key}: el motor Python solo sirve para la función Imagen`);
   if (key === 'imageGen' && fn.engine !== 'python') errors.push(`${key}: solo funciona con el motor Python`);

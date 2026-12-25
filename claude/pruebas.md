@@ -6,6 +6,10 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 3, entrega 2: registro, perfiles y catálogo (24/12, NEXUS, node --test)
+- Cambio previo: alta de `docSearch` y `bge-m3`. Primera corrida: 425/427 (las pruebas nuevas no descartaban un aviso previo de `imageGen` al validar un recomendado).
+- Resultado: pasó, 427/427. Sin probar en la app ni la descarga desde la pestaña Modelos.
+
 ### Fase 3, entrega 1: compuerta y consulta sin capas en GPU (24/12, NEXUS, `eval-busqueda.js mixto`, fuera de la app)
 - Mismo documento y preguntas de la fase 2, con `qwen2.5-3b` q5 cargado. Cambio previo: modo `mixto` en el script.
 - Vectores GPU contra `gpuLayers: 0`: parecido 1,00000 en 3 fragmentos. Consulta 56 ms.

@@ -28,6 +28,7 @@ const MATRIX = {
     'coder-patch':      { modelId: 'deepseek-coder-6.7b-q6', provider: 'localai' },
     'coder-heavy':      { modelId: 'hermes-q5',              provider: 'localai' },
     'visual':           { modelId: 'qwen2.5-vl-7b-q4',       provider: 'localai' },
+    'doc-search':       { modelId: 'bge-m3',                 provider: 'embedding' },
     'image-gen':        { modelId: 'z-image-turbo-q8',       provider: 'python' },
     'video-gen':        { modelId: 'wan22-ti2v-5b-q8',       provider: 'python' },
     'video-sound':      { modelId: 'mmaudio-large-44k-v2',   provider: 'python' },
@@ -43,6 +44,7 @@ const MATRIX = {
     'coder-heavy':      { modelId: 'qwen2.5-coder-3b-q8',    provider: 'localai' },
     'coder-patch':      { modelId: 'qwen2.5-coder-3b-q8',    provider: 'localai' },
     'visual':           { modelId: 'llava-1.6',              provider: 'localai' },
+    'doc-search':       { modelId: 'bge-m3',                 provider: 'embedding' },
     'image-gen':        { modelId: 'sd15-fp16',              provider: 'python' },
     'video-gen':        { modelId: 'wan21-t2v-1.3b',         provider: 'python' },
     'dubbing-voice':    { modelId: 'chatterbox-mtl-v3',      provider: 'python' },
@@ -90,7 +92,7 @@ function resolve(alias, hardware = 'desktop', exclude = []) {
 
   // Último recurso: primer modelo disponible que no esté excluido
   for (const [key, entry] of Object.entries(pool)) {
-    if (entry.provider !== 'python' && !exclude.includes(entry.modelId)) {
+    if (!['python', 'embedding'].includes(entry.provider) && !exclude.includes(entry.modelId)) {
       return { ...entry, alias: key };
     }
   }
