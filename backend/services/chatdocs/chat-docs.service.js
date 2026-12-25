@@ -281,14 +281,14 @@ function mergeRanges(chunks, indexes) {
 // Arma el bloque de un documento largo con solo los fragmentos que coinciden con
 // la pregunta. Devuelve null si no hay nada que buscar o no cabe: el llamador
 // cae entonces a completo, muestra repartida o principio y final.
-function buildFragmentPart({ doc, text, total, tokens, query, previous, allowedTokens, countTokens }) {
+function buildFragmentPart({ doc, text, total, tokens, query, previous, externalOrder, allowedTokens, countTokens }) {
   if (allowedTokens < MIN_USEFUL_TOKENS) return null;
 
   const chunks = retriever.splitIntoChunks(text);
   if (chunks.length < 2) return null;
 
   let budgetChars = Math.floor(allowedTokens * (total / tokens) * 0.9);
-  let pick = retriever.pickFragments(chunks, query, { budgetChars, previousIndexes: previous });
+  let pick = retriever.pickFragments(chunks, query, { budgetChars, previousIndexes: previous, externalOrder });
   if (pick.indexes.length === 0) return null;
 
   let indexes = pick.indexes;
@@ -308,7 +308,9 @@ function buildFragmentPart({ doc, text, total, tokens, query, previous, allowedT
   const rangeText = ranges.map((r) => `${r.start + 1}-${r.end}`).join(', ');
   const why = pick.source === 'previous'
     ? 'los mismos del mensaje anterior, porque este mensaje no trae palabras que buscar'
-    : 'elegidos porque coinciden con la pregunta';
+    : pick.source === 'semantic'
+      ? 'elegidos porque tratan de lo que preguntas'
+      : 'elegidos porque coinciden con la pregunta';
   const absent = pick.source === 'query' ? retriever.findMissingWords(text, query).missing : [];
   const absentNote = absent.length > 0
     ? ` Palabras de la pregunta que NO aparecen en ninguna parte del documento: ${absent.map((w) => `"${w.word}"`).join(', ')}.`
@@ -452,7 +454,7 @@ function buildSpreadPart({ doc, text, total, tokens, cap, countTokens }) {
  * @param {number|null} [p.fragmentTokens] - por encima de esto un documento se envía por fragmentos; null = nunca
  * @returns {{block:string, used:Array, omitted:Array}}
  */
-function renderForModel({ selection, readText, countTokens, budgetTokens, query = '', previousFragments = {}, fragmentTokens = null }) {
+function renderForModel({ selection, readText, countTokens, budgetTokens, query = '', previousFragments = {}, fragmentTokens = null, externalOrders = {} }) {
   const used = [];
   const omitted = (selection?.excluded || []).map((d) => ({ id: d.id, name: d.name, reason: d.reason }));
   const parts = [];
@@ -475,6 +477,7 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
     if (fragmentTokens && tokens > fragmentTokens) {
       const frag = buildFragmentPart({
         doc, text, total, tokens, query, previous: compare ? undefined : previousFragments?.[doc.id],
+        externalOrder: externalOrders?.[doc.id],
         allowedTokens: Math.min(fragmentTokens, cap), countTokens,
       });
       if (frag) {

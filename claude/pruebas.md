@@ -4,6 +4,13 @@ Registro de cada intento de prueba, incluidos los que fallaron o se revirtieron.
 
 Formato por intento: fecha · equipo · documento (descripción genérica, nunca contenido) · consulta · cambio aplicado antes (o "ninguno") · resultado (pasó / falló / parcial) · datos técnicos · conclusión y siguiente paso.
 
+## v4.1 — Búsqueda en documentos
+
+### Fase 1: orden externo de fragmentos (24/12, NEXUS, dev, node --test)
+- Sin documento ni consulta en la app. Cambio previo: `externalOrder` en el buscador y el servicio de documentos.
+- Resultado: pasó, 422/422 (5 nuevas). Sin probar en la app.
+- Siguiente: humo en la app con un documento largo y medición con fragmentos reales.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

@@ -235,9 +235,10 @@ function rankChunks(chunks, query) {
  * @param {Object} opts
  * @param {number} opts.budgetChars - máximo de caracteres de texto a enviar
  * @param {number[]} [opts.previousIndexes] - fragmentos enviados en el turno anterior
- * @returns {{indexes:number[], source:'query'|'previous'|'none', queryTerms:string[]}}
+ * @param {number[]} [opts.externalOrder] - fragmentos ya ordenados por otro buscador; vacío = BM25
+ * @returns {{indexes:number[], source:'query'|'semantic'|'previous'|'none', queryTerms:string[]}}
  */
-function pickFragments(chunks, query, { budgetChars, previousIndexes = [] } = {}) {
+function pickFragments(chunks, query, { budgetChars, previousIndexes = [], externalOrder = [] } = {}) {
   if (isGlobalQuestion(query)) return { indexes: [], source: 'none', queryTerms: [] };
   const { ranked, queryTerms } = rankChunks(chunks, query);
   const valid = (previousIndexes || []).filter((i) => Number.isInteger(i) && i >= 0 && i < chunks.length);
@@ -246,7 +247,13 @@ function pickFragments(chunks, query, { budgetChars, previousIndexes = [] } = {}
   let base = [];
   let source = 'none';
 
-  if (ranked.length > 0) {
+  const external = [...new Set(Array.isArray(externalOrder) ? externalOrder : [])]
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < chunks.length);
+
+  if (external.length > 0 && queryTerms.length > 0) {
+    base = external.slice(0, MAX_RANKED);
+    source = 'semantic';
+  } else if (ranked.length > 0) {
     const top = ranked[0].score;
     base = ranked.filter((r) => r.score >= top * MIN_SCORE_RATIO).slice(0, MAX_RANKED).map((r) => r.index);
     source = 'query';
