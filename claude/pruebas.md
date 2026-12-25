@@ -6,6 +6,18 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Prueba del usuario en la app (24/12, NEXUS, dev, Breeze automático, manual inventado de 12 capítulos)
+- Consultas: menú del comedor; descanso pagado; vales de gasolina; distintivo de un repartidor. Cambio previo: ninguno.
+- Resultado: **parcial**. Las 4 respuestas correctas, pero **no hay señal de que actuara la búsqueda por significado**: no se creó ningún `.vec.json` ni se liberó el modelo de chat para indexar. Las 2 paráfrasis las pudo acertar la búsqueda por palabras («pagado», «debe»). No valida la función.
+- Aparte: en «Analiza los archivos adjuntos» la respuesta mezcló los archivos de contexto del proyecto con el manual adjunto; en la consola, el embebido local falló con «Input is longer than the context size».
+- Siguiente: comprobar si Breeze muestra «Búsqueda en documentos» encendida en los datos del usuario.
+- El usuario informa que la función «no estaba activo» en esa prueba. Se repite con preguntas sin palabras del texto (coche, comida del mediodía, maestría o taller: 0,49–0,51 en medición aislada).
+
+### Repetición del usuario con la función activa (25/12, NEXUS, dev, Automático Breeze, mismo manual)
+- Cambio de código previo: ninguno. Mismas cuatro consultas.
+- Resultado: **pasó** (4/4). La búsqueda por significado actuó: se crearon índices `.vec.json`, llegaron más fragmentos (4 de 48) y desapareció la lista de palabras ausentes en las 2 primeras. La del repartidor no la usó (parecido por debajo del corte en la medición aislada, 0,385) y acertó por palabras.
+- Falta: las 3 preguntas sin palabras del texto. Detalle: el aviso de «No encontré» sigue diciendo que busca solo por palabras.
+
 ### Fase 3, entrega 5: bloque en el editor de perfiles (24/12, NEXUS, dev, datos temporales, sin bge-m3 descargado)
 - Cambio previo: bloque nuevo en el editor. Breeze clonado y recomendado desde la ventana del navegador en localhost.
 - Resultado: pasó (clon apagado → encendido con bge-m3 y 0,45 guardado; recomendado permite apagar; botón «Descargar modelo de búsqueda (0,6 GB)»). Sin probar: descargar, usuario sin admin, Electron, desktop.
