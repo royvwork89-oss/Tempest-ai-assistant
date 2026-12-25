@@ -2451,14 +2451,16 @@ La parte principal (generación de texto) ya se implementó en v3.0.0 — ver el
 
 ## 🔮 vX.x
 
+### 🧮 Modelos
+- [ ] Modelo matemático como segunda opción para cálculo, física e ingeniería (el principal
+      sigue siendo el modelo general con código): candidatos `Phi-4-mini-reasoning` en Breeze
+      y `Phi-4-reasoning-plus` en Storm; comparar antes contra `Qwen3-8B` con 10-15 problemas
+
 ### 🏢 Uso profesional — ideas de comparar con otras apps (sin versión asignada)
 Referencia: AnythingLLM, Open WebUI, GPT4All y RAGFlow. Khoj y Locally Uncensored son AGPL: solo
 ideas, sin copiar código.
 
 **Seguridad**
-- [ ] Modelo matemático como segunda opción para cálculo, física e ingeniería (el principal
-      sigue siendo el modelo general con código): candidatos `Phi-4-mini-reasoning` en Breeze
-      y `Phi-4-reasoning-plus` en Storm; comparar antes contra `Qwen3-8B` con 10-15 problemas
 - [ ] Validar `userId`, `projectId` y `chatId` antes de usarlos como rutas de archivo
       (`chat.controller.js` → `buildMemoryOptions`, `memory.service.js` → `getPaths`, y
       `getProjectDataPath`). Visto en el código, sin reproducir: en modo servidor un usuario podría
