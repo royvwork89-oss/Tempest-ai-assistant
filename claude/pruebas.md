@@ -13,6 +13,11 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - Siguiente: comprobar si Breeze muestra «Búsqueda en documentos» encendida en los datos del usuario.
 - El usuario informa que la función «no estaba activo» en esa prueba. Se repite con preguntas sin palabras del texto (coche, comida del mediodía, maestría o taller: 0,49–0,51 en medición aislada).
 
+### Tres preguntas sin palabras del texto (25/12, NEXUS, dev, datos temporales, Breeze, mismo manual)
+- Consultas: dónde dejo mi coche; cuánto vale la comida del mediodía; reembolso de maestría o taller. Sin y con `docSearch`.
+- Sin búsqueda: las 3 «No encontré». Con búsqueda: **parcial**, 2 de 3 correctas (8,2 s con índice; 1,3 s).
+- La 3ª falló: la búsqueda se usó (parecido 0,492, 4/48 fragmentos; en medición aislada el correcto va primero), pero el modelo de 3B respondió que no se menciona y habló del comedor. No relacionó «maestría/taller» con «cursos».
+
 ### Repetición del usuario con la función activa (25/12, NEXUS, dev, Automático Breeze, mismo manual)
 - Cambio de código previo: ninguno. Mismas cuatro consultas.
 - Resultado: **pasó** (4/4). La búsqueda por significado actuó: se crearon índices `.vec.json`, llegaron más fragmentos (4 de 48) y desapareció la lista de palabras ausentes en las 2 primeras. La del repartidor no la usó (parecido por debajo del corte en la medición aislada, 0,385) y acertó por palabras.
