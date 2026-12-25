@@ -24,7 +24,7 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const [uploadBlocks, fsBlocks, snapshotBlocks, linkedFolderBlocks] = await Promise.all([
     uploadProvider.provide({ items, projectDataPath }),
     fsProvider.provide({ items, settings }),
-    snapshotProvider.provide({ items, projectDataPath, userMessage }),
+    snapshotProvider.provide({ items, projectDataPath, userMessage: question }),
     linkedFolderProvider.provide({ items, projectDataPath }),
   ]);
 

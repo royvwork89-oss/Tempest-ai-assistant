@@ -75,8 +75,16 @@ async function _ensureReady() {
 async function getEmbedding(text) {
   try {
     await _ensureReady();
-    const embedding = await _embedContext.getEmbeddingFor(String(text || ''));
-    return Array.from(embedding.vector);
+    let input = String(text || '');
+    for (;;) {
+      try {
+        const embedding = await _embedContext.getEmbeddingFor(input);
+        return Array.from(embedding.vector);
+      } catch (err) {
+        if (!/context size/i.test(err.message) || input.length < 500) throw err;
+        input = input.slice(0, Math.floor(input.length / 2));
+      }
+    }
   } catch (err) {
     console.error('[embed.provider] Error generando embedding local:', err.message);
     return null;
