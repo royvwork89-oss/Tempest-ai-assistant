@@ -212,6 +212,19 @@ async function runExclusiveTask(task, options = {}) {
   }
 }
 
+// Indexar documentos: toma el turno del chat y libera su modelo mientras dura. A
+// diferencia del doblaje, no bloquea a Visión con un aviso ni toca el motor Python.
+async function runEmbedTask(task, options = {}) {
+  const d = _deps();
+  if (_exclusive > 0 || _inflight > 0) return { ran: false, result: null, skipped: 'busy' };
+  const outcome = await d.lifecycle.runExclusive(async () => {
+    const freed = await _freeChat(d);
+    if (!freed.ok) return { ran: false, result: null, skipped: freed.reason };
+    return { ran: true, result: await task(), skipped: null };
+  }, options);
+  return outcome.ran ? outcome.result : { ran: false, result: null, skipped: 'cancelled' };
+}
+
 async function _visionLoaded(d) {
   if (Date.now() - _psCache.at < PS_CACHE_MS) return _psCache.names;
   let names = [];
@@ -263,6 +276,7 @@ module.exports = {
   runVisionTask,
   runImageTask,
   runExclusiveTask,
+  runEmbedTask,
   unloadVisionModel,
   getResidencyState
 };

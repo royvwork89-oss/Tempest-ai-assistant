@@ -6,6 +6,11 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Fase 3, entrega 3: indexador, índice y turno de GPU (24/12, NEXUS, node --test y script con bge-m3 real)
+- Cambio previo: módulos nuevos. Primera corrida: 430/432 (faltaba exportar `getChatDocsDir`; `search` devolvía `null`). Corregido.
+- Real: 4 fragmentos, 2 preguntas dichas con otras palabras. El correcto quedó segundo en ambas (enviado igualmente); parecidos 0,482 y 0,34. 8-10 s la primera, 0,1 s la siguiente.
+- Resultado: pasó con observación sobre el corte. Sin probar: con el modelo de chat cargado en la app ni desde el chat.
+
 ### Fase 3, entrega 2: registro, perfiles y catálogo (24/12, NEXUS, node --test)
 - Cambio previo: alta de `docSearch` y `bge-m3`. Primera corrida: 425/427 (las pruebas nuevas no descartaban un aviso previo de `imageGen` al validar un recomendado).
 - Resultado: pasó, 427/427. Sin probar en la app ni la descarga desde la pestaña Modelos.

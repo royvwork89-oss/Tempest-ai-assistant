@@ -275,6 +275,7 @@ function removeAllForChat(dirInfo) {
 }
 
 module.exports = {
+  getChatDocsDir,
   MAX_STORAGE_CHARS,
   MAX_ACTIVE_DOCS,
   isValidDocId,
