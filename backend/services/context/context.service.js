@@ -88,7 +88,7 @@ function getDefaultSettings() {
       enabled: false,
       scanMode: 'deep',        // 'shallow' (maxDepth=1) | 'deep' (maxDepth=6) — solo preset de UI
       maxDepth: 6,
-      maxFiles: 200,
+      maxFiles: 500,
       maxFileSize: LINKED_FOLDER_DEFAULTS.maxFileSize,
       ignoreGlobs: [
         '**/node_modules/**', '**/.git/**', '**/dist/**', '**/build/**',
@@ -144,7 +144,7 @@ async function projectFileList(projectId, userId, question) {
   const listed = entries.length > 0 ? folderMap.inventory(question, entries) : null;
   if (!listed) return null;
   const cut = loadLinkedFolderManifest(projectDataPath)?.truncated
-    ? '\n\nLa carpeta tiene más de lo que leo: quedaron archivos fuera (límite de 200 archivos, 6 niveles de subcarpetas o tamaño).'
+    ? '\n\nLa carpeta tiene más de lo que leo: quedaron archivos fuera (límite de 500 archivos, 6 niveles de subcarpetas o tamaño).'
     : '';
   return { count: listed.length, text: folderMap.render(listed, MAX_USER_LIST_CHARS, { forUser: true }) + cut };
 }

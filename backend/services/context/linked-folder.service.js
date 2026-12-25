@@ -41,7 +41,7 @@ const LINKED_FOLDER_EXTENSIONS = new Set([
 
 const DEFAULTS = {
   maxDepth: 6,
-  maxFiles: 200,
+  maxFiles: 500,
   // Parche rápido (v-actual): 5MB dejaba afuera libros/PDFs reales (ej. manuales
   // técnicos de 70-80MB). 100MB es más realista sin abrir la puerta a cualquier
   // cosa. Solución definitiva pendiente: chunking + selección por relevancia
@@ -58,6 +58,8 @@ const DEFAULTS = {
 // Evita que una carpeta con cientos de miles de archivos (fuera de EXCLUDED_DIRS)
 // cuelgue el escaneo. maxFiles ya filtra el resultado final; esto protege el crawl en sí.
 const HARD_VISIT_CEILING = 5000;
+
+const PREVIOUS_MAX_FILES = 200;
 
 // Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
 const EXTRACTOR_VERSION = 3;
@@ -210,7 +212,7 @@ function readLinkedFolderFileContent(projectDataPath, contentId) {
 async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = {}) {
   const opts = {
     maxDepth:    options.maxDepth    ?? DEFAULTS.maxDepth,
-    maxFiles:    options.maxFiles    ?? DEFAULTS.maxFiles,
+    maxFiles:    !options.maxFiles || options.maxFiles === PREVIOUS_MAX_FILES ? DEFAULTS.maxFiles : options.maxFiles,
     maxFileSize: options.maxFileSize ?? DEFAULTS.maxFileSize,
     ignoreGlobs: options.ignoreGlobs || DEFAULTS.ignoreGlobs,
   };
