@@ -304,6 +304,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 - Cuatro pruebas pendientes en indomita (24/12 tarde; detalle en pruebas.md → «Cuatro pruebas pendientes»). Copiar y «Guardar .md», «Abrir carpeta» y HTTPS en el mismo equipo quedaron bloqueadas, sin probar: la herramienta de control no escribe contraseñas y la pantalla se bloqueó; falta repetirlas con el usuario presente. recall@k y MRR, con un documento inventado de 30 párrafos y 24 preguntas: BM25 MRR 0,476; bge-m3 0,885; Qwen3-Embedding-4B 0,938 (0,958 con instrucción). Sobre los 10 primeros de bge-m3: bge-reranker 0,927; Qwen3-Reranker 0,972 con su plantilla oficial o con instrucción en español, 0,674 sin plantilla. El GGUF de Qwen3-Reranker trae la plantilla y node-llama-cpp la aplica solo. Nemotron rerank (arquitectura llama-embed) no carga en 3.18.1.
 
+- Duración de la sesión configurable (24/12, indomita, pedido y aprobado por el usuario): sección «Sesión» en Configuración, solo admin; horas de 0 a 720, con 0 = no se cierra y 2 por defecto. Archivos: settings.service.js, auth.service.js, middleware/auth.middleware.js, routes/server.routes.js (`GET|PUT /session-duration`; `PUT /server-mode` rechaza abrir la red con 0), frontend/settings.html, modules/settings.js, tests/session.duration.test.js (nuevo, 4 pruebas) y contratos.md. `node --test` 417/417 en indomita. Sin probar en la app: la sección en pantalla, ni con un usuario sin permisos de administrador. Hallazgo sin tocar: la interfaz ignora `X-Renewed-Token`, así que la sesión cuenta desde el inicio de sesión aunque se use.
+
 ## Dónde se probó (v4.0.1)
 
 | Prueba | Desktop (indomita) | Laptop (NEXUS) |
@@ -464,6 +466,13 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 "DOCUMENTOS DEL CHAT (v3.1.0)".
 
 ## Borrador para DECISIONS.md
+
+### Duración de la sesión configurable (24/12, indomita)
+- Opciones evaluadas: variable de entorno; duración por usuario; meterla en la ruta del modo servidor; ajuste global en Configuración con ruta propia.
+- Elegida: ajuste global `sessionHours` en settings.json (0–720, 2 por defecto) con `GET|PUT /session-duration` solo admin. Además de firmar el token con esa duración, el middleware revisa `iat`, para que bajar el valor también cierre las sesiones abiertas con 0 (un token sin `exp` no vence solo).
+- Descartadas: la variable de entorno no tiene interfaz; la duración por usuario es más compleja y no se pidió; mezclarla con el modo servidor junta dos cosas distintas.
+- Seguridad: no se permite 0 con el modo servidor activo, ni activar el modo servidor con 0.
+- Limitación: el 0 no evita el primer inicio de sesión. La interfaz ignora `X-Renewed-Token`, así que la sesión cuenta desde que se inicia.
 
 ### Cifrado opcional del modo servidor (23/12 noche, NEXUS, sin commit)
 - Hecho: interruptor «Cifrar las conexiones (HTTPS)», apagado por defecto; con él apagado el servidor escucha como antes. Cliente Electron con huella fijada en la primera conexión.

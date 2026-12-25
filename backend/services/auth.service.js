@@ -10,8 +10,21 @@ const { DATA_DIR } = require('../config/appPaths');
 
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const SECRET_FILE = path.join(DATA_DIR, 'jwt-secret');
-const TOKEN_EXPIRY = '2h';
 const FILE_TICKET_EXPIRY = '1m';
+
+function sessionHours() {
+  return require('./settings.service').getSessionHours();
+}
+
+function tokenOptions() {
+  const hours = sessionHours();
+  return hours > 0 ? { expiresIn: `${hours}h` } : {};
+}
+
+function isSessionExpired(payload) {
+  const hours = sessionHours();
+  return hours > 0 && Math.floor(Date.now() / 1000) - payload.iat > hours * 3600;
+}
 
 // Clave propia de cada instalación: se crea una sola vez y vive junto a los datos.
 function loadSecret() {
@@ -89,7 +102,7 @@ async function login(username, password) {
   const token = jwt.sign(
     { id: user.id, username: user.username, role: user.role },
     JWT_SECRET,
-    { expiresIn: TOKEN_EXPIRY }
+    tokenOptions()
   );
 
   return { token, user: { id: user.id, username: user.username, role: user.role } };
@@ -107,7 +120,7 @@ function renewToken(payload) {
   const token = jwt.sign(
     { id: payload.id, username: payload.username, role: payload.role },
     JWT_SECRET,
-    { expiresIn: TOKEN_EXPIRY }
+    tokenOptions()
   );
   return token;
 }
@@ -286,5 +299,6 @@ module.exports = {
   initDefaultAdmin, login, verifyToken, renewToken, createUser, deleteUser, listUsers,
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
   setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,
-  findUser, setUserModelProfiles, hasDefaultAdminPassword, createFileTicket, verifyFileTicket
+  findUser, setUserModelProfiles, hasDefaultAdminPassword, createFileTicket, verifyFileTicket,
+  isSessionExpired
 };

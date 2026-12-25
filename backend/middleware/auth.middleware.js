@@ -1,6 +1,6 @@
 'use strict';
 
-const { verifyToken, renewToken, isTokenRevoked, findUser } = require('../services/auth.service');
+const { verifyToken, renewToken, isTokenRevoked, findUser, isSessionExpired } = require('../services/auth.service');
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers['authorization'];
@@ -17,6 +17,10 @@ function authMiddleware(req, res, next) {
   const payload = verifyToken(token);
 
   if (!payload) {
+    return res.status(401).json({ ok: false, error: 'Token inválido o expirado' });
+  }
+
+  if (isSessionExpired(payload)) {
     return res.status(401).json({ ok: false, error: 'Token inválido o expirado' });
   }
 

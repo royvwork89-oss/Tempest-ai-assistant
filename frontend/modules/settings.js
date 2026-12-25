@@ -896,6 +896,34 @@ async function _bindServerMode() {
   try { await load(); } catch (err) { console.warn('[settings] modo servidor:', err.message); }
 }
 
+async function _bindSessionDuration() {
+  const section = document.getElementById('settingsSessionSection');
+  const input = document.getElementById('settingsSessionHours');
+  const statusText = document.getElementById('settingsSessionStatus');
+  if (!section || !input) return;
+  const say = (text) => { statusText.textContent = text; statusText.classList.toggle('hidden', !text); };
+  const load = async () => {
+    const data = await (await fetchWithAuth(`${BASE_URL}/session-duration`)).json();
+    if (data.ok) input.value = data.hours;
+  };
+  input.onchange = async () => {
+    const res = await fetchWithAuth(`${BASE_URL}/session-duration`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hours: Number(input.value) })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      input.value = data.hours;
+      return say(data.hours === 0 ? 'La sesión no se cerrará sola.' : `La sesión se cerrará ${data.hours} h después de iniciarla.`);
+    }
+    await load();
+    say(data.error);
+  };
+  section.classList.remove('hidden');
+  try { await load(); } catch (err) { console.warn('[settings] sesión:', err.message); }
+}
+
 async function _bindHardwareProfileToggle() {
   const laptopBtn = document.getElementById('settingsProfileLaptopBtn');
   const desktopBtn = document.getElementById('settingsProfileDesktopBtn');
@@ -1975,6 +2003,7 @@ export async function initSettings(isAdmin) {
   // defensa en profundidad además de ocultar la sección, no solo cosmético.
   if (_isAdmin) _bindUpdateCheck();
   if (_isAdmin) await _bindServerMode();
+  if (_isAdmin) await _bindSessionDuration();
   await _bindHardwareProfileToggle();
   await _bindResponseLanguage();
   initModelProfiles({ isAdmin: _isAdmin, onDownloadsVisible: _setDownloadsPolling });

@@ -258,9 +258,24 @@ function setTlsMode(enabled) {
   _writeSettings({ tlsMode: enabled === true });
 }
 
+const SESSION_HOURS_DEFAULT = 2;
+const SESSION_HOURS_MAX = 720;
+
+function getSessionHours() {
+  const hours = _readSettings().sessionHours;
+  return Number.isInteger(hours) && hours >= 0 && hours <= SESSION_HOURS_MAX ? hours : SESSION_HOURS_DEFAULT;
+}
+
+function setSessionHours(hours) {
+  _writeSettings({ sessionHours: hours });
+}
+
 module.exports = {
   getTlsMode,
   setTlsMode,
+  getSessionHours,
+  setSessionHours,
+  SESSION_HOURS_MAX,
   setModelsDirSetting,
   setModelLocation,
   clearModelsDirPrevious,

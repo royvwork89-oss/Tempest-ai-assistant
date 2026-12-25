@@ -252,6 +252,16 @@
           <p id="settingsServerModeStatus" class="settings-hint hidden"></p>
         </div>
 
+        <div id="settingsSessionSection" class="settings-section hidden">
+          <div class="settings-section-title">Sesión</div>
+          <div class="settings-row">
+            <span class="settings-label">Cerrar la sesión después de (horas)</span>
+            <input type="number" id="settingsSessionHours" class="settings-input" min="0" max="720" step="1" style="width:6rem" />
+          </div>
+          <p class="settings-hint">0 = la sesión no se cierra sola. El cambio también se aplica a las sesiones ya abiertas. Con el modo servidor activo no se permite 0.</p>
+          <p id="settingsSessionStatus" class="settings-hint hidden"></p>
+        </div>
+
         <div id="settingsSearchProviderSection" class="settings-section hidden">
           <div class="settings-section-title">Motor de búsqueda</div>
           <div class="settings-row">
