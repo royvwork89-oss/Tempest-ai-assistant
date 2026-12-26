@@ -354,7 +354,8 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   const failed = [];
   const hashes = [];
 
-  for (const file of selected) {
+  for (const [position, file] of selected.entries()) {
+    options.onProgress?.({ current: position + 1, total: selected.length, name: file.relativePath });
     const key = prefix + file.relativePath;
     const prev = existing.files?.[key];
     const changed = !prev || prev.mtimeMs !== file.mtimeMs || prev.sizeBytes !== file.sizeBytes

@@ -36,6 +36,7 @@ router.get('/project/:projectId/context/snapshot/status', authMiddleware, requir
 router.post('/project/:projectId/patch/apply',             authMiddleware, requireExistingProjectParam, localOnly, ctrl.applyPatch);
 router.get('/project/:projectId/patch/applied',            authMiddleware, requireExistingProjectParam, ctrl.getAppliedPatches);
 router.post('/project/:projectId/context/snapshot/toggle', authMiddleware, requireExistingProjectParam, localOnly, ctrl.toggleSnapshot);
+router.get('/project/:projectId/context/linked-folder/progress', authMiddleware, requireExistingProjectParam, localOnly, ctrl.linkedFolderProgress);
 router.post('/project/:projectId/context/linked-folder/refresh', authMiddleware, requireExistingProjectParam, localOnly, ctrl.refreshLinkedFolder);
 router.delete('/project/:projectId/context/linked-folder/:folderId', authMiddleware, requireExistingProjectParam, localOnly, ctrl.removeLinkedFolder);
 router.get('/fs/browse', authMiddleware, adminMiddleware, localOnly, ctrl.browsePath);

@@ -75,7 +75,7 @@ export async function openContextFilesModal(projectId) {
   });
 
   // ── Explorador de carpetas ─────────────────────────────────
-  function attachFolderBrowser(inputEl, browseBtnEl) {
+  function attachFolderBrowser(inputEl, browseBtnEl, onPick) {
     if (!browseBtnEl) return;
     let browseDropdown = null;
 
@@ -116,6 +116,7 @@ export async function openContextFilesModal(projectId) {
             e.stopPropagation();
             inputEl.value = data.path.replace(/\\/g, '/');
             removeBrowseDropdown();
+            onPick?.();
           };
           browseDropdown.appendChild(selectItem);
         }
@@ -158,6 +159,7 @@ export async function openContextFilesModal(projectId) {
         if (folderPath) {
           inputEl.value = folderPath.replace(/\\/g, '/');
           removeBrowseDropdown();
+          onPick?.();
         }
         return;
       }
@@ -288,7 +290,7 @@ export async function openContextFilesModal(projectId) {
   refreshBtn = freshRefresh;
   addInput.value = '';
   setFolderStatus('');
-  attachFolderBrowser(addInput, addBrowse);
+  attachFolderBrowser(addInput, addBrowse, () => addBtn.click());
 
   function setFolderStatus(text, kind = 'empty') {
     folderStatus.textContent = text;
@@ -297,6 +299,9 @@ export async function openContextFilesModal(projectId) {
 
   function renderFolders(folders) {
     folderList.innerHTML = '';
+    if (folders.length === 0) {
+      folderList.innerHTML = '<p class="context-empty">No hay carpetas agregadas. Elige una con 📁 o escribe su ruta.</p>';
+    }
     refreshBtn.disabled  = folders.length === 0;
     for (const folder of folders) {
       const row = document.createElement('div');
@@ -351,12 +356,26 @@ export async function openContextFilesModal(projectId) {
     }
   }
 
+  function watchProgress() {
+    return setInterval(async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/project/${projectId}/context/linked-folder/progress`, { headers: authH() });
+        const { progress } = await res.json();
+        if (progress && addBtn.disabled) {
+          setFolderStatus(`Leyendo ${progress.current} de ${progress.total} (faltan ${progress.total - progress.current}): ${progress.name}`);
+        }
+      } catch (_) {}
+    }, 1000);
+  }
+
   async function scanFolders(body) {
+    const timer = watchProgress();
     const data = await folderRequest('/refresh', {
       method: 'POST',
       headers: authH({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body),
     }, 'Leyendo…');
+    clearInterval(timer);
     await loadFolders();
     await renderItems();
     if (!data.ok) {

@@ -257,6 +257,14 @@ function writeFolders(projectId, userId, mutate) {
   return settings.linkedFolders;
 }
 
+const folderProgress = new Map();
+
+// GET /project/:projectId/context/linked-folder/progress
+function linkedFolderProgress(req, res) {
+  const key = `${req.user?.id || 'local-user'}:${req.params.projectId}`;
+  res.json({ ok: true, progress: folderProgress.get(key) || null });
+}
+
 // POST /project/:projectId/context/linked-folder/refresh
 // { path } agrega la carpeta o la vuelve a leer, { id } lee una, sin cuerpo lee todas.
 async function refreshLinkedFolder(req, res) {
@@ -315,7 +323,7 @@ async function refreshLinkedFolder(req, res) {
         for (const key of ['maxDepth', 'maxFiles', 'maxFileSize', 'ignoreGlobs']) {
           if (target[key] !== undefined) options[key] = target[key];
         }
-        const result = await linkedService.generateLinkedFolderIndex(projectDataPath, target.path, { ...options, folder: target });
+        const result = await linkedService.generateLinkedFolderIndex(projectDataPath, target.path, { ...options, folder: target, onProgress: (p) => folderProgress.set(lockKey, p) });
         for (const key of Object.keys(totals)) totals[key] += result[key];
         failed.push(...result.failed);
         entry = {
@@ -351,6 +359,7 @@ async function refreshLinkedFolder(req, res) {
     res.status(500).json({ ok: false, error: err.message });
   } finally {
     busyProjects.delete(lockKey);
+    folderProgress.delete(lockKey);
   }
 }
 
@@ -697,4 +706,4 @@ async function browsePath(req, res) {
   }
 }
 
-module.exports = { listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, refreshLinkedFolder, removeLinkedFolder };
+module.exports = { listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, linkedFolderProgress, refreshLinkedFolder, removeLinkedFolder };

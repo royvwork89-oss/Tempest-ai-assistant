@@ -12,6 +12,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Ventana de archivos de contexto: recuadro de carpetas (26/12, NEXUS, pedido y aprobado por el usuario)
+- Las rutas van en su propio recuadro, igual al de archivos; elegir con 📁 agrega de una vez. **Sin probar** (falta que el usuario reabra Tempest). Capturas: 206D antes.
+
+### Avance de lectura de carpetas (26/12, NEXUS, pedido y aprobado)
+- «Leyendo N de M (faltan X): archivo». Endpoint nuevo en memoria. **Sin probar en la app.** Origen: la carpeta de pruebas del usuario, con 16 imágenes, parecía trabada en «Leyendo…».
+
 ### Que invente menos, bloque E (26/12, NEXUS, aprobado)
 - Decisión del usuario (26/12): sin el aviso «no pude comprobar de qué frase sale»; solo se avisa cuando algo no cuadra (palabra ausente, cifra o nombre que no sale, respuesta de memoria). Probado con la prueba automática, sin probar en la app.
 - Cita obligatoria comprobada por código, más revisión de nombres propios.
