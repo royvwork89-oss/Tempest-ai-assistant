@@ -21,7 +21,7 @@ test('deja la cita solo si es real y sostiene la cifra', () => {
   assert.match(good.text, /Cita:/);
   const title = reviewReply({ answer: 'Son 12 días.\nCita: Reglamento de la oficina de ejemplo.', sources, quoted: true });
   assert.equal(title.text, 'Son 12 días.');
-  assert.match(title.notice, /de qué frase/);
+  assert.equal(title.notice, '');
   const none = reviewReply({ answer: 'No lo encontré.\nCita: El programa se graba desde Tenerife.', sources, quoted: true });
   assert.deepEqual(none, { text: 'No lo encontré.', notice: '' });
   assert.deepEqual(unknownNames('Se graba en las islas, parte de la Antártida. Claro.', sources), ['Antártida']);

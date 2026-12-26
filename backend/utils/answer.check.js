@@ -58,14 +58,7 @@ function reviewReply({ answer, sources, question = '', absent = [], quoted: quot
   if (!quoteAsked) return { text: answer, notice: sourceNotice({ answer, sources, question, absent }) };
   const { body, ok } = checkQuote(answer, sources);
   if (ABSTAIN.test(body)) return { text: body, notice: '' };
-  let notice = sourceNotice({ answer: body, sources, question, absent, quoted: true });
-  if (!ok) {
-    const unchecked = 'no pude comprobar de qué frase sale';
-    notice = notice
-      ? notice.replace('. Compruébalo', ` y ${unchecked}. Compruébalo`)
-      : `\n\nAviso: ${unchecked}. Compruébalo antes de darlo por bueno.`;
-  }
-  return { text: ok ? answer : body, notice };
+  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true }) };
 }
 
 // Aviso que escribe Tempest debajo de la respuesta; no bloquea nada.

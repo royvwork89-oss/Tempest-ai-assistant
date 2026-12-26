@@ -13,6 +13,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 ## Hecho
 
 ### Que invente menos, bloque E (26/12, NEXUS, aprobado)
+- Decisión del usuario (26/12): sin el aviso «no pude comprobar de qué frase sale»; solo se avisa cuando algo no cuadra (palabra ausente, cifra o nombre que no sale, respuesta de memoria). Probado con la prueba automática, sin probar en la app.
 - Cita obligatoria comprobada por código, más revisión de nombres propios.
 - Medido (una pasada): documentos inventados, inventos 2 (antes del E, 3), ambos con aviso, largo 7/7. Documentos del usuario: dato presente 10 de 12, los 3 ausentes dijo que no.
 - **Límites vistos:** una cita real pero que no contesta la pregunta pasa (la de la isla sigue mal y sin aviso); respuestas correctas sin cita llevan aviso (ruido); un «No lo encontré» de más. **Sin probar:** desktop, documentos del chat y adjuntos (no piden cita), ver en la ventana el reemplazo del texto, Cita en conversaciones largas.
