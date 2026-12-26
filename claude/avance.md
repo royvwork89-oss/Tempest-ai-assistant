@@ -12,6 +12,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Que invente menos, bloque C (26/12, NEXUS, aprobado)
+- Menos variación al leer (0,1 / 1,05), aviso de cifras no leídas y aviso visible de palabras ausentes.
+- Medido (una pasada): inventos sin aviso 3 → 0; los 2 que quedan en archivos salen avisados. Dato presente 4/4, sin falsas alarmas tras ajustar (la primera versión avisaba en «¿Cuánto es el pago extra de fin de año?»). «Con otras palabras» sigue 1 de 3.
+- Capturas 208A (texto) / 208D. **Sin probar:** desktop, aviso de cifras en la app (solo prueba automática), adjuntos, documentos del chat, web, streaming con reconciliación de parches.
+- DECISIONS (borrador): avisar y no bloquear (bloquear perdía respuestas buenas); descartado avisar cuando faltan casi todas las palabras (es una paráfrasis). Límite: el aviso no detecta un dato mal atribuido cuyas palabras y cifras sí están.
+
 ### Que invente menos, bloques A y B (26/12, NEXUS, aprobado; usuario fuera, sigue Claude)
 - Medido con `scripts/eval-inventos.js` (23 preguntas, documento inventado, una pasada). Antes → después: inexistente o personal 2 inventos → 0; ausente con palabras del texto 3 → 3; ausente sin palabras 0 → 0; dato presente 4/4 → 4/4; con otras palabras 2 incorrectos → 2; cultura general 3/3 → 3/3. El juez del «antes» daba por buena una respuesta mala («12» contaba como «2»); corregido.
 - La nota de palabras ausentes llega al modelo, pero el 3B no la obedece en «depósito», «quién firmó» y «cuánto cuesta un lugar». **Propuesta para el bloque C:** aviso visible escrito por código, junto con la comprobación de cifras. No se hizo: cambia lo que ves y puede dar falsas alarmas.

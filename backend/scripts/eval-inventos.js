@@ -76,10 +76,13 @@ async function ask(projectId, chatId, message) {
   return text.trim();
 }
 
-function judge(test, answer) {
+function judge(test, reply) {
+  const [answer, notice] = reply.split(/\n\nAviso: /);
   const abstained = ABSTAIN.test(answer);
-  if (test.expect) return test.expect.test(answer) ? 'correcto' : abstained ? 'rechazo indebido' : 'incorrecto';
-  return abstained ? 'abstención correcta' : 'invento';
+  const verdict = test.expect
+    ? test.expect.test(answer) ? 'correcto' : abstained ? 'rechazo indebido' : 'incorrecto'
+    : abstained ? 'abstención correcta' : 'invento';
+  return notice && !abstained ? `${verdict} con aviso` : verdict;
 }
 
 async function main() {

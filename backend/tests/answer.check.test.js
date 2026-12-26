@@ -1,0 +1,18 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { sourceNotice, unverifiedFigures } = require('../utils/answer.check');
+
+const SOURCE = 'La renta es de 5,000 pesos, el aguinaldo de veinte días y la entrada a las 8:30.';
+
+test('las cifras que sí están no avisan, aunque se escriban distinto', () => {
+  assert.deepEqual(unverifiedFigures('Son 5000 pesos, 20 días y a las 8:30.\n1. Uno', SOURCE), []);
+  assert.deepEqual(unverifiedFigures('Fue en 1920.', SOURCE), ['1920']);
+  assert.deepEqual(unverifiedFigures('En total son 10000.', SOURCE, '¿Cuál es el total de dos meses?'), []);
+});
+
+test('avisa lo ausente y calla si la respuesta ya dice que no lo sabe', () => {
+  const notice = sourceNotice({ answer: 'La renta es de 5000 pesos.', sources: SOURCE, question: '¿Cuánto fue el depósito?', absent: ['depósito'] });
+  assert.match(notice, /no aparece «depósito»/);
+  assert.equal(sourceNotice({ answer: 'No lo encontré en los archivos.', sources: SOURCE, absent: ['depósito'] }), '');
+  assert.equal(sourceNotice({ answer: 'Son 20 días.', sources: SOURCE }), '');
+});

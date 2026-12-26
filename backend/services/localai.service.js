@@ -519,11 +519,12 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   try {
     const isPatchMode = options.mode === 'coder' && options.variant === 'patch';
     const profileValues = profileParams.getParamsFor(options.primaryModel || 'hermes-q4') || {};
-    const temperature = isPatchMode ? 0.2 : (profileValues.temperature ?? 0.3);
+    // Al leer archivos se baja la variación; los valores puestos en el perfil mandan.
+    const temperature = isPatchMode ? 0.2 : (profileValues.temperature ?? (options.grounded ? 0.1 : 0.3));
     // Patch mode exige repetir texto: el SEARCH copia el archivo y el REPLACE
     // copia el SEARCH. Penalizar la repetición va contra esa tarea.
     // 1.0 = sin penalización.
-    const repeatPenalty = isPatchMode ? 1.0 : (profileValues.repeatPenalty ?? 1.18);
+    const repeatPenalty = isPatchMode ? 1.0 : (profileValues.repeatPenalty ?? (options.grounded ? 1.05 : 1.18));
     const maxTokens = options.maxTokens || getMaxTokens(options.primaryModel, message, options.mode || 'general', options.hardwareProfile || 'laptop');
     console.log(`[DIAGNOSTICO maxTokens] options.maxTokens=${options.maxTokens} | maxTokens final=${maxTokens} | promptTokens estimado=${meta.promptTokens}`);
 

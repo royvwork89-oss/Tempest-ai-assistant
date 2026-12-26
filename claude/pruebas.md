@@ -75,6 +75,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 26/12 · NEXUS · reglamento inventado · 23 preguntas de `eval-inventos.js` en proyecto y chat general · cambio antes: bloque B · **parcial** · Qwen2.5 3B q5, Breeze, una pasada; chat general sin inventos (antes 2), archivos con 3 inventos igual que antes · siguiente: bloque C.
 
+- 26/12 · NEXUS · reglamento inventado · 23 preguntas de `eval-inventos.js` · cambio antes: bloque C · **falló** (falsa alarma en una respuesta correcta) · 2 inventos avisados, 0 sin aviso · siguiente: avisar solo si faltan la mitad o menos de las palabras.
+- 26/12 · NEXUS · mismo documento y preguntas · cambio antes: ajuste del aviso · **pasó** · 0 inventos sin aviso, 0 falsas alarmas; «con otras palabras» 1/3 · siguiente: bloque D.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

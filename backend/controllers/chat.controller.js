@@ -16,6 +16,7 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
+const { sourceNotice } = require('../utils/answer.check');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
@@ -1057,9 +1058,10 @@ async function chat(req, res) {
       finalMessage = `[DESCRIPCIÓN DE LA IMAGEN]\n${visionDescription}\n[FIN DESCRIPCIÓN]\n\n${webSearchContext}\n\nINSTRUCCIÓN: NO repitas la descripción. Responde DIRECTAMENTE a la pregunta usando los resultados de búsqueda. Si los resultados identifican el juego/lugar/producto, responde con esa información específica.\n\nPregunta: ${rawTrimmed || 'Analiza la imagen.'}`;
     }
 
+    let projectGrounding = { hint: '', absent: [], sources: '' };
     if (!webSearchContext && attachmentNames.length === 0 && !chatDocsPrepared?.selection?.included?.length) {
-      const hint = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed);
-      if (hint) finalMessage = `${finalMessage}\n\n${hint}`;
+      projectGrounding = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed);
+      if (projectGrounding.hint) finalMessage = `${finalMessage}\n\n${projectGrounding.hint}`;
     }
 
     const historialMessage = rawTrimmed;
@@ -1207,6 +1209,7 @@ async function chat(req, res) {
       skipHistory: !!chatDocsRendered?.used?.length && !!(chatDocsPrepared?.newDocsThisTurn || chatDocsPrepared?.compareTurn),
       maxTokens: webSearchContext ? 650 : null,
       dynamicMaxChars,
+      grounded: effectiveMode !== 'coder' && !!(webSearchContext || chatDocsRendered?.used?.length || projectGrounding.sources || attachmentNames.length),
       signal: abortController.signal,
       onQueued: () => {
         res.write('data: [QUEUED]\n\n');
@@ -1529,6 +1532,21 @@ async function chat(req, res) {
         trace.patchPathAdded = true;
         replacedReply = withPath.text;
         fullReply = withPath.text;
+      }
+    }
+
+    if (streamOptions.grounded && fullReply) {
+      const notice = sourceNotice({
+        answer: fullReply,
+        sources: `${finalMessage}\n${projectGrounding.sources}`,
+        question: rawTrimmed,
+        absent: projectGrounding.absent,
+      });
+      if (notice) {
+        fullReply += notice;
+        if (replacedReply) replacedReply += notice;
+        res.write(`data: ${JSON.stringify(notice)}\n\n`);
+        trace.sourceNotice = true;
       }
     }
 

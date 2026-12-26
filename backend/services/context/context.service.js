@@ -183,20 +183,27 @@ async function projectNotFound(projectId, userId, question) {
 }
 
 // Va pegado a la pregunta: el modelo chico hace más caso ahí que en el system prompt.
-async function projectQuestionHint(projectId, userId, question) {
-  if (!projectId || projectId === 'general' || !notFound.isFactQuestion(question)) return '';
+async function projectBlocks(projectId, userId) {
+  if (!projectId || projectId === 'general') return [];
   const { items } = loadIndex(projectId, userId);
-  if (items.some((i) => i.enabled !== false && !isProjectFile(i))) return '';
+  if (items.some((i) => i.enabled !== false && !isProjectFile(i))) return [];
   const projectDataPath = getProjectDataPath(projectId, userId);
-  const blocks = [
+  return [
     ...await uploadProvider.provide({ items, projectDataPath }),
     ...await linkedFolderProvider.provide({ items, projectDataPath }),
   ];
-  const words = notFound.factWords(question);
-  if (blocks.length === 0 || !words) return '';
+}
+
+async function projectQuestionHint(projectId, userId, question) {
+  const blocks = await projectBlocks(projectId, userId);
+  const sources = blocks.map((b) => `${b.relPath || b.name}\n${b.content}`).join('\n');
+  const words = notFound.isFactQuestion(question) ? notFound.factWords(question) : null;
+  if (blocks.length === 0 || !words) return { hint: '', absent: [], sources };
   const absent = words.split(' ').filter((word) => !matchesFiles(blocks, word));
   const missing = absent.length > 0 ? ` En los archivos no aparece: ${absent.map((w) => `"${w}"`).join(', ')}.` : '';
-  return `(Contesta solo con lo que dicen los archivos del proyecto.${missing} Si ahí no está el dato que pido, di que no lo encontraste; no lo deduzcas de otro dato.)`;
+  const hint = `(Contesta solo con lo que dicen los archivos del proyecto.${missing} Si ahí no está el dato que pido, di que no lo encontraste; no lo deduzcas de otro dato.)`;
+  // Si faltan casi todas, la pregunta usa otras palabras y avisar sería falsa alarma.
+  return { hint, absent: absent.length * 2 <= words.split(' ').length ? absent : [], sources };
 }
 
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */
