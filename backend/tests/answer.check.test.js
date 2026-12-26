@@ -4,6 +4,15 @@ const { sourceNotice, unverifiedFigures } = require('../utils/answer.check');
 
 const SOURCE = 'La renta es de 5,000 pesos, el aguinaldo de veinte días y la entrada a las 8:30.';
 
+test('avisa cuando contesta un dato sin haber leído archivos', () => {
+  const { memoryNotice } = require('../utils/answer.check');
+  const report = { total: 2, used: [], mode: 'none' };
+  assert.match(memoryNotice({ answer: 'Fue en 1920.', report, factQuestion: true }), /de memoria/);
+  assert.equal(memoryNotice({ answer: 'No lo encontré.', report, factQuestion: true }), '');
+  assert.equal(memoryNotice({ answer: 'Fue en 1920.', report: { ...report, used: [{}] }, factQuestion: true }), '');
+  assert.equal(memoryNotice({ answer: 'Claro.', report, factQuestion: false }), '');
+});
+
 test('las cifras que sí están no avisan, aunque se escriban distinto', () => {
   assert.deepEqual(unverifiedFigures('Son 5000 pesos, 20 días y a las 8:30.\n1. Uno', SOURCE), []);
   assert.deepEqual(unverifiedFigures('Fue en 1920.', SOURCE), ['1920']);

@@ -12,6 +12,7 @@ const MIN_SCORE_RATIO = 0.4;
 const MIN_HEAD_CHARS = 400;
 const MIN_SAMPLE_CHARS = 700;
 const MAX_LIST_CHARS = 1000;
+const SMALL_PROJECT_CHARS = 6000;
 const FILES_WORD_RE = /\b(archivos?|documentos?|carpeta|proyecto)\b/i;
 const FILLER = new Set(['resume', 'resumen', 'resumir', 'resumeme', 'lista', 'listar', 'listame', 'enlista',
   'tema', 'punto', 'principal', 'principales', 'clave', 'idea', 'general', 'proyecto', 'carpeta', 'contenido', 'contexto']);
@@ -108,7 +109,12 @@ function matchesFiles(blocks, question = '') {
   return !!words && retriever.rankChunks(files.flatMap((f) => f.chunks), words).ranked.length > 0;
 }
 
-function selectFiles({ blocks, question = '', maxChars, preferred = [] }) {
+// Preguntas con palabras propias: ahí vale la pena buscar también por significado.
+function wantsMeaning(question = '') {
+  return String(question).includes('?') && retriever.tokenize(question).some((w) => !FILLER.has(w));
+}
+
+function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [] }) {
   const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], chunks: retriever.splitIntoChunks(b.content) }));
   const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
   if (files.length === 0) return { blocks: [], note: '', report };
@@ -164,18 +170,36 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [] }) {
       const pending = named.filter((f) => f.ranges.length === 0);
       const caps = allocateCaps(pending.map((f) => f.content.length), room);
       pending.forEach((f, i) => takeSample(f, caps[i]));
+    } else if (meaning.length > 0) {
+      report.mode = 'meaning';
+      for (const m of meaning) {
+        const file = files.find((f) => f.relPath === m.relPath);
+        if (!file || m.end - m.start > room) continue;
+        file.ranges.push({ start: m.start, end: m.end });
+        room -= m.end - m.start;
+      }
     } else if (chosen.length > 0 || (words && !others.matched && folderMap.locate(entries, words).length > 0)) {
       report.mode = 'located';
       const found = chosen.length > 0 ? chosen.slice(0, folderMap.MAX_LOCATED) : folderMap.locate(entries, words).map((e) => e.file);
       const pending = found.filter((f) => f.ranges.length === 0);
       const caps = allocateCaps(pending.map((f) => f.content.length), room);
       pending.forEach((f, i) => takeSample(f, caps[i]));
+    } else if (words && String(question).includes('?') && files.reduce((sum, f) => sum + f.content.length, 0) <= Math.min(room, SMALL_PROJECT_CHARS)) {
+      report.mode = 'small';
+      for (const f of files) f.ranges = [{ start: 0, end: f.content.length }];
     } else if (others.matched) {
       note = `Hay texto relacionado en los archivos del proyecto (${listNames(files)}), pero no cupo en este mensaje. Dilo y no inventes su contenido.`;
       report.omitted.push({ name: 'Archivos del proyecto', reason: 'budget_exceeded' });
     } else if (words) {
       note = `Ninguna palabra de la pregunta aparece en los archivos del proyecto (${listNames(files)}). Si la pregunta es sobre ellos, dilo y no inventes su contenido.`;
     }
+  }
+
+  // Si las palabras llevaron a otra parte, se suma el fragmento más parecido por significado.
+  if (report.mode === 'query' && meaning.length > 0) {
+    const { relPath, start, end } = meaning[0];
+    const file = files.find((f) => f.relPath === relPath);
+    if (file && !overlaps(file, { start, end }) && end - start <= room) file.ranges.push({ start, end });
   }
 
   const out = [];
@@ -203,4 +227,4 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [] }) {
   return { blocks: out, note, report };
 }
 
-module.exports = { selectFiles, matchesFiles, MAX_FRAGMENTS_PER_FILE };
+module.exports = { selectFiles, matchesFiles, wantsMeaning, MAX_FRAGMENTS_PER_FILE, SMALL_PROJECT_CHARS };

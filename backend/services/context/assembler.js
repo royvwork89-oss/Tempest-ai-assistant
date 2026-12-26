@@ -4,7 +4,7 @@ const fsProvider           = require('./providers/fs.provider');
 const snapshotProvider     = require('./providers/snapshot.provider');
 const linkedFolderProvider = require('./providers/linked-folder.provider');
 const { budget }           = require('./budgeter');
-const { selectFiles }      = require('./file.selector');
+const { selectFiles, wantsMeaning, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderIndex          = require('./folder.index');
 const { isSmallTalk }      = require('../chatdocs/chat-docs.retriever');
 
@@ -34,9 +34,15 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const filesMax = Math.min(filesMaxChars ?? maxChars, codeSent.size > 0 ? Math.floor(maxChars / 2) : maxChars);
 
   const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });
+  const fileBlocks = [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash));
+  const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > Math.min(filesMax, SMALL_PROJECT_CHARS);
+  const meaning = large && wantsMeaning(question)
+    ? await folderIndex.rankFragments({ projectDataPath, blocks: fileBlocks, question })
+    : [];
   const files = selectFiles({
     preferred,
-    blocks: [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash)),
+    meaning,
+    blocks: fileBlocks,
     question,
     maxChars: filesMax,
   });

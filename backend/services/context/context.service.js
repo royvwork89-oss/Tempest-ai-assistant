@@ -6,7 +6,7 @@ const { assemble } = require('./assembler');
 const { DATA_DIR } = require('../../config/appPaths');
 const linkedFolderService = require('./linked-folder.service');
 const { DEFAULTS: LINKED_FOLDER_DEFAULTS } = linkedFolderService;
-const { MAX_FRAGMENTS_PER_FILE, matchesFiles } = require('./file.selector');
+const { MAX_FRAGMENTS_PER_FILE, matchesFiles, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderMap = require('./folder.map');
 const folderIndex = require('./folder.index');
 const notFound = require('./not.found');
@@ -175,6 +175,9 @@ async function projectNotFound(projectId, userId, question) {
   const linkedBlocks = await linkedFolderProvider.provide({ items, projectDataPath });
   const blocks = [...await uploadProvider.provide({ items, projectDataPath }), ...linkedBlocks];
   if (blocks.length === 0 || blocks.some((b) => b.alwaysInclude)) return null;
+  // Con pocos archivos o búsqueda por significado, el modelo recibe texto y puede relacionarlo.
+  if (blocks.reduce((sum, b) => sum + b.content.length, 0) <= SMALL_PROJECT_CHARS) return null;
+  if ((await folderIndex.rankFragments({ projectDataPath, blocks, question })).length > 0) return null;
   const words = notFound.factWords(question);
   if (!words || matchesFiles(blocks, words)) return null;
   if ((await folderIndex.preselect({ projectDataPath, blocks: linkedBlocks, question })).length > 0) return null;
@@ -200,10 +203,13 @@ async function projectQuestionHint(projectId, userId, question) {
   const words = notFound.isFactQuestion(question) ? notFound.factWords(question) : null;
   if (blocks.length === 0 || !words) return { hint: '', absent: [], sources };
   const absent = words.split(' ').filter((word) => !matchesFiles(blocks, word));
+  // Si faltan casi todas, la pregunta usa otras palabras: ni aviso ni orden de rendirse.
+  if (absent.length * 2 > words.split(' ').length) {
+    return { hint: '(Contesta solo con lo que dicen los archivos del proyecto; pueden decirlo con otras palabras que las de la pregunta.)', absent: [], sources };
+  }
   const missing = absent.length > 0 ? ` En los archivos no aparece: ${absent.map((w) => `"${w}"`).join(', ')}.` : '';
   const hint = `(Contesta solo con lo que dicen los archivos del proyecto.${missing} Si ahí no está el dato que pido, di que no lo encontraste; no lo deduzcas de otro dato.)`;
-  // Si faltan casi todas, la pregunta usa otras palabras y avisar sería falsa alarma.
-  return { hint, absent: absent.length * 2 <= words.split(' ').length ? absent : [], sources };
+  return { hint, absent, sources };
 }
 
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */

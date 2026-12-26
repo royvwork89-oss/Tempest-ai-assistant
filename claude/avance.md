@@ -12,6 +12,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Que invente menos, bloque D (26/12, NEXUS, aprobado)
+- Causa principal: si ninguna palabra coincidía, el archivo no se mandaba al modelo. Ahora: proyecto pequeño entero, grande por fragmentos según significado.
+- Medido (una pasada, documento largo inventado y repetitivo): 2 de 7 → 6 de 7; inventos sin aviso 0; documento corto 4/4; «con otras palabras» 1 de 3, sin cambio real (varía 1 a 2).
+- Capturas 209A (texto) / 209D. **Sin probar:** desktop, aviso «de memoria» en la app, búsqueda por significado apagada, carpetas de cientos de archivos (más de 300 fragmentos no usa significado), tiempo de indexado en una carpeta grande.
+- DECISIONS (borrador): fragmentos por significado en lugar de solo archivos; errores: la elección por archivo ganaba a la de fragmento, y la nota «no aparece X, di que no lo encontraste» hacía rendirse al modelo en paráfrasis.
+
 ### Que invente menos, bloque C (26/12, NEXUS, aprobado)
 - Menos variación al leer (0,1 / 1,05), aviso de cifras no leídas y aviso visible de palabras ausentes.
 - Medido (una pasada): inventos sin aviso 3 → 0; los 2 que quedan en archivos salen avisados. Dato presente 4/4, sin falsas alarmas tras ajustar (la primera versión avisaba en «¿Cuánto es el pago extra de fin de año?»). «Con otras palabras» sigue 1 de 3.

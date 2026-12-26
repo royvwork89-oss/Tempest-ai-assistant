@@ -78,6 +78,11 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 26/12 · NEXUS · reglamento inventado · 23 preguntas de `eval-inventos.js` · cambio antes: bloque C · **falló** (falsa alarma en una respuesta correcta) · 2 inventos avisados, 0 sin aviso · siguiente: avisar solo si faltan la mitad o menos de las palabras.
 - 26/12 · NEXUS · mismo documento y preguntas · cambio antes: ajuste del aviso · **pasó** · 0 inventos sin aviso, 0 falsas alarmas; «con otras palabras» 1/3 · siguiente: bloque D.
 
+- 26/12 · NEXUS · manual largo inventado + reglamento · `eval-inventos.js` · cambio antes: ninguno · **falló** · largo 2/7: sin palabras comunes no se enviaba texto.
+- 26/12 · NEXUS · mismos · cambio antes: fragmentos por significado · **falló** · largo 2/7: ganaba la elección por archivo.
+- 26/12 · NEXUS · mismos · cambio antes: fragmento sobre archivo · **parcial** · largo 4/7: la nota hacía rendirse al modelo.
+- 26/12 · NEXUS · mismos · cambio antes: nota suavizada · **pasó** · largo 6/7, 0 inventos sin aviso, corto 4/4.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

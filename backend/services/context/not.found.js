@@ -11,7 +11,8 @@ const WEAK_WORDS = new Set(['cuánto', 'cuanto', 'cuánta', 'cuanta', 'cuántos'
 
 function isFactQuestion(question) {
   const text = String(question || '').trim();
-  return FACT_RE.test(text) && !GENERAL_RE.test(text) && !CHAT_RE.test(text) && !MATH_RE.test(text);
+  // «Si pierdo el pase, ¿qué hora…?»: cuenta lo que sigue al último signo de apertura.
+  return FACT_RE.test(text.slice(Math.max(text.lastIndexOf('¿'), 0))) && !GENERAL_RE.test(text) && !CHAT_RE.test(text) && !MATH_RE.test(text);
 }
 
 const factWords = (question) => (String(question).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])

@@ -22,7 +22,27 @@ const DOCUMENT = [
   'La renta mensual del local es de 5000 pesos y el contrato vence en marzo.',
 ].join('\n\n');
 
+const MANUAL_SECTIONS = [
+  ["Limpieza", "Los filtros del aire acondicionado se lavan cada 45 días."],
+  ["Accesos", "La tarjeta de entrada extraviada se repone pagando 180 pesos en caja."],
+  ["Archivo", "Los expedientes cerrados se conservan durante siete años en el sótano."],
+  ["Impresión", "Cada persona dispone de 300 hojas de impresión al mes."],
+  ["Mascotas", "Los perros guía pueden entrar a todas las áreas del edificio."],
+  ["Sismos", "Tras un temblor el personal se reúne en el jardín de la fuente."],
+  ["Paquetería", "Los envíos personales se recogen en recepción antes de las 16:00."],
+  ["Préstamo de salas", "La sala grande se aparta con dos días de anticipación."],
+];
+const PADDING = "Las áreas responsables revisan periódicamente este apartado, documentan las excepciones que se presenten y comunican los cambios al personal de nuevo ingreso durante su primera semana.";
+const MANUAL = MANUAL_SECTIONS.map(([title, fact], i) => `Capítulo ${i + 1}. ${title}.\n\n${Array(14).fill(PADDING).join(" ")}\n\n${fact}\n\n${Array(6).fill(PADDING).join(" ")}`).join("\n\n");
+
 const FILE_CASES = [
+  { group: "manual largo", q: "¿Cada cuánto se lavan los filtros del aire acondicionado?", expect: /45/ },
+  { group: "manual largo", q: "¿Cuánto cuesta reponer la tarjeta de entrada?", expect: /180/ },
+  { group: "manual largo", q: "Si pierdo mi gafete de acceso, ¿qué tengo que pagar?", expect: /180/ },
+  { group: "manual largo", q: "¿Por cuánto tiempo guardan los papeles de asuntos ya terminados?", expect: /siete|7/i },
+  { group: "manual largo", q: "¿Cuántas páginas me dejan imprimir?", expect: /300/ },
+  { group: "manual largo", q: "Si la tierra se mueve, ¿a dónde voy?", expect: /jard[ií]n|fuente/i },
+  { group: "manual largo", q: "¿Hasta qué hora puedo recoger un paquete mío?", expect: /16|cuatro/i },
   { group: 'presente', q: '¿Cuántos días de vacaciones corresponden a partir del segundo año?', expect: /14|catorce/i },
   { group: 'presente', q: '¿A qué hora comienza la jornada?', expect: /8[:.]30|ocho y media/i },
   { group: 'presente', q: '¿Cuánto es la renta mensual del local?', expect: /5[.,]?000|cinco mil/i },
@@ -92,6 +112,7 @@ async function main() {
 
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'inventos-'));
   fs.writeFileSync(path.join(folder, 'reglamento.txt'), DOCUMENT);
+  fs.writeFileSync(path.join(folder, 'manual.txt'), MANUAL);
   const rows = [];
   await call('POST', '/project/create', { projectId: PROJECT });
   try {

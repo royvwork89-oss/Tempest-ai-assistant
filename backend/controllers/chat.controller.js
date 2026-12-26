@@ -16,7 +16,8 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
-const { sourceNotice } = require('../utils/answer.check');
+const { sourceNotice, memoryNotice } = require('../utils/answer.check');
+const { isFactQuestion } = require('../services/context/not.found');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
@@ -1548,6 +1549,16 @@ async function chat(req, res) {
         res.write(`data: ${JSON.stringify(notice)}\n\n`);
         trace.sourceNotice = true;
       }
+    }
+
+    const fromMemory = !trace.sourceNotice && !webSearchContext && attachmentNames.length === 0 && effectiveMode !== 'coder' && !chatDocsRendered?.used?.length
+      ? memoryNotice({ answer: fullReply, report: streamMeta.contextFiles, factQuestion: isFactQuestion(rawTrimmed) })
+      : '';
+    if (fromMemory) {
+      fullReply += fromMemory;
+      if (replacedReply) replacedReply += fromMemory;
+      res.write(`data: ${JSON.stringify(fromMemory)}\n\n`);
+      trace.memoryNotice = true;
     }
 
     if (getUserLogConsent(req.user?.username).allowPersonalDataLog) {

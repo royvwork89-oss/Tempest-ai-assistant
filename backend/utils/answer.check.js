@@ -36,4 +36,11 @@ function sourceNotice({ answer, sources, question = '', absent = [] }) {
   return notes.length > 0 ? `\n\nAviso: ${notes.join(' y ')}. Compruébalo antes de darlo por bueno.` : '';
 }
 
-module.exports = { sourceNotice, unverifiedFigures };
+// Pregunta de dato en un proyecto con archivos, contestada sin haber leído ninguno.
+function memoryNotice({ answer, report, factQuestion }) {
+  if (!factQuestion || !answer || ABSTAIN.test(answer)) return '';
+  if (!report || !report.total || report.used?.length || report.mode === 'map') return '';
+  return '\n\nAviso: contesté de memoria, no leí tus archivos para esto. Compruébalo antes de darlo por bueno.';
+}
+
+module.exports = { sourceNotice, memoryNotice, unverifiedFigures };

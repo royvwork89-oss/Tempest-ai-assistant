@@ -9,6 +9,8 @@ const folderMap = require('./folder.map');
 const HEAD_CHARS = 1500;
 const MAX_SEMANTIC = 3;
 const MAX_LEXICAL = 2;
+const MAX_MEANING_FRAGMENTS = 3;
+const MAX_INDEXED_FRAGMENTS = 300;
 
 const cachePath = (projectDataPath) => path.join(projectDataPath, 'context', 'linkedFolder.vectors.json');
 
@@ -59,4 +61,33 @@ async function preselect({ projectDataPath, blocks, question = '', config, embed
   }
 }
 
-module.exports = { preselect };
+// Cuando ninguna palabra coincide, los fragmentos se eligen por significado.
+async function rankFragments({ projectDataPath, blocks, question = '', config, embedder }) {
+  if (!blocks || blocks.length === 0 || retriever.rankChunks([], question).queryTerms.length === 0) return [];
+  try {
+    const search = config === undefined ? activeConfig() : config;
+    const modelId = search?.enabled ? search.model?.modelId : null;
+    if (!modelId) return [];
+    const docEmbedder = embedder || require('../chatdocs/doc.embedder');
+    if (!docEmbedder.isAvailable(modelId)) return [];
+
+    const fragments = blocks.flatMap((b) => retriever.splitIntoChunks(b.content)
+      .map((c) => ({ relPath: b.relPath, start: c.start, end: c.end, key: `${b.relPath}#${c.start}`, text: c.text })));
+    if (fragments.length < 2 || fragments.length > MAX_INDEXED_FRAGMENTS) return [];
+    const items = fragments.map((f) => ({ key: f.key, text: f.text, hash: crypto.createHash('sha256').update(f.text).digest('hex') }));
+    const filePath = path.join(projectDataPath, 'context', 'linkedFolder.fragments.json');
+    const found = await docEmbedder.rankTexts({ items, cache: readCache(filePath), query: question, modelId });
+    if (!found) return [];
+    if (found.indexed) {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, JSON.stringify(found.cache));
+    }
+    const byKey = new Map(fragments.map((f) => [f.key, f]));
+    return found.order.slice(0, MAX_MEANING_FRAGMENTS).map((key) => byKey.get(key));
+  } catch (err) {
+    console.warn('[folder.index] No se pudieron elegir fragmentos:', err.message);
+    return [];
+  }
+}
+
+module.exports = { preselect, rankFragments };
