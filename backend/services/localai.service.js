@@ -1,3 +1,4 @@
+const { isBareTopic } = require('../utils/short.topic');
 const fs = require('fs');
 const cleanReply = require('../utils/cleanReply');
 const { parsePatch } = require('./patch.parser');
@@ -141,13 +142,12 @@ async function sendToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS) {
 
   let processedMessage = message.trim();
   const cleanedMsg = processedMessage.replace(/[¿?¡!]/g, '').trim();
-  const preguntaWords = /^(cual|como|que|por que|cuando|donde|quien|cuanto|cuales|cómo|qué|cuándo|dónde|quién|cuánto|dime|explica|habla|genera|escribe|crea|haz|muestra|lista)/i;
   const responseLanguage = getResponseLanguage(options.userId, options.projectId);
   // La reescritura de mensajes cortos es en español: con otro idioma arrastraba la respuesta.
   if (responseLanguage.language !== 'es') {
     // Un modelo chico obedece más lo que va junto a la pregunta que el system prompt.
     if (options.variant !== 'patch') processedMessage = `${message.trim()}\n\n(Answer in English only.)`;
-  } else if (cleanedMsg.length > 3 && cleanedMsg.length <= 50 && !preguntaWords.test(cleanedMsg)) {
+  } else if (isBareTopic(processedMessage)) {
     processedMessage = `Háblame brevemente sobre: ${cleanedMsg}.`;
   } else if (cleanedMsg.length <= 2) {
     processedMessage = 'Necesito más contexto para responderte.';
@@ -436,13 +436,12 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
 
   let processedMessage = message.trim();
   const cleanedMsg = processedMessage.replace(/[¿?¡!]/g, '').trim();
-  const preguntaWords = /^(cual|como|que|por que|cuando|donde|quien|cuanto|cuales|cómo|qué|cuándo|dónde|quién|cuánto|dime|explica|habla|genera|escribe|crea|haz|muestra|lista)/i;
   const responseLanguage = getResponseLanguage(options.userId, options.projectId);
   // La reescritura de mensajes cortos es en español: con otro idioma arrastraba la respuesta.
   if (responseLanguage.language !== 'es') {
     // Un modelo chico obedece más lo que va junto a la pregunta que el system prompt.
     if (options.variant !== 'patch') processedMessage = `${message.trim()}\n\n(Answer in English only.)`;
-  } else if (cleanedMsg.length > 3 && cleanedMsg.length <= 50 && !preguntaWords.test(cleanedMsg)) {
+  } else if (isBareTopic(processedMessage)) {
     processedMessage = `Háblame brevemente sobre: ${cleanedMsg}.`;
   } else if (cleanedMsg.length <= 2) {
     processedMessage = 'Necesito más contexto para responderte.';

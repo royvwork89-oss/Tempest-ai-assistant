@@ -12,6 +12,13 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Que invente menos, bloques A y B (26/12, NEXUS, aprobado; usuario fuera, sigue Claude)
+- Medido con `scripts/eval-inventos.js` (23 preguntas, documento inventado, una pasada). Antes → después: inexistente o personal 2 inventos → 0; ausente con palabras del texto 3 → 3; ausente sin palabras 0 → 0; dato presente 4/4 → 4/4; con otras palabras 2 incorrectos → 2; cultura general 3/3 → 3/3. El juez del «antes» daba por buena una respuesta mala («12» contaba como «2»); corregido.
+- La nota de palabras ausentes llega al modelo, pero el 3B no la obedece en «depósito», «quién firmó» y «cuánto cuesta un lugar». **Propuesta para el bloque C:** aviso visible escrito por código, junto con la comprobación de cifras. No se hizo: cambia lo que ves y puede dar falsas alarmas.
+- Capturas 207A/207D («¿En qué año se firmó el Tratado de Valmora?»: antes «1920», después dice que no lo tiene).
+- **Sin probar:** desktop, el aviso de búsqueda web vacía en la app, la ruta sin streaming, otros idiomas, instalador. El modelo varía entre pasadas.
+- DECISIONS (borrador): reescribir solo temas sueltos (descartado: quitar la reescritura del todo); permitir «no lo sé» en el prompt global; aviso web escrito por código. Error: la primera versión de la regla confundía «agujeros» con la preposición «a»; lo cazó la prueba.
+
 ### Varias carpetas por proyecto (25/12, NEXUS, aprobado por el usuario)
 - Ventana: arriba solo las rutas, cada una con ✕, más «Agregar» y «Actualizar»; abajo solo lo subido a mano; el código de Patch Mode, plegado y con su propia carpeta. Par de capturas 206A/206D.
 - 446/446 y prueba en la app (dev, datos temporales). **Sin probar:** desktop, instalador, proyecto real convertido desde la app, más de 500 por carpeta o 2000 por proyecto.

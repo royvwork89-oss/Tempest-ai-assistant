@@ -73,6 +73,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 25/12 · NEXUS · dos carpetas inventadas · «¿Cuánto es la renta mensual del local?» y «¿Cada cuánto se revisa el extintor?», agregar una subcarpeta, quitar «Manuales» y repetir en chat nuevo · cambio antes: varias carpetas · **pasó** · ambas correctas; anidada 409; tras quitarla «No encontré eso»; la lista muestra solo lo que queda; el archivo real sigue en disco · siguiente: probar con un proyecto real.
 
+- 26/12 · NEXUS · reglamento inventado · 23 preguntas de `eval-inventos.js` en proyecto y chat general · cambio antes: bloque B · **parcial** · Qwen2.5 3B q5, Breeze, una pasada; chat general sin inventos (antes 2), archivos con 3 inventos igual que antes · siguiente: bloque C.
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

@@ -16,7 +16,7 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
-const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
@@ -1057,6 +1057,11 @@ async function chat(req, res) {
       finalMessage = `[DESCRIPCIÓN DE LA IMAGEN]\n${visionDescription}\n[FIN DESCRIPCIÓN]\n\n${webSearchContext}\n\nINSTRUCCIÓN: NO repitas la descripción. Responde DIRECTAMENTE a la pregunta usando los resultados de búsqueda. Si los resultados identifican el juego/lugar/producto, responde con esa información específica.\n\nPregunta: ${rawTrimmed || 'Analiza la imagen.'}`;
     }
 
+    if (!webSearchContext && attachmentNames.length === 0 && !chatDocsPrepared?.selection?.included?.length) {
+      const hint = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed);
+      if (hint) finalMessage = `${finalMessage}\n\n${hint}`;
+    }
+
     const historialMessage = rawTrimmed;
 
     memory.addChatHistoryMessage('user', historialMessage, memoryOptions); //Antes de enviar la petición al modelo, guarda el mensaje del usuario en el historial.
@@ -1441,6 +1446,12 @@ async function chat(req, res) {
         trace.chatDocs = { ...trace.chatDocs, twoStepError: err.name || 'error' };
         console.warn(`[CHAT DOCS] no se pudo resumir por separado (${err.message}); se compara en un paso`);
       }
+    }
+
+    if (config.webSearch && !skipSearchForPatch && !webSearchContext && String(effectiveSearchQuery || '').length >= 8) {
+      const searchNotice = 'La búsqueda web no trajo resultados, así que contesto sin fuentes: compruébalo antes de darlo por bueno.\n\n';
+      fullReply += searchNotice;
+      res.write(`data: ${JSON.stringify(searchNotice)}\n\n`);
     }
 
     let memoryRetried = false;

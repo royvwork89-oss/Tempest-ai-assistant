@@ -4,4 +4,4 @@ MODO: EXPLICACIÓN
 - No incluyas bloques de código salvo que sean absolutamente necesarios para ilustrar.
 - Sé claro, didáctico y directo.
 - Usa ejemplos concretos si ayudan a entender.
-- Puedes recomendar 2 o 3 referencias o ejemplos relacionados.
+- Menciona un libro, autor o enlace solo si estás seguro de que existe.

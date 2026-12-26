@@ -182,6 +182,23 @@ async function projectNotFound(projectId, userId, question) {
   return notFound.notice({ words: words.split(' '), truncated });
 }
 
+// Va pegado a la pregunta: el modelo chico hace más caso ahí que en el system prompt.
+async function projectQuestionHint(projectId, userId, question) {
+  if (!projectId || projectId === 'general' || !notFound.isFactQuestion(question)) return '';
+  const { items } = loadIndex(projectId, userId);
+  if (items.some((i) => i.enabled !== false && !isProjectFile(i))) return '';
+  const projectDataPath = getProjectDataPath(projectId, userId);
+  const blocks = [
+    ...await uploadProvider.provide({ items, projectDataPath }),
+    ...await linkedFolderProvider.provide({ items, projectDataPath }),
+  ];
+  const words = notFound.factWords(question);
+  if (blocks.length === 0 || !words) return '';
+  const absent = words.split(' ').filter((word) => !matchesFiles(blocks, word));
+  const missing = absent.length > 0 ? ` En los archivos no aparece: ${absent.map((w) => `"${w}"`).join(', ')}.` : '';
+  return `(Contesta solo con lo que dicen los archivos del proyecto.${missing} Si ahí no está el dato que pido, di que no lo encontraste; no lo deduzcas de otro dato.)`;
+}
+
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */
 async function getProjectContext({ projectId, userMessage, question = userMessage, userId = 'local-user', dynamicMaxChars = null, meta = null }) {
   if (!projectId || projectId === 'general') return '';
@@ -223,4 +240,4 @@ function initProject(projectId, userId = 'local-user') {
   }
 }
 
-module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
+module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
