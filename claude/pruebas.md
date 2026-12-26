@@ -85,6 +85,9 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 - 26/12 · NEXUS · dos textos de prueba del usuario (uno corto y una transcripción de unos 170 000 caracteres) en carpeta vinculada · 15 preguntas propias de esos textos · cambio antes: bloques A a D · **parcial** · dato presente 10 de 12; las 2 falladas sin aviso (una mezcló dos pasajes); ausentes: 2 dijo que no, 1 contestó de cultura general con aviso de cifra; 1ª respuesta 14 s (incluye indexar), resto 1 a 3 s · siguiente: probar fallos de paráfrasis con un modelo mayor o bloque E.
 
+- 26/12 · NEXUS · documentos inventados · `eval-inventos.js` · cambio antes: cita pedida y comprobada · **parcial** · copiaba encabezados como cita y el aviso se apagaba con «no está» dentro de la cita.
+- 26/12 · NEXUS · inventados y dos textos de prueba del usuario · cambio antes: cita visible solo si pasa · **parcial** · inventados: 2 inventos, avisados; del usuario: presente 10/12, ausentes 3/3 sin inventar; 1 error sin aviso (cita real que no responde).
+
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 
 ### Preparación de la lista para desktop (24/12, indomita, dev, sin abrir la app)

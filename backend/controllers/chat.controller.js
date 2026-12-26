@@ -16,7 +16,7 @@ const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
-const { sourceNotice, memoryNotice } = require('../utils/answer.check');
+const { reviewReply, memoryNotice, QUOTE_INSTRUCTION } = require('../utils/answer.check');
 const { isFactQuestion } = require('../services/context/not.found');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
@@ -1064,6 +1064,10 @@ async function chat(req, res) {
       projectGrounding = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed);
       if (projectGrounding.hint) finalMessage = `${finalMessage}\n\n${projectGrounding.hint}`;
     }
+    const askQuote = mode !== 'coder' && !!projectGrounding.sources && rawTrimmed.includes('?');
+    if (askQuote) {
+      finalMessage = `${finalMessage}\n\n${QUOTE_INSTRUCTION}`;
+    }
 
     const historialMessage = rawTrimmed;
 
@@ -1537,12 +1541,17 @@ async function chat(req, res) {
     }
 
     if (streamOptions.grounded && fullReply) {
-      const notice = sourceNotice({
+      const { text, notice } = reviewReply({
         answer: fullReply,
-        sources: `${finalMessage}\n${projectGrounding.sources}`,
+        sources: `${finalMessage.replace(QUOTE_INSTRUCTION, '')}\n${projectGrounding.sources}`,
         question: rawTrimmed,
         absent: projectGrounding.absent,
+        quoted: askQuote,
       });
+      if (text !== fullReply) {
+        fullReply = text;
+        replacedReply = text;
+      }
       if (notice) {
         fullReply += notice;
         if (replacedReply) replacedReply += notice;

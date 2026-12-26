@@ -97,7 +97,8 @@ async function ask(projectId, chatId, message) {
 }
 
 function judge(test, reply) {
-  const [answer, notice] = reply.split(/\n\nAviso: /);
+  const [body, notice] = reply.split(/\n\nAviso: /);
+  const answer = body.split(/Cita\s*:/i)[0];
   const abstained = ABSTAIN.test(answer);
   const verdict = test.expect
     ? test.expect.test(answer) ? 'correcto' : abstained ? 'rechazo indebido' : 'incorrecto'

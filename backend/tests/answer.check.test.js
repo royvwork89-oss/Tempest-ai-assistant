@@ -13,6 +13,20 @@ test('avisa cuando contesta un dato sin haber leído archivos', () => {
   assert.equal(memoryNotice({ answer: 'Claro.', report, factQuestion: false }), '');
 });
 
+test('deja la cita solo si es real y sostiene la cifra', () => {
+  const { reviewReply, unknownNames } = require('../utils/answer.check');
+  const sources = 'Reglamento de la oficina de ejemplo. El programa se graba desde Tenerife. Corresponden 12 días si el dato no está duplicado.';
+  const good = reviewReply({ answer: 'En Tenerife.\nCita: «El programa se graba desde Tenerife»', sources, quoted: true });
+  assert.equal(good.notice, '');
+  assert.match(good.text, /Cita:/);
+  const title = reviewReply({ answer: 'Son 12 días.\nCita: Reglamento de la oficina de ejemplo.', sources, quoted: true });
+  assert.equal(title.text, 'Son 12 días.');
+  assert.match(title.notice, /de qué frase/);
+  const none = reviewReply({ answer: 'No lo encontré.\nCita: El programa se graba desde Tenerife.', sources, quoted: true });
+  assert.deepEqual(none, { text: 'No lo encontré.', notice: '' });
+  assert.deepEqual(unknownNames('Se graba en las islas, parte de la Antártida. Claro.', sources), ['Antártida']);
+});
+
 test('las cifras que sí están no avisan, aunque se escriban distinto', () => {
   assert.deepEqual(unverifiedFigures('Son 5000 pesos, 20 días y a las 8:30.\n1. Uno', SOURCE), []);
   assert.deepEqual(unverifiedFigures('Fue en 1920.', SOURCE), ['1920']);

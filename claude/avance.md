@@ -12,6 +12,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 
 ## Hecho
 
+### Que invente menos, bloque E (26/12, NEXUS, aprobado)
+- Cita obligatoria comprobada por código, más revisión de nombres propios.
+- Medido (una pasada): documentos inventados, inventos 2 (antes del E, 3), ambos con aviso, largo 7/7. Documentos del usuario: dato presente 10 de 12, los 3 ausentes dijo que no.
+- **Límites vistos:** una cita real pero que no contesta la pregunta pasa (la de la isla sigue mal y sin aviso); respuestas correctas sin cita llevan aviso (ruido); un «No lo encontré» de más. **Sin probar:** desktop, documentos del chat y adjuntos (no piden cita), ver en la ventana el reemplazo del texto, Cita en conversaciones largas.
+- DECISIONS (borrador): mostrar la cita solo si pasa la comprobación (descartado mostrarla siempre: copiaba encabezados y títulos). Error: el aviso se apagaba si la cita contenía «no está».
+
 ### Que invente menos, bloque D (26/12, NEXUS, aprobado)
 - Causa principal: si ninguna palabra coincidía, el archivo no se mandaba al modelo. Ahora: proyecto pequeño entero, grande por fragmentos según significado.
 - Medido (una pasada, documento largo inventado y repetitivo): 2 de 7 → 6 de 7; inventos sin aviso 0; documento corto 4/4; «con otras palabras» 1 de 3, sin cambio real (varía 1 a 2).
