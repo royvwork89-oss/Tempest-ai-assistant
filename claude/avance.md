@@ -18,6 +18,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 ### Pendiente: interruptor «Analizar imágenes de carpetas» (26/12, idea del usuario)
 - **Pendiente, sin plan ni aprobación**; se retoma cuando el usuario termine sus pruebas. Propuesta: en el perfil, bloque de análisis de imágenes; apagado = solo OCR en carpetas, el chat sigue igual; al encenderlo, «Actualizar» debe analizar las que quedaron solo con texto; valor inicial recomendado: apagado.
 
+### Tope de 300 fragmentos (27/12, aprobadas las dos recomendaciones; medido en NEXUS)
+- Decidido: indexar solo al leer la carpeta; con más de 20 000 fragmentos, lo más reciente y avisar.
+- Medido: indexar 500 archivos tarda 65 s, pero con fragmentos de 1400 la búsqueda por significado acierta 10/20 literal y 3/20 con otras palabras; con 400 sube a 20/20 y 11/20 (136 s). Falta decidir el tamaño de fragmento.
+- Pruebas del 27/12 (usuario fuera): batería de inventos 3 pasadas en Breeze sin inventos sin aviso y documento largo 7/7; con el perfil «almacen» no hay búsqueda por significado. Ruta + Enter y modo Completo probados en la app. Perfil activo devuelto a «almacen».
+- Análisis con Opus. Propuesta: indexar en segundo plano al leer la carpeta, por lotes y con vectores binarios; medir primero con 100, 300 y 500 archivos inventados. Descartado: solo subir el número (la primera pregunta esperaría minutos) e indexar solo archivos elegidos por cabecera (pierde datos).
+
 ### Tres huecos de la comprobación (27/12, NEXUS, aprobado y aplicado; probado en la app, captura 218D)
 - La pregunta ya no sirve de cita, se compara con lo enviado y un «no está» no apaga el aviso de otras frases. 456/456. Antes/después: 217A/217D (textos inventados, llamando a la función).
 - DECISIONS (borrador): error: las fuentes incluían la pregunta y todo el proyecto. Límite: un dato tomado de un mensaje anterior puede avisar aunque sea correcto.
