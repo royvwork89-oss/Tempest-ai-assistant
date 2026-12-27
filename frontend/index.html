@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles/layout.css" />
   <link rel="stylesheet" href="styles/sidebar.css" />
   <link rel="stylesheet" href="styles/chat.css" />
-  <link rel="stylesheet" href="styles/modals.css?v=5" />
+  <link rel="stylesheet" href="styles/modals.css?v=6" />
   <link rel="stylesheet" href="styles/components.css" />
   <link rel="stylesheet" href="styles/diff.css" />
   <link rel="stylesheet" href="styles/devpanel.css" />
@@ -404,6 +404,15 @@
           <button id="contextFolderRefreshBtn" class="context-snapshot-btn">↻ Actualizar</button>
         </div>
 
+        <div class="context-folder-images">
+          <label for="contextFolderImages">Imágenes</label>
+          <select id="contextFolderImages">
+            <option value="skip">Omitir</option>
+            <option value="text" selected>Solo texto</option>
+            <option value="full">Completo</option>
+          </select>
+          <span id="contextFolderImagesHint"></span>
+        </div>
         <div id="contextFolderList" class="context-files-list context-folder-list"></div>
         <span id="contextFolderStatus" class="snapshot-status snapshot-status--empty"></span>
       </div>

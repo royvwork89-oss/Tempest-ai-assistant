@@ -57,7 +57,7 @@ const VISION_FAILED_HINT =
 const VISION_DEFERRED_HINT =
   'El análisis visual se omitió para no sacar de la GPU al modelo de chat en uso; solo se hizo OCR.';
 
-async function extractImage(file, question = '', language = 'es') {
+async function extractImage(file, question = '', language = 'es', { noVision = false } = {}) {
   const { originalname, mimetype, size, path: filePath } = file;
   const sizeKB = (size / 1024).toFixed(1);
 
@@ -70,7 +70,16 @@ async function extractImage(file, question = '', language = 'es') {
     ]);
 
     const classified = classifyImage({ confidence: ocr.confidence, wordCount: ocr.wordCount, variance });
-    const category = classified === 'hybrid' && !getVisionModel() ? 'document' : classified;
+    if (noVision && classified === 'visual') {
+      return {
+        name: originalname,
+        type: 'image',
+        content: `[Imagen: ${originalname} | sin describir: la carpeta está en «Solo texto» y no se le encontraron letras]`,
+        truncated: false,
+        meta: { confidence: ocr.confidence, wordCount: ocr.wordCount, category: classified, ocrAttempted: true, undescribed: true }
+      };
+    }
+    const category = classified === 'hybrid' && (noVision || !getVisionModel()) ? 'document' : classified;
     console.log(
       `[image.extractor] OCR completo: ${originalname} | confianza: ${ocr.confidence}% | ` +
       `palabras: ${ocr.wordCount} | varianza: ${variance.toFixed(1)} | cached: ${ocr.cached} | categoría: ${category}`
@@ -194,7 +203,7 @@ async function extractImage(file, question = '', language = 'es') {
     let visionAttempted = false;
     let deferredNotice = null;
     try {
-      if (await isVisionAvailable()) {
+      if (!noVision && await isVisionAvailable()) {
         visionAttempted = true;
         console.log(`[image.extractor] OCR falló — intentando visión como último recurso: ${originalname}`);
         const slot = await residency.runVisionTask(() => describeImage(filePath, question, language));

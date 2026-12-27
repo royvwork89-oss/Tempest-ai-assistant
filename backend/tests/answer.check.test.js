@@ -21,10 +21,29 @@ test('deja la cita solo si es real y sostiene la cifra', () => {
   assert.match(good.text, /Cita:/);
   const title = reviewReply({ answer: 'Son 12 días.\nCita: Reglamento de la oficina de ejemplo.', sources, quoted: true });
   assert.equal(title.text, 'Son 12 días.');
-  assert.equal(title.notice, '');
+  assert.match(title.notice, /no menciona «12»/);
   const none = reviewReply({ answer: 'No lo encontré.\nCita: El programa se graba desde Tenerife.', sources, quoted: true });
   assert.deepEqual(none, { text: 'No lo encontré.', notice: '' });
   assert.deepEqual(unknownNames('Se graba en las islas, parte de la Antártida. Claro.', sources), ['Antártida']);
+});
+
+test('avisa si la frase citada no menciona lo contestado', () => {
+  const { reviewReply } = require('../utils/answer.check');
+  const sources = 'El taller queda junto a las Islas Verdes. En estas rocas se miran varios minerales.';
+  const out = reviewReply({ answer: 'Se graba en las Islas Verdes.\nCita: "En estas rocas se miran varios minerales."', sources, question: '¿Desde qué isla se graba?', quoted: true });
+  assert.equal(out.text, 'Se graba en las Islas Verdes.');
+  assert.match(out.notice, /la frase que copié no menciona «Islas», «Verdes»/);
+});
+
+test('una respuesta que es solo una cita se presenta como frase copiada', () => {
+  const { reviewReply } = require('../utils/answer.check');
+  const sources = 'La doctora Elena Prado quedó sin el premio de ese año.';
+  const real = reviewReply({ answer: 'Cita: "La doctora Elena Prado quedó sin el premio de ese año."', sources, quoted: true });
+  assert.match(real.text, /^No redacté una respuesta, solo copié esta frase/);
+  assert.match(real.text, /Elena Prado/);
+  assert.equal(real.notice, '');
+  const invented = reviewReply({ answer: 'Cita: "El premio lo ganó otra persona distinta."', sources, quoted: true });
+  assert.equal(invented.text, 'No pude contestar con lo que leí de tus archivos.');
 });
 
 test('las cifras que sí están no avisan, aunque se escriban distinto', () => {

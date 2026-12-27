@@ -1436,6 +1436,33 @@ firewall, modelos de visión distintos de LLaVA. Ver DECISIONS.md → "v4.0.0".
 
 ---
 
+## 🎯 v4.x — Análisis de documentos y puntos de la revisión externa
+
+### Etapa 1. Terminar el análisis de documentos
+- [ ] Probar en la app: carpetas vinculadas, avance de lectura y comprobación de citas
+- [ ] Comprobar contra lo enviado al modelo, sin contar la pregunta, y no callar el aviso por un «no está» suelto
+- [ ] Buscar por significado con más de 300 fragmentos, con avance visible
+- [ ] Mostrar la fuente de cada dato (archivo, página si existe y fragmento), puesta por código
+- [ ] Cita y fuentes también en documentos del chat y adjuntos
+- [ ] Probar y neutralizar órdenes escondidas en documentos
+- [ ] Batería fija con documentos inventados, contradicciones y datos ausentes
+
+Salida: ninguna cifra o nombre inventado sin aviso en tres pasadas, fuente correcta en cada dato, 300 archivos o más y confirmación en la app.
+
+### Etapa 2. Puntos de la revisión externa
+- [ ] Privacidad verificable: lista de conexiones salientes y prueba sin internet
+- [ ] Inventario de licencias de modelos, bibliotecas y programas incluidos
+- [ ] Seguridad y recuperación: HTTPS en empresa, cierre de sesión real, permisos, registro y respaldos
+- [ ] Pruebas con 2, 5, 10 y 20 solicitudes; después decidir paralelismo y base de datos
+- [ ] Diseño del aislamiento antes de ejecutar Python del modelo
+- [ ] Demostración completa desde cero, sin terminal
+- [ ] Piloto con 3 a 5 empresas y definición de ediciones
+
+### En pausa mientras duran las etapas 1 y 2
+Funciones nuevas de imagen, video, doblaje, celular, macOS, Linux e integraciones. Lo existente solo recibe correcciones graves.
+
+---
+
 ## 🩹 v3.2.1 — Pendientes de Documentos persistentes por chat
 
 Encontrados durante las pruebas de v3.1.0, sin resolver todavía; ninguno bloqueó el cierre de

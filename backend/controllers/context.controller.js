@@ -267,6 +267,7 @@ function linkedFolderProgress(req, res) {
 
 // POST /project/:projectId/context/linked-folder/refresh
 // { path } agrega la carpeta o la vuelve a leer, { id } lee una, sin cuerpo lee todas.
+// { images: 'skip' | 'text' | 'full' } fija cómo leer las imágenes de esa carpeta.
 async function refreshLinkedFolder(req, res) {
   const { projectId } = req.params;
   const userId = req.user?.id || 'local-user';
@@ -303,6 +304,7 @@ async function refreshLinkedFolder(req, res) {
         id: crypto.randomBytes(6).toString('hex'),
         path: resolved,
         label: linkedService.uniqueLabel(resolved, folders.map(f => f.label)),
+        images: 'text',
       }];
     } else if (req.body?.id) {
       targets = folders.filter(f => f.id === req.body.id);
@@ -310,6 +312,10 @@ async function refreshLinkedFolder(req, res) {
     } else {
       targets = folders;
       if (targets.length === 0) return res.status(400).json({ ok: false, error: 'No hay carpetas agregadas.' });
+    }
+
+    if (linkedService.IMAGE_MODES.includes(req.body?.images) && (bodyPath || req.body?.id)) {
+      targets = targets.map(t => ({ ...t, images: req.body.images }));
     }
 
     const totals = { added: 0, updated: 0, removed: 0, total: 0 };
@@ -334,6 +340,8 @@ async function refreshLinkedFolder(req, res) {
           totalFiles: result.total,
           totalSizeBytes: result.totalSizeBytes,
           truncated: !!result.truncated,
+          skippedImages: result.skippedImages,
+          undescribedImages: result.undescribedImages,
         };
       } catch (err) {
         errors.push({ path: target.path, error: err.message });

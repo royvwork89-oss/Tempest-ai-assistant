@@ -15,8 +15,26 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 ### Ventana de archivos de contexto: recuadro de carpetas (26/12, NEXUS, pedido y aprobado por el usuario)
 - Las rutas van en su propio recuadro, igual al de archivos; elegir con 📁 agrega de una vez. **Sin probar** (falta que el usuario reabra Tempest). Capturas: 206D antes.
 
+### Pendiente: interruptor «Analizar imágenes de carpetas» (26/12, idea del usuario)
+- **Pendiente, sin plan ni aprobación**; se retoma cuando el usuario termine sus pruebas. Propuesta: en el perfil, bloque de análisis de imágenes; apagado = solo OCR en carpetas, el chat sigue igual; al encenderlo, «Actualizar» debe analizar las que quedaron solo con texto; valor inicial recomendado: apagado.
+
+### Modo de imágenes por carpeta (27/12, NEXUS, aprobado y aplicado; sin probar en la app)
+- Selector «Imágenes» (Omitir / Solo texto / Completo) al agregar y en cada ruta, debajo de ella. Nuevas en «Solo texto»; las ya agregadas siguen en «Completo». 454/454 pruebas. Laptop y desktop.
+- «Agregar» solo aparece al escribir una ruta a mano (Enter también agrega); pedido del usuario. Sin probar en la app.
+- DECISIONS (borrador): opción por carpeta; descartado ponerlo en el perfil, porque obligaría el mismo modo en todas. «Antes»: 214D (leyendo 24 archivos con imágenes).
+- Probado en la app: diseño compacto, «Omitir» (9 archivos, 15 omitidas) y «Solo texto» (24, 5 sin describir). Capturas 215A/215D y 216D.
+- **Sin probar:** modo «Completo» desde otro modo, ruta escrita a mano con Enter y cuánto tarda cada modo.
+
 ### Avance de lectura de carpetas (26/12, NEXUS, pedido y aprobado)
-- «Leyendo N de M (faltan X): archivo». Endpoint nuevo en memoria. **Sin probar en la app.** Origen: la carpeta de pruebas del usuario, con 16 imágenes, parecía trabada en «Leyendo…».
+- «Leyendo N de M (faltan X): archivo». Endpoint nuevo en memoria. Probado en la app (27/12, NEXUS, captura 214D). Origen: la carpeta de pruebas del usuario, con 16 imágenes, parecía trabada en «Leyendo…».
+
+### Orden de trabajo (27/12, decisión del usuario)
+- 1) Terminar el análisis de documentos; 2) puntos de la revisión externa; revalorar los pendientes de la 4.0. Sección «v4.x — Análisis de documentos y puntos de la revisión externa» agregada a ROADMAP (aprobada). Sin decidir: mover o retirar pendientes de la 4.0.
+- Huecos vistos en la comprobación (análisis con Opus, sin probar en la app): cita tomada de la pregunta pasa; se compara con todo el proyecto y no solo con lo enviado; un «no está» en cualquier parte apaga el aviso. Además, con más de 300 fragmentos se apaga la búsqueda por significado dentro de los archivos.
+
+### Corregir la comprobación de citas (27/12, NEXUS, aprobado, aplicado y probado en la app)
+- 453/453 pruebas automáticas. En la app: capturas 210D (isla, sigue mal pero avisa) y 211D (investigadora, bien). Antes/después: 210A/210D y 211A/211D. «Respuesta solo cita» sin repetir en la app. Límite: un nombre solo al inicio de la frase no se reconoce.
+- Prueba del usuario en la app: 3 bien, 1 a medias, 2 mal sin aviso (detalle en pruebas.md). Propuesta: la cita debe mencionar lo contestado y avisar si la respuesta es solo cita. «Antes»: 210A (isla, «¿Desde qué isla se graba el programa?»). 211A («¿A qué investigadora dejaron sin el Nobel porque se lo dieron a su jefe?»: ahora la cita es la correcta, pero sin respuesta). Falta aprobar el código.
 
 ### Que invente menos, bloque E (26/12, NEXUS, aprobado)
 - Decisión del usuario (26/12): sin el aviso «no pude comprobar de qué frase sale»; solo se avisa cuando algo no cuadra (palabra ausente, cifra o nombre que no sale, respuesta de memoria). Probado con la prueba automática, sin probar en la app.

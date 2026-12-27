@@ -14,12 +14,17 @@ function figures(text) {
   return (String(text || '').match(/\d+(?:[.,]\d+)*/g) || []).map((raw) => ({ raw, value: canonical(raw) }));
 }
 
-function unverifiedFigures(answer, sources, question = '') {
-  if (CALCULATION.test(question)) return [];
-  const known = new Set(figures(`${sources}\n${question}`).map((f) => f.value));
-  for (const word of String(sources || '').toLowerCase().match(/[a-záéíóú]+/g) || []) {
+function knownValues(text) {
+  const known = new Set(figures(text).map((f) => f.value));
+  for (const word of String(text || '').toLowerCase().match(/[a-záéíóú]+/g) || []) {
     if (Object.hasOwn(WORD_NUMBERS, word)) known.add(String(WORD_NUMBERS[word]));
   }
+  return known;
+}
+
+function unverifiedFigures(answer, sources, question = '') {
+  if (CALCULATION.test(question)) return [];
+  const known = knownValues(`${sources}\n${question}`);
   const body = String(answer || '').replace(/^\s*\d{1,2}[.)]\s/gm, '');
   return [...new Set(figures(body).filter((f) => !known.has(f.value)).map((f) => f.raw))];
 }
@@ -31,38 +36,58 @@ const QUOTE_RE = /(?<![\p{L}])cita\s*:\s*([\s\S]*?)(?=\n\s*\n|$)/iu;
 
 const plain = (text) => String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-// La cita vale si está tal cual en lo leído y trae alguna de las cifras que se contestan.
-function checkQuote(answer, sources) {
+function properNames(text) {
+  return text.match(/(?<=[\p{Ll},;]\s+(?:[«"(]\s*)?)\p{Lu}\p{Ll}{3,}/gu) || [];
+}
+
+// La cita vale si está tal cual en lo leído y menciona alguna cifra o nombre de lo contestado.
+function checkQuote(answer, sources, question = '') {
   const found = String(answer || '').match(QUOTE_RE);
   const body = found ? String(answer).replace(QUOTE_RE, '').trimEnd() : String(answer || '');
-  if (!found) return { body, ok: false };
+  if (!found) return { body, ok: false, copied: '', missing: [] };
   const known = ` ${plain(sources)} `;
   const parts = found[1].split(/\.\.\.|…|\[[^\]]*\]/).map(plain).filter((part) => part.split(' ').length >= 3);
-  const said = figures(body).map((f) => f.value);
-  const quotedValues = new Set(figures(found[1]).map((f) => f.value));
-  const ok = parts.length > 0 && parts.every((part) => known.includes(part))
-    && (said.length === 0 || said.some((value) => quotedValues.has(value)));
-  return { body, ok };
+  const verbatim = parts.length > 0 && parts.every((part) => known.includes(part));
+  const quotedValues = knownValues(found[1]);
+  const quotedWords = new Set(plain(found[1]).split(' '));
+  const asked = new Set(plain(question).split(' '));
+  const claims = [
+    ...(CALCULATION.test(question) ? [] : figures(body)).map((f) => ({ label: f.raw, hit: quotedValues.has(f.value) })),
+    ...properNames(body).filter((n) => !asked.has(plain(n))).map((n) => ({ label: n, hit: quotedWords.has(plain(n)) })),
+  ];
+  const supported = claims.length === 0 || claims.some((c) => c.hit);
+  return {
+    body,
+    ok: verbatim && supported,
+    copied: verbatim ? found[1].trim() : '',
+    missing: verbatim && !supported ? [...new Set(claims.map((c) => c.label))].slice(0, 3) : [],
+  };
 }
 
 // Nombres propios de la respuesta (con mayúscula a media frase) que no salen en lo leído.
 function unknownNames(answer, sources, question = '') {
   const known = new Set(plain(`${sources}\n${question}`).split(' '));
   const body = String(answer || '').replace(QUOTE_RE, '');
-  const names = body.match(/(?<=[\p{Ll},;]\s+(?:[«"(]\s*)?)\p{Lu}\p{Ll}{3,}/gu) || [];
+  const names = properNames(body);
   return [...new Set(names.filter((name) => !known.has(plain(name))))];
 }
 
 // Deja la cita solo si pasó la comprobación y arma el aviso de debajo.
 function reviewReply({ answer, sources, question = '', absent = [], quoted: quoteAsked = false }) {
   if (!quoteAsked) return { text: answer, notice: sourceNotice({ answer, sources, question, absent }) };
-  const { body, ok } = checkQuote(answer, sources);
+  const { body, ok, copied, missing } = checkQuote(answer, sources, question);
+  if (!body.trim()) {
+    const text = copied
+      ? `No redacté una respuesta, solo copié esta frase de tus archivos: ${copied}`
+      : 'No pude contestar con lo que leí de tus archivos.';
+    return { text, notice: '' };
+  }
   if (ABSTAIN.test(body)) return { text: body, notice: '' };
-  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true }) };
+  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: missing }) };
 }
 
 // Aviso que escribe Tempest debajo de la respuesta; no bloquea nada.
-function sourceNotice({ answer, sources, question = '', absent = [], quoted: quoteAsked = false }) {
+function sourceNotice({ answer, sources, question = '', absent = [], quoted: quoteAsked = false, unsupported = [] }) {
   if (!answer || ABSTAIN.test(answer)) return '';
   const notes = [];
   if (absent.length > 0) notes.push(`en tus archivos no aparece ${quoted(absent.slice(0, 4))}`);
@@ -72,6 +97,7 @@ function sourceNotice({ answer, sources, question = '', absent = [], quoted: quo
     const names = unknownNames(answer, sources, question).slice(0, 4);
     if (names.length > 0) notes.push(`${quoted(names)} no sale en lo que leí`);
   }
+  if (unsupported.length > 0) notes.push(`la frase que copié no menciona ${quoted(unsupported)}`);
   return notes.length > 0 ? `\n\nAviso: ${notes.join(' y ')}. Compruébalo antes de darlo por bueno.` : '';
 }
 

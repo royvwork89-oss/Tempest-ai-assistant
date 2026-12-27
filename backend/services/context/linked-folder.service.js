@@ -65,6 +65,9 @@ const MAX_PROJECT_FILES = 2000;
 // Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
 const EXTRACTOR_VERSION = 3;
 
+const IMAGE_MODES = ['skip', 'text', 'full'];
+const IMAGE_FILE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
+
 // ─── Utilidades de path ───────────────────────────────────────────────────────
 
 function globToRegExp(glob) {
@@ -158,12 +161,12 @@ function crawl(rootPath, realRootPath, currentPath, depth, ignoreGlobs, maxDepth
 
 // ─── Extracción (reusa attachment.service — mismo pipeline que adjuntos) ──────
 
-async function extractFileContent(absolutePath, relPath) {
+async function extractFileContent(absolutePath, relPath, imageMode = 'full') {
   const fakeFile = { originalname: path.basename(relPath), path: absolutePath };
   try {
-    const result = await extractText(fakeFile, MAX_STORAGE_CHARS);
+    const result = await extractText(fakeFile, MAX_STORAGE_CHARS, '', 'es', { noVision: imageMode === 'text' });
     if (result?.error) return { content: '', error: result.error };
-    return { content: result?.content || '', error: null };
+    return { content: result?.content || '', error: null, undescribed: !!result?.meta?.undescribed };
   } catch (err) {
     console.warn(`[linked-folder] Error extrayendo ${relPath}: ${err.message}`);
     return { content: '', error: err.message };
@@ -336,8 +339,11 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   crawl(resolvedRoot, realRoot, resolvedRoot, 0, opts.ignoreGlobs, opts.maxDepth, crawled, visited);
 
   // Filtro de tamaño + selección final por recencia (igual criterio que snapshot.service.js)
-  const oversizedCount = crawled.length - crawled.filter(f => f.sizeBytes <= opts.maxFileSize).length;
-  const withinSize = crawled.filter(f => f.sizeBytes <= opts.maxFileSize);
+  const oversizedCount = crawled.filter(f => f.sizeBytes > opts.maxFileSize).length;
+  const imageMode = IMAGE_MODES.includes(folder.images) ? folder.images : 'full';
+  const fitting = crawled.filter(f => f.sizeBytes <= opts.maxFileSize);
+  const withinSize = imageMode === 'skip' ? fitting.filter(f => !IMAGE_FILE_EXTENSIONS.has(f.ext)) : fitting;
+  const skippedImages = fitting.length - withinSize.length;
   withinSize.sort((a, b) => b.mtimeMs - a.mtimeMs);
   const selected = withinSize.slice(0, opts.maxFiles);
   // Bug corregido: antes "truncated" solo se reportaba como "maxFiles alcanzado"
@@ -358,15 +364,18 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     options.onProgress?.({ current: position + 1, total: selected.length, name: file.relativePath });
     const key = prefix + file.relativePath;
     const prev = existing.files?.[key];
+    const isImage = IMAGE_FILE_EXTENSIONS.has(file.ext);
     const changed = !prev || prev.mtimeMs !== file.mtimeMs || prev.sizeBytes !== file.sizeBytes
-      || !!prev.error || prev.extractor !== EXTRACTOR_VERSION;
+      || !!prev.error || prev.extractor !== EXTRACTOR_VERSION
+      || (isImage && (prev.imageMode || 'full') !== imageMode);
     const contentId = prev?.contentId || contentIdFor(folder.id ? `${folder.id}:${file.relativePath}` : file.relativePath);
 
     let content, hash, charCount, error = null;
     let description = prev?.description;
+    let undescribed = !!prev?.undescribed;
 
     if (changed) {
-      ({ content, error } = await extractFileContent(file.absolutePath, file.relativePath));
+      ({ content, error, undescribed = false } = await extractFileContent(file.absolutePath, file.relativePath, imageMode));
       if (error) failed.push({ name: key, error });
       hash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
       fs.writeFileSync(path.join(contentDir, `${contentId}.txt`), content, 'utf-8');
@@ -393,6 +402,8 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
       charCount,
       extractor: EXTRACTOR_VERSION,
       description,
+      ...(isImage ? { imageMode } : {}),
+      ...(undescribed ? { undescribed } : {}),
       ...(error ? { error } : {}),
     };
 
@@ -431,7 +442,8 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
   }
 
   return {
-    added, updated, removed, failed,
+    added, updated, removed, failed, skippedImages,
+    undescribedImages: Object.values(newFiles).filter((f) => f.undescribed).length,
     total: Object.keys(newFiles).length,
     totalSizeBytes: totalSize,
     contentHash,
@@ -446,6 +458,7 @@ module.exports = {
   migrateManifest,
   findOverlap,
   uniqueLabel,
+  IMAGE_MODES,
   MAX_PROJECT_FILES,
   loadLinkedFolderManifest,
   readLinkedFolderFileContent,

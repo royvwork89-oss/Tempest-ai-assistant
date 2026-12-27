@@ -154,14 +154,14 @@ function smartTruncate(text, ext, maxChars = MAX_CHARS) {
 
 // ─── Extracción de texto ──────────────────────────────────────────────────────
 
-async function extractText(file, maxChars = MAX_CHARS, question = '', language = 'es') {
+async function extractText(file, maxChars = MAX_CHARS, question = '', language = 'es', imageOptions) {
   const ext = path.extname(file.originalname).toLowerCase();
   const name = decodeFileName(file.originalname);
   file = { ...file, originalname: name };
 
   // Imagen — OCR con Tesseract
   if (IMAGE_EXTENSIONS.has(ext)) {
-    return extractImage(file, question, language);
+    return extractImage(file, question, language, imageOptions);
   }
 
 // PDF

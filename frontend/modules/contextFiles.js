@@ -288,9 +288,24 @@ export async function openContextFilesModal(projectId) {
   const freshRefresh = refreshBtn.cloneNode(true);
   refreshBtn.replaceWith(freshRefresh);
   refreshBtn = freshRefresh;
+  const imagesSelect = document.getElementById('contextFolderImages');
+  const imagesHint   = document.getElementById('contextFolderImagesHint');
+  const IMAGE_HINTS  = {
+    skip: 'No lee las imágenes. Es lo más rápido.',
+    text: 'Lee las letras de las imágenes; no describe fotos.',
+    full: 'Lee las letras y describe cada imagen. Es lo más lento.',
+  };
+  const showImagesHint = () => { imagesHint.textContent = IMAGE_HINTS[imagesSelect.value]; };
+  imagesSelect.value = 'text';
+  imagesSelect.onchange = showImagesHint;
+  showImagesHint();
   addInput.value = '';
   setFolderStatus('');
   attachFolderBrowser(addInput, addBrowse, () => addBtn.click());
+  const syncAddBtn = () => { addBtn.style.display = addInput.value.trim() ? '' : 'none'; };
+  addInput.oninput = syncAddBtn;
+  addInput.onkeydown = (e) => { if (e.key === 'Enter') addBtn.click(); };
+  syncAddBtn();
 
   function setFolderStatus(text, kind = 'empty') {
     folderStatus.textContent = text;
@@ -329,6 +344,25 @@ export async function openContextFilesModal(projectId) {
       del.textContent = '✕';
       del.title       = 'Quitar del proyecto (tu carpeta no se toca)';
       del.onclick = () => removeFolder(folder.id);
+
+      const mode = document.createElement('div');
+      mode.className = 'context-folder-images';
+      const label = document.createElement('label');
+      label.textContent = 'Imágenes';
+      const select = imagesSelect.cloneNode(true);
+      select.removeAttribute('id');
+      select.value = folder.images || 'full';
+      select.title = IMAGE_HINTS[select.value];
+      select.setAttribute('aria-label', `Imágenes de la carpeta ${folder.path}`);
+      select.onchange = () => scanFolders({ id: folder.id, images: select.value });
+      const count = document.createElement('span');
+      count.textContent = [
+        folder.totalFiles !== undefined ? `${folder.totalFiles} archivos` : '',
+        folder.skippedImages ? `${folder.skippedImages} imágenes omitidas` : '',
+        folder.undescribedImages ? `${folder.undescribedImages} imágenes sin describir` : '',
+      ].filter(Boolean).join(' · ');
+      mode.append(label, select, count);
+      info.appendChild(mode);
 
       row.appendChild(info);
       row.appendChild(del);
@@ -400,7 +434,8 @@ export async function openContextFilesModal(projectId) {
   addBtn.onclick = async () => {
     const root = addInput.value.trim();
     if (!root) return setFolderStatus('✗ Escribe o selecciona una carpeta primero.', 'error');
-    if (await scanFolders({ path: root })) addInput.value = '';
+    if (await scanFolders({ path: root, images: imagesSelect.value })) addInput.value = '';
+    syncAddBtn();
   };
   refreshBtn.onclick = () => scanFolders({});
 
