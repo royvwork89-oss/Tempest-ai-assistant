@@ -231,7 +231,7 @@ async function getProjectContext({ projectId, userMessage, question = userMessag
     dynamicMaxChars,
     filesMaxChars: getFilesMaxChars(),
   });
-  if (meta) meta.contextFiles = report;
+  if (meta) Object.assign(meta, { contextFiles: report, contextText: result });
   console.log('[getProjectContext] assemble completado, chars:', result.length);
   return result;
 }

@@ -97,6 +97,8 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 - 27/12 · NEXUS · carpeta de pruebas (24 archivos), en la app · sin consulta · cambio antes: modo «Solo texto» en la ruta · **parcial** · lee y muestra «24 archivos · 5 imágenes sin describir»; los selectores salen a todo el ancho, con la etiqueta en otro renglón (captura 215A) · corregido el estilo; siguiente: captura 215D (sin probar).
 - 27/12 · NEXUS · carpeta de pruebas, en la app · sin consulta · cambio antes: modo «Omitir» en la ruta · **pasó** · quedan 9 archivos y 15 imágenes omitidas (captura 216D) · el estilo compacto aún no se ve: Tempest no se había reiniciado desde el cambio.
 - 27/12 · NEXUS · ventana de archivos de contexto en la app · sin consulta · cambio antes: estilo compacto y «Agregar» oculto · **pasó** · selector en un renglón y sin botón con el campo vacío (captura 215D; antes 215A); la ruta volvió a «Solo texto» con 24 archivos · sin probar: que el botón aparezca al escribir y agregar con Enter.
+- 27/12 · NEXUS · textos inventados · pruebas automáticas y guion 217 · cambio antes: tres huecos de la comprobación · **pasó** · 456/456 · sin probar en la app.
+- 27/12 · NEXUS · carpeta de pruebas, en la app, chat nuevo · las preguntas de la isla y de la investigadora · cambio antes: tres huecos cerrados · **pasó** · isla: sigue mal pero avisa; investigadora: correcta, con cita y sin aviso falso (captura 218D) · consola: perfil laptop, Qwen2.5-3B, contexto enviado 6332 y 5842 caracteres.
 
 ## v4.x — Generar imagen (en curso, sin versión asignada)
 

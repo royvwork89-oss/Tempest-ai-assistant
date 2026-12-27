@@ -72,6 +72,13 @@ function unknownNames(answer, sources, question = '') {
   return [...new Set(names.filter((name) => !known.has(plain(name))))];
 }
 
+// Un «no está» solo descarta su propia frase; lo demás que se afirme se comprueba.
+const claimsOnly = (text) => String(text || '')
+  .split(/(?<=[.!?])\s+|\n+|;\s+|,\s+(?=(?:pero|aunque|sin embargo)\s)/)
+  .filter((sentence) => !ABSTAIN.test(sentence))
+  .join(' ')
+  .trim();
+
 // Deja la cita solo si pasó la comprobación y arma el aviso de debajo.
 function reviewReply({ answer, sources, question = '', absent = [], quoted: quoteAsked = false }) {
   if (!quoteAsked) return { text: answer, notice: sourceNotice({ answer, sources, question, absent }) };
@@ -82,19 +89,20 @@ function reviewReply({ answer, sources, question = '', absent = [], quoted: quot
       : 'No pude contestar con lo que leí de tus archivos.';
     return { text, notice: '' };
   }
-  if (ABSTAIN.test(body)) return { text: body, notice: '' };
+  if (!claimsOnly(body)) return { text: body, notice: '' };
   return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: missing }) };
 }
 
 // Aviso que escribe Tempest debajo de la respuesta; no bloquea nada.
 function sourceNotice({ answer, sources, question = '', absent = [], quoted: quoteAsked = false, unsupported = [] }) {
-  if (!answer || ABSTAIN.test(answer)) return '';
+  const stated = claimsOnly(answer);
+  if (!stated) return '';
   const notes = [];
-  if (absent.length > 0) notes.push(`en tus archivos no aparece ${quoted(absent.slice(0, 4))}`);
-  const unknown = unverifiedFigures(answer, sources, question).slice(0, 4);
+  if (absent.length > 0 && !ABSTAIN.test(answer)) notes.push(`en tus archivos no aparece ${quoted(absent.slice(0, 4))}`);
+  const unknown = unverifiedFigures(stated, sources, question).slice(0, 4);
   if (unknown.length > 0) notes.push(`${unknown.length > 1 ? 'las cifras' : 'la cifra'} ${quoted(unknown)} no sale en lo que leí`);
   if (quoteAsked) {
-    const names = unknownNames(answer, sources, question).slice(0, 4);
+    const names = unknownNames(stated, sources, question).slice(0, 4);
     if (names.length > 0) notes.push(`${quoted(names)} no sale en lo que leí`);
   }
   if (unsupported.length > 0) notes.push(`la frase que copié no menciona ${quoted(unsupported)}`);
@@ -103,7 +111,7 @@ function sourceNotice({ answer, sources, question = '', absent = [], quoted: quo
 
 // Pregunta de dato en un proyecto con archivos, contestada sin haber leído ninguno.
 function memoryNotice({ answer, report, factQuestion }) {
-  if (!factQuestion || !answer || ABSTAIN.test(answer)) return '';
+  if (!factQuestion || !claimsOnly(answer)) return '';
   if (!report || !report.total || report.used?.length || report.mode === 'map') return '';
   return '\n\nAviso: contesté de memoria, no leí tus archivos para esto. Compruébalo antes de darlo por bueno.';
 }

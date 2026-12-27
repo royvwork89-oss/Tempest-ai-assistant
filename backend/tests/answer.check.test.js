@@ -46,6 +46,20 @@ test('una respuesta que es solo una cita se presenta como frase copiada', () => 
   assert.equal(invented.text, 'No pude contestar con lo que leí de tus archivos.');
 });
 
+test('un «no está» en una frase no apaga el aviso de las demás', () => {
+  const sources = 'El taller de ejemplo abre los lunes.';
+  const mixed = sourceNotice({ answer: 'El horario no está en el texto. El depósito fue de 750 pesos.', sources });
+  assert.match(mixed, /«750» no sale/);
+  assert.match(sourceNotice({ answer: 'No encontré la renta, pero el depósito fue de 750.', sources }), /«750»/);
+  assert.equal(sourceNotice({ answer: 'No lo encontré. El dato no aparece.', sources }), '');
+});
+
+test('la pregunta usada como cita no vale si no está en lo leído', () => {
+  const { reviewReply } = require('../utils/answer.check');
+  const out = reviewReply({ answer: 'Sí, desde un planeta rojo.\nCita: "¿Desde qué planeta se graba el programa?"', sources: 'El taller abre los lunes.', question: '¿Desde qué planeta se graba el programa?', quoted: true });
+  assert.equal(out.text, 'Sí, desde un planeta rojo.');
+});
+
 test('las cifras que sí están no avisan, aunque se escriban distinto', () => {
   assert.deepEqual(unverifiedFigures('Son 5000 pesos, 20 días y a las 8:30.\n1. Uno', SOURCE), []);
   assert.deepEqual(unverifiedFigures('Fue en 1920.', SOURCE), ['1920']);

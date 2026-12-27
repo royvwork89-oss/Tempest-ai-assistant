@@ -1541,9 +1541,12 @@ async function chat(req, res) {
     }
 
     if (streamOptions.grounded && fullReply) {
+      const extra = [QUOTE_INSTRUCTION, projectGrounding.hint, rawTrimmed]
+        .filter(Boolean)
+        .reduce((all, piece) => all.split(piece).join(' '), finalMessage);
       const { text, notice } = reviewReply({
         answer: fullReply,
-        sources: `${finalMessage.replace(QUOTE_INSTRUCTION, '')}\n${projectGrounding.sources}`,
+        sources: `${extra}\n${streamMeta.contextText ?? projectGrounding.sources}`,
         question: rawTrimmed,
         absent: projectGrounding.absent,
         quoted: askQuote,

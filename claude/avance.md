@@ -18,6 +18,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 ### Pendiente: interruptor «Analizar imágenes de carpetas» (26/12, idea del usuario)
 - **Pendiente, sin plan ni aprobación**; se retoma cuando el usuario termine sus pruebas. Propuesta: en el perfil, bloque de análisis de imágenes; apagado = solo OCR en carpetas, el chat sigue igual; al encenderlo, «Actualizar» debe analizar las que quedaron solo con texto; valor inicial recomendado: apagado.
 
+### Tres huecos de la comprobación (27/12, NEXUS, aprobado y aplicado; probado en la app, captura 218D)
+- La pregunta ya no sirve de cita, se compara con lo enviado y un «no está» no apaga el aviso de otras frases. 456/456. Antes/después: 217A/217D (textos inventados, llamando a la función).
+- DECISIONS (borrador): error: las fuentes incluían la pregunta y todo el proyecto. Límite: un dato tomado de un mensaje anterior puede avisar aunque sea correcto.
+
 ### Modo de imágenes por carpeta (27/12, NEXUS, aprobado y aplicado; sin probar en la app)
 - Selector «Imágenes» (Omitir / Solo texto / Completo) al agregar y en cada ruta, debajo de ella. Nuevas en «Solo texto»; las ya agregadas siguen en «Completo». 454/454 pruebas. Laptop y desktop.
 - «Agregar» solo aparece al escribir una ruta a mano (Enter también agrega); pedido del usuario. Sin probar en la app.
