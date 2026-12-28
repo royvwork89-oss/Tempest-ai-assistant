@@ -1579,6 +1579,7 @@ Queda:
 - [ ] Instalador "Tempest Cliente" — mismo código, solo interfaz y conexión al servidor, sin
       backend, motores ni modelos
 - [ ] App cliente para celular — se conecta al servidor de Tempest, sin modelos en el teléfono
+- [ ] Estimar la capacidad del servidor (usuarios simultáneos por equipo), con datos medidos
 
 **Orden acordado (23/12):** antes de abrir Tempest a otras personas en la red, cerrar lo primero de
 esta lista; el resto puede hacerse junto con las pruebas cliente-servidor. Los tres puntos de

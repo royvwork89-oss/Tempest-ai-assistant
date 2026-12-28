@@ -26,7 +26,13 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - DECISIONS (borrador): elegido índice en segundo plano, fragmentos de 400 y vectores binarios; descartado subir el tope de 300 (primera pregunta de minutos). Límite: las cabeceras de archivo aún se indexan al preguntar.
 - 28/12: se busca con los dos tamaños (400 y 1400). Documento largo vuelve a 7/7; carpeta grande sigue 2/6; indexado 217 s. Sin commit.
 - DECISIONS (borrador): solo trozos de 400 rompía una pregunta del documento largo; se conservan también los de 1400.
+- 28/12: reranker medido (TEM-26): dato en primer lugar 6/6 frente a 4/6, +1,3 s por pregunta en CPU con 20 candidatos. Falta decidir si se mete a la app.
+- 28/12: plan del reranker (análisis con Opus 5.6, sin aprobar): función propia «rerank» con sus cuatro bloques, en CPU, 20 candidatos, apagada en perfiles de usuario; antes de construir, medir si mejora las respuestas. Descartado: meterlo dentro de docSearch (no se podría apagar solo) y dejarlo fijo sin interfaz (CLAUDE.md lo prohíbe).
+- 28/12: reranker, efecto en las respuestas (fuera de la app, 2 pasadas): el dato llega 4/6 → 6/6 y las respuestas correctas 6/12 → 8/12; detalle en pruebas.md.
 - Análisis con Opus. Propuesta: indexar en segundo plano al leer la carpeta, por lotes y con vectores binarios; medir primero con 100, 300 y 500 archivos inventados. Descartado: solo subir el número (la primera pregunta esperaría minutos) e indexar solo archivos elegidos por cabecera (pierde datos).
+
+### Cita con solo el nombre del archivo (28/12, aprobado y aplicado; sin probar en la app)
+- Se quita como cualquier cita que no es real, sin aviso. Antes/después: 221A/221D.
 
 ### Tres huecos de la comprobación (27/12, NEXUS, aprobado y aplicado; probado en la app, captura 218D)
 - La pregunta ya no sirve de cita, se compara con lo enviado y un «no está» no apaga el aviso de otras frases. 456/456. Antes/después: 217A/217D (textos inventados, llamando a la función).

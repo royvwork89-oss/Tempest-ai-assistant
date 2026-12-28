@@ -72,3 +72,13 @@ test('avisa lo ausente y calla si la respuesta ya dice que no lo sabe', () => {
   assert.equal(sourceNotice({ answer: 'No lo encontré en los archivos.', sources: SOURCE, absent: ['depósito'] }), '');
   assert.equal(sourceNotice({ answer: 'Son 20 días.', sources: SOURCE }), '');
 });
+
+test('el nombre de un archivo o su encabezado no sirven de cita', () => {
+  const { checkQuote } = require('../utils/answer.check');
+  const sources = '--- informe-141.txt (PARCIAL) ---\nEl equipo actualiza las órdenes cuando cambia el responsable.';
+  for (const quote of ['informe-141.txt', '"informe-141.txt"', '--- informe-141.txt (PARCIAL) ---', 'carpeta/informe-141.txt']) {
+    const out = checkQuote(`Las órdenes pueden cambiar.\nCita: ${quote}`, sources);
+    assert.deepEqual([out.ok, out.copied, out.body], [false, '', 'Las órdenes pueden cambiar.'], quote);
+  }
+  assert.equal(checkQuote('Cambian las órdenes.\nCita: "actualiza las órdenes cuando cambia"', sources).ok, true);
+});

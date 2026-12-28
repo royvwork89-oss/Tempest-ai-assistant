@@ -128,6 +128,17 @@ Antes de dar la función por terminada:
 - Al cerrar una versión, y solo con mi permiso, después de pasar su contenido a DECISIONS.md y ROADMAP.md, se limpia avance.md para la siguiente versión y se actualiza la línea 'Versión en curso'.
 - El alcance de cada versión lo decide el usuario. Nunca mover un pendiente a otra versión ni marcarlo como pospuesto sin que yo lo indique; si crees que conviene, propónlo y espera mi decisión.
 
+## Jira
+- Sitio royvwork89.atlassian.net, proyecto TEM. ROADMAP.md es la fuente del plan; Jira solo refleja su avance.
+- TEM es solo de Tempest: nunca mezclar su backlog ni sus sprints con VodChat (VOD) ni con KAN.
+- Jira refleja la v4.0 y la Etapa 1 de la v4.x; las demás secciones del ROADMAP se cargan solo cuando yo lo pida.
+- Si voy a trabajar en algo sin tarjeta, proponerme crearla con su "Terminado cuando".
+- Sin pedir permiso: pasar una actividad a "En curso" al empezarla y a "Listo" cuando cumpla su "Terminado cuando", y comentar en ella el resultado de las pruebas en una o dos líneas.
+- Con permiso: crear, editar, mover entre sprints o borrar actividades, y crear, iniciar o cerrar sprints.
+- Nunca poner en Jira contenido de documentos, datos de usuarios, claves ni rutas del equipo.
+- Al final de la respuesta, decir en una línea qué se movió o comentó.
+- Si Jira no responde, seguir el trabajo y anotarlo en claude/avance.md como pendiente de pasar.
+
 ## Análisis
 - Diseño y decisiones (decidir entre opciones, planear una versión, evaluar arquitectura, bug sin causa clara): antes de proponer el plan, lanzar un subagente con la herramienta Agent y model "opus", sin pedir permiso. El encargo lleva el contexto necesario y le pide no editar archivos. Su informe empieza con "Análisis con [nombre exacto del modelo]" y esa línea se me muestra.
 - Lectura mecánica y voluminosa que todavía no esté en la conversación (extraer campos de un log indicado, listar apariciones en muchos archivos, resumir la salida larga de un comando): lanzar un subagente con model "haiku", sin pedir permiso, y avisarme en una línea. Se le pasan las reglas de "Logs" y de datos privados que apliquen. Comprobar una muestra del resultado antes de usarlo.

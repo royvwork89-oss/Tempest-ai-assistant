@@ -40,14 +40,17 @@ function properNames(text) {
   return text.match(/(?<=[\p{Ll},;]\s+(?:[«"(]\s*)?)\p{Lu}\p{Ll}{3,}/gu) || [];
 }
 
+// El nombre de un archivo o su encabezado no son una frase suya.
+const onlyReference = (quote) => plain(quote.replace(/---.*?(?:---|$)|[^\s"«»]+\.[a-z0-9]{1,5}(?![\p{L}\p{N}])/gimu, ' ')).split(' ').filter(Boolean).length < 3;
+
 // La cita vale si está tal cual en lo leído y menciona alguna cifra o nombre de lo contestado.
 function checkQuote(answer, sources, question = '') {
   const found = String(answer || '').match(QUOTE_RE);
   const body = found ? String(answer).replace(QUOTE_RE, '').trimEnd() : String(answer || '');
   if (!found) return { body, ok: false, copied: '', missing: [] };
-  const known = ` ${plain(sources)} `;
+  const known = ` ${plain(String(sources || '').replace(/^--- .* ---$/gm, ' '))} `;
   const parts = found[1].split(/\.\.\.|…|\[[^\]]*\]/).map(plain).filter((part) => part.split(' ').length >= 3);
-  const verbatim = parts.length > 0 && parts.every((part) => known.includes(part));
+  const verbatim = parts.length > 0 && !onlyReference(found[1]) && parts.every((part) => known.includes(part));
   const quotedValues = knownValues(found[1]);
   const quotedWords = new Set(plain(found[1]).split(' '));
   const asked = new Set(plain(question).split(' '));
