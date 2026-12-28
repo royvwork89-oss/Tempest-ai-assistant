@@ -85,6 +85,31 @@ async function _index(d, modelPath, chunks, signal) {
   return outcome.ran ? outcome.result : null;
 }
 
+function describeModel(modelId) {
+  const modelPath = _deps().modelPath(modelId);
+  return `${path.basename(modelPath)}:${fs.statSync(modelPath).size}`;
+}
+
+/** Vectores normalizados de varios textos, o null si no se pudo (GPU ocupada o sin GPU). */
+async function indexTexts({ texts, modelId, signal }) {
+  const d = _deps();
+  try {
+    const found = await _index(d, d.modelPath(modelId), texts.map((text) => ({ text })), signal);
+    return found && found.map((v) => {
+      const norm = Math.hypot(...v) || 1;
+      return Float32Array.from(v, (x) => x / norm);
+    });
+  } catch (err) {
+    console.warn('[doc.embedder] No se pudo indexar:', err.message);
+    return null;
+  }
+}
+
+async function embedQuery({ text, modelId }) {
+  const d = _deps();
+  return (await _queryModel(d, d.modelPath(modelId))).embed(text);
+}
+
 function cosine(a, b) {
   let dot = 0;
   let na = 0;
@@ -176,4 +201,4 @@ async function rankTexts({ items, cache, query, modelId, signal }) {
   }
 }
 
-module.exports = { search, rankTexts, isAvailable, release, setDeps, interleave };
+module.exports = { search, rankTexts, indexTexts, embedQuery, describeModel, isAvailable, release, setDeps, interleave };

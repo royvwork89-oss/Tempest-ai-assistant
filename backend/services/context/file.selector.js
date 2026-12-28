@@ -152,8 +152,11 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
       room -= first.used;
     }
     const pool = chosen.length > 0 ? chosen : files;
-    let others = takeRanked(pool, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
-    if (chosen.length > 0 && !others.matched) others = takeRanked(files, words, { room, limit: left, perFile: MAX_FRAGMENTS_PER_FILE });
+    // Se aparta sitio para el fragmento más parecido por significado, o las palabras lo llenan todo.
+    const reserved = meaning.length > 0 ? meaning[0].end - meaning[0].start : 0;
+    const forWords = { room: Math.max(room - reserved, 0), limit: left, perFile: MAX_FRAGMENTS_PER_FILE };
+    let others = takeRanked(pool, words, forWords);
+    if (chosen.length > 0 && !others.matched) others = takeRanked(files, words, forWords);
     room -= others.used;
     const taken = [...first.taken, ...others.taken];
     if (taken.length === 1) {

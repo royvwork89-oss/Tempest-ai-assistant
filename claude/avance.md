@@ -22,6 +22,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Decidido: indexar solo al leer la carpeta; con más de 20 000 fragmentos, lo más reciente y avisar.
 - Medido: indexar 500 archivos tarda 65 s, pero con fragmentos de 1400 la búsqueda por significado acierta 10/20 literal y 3/20 con otras palabras; con 400 sube a 20/20 y 11/20 (136 s). Falta decidir el tamaño de fragmento.
 - Pruebas del 27/12 (usuario fuera): batería de inventos 3 pasadas en Breeze sin inventos sin aviso y documento largo 7/7; con el perfil «almacen» no hay búsqueda por significado. Ruta + Enter y modo Completo probados en la app. Perfil activo devuelto a «almacen».
+- 28/12: construido el índice en segundo plano (aprobado). Funciona con 6296 fragmentos (160 s), pero con 300 archivos acierta 2/6 con otras palabras y el documento largo baja de 7/7 a 6/7 en 2 de 3 pasadas. Sin commit. Sin probar: ventana con el avance a la vista, desktop, instalable.
+- DECISIONS (borrador): elegido índice en segundo plano, fragmentos de 400 y vectores binarios; descartado subir el tope de 300 (primera pregunta de minutos). Límite: las cabeceras de archivo aún se indexan al preguntar.
+- 28/12: se busca con los dos tamaños (400 y 1400). Documento largo vuelve a 7/7; carpeta grande sigue 2/6; indexado 217 s. Sin commit.
+- DECISIONS (borrador): solo trozos de 400 rompía una pregunta del documento largo; se conservan también los de 1400.
 - Análisis con Opus. Propuesta: indexar en segundo plano al leer la carpeta, por lotes y con vectores binarios; medir primero con 100, 300 y 500 archivos inventados. Descartado: solo subir el número (la primera pregunta esperaría minutos) e indexar solo archivos elegidos por cabecera (pierde datos).
 
 ### Tres huecos de la comprobación (27/12, NEXUS, aprobado y aplicado; probado en la app, captura 218D)

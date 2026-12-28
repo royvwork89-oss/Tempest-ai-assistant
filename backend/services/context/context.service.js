@@ -9,6 +9,7 @@ const { DEFAULTS: LINKED_FOLDER_DEFAULTS } = linkedFolderService;
 const { MAX_FRAGMENTS_PER_FILE, matchesFiles, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderMap = require('./folder.map');
 const folderIndex = require('./folder.index');
+const folderIndexer = require('./folder.indexer');
 const notFound = require('./not.found');
 const { loadLinkedFolderManifest } = require('./linked-folder.service');
 const MAX_USER_LIST_CHARS = 20000;
@@ -178,6 +179,7 @@ async function projectNotFound(projectId, userId, question) {
   // Con pocos archivos o búsqueda por significado, el modelo recibe texto y puede relacionarlo.
   if (blocks.reduce((sum, b) => sum + b.content.length, 0) <= SMALL_PROJECT_CHARS) return null;
   if ((await folderIndex.rankFragments({ projectDataPath, blocks, question })).length > 0) return null;
+  if (folderIndexer.isIndexing(projectDataPath)) return null;
   const words = notFound.factWords(question);
   if (!words || matchesFiles(blocks, words)) return null;
   if ((await folderIndex.preselect({ projectDataPath, blocks: linkedBlocks, question })).length > 0) return null;

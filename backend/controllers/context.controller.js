@@ -258,11 +258,28 @@ function writeFolders(projectId, userId, mutate) {
 }
 
 const folderProgress = new Map();
+const folderIndexer = require('../services/context/folder.indexer');
 
 // GET /project/:projectId/context/linked-folder/progress
 function linkedFolderProgress(req, res) {
   const key = `${req.user?.id || 'local-user'}:${req.params.projectId}`;
-  res.json({ ok: true, progress: folderProgress.get(key) || null });
+  const projectDataPath = getProjectDataPath(req.params.projectId, req.user?.id || 'local-user');
+  res.json({ ok: true, progress: folderProgress.get(key) || null, indexing: folderIndexer.status(projectDataPath) });
+}
+
+// Deja la búsqueda por significado preparándose sin hacer esperar a la respuesta.
+async function prepareSearch(projectId, userId) {
+  try {
+    const projectDataPath = getProjectDataPath(projectId, userId);
+    const { items } = loadIndex(projectId, userId);
+    const blocks = [
+      ...await require('../services/context/providers/upload.provider').provide({ items, projectDataPath }),
+      ...await require('../services/context/providers/linked-folder.provider').provide({ items, projectDataPath }),
+    ];
+    require('../services/context/folder.index').prepare({ projectDataPath, blocks });
+  } catch (err) {
+    console.warn('[ContextCtrl] No se pudo preparar la búsqueda:', err.message);
+  }
 }
 
 // POST /project/:projectId/context/linked-folder/refresh
@@ -322,6 +339,7 @@ async function refreshLinkedFolder(req, res) {
     const failed = [];
     const errors = [];
 
+    folderIndexer.cancel(projectDataPath);
     for (const target of targets) {
       let entry;
       try {
@@ -361,6 +379,7 @@ async function refreshLinkedFolder(req, res) {
     if (errors.length === targets.length) {
       return res.status(400).json({ ok: false, error: errors.map(e => e.error).join('; '), folders: list });
     }
+    await prepareSearch(projectId, userId);
     res.json({ ok: true, ...totals, failed, errors, folders: list });
   } catch (err) {
     console.error('[ContextCtrl] refreshLinkedFolder error:', err);
@@ -384,6 +403,7 @@ async function removeLinkedFolder(req, res) {
     const folder = loadSettings(projectId, userId).linkedFolders.find(f => f.id === folderId);
     if (!folder) return res.status(404).json({ ok: false, error: 'Esa carpeta no está en el proyecto.' });
 
+    folderIndexer.cancel(projectDataPath);
     const manifest = linkedService.removeLinkedFolder(projectDataPath, folderId);
     const index = loadIndex(projectId, userId);
     syncLinkedItems(index, manifest);
@@ -401,6 +421,7 @@ async function removeLinkedFolder(req, res) {
     saveIndex(projectId, index, userId);
 
     const folders = writeFolders(projectId, userId, (list) => list.filter(f => f.id !== folderId));
+    await prepareSearch(projectId, userId);
     res.json({ ok: true, folders, snapshotPaused });
   } catch (err) {
     console.error('[ContextCtrl] removeLinkedFolder error:', err);

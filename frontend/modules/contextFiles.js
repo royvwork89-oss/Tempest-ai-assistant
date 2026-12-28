@@ -402,6 +402,32 @@ export async function openContextFilesModal(projectId) {
     }, 1000);
   }
 
+  let indexingTimer = null;
+
+  // Mientras se prepara la búsqueda se puede preguntar; aquí solo se muestra cuánto falta.
+  function watchIndexing() {
+    clearInterval(indexingTimer);
+    let shown = false;
+    const tick = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/project/${projectId}/context/linked-folder/progress`, { headers: authH() });
+        const { indexing } = await res.json();
+        if (indexing?.state === 'running' && !addBtn.disabled) {
+          shown = true;
+          setFolderStatus(`Preparando búsqueda: ${indexing.done} de ${indexing.total}. Ya puedes preguntar.`);
+        }
+        if (indexing?.state !== 'running') {
+          clearInterval(indexingTimer);
+          if (shown && !addBtn.disabled) setFolderStatus('');
+        }
+      } catch (_) {
+        clearInterval(indexingTimer);
+      }
+    };
+    indexingTimer = setInterval(tick, 1500);
+    tick();
+  }
+
   async function scanFolders(body) {
     const timer = watchProgress();
     const data = await folderRequest('/refresh', {
@@ -418,6 +444,7 @@ export async function openContextFilesModal(projectId) {
     }
     const unread = failedText({ failed: data.failed });
     if (unread) setFolderStatus(unread.slice(3), 'error');
+    else watchIndexing();
     return true;
   }
 
@@ -441,6 +468,7 @@ export async function openContextFilesModal(projectId) {
 
   await refreshSnapshotStatus();
   await loadFolders();
+  watchIndexing();
 
   // ── Botón "Escanear código" ───────────────────────────────
   const newFolderBtn = folderBtn.cloneNode(true);
