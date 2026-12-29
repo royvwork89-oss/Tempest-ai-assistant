@@ -65,6 +65,29 @@
   gap: 10px;
 }
 
+.message-time {
+  font-size: 11px;
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.day-separator {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.day-separator::before,
+.day-separator::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
 .normal-text {
   white-space: pre-wrap;
 }

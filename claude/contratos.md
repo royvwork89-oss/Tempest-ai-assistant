@@ -406,3 +406,10 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - La interfaz usa `leaveDeleted` y `renameActiveProject` (`chatState.js`); renombrar un proyecto emite `project-renamed`.
 - `/document/generate`: si el pedido apunta a lo conversado («hazlo», «eso», «lo anterior»), el contenido es la última respuesta del asistente que no sea tarjeta de documento (`services/documentSource.js`); sin historial o con tema propio, se redacta desde el pedido.
 - Las rutas `/project/:projectId/...` de contexto responden 404 `{ code: "chat_missing", error }` si el proyecto no existe (salvo `general` y `tempest`). `/project/rename` responde 409 mientras `POST /chat` genera en ese proyecto. «Abrir carpeta» usa la exportación antigua solo con la nueva vacía y un único usuario.
+
+## HORA POR MENSAJE Y BARRA DE FECHA (28/12)
+
+- `POST /chat`: todo `[DONE]` lleva `sentAt` (hora en que el servidor recibió la petición) y `finishedAt` (fin de la respuesta; si se detuvo, la del corte). Son los mismos ISO que se guardan como `timestamp` del usuario y del asistente. Un camino nuevo de `chat.controller.js` usa `writeDone` y `saveQuestion`.
+- `addChatHistoryMessage` respeta `extra.timestamp`; sin él pone la hora actual. El cliente no la puede fijar por `/chat/message/save`.
+- El frontend (`modules/messageTime.js`) pinta la hora en `.message-label > .message-time` con `textContent` y guarda `data-sent-at` en la fila. `syncDayBars` rehace las barras `.day-separator` (hijas directas de `#chatBox`, sin clase `message-row`) según el día local; ignora filas sin hora o sin `.message`.
+- Mensajes sin `timestamp`: sin hora ni barra. La hora no va en copiar, citar, compartir ni leer en voz alta, ni al motor (solo `{role, content}`). Tarjetas de error en vivo: sin hora.

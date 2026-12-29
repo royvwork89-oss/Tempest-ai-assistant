@@ -211,7 +211,7 @@ function addChatHistoryMessage(role, content, options = {}, extra = {}) {
     ...extra,
     role,
     content,
-    timestamp: new Date().toISOString()
+    timestamp: extra.timestamp || new Date().toISOString()
   });
 
   saveChatMemory(chatMemory, options);

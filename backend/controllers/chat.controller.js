@@ -384,8 +384,16 @@ async function chat(req, res) {
   // — no tira error, solo corta la generación y devuelve el texto parcial
   // como si hubiera terminado normal. Ver DECISIONS.md.
   const abortController = new AbortController();
+  const sentAt = new Date().toISOString();
+  let stoppedAt = null;
+  const saveQuestion = (text) => memory.addChatHistoryMessage('user', text, memoryOptions, { timestamp: sentAt });
+  const writeDone = (meta, finishedAt = new Date().toISOString()) => {
+    res.write(`data: [DONE] ${JSON.stringify({ ...meta, sentAt, finishedAt })}\n\n`);
+    return finishedAt;
+  };
   res.on('close', () => {
     if (!res.writableEnded) {
+      stoppedAt = new Date().toISOString();
       console.log('[chat.controller] Stop real detectado — abortando generación en curso');
       abortController.abort();
     }
@@ -698,10 +706,10 @@ async function chat(req, res) {
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
       res.write(`data: ${JSON.stringify(tableTurn.text)}\n\n`);
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], analysis: tableTurn.analysis || null, documents: chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: null }) })}\n\n`);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], analysis: tableTurn.analysis || null, documents: chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: null }) });
       res.end();
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', tableTurn.text, memoryOptions, tableTurn.analysis ? { analysis: tableTurn.analysis } : {});
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', tableTurn.text, memoryOptions, { ...(tableTurn.analysis && { analysis: tableTurn.analysis }), timestamp: finishedAt });
       trace.tableAnalysis = { kind: tableTurn.kind, reason: tableTurn.reason || null, rowsUsed: tableTurn.analysis?.rowsUsed ?? null };
       logRequest({ ...trace, ok: true, skippedGeneration: true });
       return;
@@ -743,13 +751,14 @@ async function chat(req, res) {
         videoText = `No se pudo generar el video: ${err.message}`;
         trace.videoGen = { error: err.message };
       }
+      let finishedAt = stoppedAt || new Date().toISOString();
       if (!res.writableEnded && !res.destroyed) {
         res.write(`data: ${JSON.stringify(videoText)}\n\n`);
-        res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], videoGen: videoMeta })}\n\n`);
+        finishedAt = writeDone({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], videoGen: videoMeta });
         res.end();
       }
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', videoText, memoryOptions);
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', videoText, memoryOptions, { timestamp: finishedAt });
       logRequest({ ...trace, ok: !trace.videoGen.error, skippedGeneration: true });
       return;
     }
@@ -781,10 +790,10 @@ async function chat(req, res) {
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
       res.write(`data: ${JSON.stringify(imageText)}\n\n`);
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], imageGen: imageMeta })}\n\n`);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [], imageGen: imageMeta });
       res.end();
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', imageText, memoryOptions);
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', imageText, memoryOptions, { timestamp: finishedAt });
       logRequest({ ...trace, ok: !trace.imageGen.error, skippedGeneration: true });
       return;
     }
@@ -808,10 +817,10 @@ async function chat(req, res) {
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
       res.write(`data: ${JSON.stringify(directText)}\n\n`);
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: [], model: null, visionUnavailable: false, truncatedAttachments: [] })}\n\n`);
+      const finishedAt = writeDone({ attachments: [], model: null, visionUnavailable: false, truncatedAttachments: [] });
       res.end();
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', directText, memoryOptions);
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', directText, memoryOptions, { timestamp: finishedAt });
       logRequest({ ...trace, ok: true, skippedGeneration: true, fileList: fileList?.count, notFound: !!missingText });
       return;
     }
@@ -824,13 +833,13 @@ async function chat(req, res) {
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
       res.write(`data: ${JSON.stringify(sc.text)}\n\n`);
-      res.write(`data: [DONE] ${JSON.stringify({
+      const finishedAt = writeDone({
         attachments: attachmentNames, model: null, visionUnavailable: false, truncatedAttachments: [],
         documents: chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: null }),
-      })}\n\n`);
+      });
       res.end();
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', sc.text, memoryOptions);
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', sc.text, memoryOptions, { timestamp: finishedAt });
       logRequest({ ...trace, ok: true, skippedGeneration: true });
       return;
     }
@@ -875,7 +884,7 @@ async function chat(req, res) {
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders();
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: null, visionUnavailable: true, visionOff, visionMissing, truncatedAttachments })}\n\n`);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: null, visionUnavailable: true, visionOff, visionMissing, truncatedAttachments });
       res.end();
 
       // OJO con el orden: el guardado normal del mensaje del usuario ocurre más
@@ -884,8 +893,8 @@ async function chat(req, res) {
       // recargar — como si nunca hubiera pasado nada. Se guardan los dos acá.
       // La tarjeta con el enlace es solo de la sesión viva; el historial
       // guarda el equivalente en texto plano.
-      memory.addChatHistoryMessage('user', rawTrimmed, memoryOptions);
-      memory.addChatHistoryMessage('assistant', noticeText, memoryOptions);
+      saveQuestion(rawTrimmed);
+      memory.addChatHistoryMessage('assistant', noticeText, memoryOptions, { timestamp: finishedAt });
       logRequest({ ...trace, ok: true, visionUnavailable: true, skippedGeneration: true });
       return;
     }
@@ -1073,7 +1082,7 @@ async function chat(req, res) {
 
     const historialMessage = rawTrimmed;
 
-    memory.addChatHistoryMessage('user', historialMessage, memoryOptions); //Antes de enviar la petición al modelo, guarda el mensaje del usuario en el historial.
+    saveQuestion(historialMessage); //Antes de enviar la petición al modelo, guarda el mensaje del usuario en el historial.
 
     if (attachmentContext) {
       memory.addMessage('user', attachmentContext, memoryOptions);
@@ -1404,9 +1413,9 @@ async function chat(req, res) {
       if (isDevModeEnabled()) {
         res.write(`data: [DEBUG] ${JSON.stringify(visionDebugPayload)}\n\n`);
       }
-      res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments })}\n\n`);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments }, stoppedAt || undefined);
       res.end();
-      memory.addChatHistoryMessage('assistant', visionDescription, memoryOptions);
+      memory.addChatHistoryMessage('assistant', visionDescription, memoryOptions, { timestamp: finishedAt });
       return;
     }
 
@@ -1649,7 +1658,7 @@ async function chat(req, res) {
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null, ...(sources.length ? { sources } : {}) })}\n\n`);
+    const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null, ...(sources.length ? { sources } : {}) }, stoppedAt || undefined);
     res.end();
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta
@@ -1657,7 +1666,7 @@ async function chat(req, res) {
     // chat sigue existiendo; los documentos "usados en este turno" se registran
     // únicamente cuando la respuesta quedó guardada.
     if (fullReply && memory.chatExists(memoryOptions)) {
-      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, sources.length ? { sources } : {});
+      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { ...(sources.length && { sources }), timestamp: finishedAt });
       if (chatDocsRendered?.used?.length) {
         chatDocs.finalizeTurn({
           dirInfo: chatDocsDirInfo,

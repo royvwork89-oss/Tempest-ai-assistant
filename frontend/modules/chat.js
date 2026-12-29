@@ -11,6 +11,7 @@ import { getWebSearchConfig } from './webSearch.js';
 import { setActiveChat, getChatState } from '../chatState.js';
 import { progressLabel } from './messageRenderer.js';
 import { showSources } from './sourcesView.js';
+import { stampRow, syncDayBars } from './messageTime.js';
 import { showAnalysis } from './analysisView.js';
 import {
   addMessage,
@@ -40,6 +41,11 @@ const PATCH_REJECTION_CODES = new Set(['patch_no_context', 'patch_no_grounding']
 
 let _deps = null;
 let _sending = false;
+
+function showTime(chatBox, row, value) {
+  stampRow(row, value);
+  syncDayBars(chatBox);
+}
 
 const ICON_SEND = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.478 2.405a.75.75 0 0 0-.926.94l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.405z"/></svg>`;
 const ICON_STOP = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
@@ -188,6 +194,7 @@ async function sendMessage(override = null) {
   userRow.dataset.sourceText = message;
   if (files.length > 0) userRow.dataset.hadFiles = '1';
   if (createMode) userRow.dataset.createMode = createMode.key;
+  showTime(chatBox, userRow, new Date());
 
   if (!isResend) {
     userInput.value = '';
@@ -230,7 +237,7 @@ async function sendMessage(override = null) {
       const data = await generateDocument(message, documentRequest.format, config);
 
       if (data.ok && data.document) {
-        addDocumentCard(chatBox, data.document);
+        showTime(chatBox, addDocumentCard(chatBox, data.document), new Date());
 
         const documentSummary = [
           '📄 Documento generado',
@@ -256,7 +263,7 @@ async function sendMessage(override = null) {
       return; // el finally se ejecuta igual
     }
 
-    const { bubble, rawEl } = createStreamingBubble(chatBox);
+    const { row: replyRow, bubble, rawEl } = createStreamingBubble(chatBox);
     let fullText = '';
 
     // Capturar el estado de pendingAutoRename ANTES de lanzar el stream
@@ -320,10 +327,13 @@ async function sendMessage(override = null) {
       // visión disponible — el backend corta antes de invocar al modelo, así
       // que no llega ni un token y la respuesta es la tarjeta de abajo. Sin
       // esto quedaría una burbuja "Tempest" vacía colgada arriba del aviso.
+      const finishedAt = data.finishedAt || new Date();
+      showTime(chatBox, userRow, data.sentAt);
       if (!fullText && (data.ok === 'aborted' || data.visionUnavailable)) {
         bubble.remove();
       } else {
         finalizeStreamingBubble(bubble, rawEl, data.replacedReply || fullText);
+        showTime(chatBox, replyRow, finishedAt);
         showAnalysis(bubble, data.analysis);
         showSources(bubble, data.sources);
       }
@@ -334,7 +344,7 @@ async function sendMessage(override = null) {
       // ver image.extractor.js) y esta tarjeta explica qué falta y trae el
       // enlace de descarga. Ver DECISIONS.md.
       if (data.visionUnavailable) {
-        addVisionUnavailableCard(chatBox, data.visionOff, data.visionMissing);
+        showTime(chatBox, addVisionUnavailableCard(chatBox, data.visionOff, data.visionMissing), finishedAt);
       }
 
       // Avisos sobre el pedido, no sobre el contenido. Van antes de la burbuja
@@ -400,6 +410,7 @@ async function sendMessage(override = null) {
       if (errMsg === 'AbortError' || streamError?.name === 'AbortError') {
         if (fullText) {
           finalizeStreamingBubble(bubble, rawEl, fullText);
+          showTime(chatBox, replyRow, new Date());
         } else {
           bubble.remove();
         }

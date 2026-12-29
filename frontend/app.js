@@ -42,6 +42,7 @@ import { initTranscription } from './modules/transcription.js';
 import { initDubbing } from './modules/dubbing.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
 import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage, resendMessage } from './modules/chat.js';
+import { stampRow, syncDayBars } from './modules/messageTime.js';
 import { initMessageActions } from './modules/messageActions.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
@@ -335,13 +336,14 @@ async function loadChatHistory() {
       const docCard = sender === 'Tempest' ? parseDocumentCardMessage(msg.content) : null;
 
       if (docCard) {
-        addDocumentCard(chatBox, docCard);
+        stampRow(addDocumentCard(chatBox, docCard), msg.timestamp);
       } else {
-        addMessage(chatBox, sender, msg.content);
+        stampRow(addMessage(chatBox, sender, msg.content), msg.timestamp);
         showAnalysis(chatBox.lastElementChild, msg.analysis);
         showSources(chatBox.lastElementChild, msg.sources);
       }
     });
+    syncDayBars(chatBox);
   } catch (error) {
     console.error('No se pudo cargar el historial:', error);
   }

@@ -107,7 +107,7 @@ export function addVisionUnavailableCard(chatBox, offProfile = null, missing = n
     row.appendChild(bubble);
     chatBox.appendChild(row);
     chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
-    return;
+    return row;
   }
 
   addP('Para analizar imágenes, el perfil activo necesita un modelo de imagen (Configuración → Modelos) y Ollama instalado.');
@@ -133,6 +133,7 @@ export function addVisionUnavailableCard(chatBox, offProfile = null, missing = n
   chatBox.appendChild(row);
 
   chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+  return row;
 }
 
 // ─── Avisos del sistema sobre el adjunto y la respuesta ──────────────────
@@ -404,6 +405,7 @@ export function addDocumentCard(chatBox, documentData) {
     top: chatBox.scrollHeight,
     behavior: 'smooth'
   });
+  return row;
 }
 
 /**

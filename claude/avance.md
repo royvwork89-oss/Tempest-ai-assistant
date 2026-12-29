@@ -52,6 +52,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Límite: las listas de palabras y los ajustes salen de m1–m4; validar antes del examen sellado.
 - Visto y sin corregir: el aviso lee «Otoño 1,18» de una línea CSV como la cifra decimal 1,18 y avisa de «18» aunque esté.
 
+### Tablero de uso y tokens (28/12, plan con Claude Opus 5.6; sin construir)
+- Plan: resumir por día desde los logs al arrancar, antes del borrado de 30 días, en `DATA_DIR/usage/`; solo números, usuario, día y función. Pestaña «Uso» solo para administrador, `GET /usage/summary`.
+- Añadido por el usuario: tokens de entrada, salida y tiempo junto a los botones de cada respuesta, solo para el administrador; se guardan con el mensaje.
+- Cambio del usuario: los tokens de cada pregunta y respuesta también los ve un usuario no administrador si el administrador le da permiso (apagado por defecto; el servidor no envía los números sin permiso). El tablero sigue siendo solo del administrador.
+- Sin contestar: usuario borrado conservado como «usuario eliminado» y resumen sin límite (recomendados).
+
 ### Fuente de cada dato (28/12, NEXUS)
 - 28/12: opción 1 construida y **encendida por defecto** con aprobación del usuario («Frase en la que parece basarse»), con acierto medido de 68 a 75 %. Sin probar: desktop, instalable, usuario sin admin, copiar/voz.
 - Plan (análisis con Opus) aprobado por el usuario; aprobado solo el paso 1: elegir la frase por código y medirla, sin tocar el chat ni la pantalla.
@@ -796,3 +802,9 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 
 - 24/12 (NEXUS): Qwen3-4B Q4 pasa una prueba corta fuera de la app (carga, chat, texto y código). Falta probarlo en la app con un perfil clonado.
 - 24/12 (NEXUS): Qwen3-4B en la app, parcial: una pregunta sobre un texto devuelve respuesta vacía (2/2). Causa sin verificar; no recomendarlo aún.
+
+### Hora por mensaje y barra de fecha (28/12, NEXUS, aprobado con muestra, sin commit)
+- Hecho: «Tú · hora de envío», «Tempest · hora de fin o del corte», y barra con la fecha antes del primer mensaje de cada día. Vale para desktop y laptop.
+- Pruebas: node --test 487/487; app en NEXUS con dos preguntas, igual antes y después de recargar. Captura 236D (es una función nueva, sin «antes»).
+- Sin probar en la app: Detener, barra con dos días (solo prueba automática), documentos, doblaje, adjuntos, imagen y video, instalable y desktop.
+- Borrador para DECISIONS.md: elegida la hora del servidor enviada en [DONE], para que coincida tras recargar; descartada solo la del navegador. Límite: si se detiene o falla, en vivo se ve la hora del navegador y puede variar un segundo al recargar.

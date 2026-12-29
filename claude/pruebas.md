@@ -6,6 +6,11 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Hora por mensaje y barra de fecha (28/12, NEXUS, dev, npm start con perfil de navegador aparte)
+- Documento: ninguno. Consultas: «¿Cuánto es 7 por 8?» y «¿De qué color es el cielo?», en un proyecto eval- borrado después. Cambio previo: hora junto al nombre y barra de fecha.
+- Resultado: **pasó**. Una barra «28 de diciembre de 2026» y 4 horas con segundos, idénticas en vivo y tras recargar. Captura 236D. Automáticas 487/487.
+- Sin probar: Detener, cambio de día en la app, documentos, doblaje, adjuntos, imagen, video, instalable, desktop.
+
 ### Prueba del usuario en la app (24/12, NEXUS, dev, Breeze automático, manual inventado de 12 capítulos)
 - Consultas: menú del comedor; descanso pagado; vales de gasolina; distintivo de un repartidor. Cambio previo: ninguno.
 - Resultado: **parcial**. Las 4 respuestas correctas, pero **no hay señal de que actuara la búsqueda por significado**: no se creó ningún `.vec.json` ni se liberó el modelo de chat para indexar. Las 2 paráfrasis las pudo acertar la búsqueda por palabras («pagado», «debe»). No valida la función.

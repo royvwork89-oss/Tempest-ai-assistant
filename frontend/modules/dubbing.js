@@ -17,6 +17,7 @@ import {
   saveMessageToHistory
 } from '../api.js';
 import { addMessage, showErrorToast } from '../ui.js';
+import { stampRow, syncDayBars } from './messageTime.js';
 import { BASE_URL } from '../config.js';
 
 const POLL_MS = 2000;
@@ -365,7 +366,8 @@ export function initDubbing({ dubbingBtn, toolMenuPanel, isChatBusy }) {
     const names = job.outputs.map((o) => languageName(o.language)).join(', ');
     const where = job.delivered?.length ? `\nGuardado en: ${[...new Set(job.delivered.map((d) => d.path))].join('\n')}` : '';
     const text = `Doblaje «${job.originalName}» a ${names}: listo.${where}`;
-    addMessage(chatBox, 'Tempest', text);
+    stampRow(addMessage(chatBox, 'Tempest', text), new Date());
+    syncDayBars(chatBox);
     try {
       await saveMessageToHistory('assistant', text, chatTarget || undefined);
     } catch (error) {
