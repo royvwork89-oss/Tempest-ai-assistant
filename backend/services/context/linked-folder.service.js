@@ -63,7 +63,7 @@ const PREVIOUS_MAX_FILES = 200;
 const MAX_PROJECT_FILES = 2000;
 
 // Al subirla se vuelven a extraer todos los archivos en el siguiente escaneo.
-const EXTRACTOR_VERSION = 3;
+const EXTRACTOR_VERSION = 4;
 
 const IMAGE_MODES = ['skip', 'text', 'full'];
 const IMAGE_FILE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);

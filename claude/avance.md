@@ -46,6 +46,8 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - 28/12 (agente, aprobado por el usuario): interruptores `pdfColumns`, `excelRows`, `rowCheck`, `typeCheck`, `quietVerbs` en `TEMPEST_EXPERIMENTS`, **todos apagados**; 469/469.
 - Medido en la app (con dato / sin dato / errores sin aviso / avisos de sobra): base 38/25/10/6 · pdf 41/23/15/8 · excel 39/27/14/6 · pdf-excel **46/25/12/9** · todo 43/22/9/5 (con dato sobre 67, sin dato sobre 32).
 - Recomendación: encender `pdfColumns`, `excelRows` y `rowCheck`; `quietVerbs` no. Esa combinación exacta, **sin probar**. Una pasada: diferencias de 2 o 3 pueden ser ruido.
+- pdf-excel-fila (los tres juntos), medido: 44/67, 25/32, 10, 9. No llega al mínimo acordado de 46 con dato: **siguen apagados**, sin cambios en código ni en `EXTRACTOR_VERSION`.
+- **Encendidos por defecto** (28/12, aprobado por el usuario: «si no empeoran») `pdfColumns`, `excelRows` y `rowCheck`; `EXTRACTOR_VERSION` 4. Promedio de 3 pasadas, pdf-excel / pdf-excel-fila: con dato 44,3 / 44,3, sin dato 24,3 / 24,3, errores sin aviso 11,7 / 7,3. Reemplaza lo de «siguen apagados» y la primera recomendación. Sin probar en la app con los valores por defecto.
 - Juez en GPU: 6 de 16 errores y 5 falsas alarmas en 45 aciertos; no se integra.
 - Límite: las listas de palabras y los ajustes salen de m1–m4; validar antes del examen sellado.
 - Visto y sin corregir: el aviso lee «Otoño 1,18» de una línea CSV como la cifra decimal 1,18 y avisa de «18» aunque esté.

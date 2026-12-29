@@ -2,13 +2,17 @@
 
 const fs = require('fs');
 
+const ON_BY_DEFAULT = new Set(['pdfColumns', 'excelRows', 'rowCheck']);
+
 function isOn(name) {
+  const fallback = ON_BY_DEFAULT.has(name);
   const file = process.env.TEMPEST_EXPERIMENTS;
-  if (!file) return false;
+  if (!file) return fallback;
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'))[name] === true;
+    const value = JSON.parse(fs.readFileSync(file, 'utf8'))[name];
+    return typeof value === 'boolean' ? value : fallback;
   } catch {
-    return false;
+    return fallback;
   }
 }
 

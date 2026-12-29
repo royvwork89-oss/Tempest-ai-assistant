@@ -42,14 +42,17 @@ function pdf(name, draw) {
   });
 }
 
-test('los interruptores nacen apagados y un archivo roto los apaga', () => {
+test('tres interruptores nacen encendidos y el archivo puede apagarlos', () => {
   delete process.env.TEMPEST_EXPERIMENTS;
-  assert.equal(isOn('rowCheck'), false);
-  withFlags({ rowCheck: true }, () => {
+  for (const name of ['pdfColumns', 'excelRows', 'rowCheck']) assert.equal(isOn(name), true);
+  for (const name of ['typeCheck', 'quietVerbs']) assert.equal(isOn(name), false);
+  withFlags({ rowCheck: false, typeCheck: true }, () => {
+    assert.equal(isOn('rowCheck'), false);
+    assert.equal(isOn('typeCheck'), true);
+    assert.equal(isOn('excelRows'), true);
+    fs.writeFileSync(flags, '{roto');
     assert.equal(isOn('rowCheck'), true);
     assert.equal(isOn('typeCheck'), false);
-    fs.writeFileSync(flags, '{roto');
-    assert.equal(isOn('rowCheck'), false);
   });
 });
 
@@ -65,7 +68,7 @@ test('lee un PDF de una columna y separa los párrafos', async () => {
   assert.match(text, /Page \(0\) Break/);
 });
 
-test('lee dos columnas sin mezclarlas, solo con el interruptor', async () => {
+test('lee dos columnas sin mezclarlas', async () => {
   const file = await pdf('dos.pdf', (doc) => {
     ['La entrada de apertura', 'es por la puerta norte', 'antes del primer turno.'].forEach((l, i) => doc.text(l, 60, 100 + i * 16, { lineBreak: false }));
     ['El cierre de la tarde', 'se hace por la puerta sur', 'con dos personas.'].forEach((l, i) => doc.text(l, 330, 100 + i * 16, { lineBreak: false }));
@@ -97,11 +100,11 @@ test('convierte cada fila de Excel en una línea con sus encabezados', async () 
   const file = path.join(dir, 'libro.xlsx');
   XLSX.writeFile(book, file);
   const read = (options) => extractText({ originalname: 'libro.xlsx', path: file }, 20000, '', 'es', options);
-  await withFlags({ excelRows: true }, async () => {
-    assert.match((await read({ excelRows: true })).content, /^\[Hoja Turnos\] Grupo: Mixto/);
-    assert.match((await read()).content, /^\[Hoja: Turnos\]\nGrupo,Periodo,Cupo/);
+  assert.match((await read({ excelRows: true })).content, /^\[Hoja Turnos\] Grupo: Mixto/);
+  assert.match((await read()).content, /^\[Hoja: Turnos\]\nGrupo,Periodo,Cupo/);
+  await withFlags({ excelRows: false }, async () => {
+    assert.match((await read({ excelRows: true })).content, /^\[Hoja: Turnos\]/);
   });
-  assert.match((await read({ excelRows: true })).content, /^\[Hoja: Turnos\]/);
 });
 
 const TABLE = '[Hoja: Turnos]\nGrupo,Periodo,Día,Cupo\nMixto,Otoño 1,Lunes,18\nMixto,Otoño 2,Lunes,21\nBase,Otoño 1,Martes,9\n';
@@ -114,7 +117,8 @@ test('avisa si la fila del valor contestado es de otro', () => {
   assert.match(review('Son 21.\nCita: Mixto,Otoño 2,Lunes,21', '¿Cuál es el cupo de Mixto en Otoño 1?', { quoted: true }), /«Otoño 2»/);
   const lines = '[Hoja T] Grupo: Mixto; Periodo: Otoño 2; Cupo: 21\n[Hoja T] Grupo: Base; Periodo: Otoño 1; Cupo: 9';
   assert.match(withFlags({ rowCheck: true }, () => reviewReply({ answer: 'Son 21.', question: '¿Cupo en Otoño 1?', sources: lines }).notice), /«Otoño 2»/);
-  assert.equal(reviewReply({ answer: 'Son 21.', question: '¿Cuál es el cupo de Mixto en Otoño 1?', sources: TABLE }).notice, '');
+  const off = withFlags({ rowCheck: false }, () => reviewReply({ answer: 'Son 21.', question: '¿Cuál es el cupo de Mixto en Otoño 1?', sources: TABLE }).notice);
+  assert.equal(off, '');
 });
 
 test('avisa si se pide una cantidad y no hay ningún número', () => {

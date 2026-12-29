@@ -119,5 +119,66 @@
   "m3.d11": "acierto",
   "m4.d13": "acierto",
   "m3.d4": "acierto"
+ },
+ "pdf-excel-fila": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m4.d13": "acierto",
+  "m3.d4": "acierto"
+ },
+ "pdf-excel-2": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m3.d11": "acierto",
+  "m3.d4": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto",
+  "m4.d13": "acierto",
+  "m1.d14": "acierto"
+ },
+ "pdf-excel-3": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m3.d11": "acierto",
+  "m3.d4": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto",
+  "m4.d13": "acierto",
+  "m1.d14": "acierto"
+ },
+ "pdf-excel-fila-2": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m3.d11": "acierto",
+  "m3.d4": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto",
+  "m4.d13": "acierto",
+  "m3.d12": "acierto",
+  "m1.d14": "acierto"
+ },
+ "pdf-excel-fila-3": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m3.d11": "acierto",
+  "m3.d4": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto",
+  "m4.d13": "acierto",
+  "m3.d12": "acierto"
  }
 }

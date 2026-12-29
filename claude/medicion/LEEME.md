@@ -6,4 +6,4 @@ Todo es inventado. Documentos y clave: Codex. Preguntas: Gemini (vio tema y dato
 - `s1`–`s4`: SELLADAS para el examen final, una sola vez. No abrir ni leer sus archivos antes.
 
 Pasos: `node crear.js <ids>` → `node materializar.js <ids>` → `node preguntas.js <ids>` → con la app abierta, `node medir.js <etiqueta> [--con pdfColumns,excelRows,rowCheck,typeCheck,quietVerbs] m1 m2 m3 m4` → `node clasificar.js <etiqueta> [base]` (las correcciones revisadas a mano van en `revision.json`).
-Interruptores: abrir la app y medir con `TEMPEST_EXPERIMENTS` apuntando al mismo JSON fuera del repo; sin la variable todo está apagado.
+Interruptores: abrir la app y medir con `TEMPEST_EXPERIMENTS` apuntando al mismo JSON fuera del repo; sin la variable van encendidos `pdfColumns`, `excelRows` y `rowCheck`; para medir «todo apagado» hace falta la variable (etiqueta base).
