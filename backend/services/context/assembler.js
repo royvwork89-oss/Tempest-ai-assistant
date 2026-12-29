@@ -65,7 +65,8 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   }
   lines.push('\n### CONTEXT: END ###');
 
-  return { text: lines.join('\n'), report: files.report };
+  const sources = files.blocks.filter((b) => b.source === 'linked-folder').map(({ relPath, content }) => ({ relPath, content }));
+  return { text: lines.join('\n'), report: files.report, sources };
 }
 
 module.exports = { assemble };

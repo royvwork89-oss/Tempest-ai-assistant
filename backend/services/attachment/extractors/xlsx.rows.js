@@ -21,4 +21,12 @@ function sheetRows(XLSX, sheet, sheetName) {
     .join('\n');
 }
 
-module.exports = { sheetRows };
+// Fila real de cada línea de sheetRows, en el mismo orden.
+function sheetRowNumbers(XLSX, sheet) {
+  return XLSX.utils.sheet_to_json(sheet, { header: 'A', blankrows: false, raw: false, defval: '' })
+    .slice(1)
+    .filter((row) => Object.values(row).some((value) => clean(value)))
+    .map((row) => row.__rowNum__ + 1);
+}
+
+module.exports = { sheetRows, sheetRowNumbers };

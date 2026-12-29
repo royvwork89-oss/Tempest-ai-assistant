@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { extractPptx } = require('./attachment/extractors/pptx.extractor');
 const { readPdfText } = require('./attachment/extractors/pdf.text');
-const { sheetRows } = require('./attachment/extractors/xlsx.rows');
+const { sheetRows, sheetRowNumbers } = require('./attachment/extractors/xlsx.rows');
 const { isOn } = require('../utils/experiments');
 const { extractImage } = require('./attachment/extractors/image.extractor');
 const { extractPdfOCR } = require('./attachment/extractors/pdf.ocr.extractor');
@@ -245,11 +245,13 @@ if (ext === '.xlsx') {
     const XLSX = require('xlsx');
     const workbook = XLSX.readFile(file.path);
     let raw = '';
+    const rowNumbers = {};
 
     workbook.SheetNames.forEach(sheetName => {
       const sheet = workbook.Sheets[sheetName];
       const rows = imageOptions?.excelRows && isOn('excelRows') ? sheetRows(XLSX, sheet, sheetName) : '';
       if (rows) {
+        rowNumbers[sheetName] = sheetRowNumbers(XLSX, sheet);
         raw += `${rows}\n\n`;
         return;
       }
@@ -264,7 +266,7 @@ if (ext === '.xlsx') {
     }
 
     const { text, truncated, original } = truncateDocument(raw, maxChars);
-    return { name, type: 'xlsx', content: text, truncated, original };
+    return { name, type: 'xlsx', content: text, truncated, original, rowNumbers: truncated ? {} : rowNumbers };
 
   } catch (err) {
     return {

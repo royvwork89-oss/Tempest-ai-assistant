@@ -52,6 +52,17 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Límite: las listas de palabras y los ajustes salen de m1–m4; validar antes del examen sellado.
 - Visto y sin corregir: el aviso lee «Otoño 1,18» de una línea CSV como la cifra decimal 1,18 y avisa de «18» aunque esté.
 
+### Fuente de cada dato (28/12, NEXUS)
+- 28/12: opción 1 construida y **encendida por defecto** con aprobación del usuario («Frase en la que parece basarse»), con acierto medido de 68 a 75 %. Sin probar: desktop, instalable, usuario sin admin, copiar/voz.
+- Plan (análisis con Opus) aprobado por el usuario; aprobado solo el paso 1: elegir la frase por código y medirla, sin tocar el chat ni la pantalla.
+- Decisiones: si no encuentra la frase, no dice nada; quitar «Cita:» cuando haya desplegable (aún no hecho).
+- Paso 1: `backend/utils/source.finder.js`, `tests/source.finder.test.js`, `claude/medicion/fuentes.js` y `revision-fuentes.json` (aciertos revisados a mano); `answer.check.js` solo exporta más funciones. 478/478. Sin commit.
+- **No llega a la meta**: 68 a 75 % correctas entre mostradas (meta ≥95 %); sin dato 1, 1 y 0 de 32 (cumple). Pasos 2 en adelante sin empezar. Reglas sin ajustar con m1–m4.
+- DECISIONS (borrador): elegir la fuente solo por código. Fallos: la respuesta equivocada suele copiar una frase real de otra cosa, y el código la da por apoyo (8 a 10 por pasada); en respuestas correctas a veces marca una frase secundaria. Las variantes más estrictas llegan a 80 % como mucho y bajan la cobertura.
+- El usuario eligió mostrarlo como «Frase en la que parece basarse, compruébalo». Construido el resto del plan tras el interruptor `sources`, **apagado**: `services/context/source.attach.js`, `frontend/modules/sourcesView.js`, filas de Excel en `<contentId>.rows.json`, `[DONE].sources` y el historial. 483/483, sin commit.
+- Probado en la app (NEXUS, capturas 232D). Sin probar: desktop, instalable, usuario sin permisos de administrador, copiar/compartir/leer en voz alta, releer una carpeta ya vinculada antes del cambio (solo prueba automática).
+- DECISIONS (borrador): error: la página salía vacía cuando el trozo enviado acababa antes de la marca; ahora se calcula sobre el texto completo y solo si la frase es única. `localai.service.js` no cambió: ya enviaba solo {role, content}.
+
 ### Cita con solo el nombre del archivo (28/12, aprobado y aplicado; sin probar en la app)
 - Se quita como cualquier cita que no es real, sin aviso. Antes/después: 221A/221D.
 

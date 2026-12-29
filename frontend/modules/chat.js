@@ -10,6 +10,7 @@ import { getWebSearchConfig } from './webSearch.js';
 
 import { setActiveChat, getChatState } from '../chatState.js';
 import { progressLabel } from './messageRenderer.js';
+import { showSources } from './sourcesView.js';
 import { showAnalysis } from './analysisView.js';
 import {
   addMessage,
@@ -324,6 +325,7 @@ async function sendMessage(override = null) {
       } else {
         finalizeStreamingBubble(bubble, rawEl, data.replacedReply || fullText);
         showAnalysis(bubble, data.analysis);
+        showSources(bubble, data.sources);
       }
 
       // Alguna imagen adjunta necesitaba análisis visual y no estaba

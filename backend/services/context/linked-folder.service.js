@@ -166,7 +166,7 @@ async function extractFileContent(absolutePath, relPath, imageMode = 'full') {
   try {
     const result = await extractText(fakeFile, MAX_STORAGE_CHARS, '', 'es', { noVision: imageMode === 'text', excelRows: true });
     if (result?.error) return { content: '', error: result.error };
-    return { content: result?.content || '', error: null, undescribed: !!result?.meta?.undescribed };
+    return { content: result?.content || '', error: null, undescribed: !!result?.meta?.undescribed, rowNumbers: result?.rowNumbers };
   } catch (err) {
     console.warn(`[linked-folder] Error extrayendo ${relPath}: ${err.message}`);
     return { content: '', error: err.message };
@@ -185,6 +185,27 @@ function getContentDir(projectDataPath) {
 
 function contentIdFor(relPath) {
   return crypto.createHash('md5').update(relPath).digest('hex');
+}
+
+function rowsPath(projectDataPath, contentId) {
+  return path.join(getContentDir(projectDataPath), `${contentId}.rows.json`);
+}
+
+function saveRowNumbers(projectDataPath, contentId, rowNumbers) {
+  fs.writeFileSync(rowsPath(projectDataPath, contentId), JSON.stringify(rowNumbers || {}));
+}
+
+/** Fila de Excel de una línea ya extraída. Null si no se sabe con seguridad. */
+function readRowNumber(projectDataPath, relPath, sheet, line) {
+  const entry = loadLinkedFolderManifest(projectDataPath)?.files?.[relPath];
+  if (!entry) return null;
+  let numbers;
+  try { numbers = JSON.parse(fs.readFileSync(rowsPath(projectDataPath, entry.contentId), 'utf-8'))[sheet]; } catch (_) { return null; }
+  const lines = (readLinkedFolderFileContent(projectDataPath, entry.contentId) || '')
+    .split('\n').map((l) => l.trim()).filter((l) => l.startsWith(`[Hoja ${sheet}] `));
+  const at = lines.indexOf(line);
+  if (!numbers || numbers.length !== lines.length || at < 0 || lines.lastIndexOf(line) !== at) return null;
+  return numbers[at];
 }
 
 function saveManifest(projectDataPath, manifest) {
@@ -262,6 +283,7 @@ function deleteContent(projectDataPath, entries) {
     } catch (err) {
       console.warn(`[linked-folder] No se pudo borrar contenido cacheado de ${entry.relativePath}: ${err.message}`);
     }
+    fs.rmSync(rowsPath(projectDataPath, entry.contentId), { force: true });
   }
 }
 
@@ -375,7 +397,9 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     let undescribed = !!prev?.undescribed;
 
     if (changed) {
-      ({ content, error, undescribed = false } = await extractFileContent(file.absolutePath, file.relativePath, imageMode));
+      let rowNumbers;
+      ({ content, error, undescribed = false, rowNumbers } = await extractFileContent(file.absolutePath, file.relativePath, imageMode));
+      if (file.ext === '.xlsx') saveRowNumbers(projectDataPath, contentId, rowNumbers);
       if (error) failed.push({ name: key, error });
       hash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
       fs.writeFileSync(path.join(contentDir, `${contentId}.txt`), content, 'utf-8');
@@ -385,6 +409,13 @@ async function generateLinkedFolderIndex(projectDataPath, folderRoot, options = 
     } else {
       hash = prev.hash;
       charCount = prev.charCount;
+      if (file.ext === '.xlsx' && !fs.existsSync(rowsPath(projectDataPath, contentId))) {
+        const again = await extractFileContent(file.absolutePath, file.relativePath, imageMode);
+        if (!again.error) {
+          const same = again.content === readLinkedFolderFileContent(projectDataPath, contentId);
+          saveRowNumbers(projectDataPath, contentId, same ? again.rowNumbers : {});
+        }
+      }
       if (description === undefined) {
         description = folderMap.describe({ ext: file.ext, content: readLinkedFolderFileContent(projectDataPath, contentId) || '' });
       }
@@ -462,6 +493,7 @@ module.exports = {
   MAX_PROJECT_FILES,
   loadLinkedFolderManifest,
   readLinkedFolderFileContent,
+  readRowNumber,
   EXTRACTOR_VERSION,
   DEFAULTS,
 };

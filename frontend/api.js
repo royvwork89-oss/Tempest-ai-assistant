@@ -108,6 +108,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   // el patch recalculado contra el archivo real (ver reconcile.service.js).
   // Llega completo en [DONE], porque solo se conoce al terminar de generar.
   let replacedReply = null;
+  let sources = [];
   // Avisos sobre el pedido, no sobre el contenido: qué adjuntos entraron
   // recortados y si la respuesta se cortó por tope de tokens. Los dibuja
   // chat.js — ver ui.js → addAttachmentTruncatedNotice.
@@ -180,6 +181,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
           visionOff = typeof meta.visionOff === 'string' ? meta.visionOff : null;
           visionMissing = typeof meta.visionMissing === 'string' ? meta.visionMissing : null;
           replacedReply = typeof meta.replacedReply === 'string' ? meta.replacedReply : null;
+          sources = Array.isArray(meta.sources) ? meta.sources : [];
           truncatedAttachments = Array.isArray(meta.truncatedAttachments) ? meta.truncatedAttachments : [];
           outputTruncated = meta.outputTruncated === true;
           documents = meta.documents && typeof meta.documents === 'object' ? meta.documents : null;
@@ -225,7 +227,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   }
 
   _abortController = null;
-  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction, imageGen, analysis };
+  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction, imageGen, analysis, sources };
 }
 
 export async function getChatHistory() {

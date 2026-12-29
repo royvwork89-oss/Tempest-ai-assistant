@@ -7,6 +7,7 @@ import { showAnalysis } from './modules/analysisView.js';
 
 import { setActiveChat, getChatState } from './chatState.js';
 import { addMessage, addDocumentCard, showErrorToast, addErrorMessage } from './ui.js';
+import { showSources } from './modules/sourcesView.js';
 import {
   HARDWARE_PROFILE,
   APP_MODE,
@@ -338,6 +339,7 @@ async function loadChatHistory() {
       } else {
         addMessage(chatBox, sender, msg.content);
         showAnalysis(chatBox.lastElementChild, msg.analysis);
+        showSources(chatBox.lastElementChild, msg.sources);
       }
     });
   } catch (error) {

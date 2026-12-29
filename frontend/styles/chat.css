@@ -96,6 +96,28 @@
   color: #94a3b8;
 }
 
+/* ── Frase en la que parece basarse ── */
+.source-details {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.source-details summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.source-warning {
+  margin: 6px 0;
+}
+
+.source-fragment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #cbd5e1;
+}
+
 /* ── Acciones por mensaje ── */
 .message-actions {
   display: flex;

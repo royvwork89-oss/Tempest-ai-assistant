@@ -1,0 +1,13 @@
+{
+ "m1.d1|[Hoja Parametros] Área o proceso: Entrega ordinaria; Puesto responsable: Jefatura de servicio; Dato de control: Hora de relevo; Valor: 13:40; Unidad / condición: hora": true,
+ "m1.d2|[Hoja Parametros] Área o proceso: Préstamo general; Puesto responsable: Circulación; Dato de control: Plazo; Valor: 14; Unidad / condición: días naturales": true,
+ "m1.d7|Equipos y conectividad Los equipos de consulta se asignan por turnos de cuarenta y cinco minutos, con una extensión de quince minutos cuando no exista fila de espera.": true,
+ "m1.d9|Préstamo, devolución y conservación Cada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales.": true,
+ "m1.d11|Reservas y uso de espacios Las reservas de sala se solicitan con al menos dos días hábiles de anticipación.": true,
+ "m1.d12|El límite diario de impresión es veinte páginas por persona.": true,
+ "m2.d12|[Hoja Controles de turno] Fecha: 2026-11-09; Área: Horneado; Control: Guías de carro; Puesto: Mantenimiento; Valor o condición: Lubricante correspondiente a la pieza; Acción si no cumple: Omitir y solicitar revisión si deformada": true,
+ "m3.d16|[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 1; Día: Miércoles; Inicio: 18:30; Fin: 19:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 12; Material asignado: Aros y conos": true,
+ "m3.d18|[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 1; Unidad: unidad; Cantidad: 20; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno": true,
+ "m3.d2|El relevo ordinario reserva diez minutos para guardar el material y despejar el sector.": true,
+ "m3.d4|El fondo menor atiende insumos de limpieza, señalización y arreglos sencillos.": true
+}

@@ -17,8 +17,10 @@ const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
 const { reviewReply, memoryNotice, QUOTE_INSTRUCTION } = require('../utils/answer.check');
+const { buildSources, withoutQuote } = require('../services/context/source.attach');
+const { isOn } = require('../utils/experiments');
 const { isFactQuestion } = require('../services/context/not.found');
-const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, getProjectDataPath } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
@@ -1574,6 +1576,27 @@ async function chat(req, res) {
       trace.memoryNotice = true;
     }
 
+    let sources = [];
+    const fromFolderOnly = !webSearchContext && attachmentNames.length === 0 && !chatDocsRendered?.used?.length
+      && !chatDocsPrepared?.selection?.included?.length && ![mode, effectiveMode].some((m) => /^(coder|visual)/.test(m || ''));
+    if (isOn('sources') && fromFolderOnly && fullReply) {
+      sources = buildSources({
+        answer: fullReply,
+        question: rawTrimmed,
+        files: streamMeta.contextSources,
+        mode: streamMeta.contextFiles?.mode,
+        projectDataPath: getProjectDataPath(memoryOptions.projectId, memoryOptions.userId),
+      });
+      if (sources.length) {
+        const clean = withoutQuote(fullReply);
+        if (clean !== fullReply) {
+          fullReply = clean;
+          replacedReply = clean;
+        }
+        trace.sources = sources.length;
+      }
+    }
+
     if (getUserLogConsent(req.user?.username).allowPersonalDataLog) {
       trace.response = fullReply.slice(0, 500);
     }
@@ -1626,7 +1649,7 @@ async function chat(req, res) {
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null })}\n\n`);
+    res.write(`data: [DONE] ${JSON.stringify({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null, ...(sources.length ? { sources } : {}) })}\n\n`);
     res.end();
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta
@@ -1634,7 +1657,7 @@ async function chat(req, res) {
     // chat sigue existiendo; los documentos "usados en este turno" se registran
     // únicamente cuando la respuesta quedó guardada.
     if (fullReply && memory.chatExists(memoryOptions)) {
-      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions);
+      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, sources.length ? { sources } : {});
       if (chatDocsRendered?.used?.length) {
         chatDocs.finalizeTurn({
           dirInfo: chatDocsDirInfo,

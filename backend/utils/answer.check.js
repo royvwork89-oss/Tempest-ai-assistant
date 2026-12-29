@@ -126,4 +126,7 @@ function memoryNotice({ answer, report, factQuestion }) {
   return '\n\nAviso: contesté de memoria, no leí tus archivos para esto. Compruébalo antes de darlo por bueno.';
 }
 
-module.exports = { sourceNotice, reviewReply, checkQuote, memoryNotice, unverifiedFigures, unknownNames, QUOTE_INSTRUCTION };
+module.exports = {
+  sourceNotice, reviewReply, checkQuote, memoryNotice, unverifiedFigures, unknownNames, QUOTE_INSTRUCTION,
+  claimsOnly, knownValues, properNames, QUOTE_RE, CALCULATION,
+};
