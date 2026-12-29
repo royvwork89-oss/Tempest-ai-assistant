@@ -62,6 +62,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El usuario eligió mostrarlo como «Frase en la que parece basarse, compruébalo». Construido el resto del plan tras el interruptor `sources`, **apagado**: `services/context/source.attach.js`, `frontend/modules/sourcesView.js`, filas de Excel en `<contentId>.rows.json`, `[DONE].sources` y el historial. 483/483, sin commit.
 - Probado en la app (NEXUS, capturas 232D). Sin probar: desktop, instalable, usuario sin permisos de administrador, copiar/compartir/leer en voz alta, releer una carpeta ya vinculada antes del cambio (solo prueba automática).
 - DECISIONS (borrador): error: la página salía vacía cuando el trozo enviado acababa antes de la marca; ahora se calcula sobre el texto completo y solo si la frase es única. `localai.service.js` no cambió: ya enviaba solo {role, content}.
+- 28/12: 6 preguntas en chats nuevos sobre m1 (NEXUS, valores por defecto): 5/6; la del precio de imprimir contesta otro dato sin aviso. Página y fila correctas en las 5 con desplegable. Capturas 235D.
 
 ### Cita con solo el nombre del archivo (28/12, aprobado y aplicado; sin probar en la app)
 - Se quita como cualquier cita que no es real, sin aviso. Antes/después: 221A/221D.
