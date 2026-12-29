@@ -12,6 +12,7 @@ import { setActiveChat, getChatState } from '../chatState.js';
 import { progressLabel } from './messageRenderer.js';
 import { showSources } from './sourcesView.js';
 import { stampRow, syncDayBars } from './messageTime.js';
+import { showUsage } from './messageUsage.js';
 import { showAnalysis } from './analysisView.js';
 import {
   addMessage,
@@ -329,11 +330,13 @@ async function sendMessage(override = null) {
       // esto quedaría una burbuja "Tempest" vacía colgada arriba del aviso.
       const finishedAt = data.finishedAt || new Date();
       showTime(chatBox, userRow, data.sentAt);
+      showUsage(userRow, data.usage, 'user');
       if (!fullText && (data.ok === 'aborted' || data.visionUnavailable)) {
         bubble.remove();
       } else {
         finalizeStreamingBubble(bubble, rawEl, data.replacedReply || fullText);
         showTime(chatBox, replyRow, finishedAt);
+        showUsage(replyRow, data.usage, 'assistant');
         showAnalysis(bubble, data.analysis);
         showSources(bubble, data.sources);
       }

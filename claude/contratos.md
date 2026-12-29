@@ -413,3 +413,13 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `addChatHistoryMessage` respeta `extra.timestamp`; sin él pone la hora actual. El cliente no la puede fijar por `/chat/message/save`.
 - El frontend (`modules/messageTime.js`) pinta la hora en `.message-label > .message-time` con `textContent` y guarda `data-sent-at` en la fila. `syncDayBars` rehace las barras `.day-separator` (hijas directas de `#chatBox`, sin clase `message-row`) según el día local; ignora filas sin hora o sin `.message`.
 - Mensajes sin `timestamp`: sin hora ni barra. La hora no va en copiar, citar, compartir ni leer en voz alta, ni al motor (solo `{role, content}`). Tarjetas de error en vivo: sin hora.
+
+## USO Y TOKENS (28/12)
+
+- `services/usage.service.js` resume los `requests-*.jsonl` de cada día cerrado sin resumen en `DATA_DIR/usage/AAAA-MM-DD.json`: `{version:1, day, rows:[{userId, fn, questions, errors, noModel, tokensIn, tokensOut, noTokens, ms, noTime}]}` (`.tmp` + rename, sin borrado). Solo esos campos: nunca texto, chat ni proyecto. Corre al arrancar, antes de `cleanupOldLogs`, y al pedir el resumen. Hoy se calcula al pedirlo y no se guarda.
+- El resumen depende de estos campos del log: `userId`, `ok`, `skippedGeneration`, `routerFunction.fn`, `mode`, `videoGen`, `imageGen`, `tokensIn`, `tokensOut`, `totalMs`, `queueWaitMs` (y `durationMs`, `videoGen.elapsedMs`, `imageGen.timings.generate_ms` en logs viejos). `trace.totalMs` es un getter enumerable desde que llegó la petición. `fn`: `videoGen`/`imageGen`; `direct` si `skippedGeneration`; `routerFunction.fn`; `vision` u `other`.
+- `GET /usage/summary?from&to` (solo admin, fechas `AAAA-MM-DD`, máx. 366 días): `{ok, today, rows}`; cada fila añade `day`, `label` y `removed` (el usuario ya no existe o se creó después de ese día). Borrar y recrear el mismo nombre el mismo día no se distingue.
+- `GET /localai/metrics`: solo admin.
+- Mensaje del historial: `usage:{tokensIn}` en la pregunta y `usage:{tokensOut, ms}` en la respuesta (solo si respondió un modelo; la de imagen adjunta no tiene `tokensIn`). `[DONE].usage:{tokensIn, tokensOut, ms}`. Al motor sigue yendo solo `{role, content}`.
+- Permiso `showTokens` por usuario en `users.json` (apagado; `PATCH /auth/users/:username/show-tokens`, solo admin). `canSeeTokens` (admin siempre) filtra `[DONE]`, `GET /chat/history`, el `.md` y el `.tempestproj` exportados. Un endpoint nuevo que entregue historial debe quitar `usage`. `[DEBUG]` solo viaja a administradores. Lo exportado antes de revocar conserva los números.
+- El frontend (`modules/messageUsage.js`) valida tipos y pinta con `textContent` en `.message-actions > .message-usage`; copiar, compartir y voz no los incluyen.

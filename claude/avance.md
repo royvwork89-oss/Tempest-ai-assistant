@@ -52,11 +52,14 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Límite: las listas de palabras y los ajustes salen de m1–m4; validar antes del examen sellado.
 - Visto y sin corregir: el aviso lee «Otoño 1,18» de una línea CSV como la cifra decimal 1,18 y avisa de «18» aunque esté.
 
-### Tablero de uso y tokens (28/12, plan con Claude Opus 5.6; sin construir)
+### Tablero de uso y tokens (28/12, plan con Claude Opus 5.6; construido, sin commit)
 - Plan: resumir por día desde los logs al arrancar, antes del borrado de 30 días, en `DATA_DIR/usage/`; solo números, usuario, día y función. Pestaña «Uso» solo para administrador, `GET /usage/summary`.
 - Añadido por el usuario: tokens de entrada, salida y tiempo junto a los botones de cada respuesta, solo para el administrador; se guardan con el mensaje.
 - Cambio del usuario: los tokens de cada pregunta y respuesta también los ve un usuario no administrador si el administrador le da permiso (apagado por defecto; el servidor no envía los números sin permiso). El tablero sigue siendo solo del administrador.
 - Sin contestar: usuario borrado conservado como «usuario eliminado» y resumen sin límite (recomendados).
+- 28/12 (aprobado, construido y probado en la app, NEXUS): tablero «Uso» y tokens junto a los botones, con permiso por usuario (contratos.md → «USO Y TOKENS»). Se aplicaron los dos recomendados: usuario borrado como «usuario eliminado» y resumen sin límite. 494/494. Capturas 237D. Sin commit.
+- Sin probar: desktop, instalable, modo cliente, servidor antiguo (404), imagen adjunta, imagen, video, detener y cola.
+- DECISIONS (borrador): resumir por día desde los logs, solo números (descartado guardar un contador en cada petición); el servidor quita `usage` a quien no tiene permiso, no la pantalla. Error visto: con Dev Mode activo, `[DEBUG]` mandaba los tokens a cualquier usuario; ahora solo a administradores. Límites: id = nombre (recrear el mismo nombre el mismo día mezcla datos); los tokens son estimados.
 
 ### Fuente de cada dato (28/12, NEXUS)
 - 28/12: opción 1 construida y **encendida por defecto** con aprobación del usuario («Frase en la que parece basarse»), con acierto medido de 68 a 75 %. Sin probar: desktop, instalable, usuario sin admin, copiar/voz.

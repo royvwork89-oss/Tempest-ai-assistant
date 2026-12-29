@@ -43,6 +43,7 @@ import { initDubbing } from './modules/dubbing.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
 import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage, resendMessage } from './modules/chat.js';
 import { stampRow, syncDayBars } from './modules/messageTime.js';
+import { showUsage } from './modules/messageUsage.js';
 import { initMessageActions } from './modules/messageActions.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
@@ -341,6 +342,7 @@ async function loadChatHistory() {
         stampRow(addMessage(chatBox, sender, msg.content), msg.timestamp);
         showAnalysis(chatBox.lastElementChild, msg.analysis);
         showSources(chatBox.lastElementChild, msg.sources);
+        showUsage(chatBox.lastElementChild, msg.usage, msg.role);
       }
     });
     syncDayBars(chatBox);

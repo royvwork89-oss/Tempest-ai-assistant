@@ -120,6 +120,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   let analysis = null;
   let sentAt = null;
   let finishedAt = null;
+  let usage = null;
   // Documentos del chat (v3.1.0): qué recibió el modelo de cada uno, qué quedó
   // fuera y qué se guardó en este turno. null si el mensaje no usó este camino.
   let documents = null;
@@ -193,6 +194,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
           analysis = meta.analysis && typeof meta.analysis === 'object' ? meta.analysis : null;
           sentAt = typeof meta.sentAt === 'string' ? meta.sentAt : null;
           finishedAt = typeof meta.finishedAt === 'string' ? meta.finishedAt : null;
+          usage = meta.usage && typeof meta.usage === 'object' ? meta.usage : null;
         } catch { /* sin meta */ }
         continue;
       }
@@ -231,7 +233,7 @@ export async function sendChatMessage(message, config = {}, files = [], onToken 
   }
 
   _abortController = null;
-  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction, imageGen, analysis, sources, sentAt, finishedAt };
+  return { ok: true, attachments, usedModel, visionUnavailable, visionOff, visionMissing, replacedReply, truncatedAttachments, outputTruncated, documents, residencyNotice, routerFunction, imageGen, analysis, sources, sentAt, finishedAt, usage };
 }
 
 export async function getChatHistory() {

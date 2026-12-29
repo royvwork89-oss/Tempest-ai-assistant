@@ -50,7 +50,7 @@ const { isVramError, VRAM_ERROR_MESSAGE } = require('../utils/vramError');
 // global (ver DECISIONS.md → "Trace de ejecución por request —
 // consentimiento de log por usuario"). Gestionado desde Servicios →
 // Búsqueda web (junto al selector de usuario).
-const { getUserLogConsent } = require('../services/auth.service');
+const { getUserLogConsent, canSeeTokens } = require('../services/auth.service');
 const { search: webSearch, formatResultsAsContext, buildContextualQuery, getSnippetMaxChars, getEffectiveRecord: getEffectiveSearchRecord } = require('../services/search/search.service');
 const { resolveSearchQuery } = require('../services/search/query.rewriter');
 const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens, allowsLargeContext } = require('../services/localai/token.profiles');
@@ -385,6 +385,7 @@ async function chat(req, res) {
   // como si hubiera terminado normal. Ver DECISIONS.md.
   const abortController = new AbortController();
   const sentAt = new Date().toISOString();
+  const receivedAt = Date.parse(sentAt);
   let stoppedAt = null;
   const saveQuestion = (text) => memory.addChatHistoryMessage('user', text, memoryOptions, { timestamp: sentAt });
   const writeDone = (meta, finishedAt = new Date().toISOString()) => {
@@ -409,6 +410,7 @@ async function chat(req, res) {
   // búsqueda web, y nunca se escribía nada si el request fallaba a mitad de
   // camino. Ver DECISIONS.md → "Trace de ejecución por request".
   const trace = {};
+  Object.defineProperty(trace, 'totalMs', { enumerable: true, get: () => Date.now() - receivedAt });
 
   try {
     const rawMessage = req.body?.message || '';
@@ -1410,12 +1412,13 @@ async function chat(req, res) {
       // payload de SSE de abajo (visionDebugPayload) se mantiene igual, sin
       // tocar, para no afectar lo que ya renderiza el Dev Panel.
       logRequest({ ...trace, ...visionDebugPayload, ok: true });
-      if (isDevModeEnabled()) {
+      if (isDevModeEnabled() && req.user?.role === 'admin') {
         res.write(`data: [DEBUG] ${JSON.stringify(visionDebugPayload)}\n\n`);
       }
-      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments }, stoppedAt || undefined);
+      const usage = { tokensOut: visionDebugPayload.tokensOut, ms: Date.now() - receivedAt };
+      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments, ...(canSeeTokens(req.user) && { usage }) }, stoppedAt || undefined);
       res.end();
-      memory.addChatHistoryMessage('assistant', visionDescription, memoryOptions, { timestamp: finishedAt });
+      memory.addChatHistoryMessage('assistant', visionDescription, memoryOptions, { usage, timestamp: finishedAt });
       return;
     }
 
@@ -1652,21 +1655,27 @@ async function chat(req, res) {
       };
     }
     logRequest({ ...trace, ...debugPayload, ok: true });
-    if (isDevModeEnabled()) {
+    if (isDevModeEnabled() && req.user?.role === 'admin') {
       res.write(`data: [DEBUG] ${JSON.stringify(debugPayload)}\n\n`);
     }
+    const tokensIn = debugPayload.tokensIn;
+    const usage = { tokensOut: debugPayload.tokensOut, ms: Math.max(0, Date.now() - receivedAt - (streamMeta.queueWaitMs || 0)) };
     // outputTruncated: la respuesta se cortó por tope de tokens de salida, no
     // porque el modelo terminara. El dato ya estaba en debugPayload, que solo
     // se emite con el modo desarrollador activo; acá viaja siempre.
-    const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null, ...(sources.length ? { sources } : {}) }, stoppedAt || undefined);
+    const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, replacedReply, truncatedAttachments, routerFunction: describeRoute(trace.routerFunction), outputTruncated: streamMeta.finishReason === 'length', documents: withContextFiles(chatDocsPrepared ? chatDocs.buildDonePayload({ prepared: chatDocsPrepared, rendered: chatDocsRendered }) : null, streamMeta.contextFiles), residencyNotice: attachmentsMeta.map((a) => a?.residencyNotice).find(Boolean) || null, ...(sources.length ? { sources } : {}), ...(canSeeTokens(req.user) && { usage: { tokensIn, ...usage } }) }, stoppedAt || undefined);
     res.end();
+
+    if (tokensIn && memory.chatExists(memoryOptions)) {
+      memory.setMessageUsage(memoryOptions, 'user', sentAt, { tokensIn });
+    }
 
     // Si el usuario borró el chat mientras se generaba, guardar la respuesta
     // recrearía el archivo (readJson crea lo que falta). Se guarda solo si el
     // chat sigue existiendo; los documentos "usados en este turno" se registran
     // únicamente cuando la respuesta quedó guardada.
     if (fullReply && memory.chatExists(memoryOptions)) {
-      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { ...(sources.length && { sources }), timestamp: finishedAt });
+      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { ...(sources.length && { sources }), usage, timestamp: finishedAt });
       if (chatDocsRendered?.used?.length) {
         chatDocs.finalizeTurn({
           dirInfo: chatDocsDirInfo,
@@ -1755,10 +1764,33 @@ async function chat(req, res) {
   }
 }
 
+function withoutUsage(history) {
+  return history.map((message) => {
+    if (!message || typeof message !== 'object') return message;
+    const { usage, ...rest } = message;
+    return rest;
+  });
+}
+
+function withoutProjectUsage(files) {
+  for (const [rel, entry] of Object.entries(files)) {
+    if (!/^chats[\\/][^\\/]+\.json$/i.test(rel) || entry.enc !== 'utf8') continue;
+    try {
+      const chatMemory = JSON.parse(entry.data);
+      if (!Array.isArray(chatMemory?.chatHistory)) continue;
+      chatMemory.chatHistory = withoutUsage(chatMemory.chatHistory);
+      files[rel] = { enc: 'utf8', data: JSON.stringify(chatMemory, null, 2) };
+    } catch (err) {
+      console.warn('[exportProject] chat ilegible, se copia tal cual:', err.message);
+    }
+  }
+  return files;
+}
+
 function getChatHistory(req, res) {
   try {
     const history = memory.getChatHistory(buildMemoryOptions(req));
-    return res.json({ ok: true, history });
+    return res.json({ ok: true, history: canSeeTokens(req.user) ? history : withoutUsage(history) });
   } catch (error) {
     console.error('Error al obtener historial:', error);
     if (error.code === 'CHAT_DAMAGED') return res.status(409).json({ ok: false, error: error.message, code: error.code });
@@ -1797,9 +1829,10 @@ function formatMarkdownDate(value) {
   return new Date(value).toLocaleString(undefined, MD_DATE_FORMAT);
 }
 
-function buildChatMarkdown(chatMemory, chatId) {
+function buildChatMarkdown(chatMemory, chatId, withUsage) {
   const title = chatMemory.title || chatId;
-  const history = Array.isArray(chatMemory.chatHistory) ? chatMemory.chatHistory : [];
+  const stored = Array.isArray(chatMemory.chatHistory) ? chatMemory.chatHistory : [];
+  const history = withUsage ? stored : withoutUsage(stored);
 
   const ROLE_LABEL = { user: 'Usuario', assistant: 'Tempest' };
   const lines = [
@@ -1841,7 +1874,7 @@ function exportChat(req, res) {
     const memoryOptions = buildMemoryOptions(req);
     const chatMemory = memory.loadChatMemory(memoryOptions);
     const title = chatMemory.title || memoryOptions.chatId;
-    const markdown = buildChatMarkdown(chatMemory, memoryOptions.chatId);
+    const markdown = buildChatMarkdown(chatMemory, memoryOptions.chatId, canSeeTokens(req.user));
 
     const exportDir = path.join(OUTPUTS_DIR, 'exports', memoryOptions.userId, 'chats', memoryOptions.chatId);
     fs.mkdirSync(exportDir, { recursive: true });
@@ -2055,7 +2088,8 @@ function exportProject(req, res) {
       return res.status(404).json({ ok: false, error: 'El proyecto no existe' });
     }
 
-    const files = readDirTree(projectDir);
+    const tree = readDirTree(projectDir);
+    const files = canSeeTokens(req.user) ? tree : withoutProjectUsage(tree);
     const payload = {
       v: PROJECT_EXPORT_VERSION,
       projectId,
@@ -2080,7 +2114,7 @@ function exportProject(req, res) {
     for (const { chatId, damaged } of memory.listChats(options)) {
       if (damaged) continue;
       const chatMemory = memory.loadChatMemory({ ...options, chatId });
-      const md = buildChatMarkdown(chatMemory, chatId);
+      const md = buildChatMarkdown(chatMemory, chatId, canSeeTokens(req.user));
       const slug = (chatMemory.title || chatId)
         .replace(/[\\/:*?"<>|]/g, '')
         .replace(/\s+/g, '_')

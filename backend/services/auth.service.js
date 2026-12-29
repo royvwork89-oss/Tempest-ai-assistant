@@ -184,7 +184,8 @@ function listUsers() {
     useGlobalConfig: u.useGlobalConfig ?? false,
     profileId: u.profileId ?? 'none',
     searchEnabled: u.searchEnabled ?? true,
-    allowPersonalDataLog: u.allowPersonalDataLog ?? false
+    allowPersonalDataLog: u.allowPersonalDataLog ?? false,
+    showTokens: u.showTokens === true
   }));
 }
 
@@ -281,6 +282,21 @@ function getUserLogConsent(username) {
   return { allowPersonalDataLog: user.allowPersonalDataLog ?? false };
 }
 
+function setUserShowTokens(username, showTokens) {
+  if (typeof showTokens !== 'boolean') throw new Error('Valor no válido');
+  const users = loadUsers();
+  const user = users.find(u => u.username === username);
+  if (!user) throw new Error('Usuario no encontrado');
+  user.showTokens = showTokens;
+  saveUsers(users);
+  return { showTokens };
+}
+
+function canSeeTokens(user) {
+  if (!user) return false;
+  return user.role === 'admin' || findUser(user.username)?.showTokens === true;
+}
+
 function setUserResponseLanguage(userId, language) {
   const users = loadUsers();
   const user = users.find(u => u.id === userId);
@@ -300,5 +316,5 @@ module.exports = {
   changePassword, changeRole, isTokenRevoked, setSearchProviders, getUserSearchProviders,
   setUserProfile, reassignProfileUsers, setUserLogConsent, getUserLogConsent,
   findUser, setUserModelProfiles, hasDefaultAdminPassword, createFileTicket, verifyFileTicket,
-  isSessionExpired
+  isSessionExpired, setUserShowTokens, canSeeTokens
 };

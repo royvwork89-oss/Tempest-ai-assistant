@@ -27,6 +27,7 @@
       <button class="settings-nav-btn" data-section="servicios" id="settingsNavServicios">Servicios</button>
       <button class="settings-nav-btn" data-section="modelos">Modelos</button>
       <button class="settings-nav-btn" data-section="preferencias">Preferencias</button>
+      <button class="settings-nav-btn hidden" data-section="uso" id="settingsNavUsage">Uso</button>
 
       <div class="settings-nav-footer">
         <button id="logoutBtn" class="btn-logout">Cerrar sesión</button>
@@ -55,6 +56,10 @@
           <button id="settingsAddUserBtn" class="btn-secondary" style="margin-top: 10px;">+ Nuevo usuario</button>
         </div>
 
+      </div>
+
+      <div class="settings-panel hidden" data-panel="uso">
+        <div id="usagePanelRoot"></div>
       </div>
 
       <!-- ═══ PANEL: SERVICIOS (solo admin) ═══ -->

@@ -6,6 +6,13 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Tablero de uso y tokens en los mensajes (28/12, NEXUS, dev, ventana de Electron con perfil de navegador aparte)
+- Documento: ninguno. Consultas: «¿Cuánto es 7 por 8?» y «¿De qué color es el cielo?», con un usuario eval- creado y borrado después. Cambio previo: resumen diario, pestaña «Uso» y tokens junto a los botones.
+- Resultado: **pasó**. Sin permiso no se ven; el administrador lo marca en Usuarios; con permiso se ven en vivo y al recargar (≈358 entrada, ≈11 salida · 3 s); revocado, desaparecen al recargar; `/usage/summary` y `/localai/metrics` dan 403 al usuario; el tablero suma 2 consultas, 737, 39 y 4 s. Automáticas 494/494. Capturas 237D (sin «antes»: función nueva).
+- Primer intento del guion: falló al reabrir el chat (selector del guion, no de la app); se corrigió y se repitió. Después se ajustó el contraste en la burbuja azul y el ancho de fechas y casilla.
+- Quedan las 2 consultas del usuario eval- en el log del día; saldrán en el tablero como «usuario eliminado».
+- Sin probar: desktop, instalable, modo cliente, servidor antiguo, imagen adjunta, imagen, video, detener, cola.
+
 ### Hora por mensaje y barra de fecha (28/12, NEXUS, dev, npm start con perfil de navegador aparte)
 - Documento: ninguno. Consultas: «¿Cuánto es 7 por 8?» y «¿De qué color es el cielo?», en un proyecto eval- borrado después. Cambio previo: hora junto al nombre y barra de fecha.
 - Resultado: **pasó**. Una barra «28 de diciembre de 2026» y 4 horas con segundos, idénticas en vivo y tras recargar. Captura 236D. Automáticas 487/487.

@@ -217,6 +217,15 @@ function addChatHistoryMessage(role, content, options = {}, extra = {}) {
   saveChatMemory(chatMemory, options);
 }
 
+function setMessageUsage(options, role, timestamp, usage) {
+  const chatMemory = loadChatMemory(options);
+  const history = Array.isArray(chatMemory.chatHistory) ? chatMemory.chatHistory : [];
+  const message = [...history].reverse().find((m) => m.role === role && m.timestamp === timestamp);
+  if (!message) return;
+  message.usage = usage;
+  saveChatMemory(chatMemory, options);
+}
+
 function getChatHistory(options = {}) {
   const chatMemory = loadChatMemory(options);
 
@@ -794,6 +803,7 @@ module.exports = {
   getUserData,
   getHistory,
   addChatHistoryMessage,
+  setMessageUsage,
   getChatHistory,
   clearChatHistory,
   listChats,

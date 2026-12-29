@@ -152,6 +152,19 @@
   -webkit-user-select: none;
 }
 
+.message-usage {
+  align-self: center;
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.message.user .message-usage {
+  color: rgba(255, 255, 255, 0.7);
+}
+
 .message:hover .message-actions {
   opacity: 1;
 }

@@ -109,6 +109,15 @@ router.patch('/auth/users/:username/log-consent', authMiddleware, adminMiddlewar
   }
 });
 
+router.patch('/auth/users/:username/show-tokens', authMiddleware, adminMiddleware, (req, res) => {
+  try {
+    const { setUserShowTokens } = require('../services/auth.service');
+    res.json({ ok: true, ...setUserShowTokens(req.params.username, req.body?.showTokens) });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
 // Eliminar usuario (solo admin)
 router.delete('/auth/users/:username', authMiddleware, adminMiddleware, (req, res) => {
   try {

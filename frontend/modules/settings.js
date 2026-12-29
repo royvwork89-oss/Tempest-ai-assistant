@@ -3,6 +3,7 @@ import { fetchWithAuth, logout } from './login.js';
 import { HARDWARE_PROFILE, initHardwareProfile } from './models.js';
 import { initModelProfiles, setModelsPanelVisible } from './modelProfiles.js';
 import { watchDownloads } from './downloadStream.js';
+import { initUsagePanel } from './usagePanel.js';
 import { canChangeModelLocation, openLocationDialog, changeLocationRequest, startDownloadRequest } from './modelLocation.js';
 
 let _isAdmin = false;
@@ -1403,6 +1404,7 @@ export async function initSettings(isAdmin) {
                 <option value="none" ${!u.profileId || u.profileId === 'none' ? 'selected' : ''}>Sin perfil</option>
                 ${profileOptions.replace(`value="${u.profileId}"`, `value="${u.profileId}" selected`)}
               </select>` : ''}
+              ${u.role !== 'admin' ? `<label class="settings-user-tokens"><input type="checkbox" class="settings-user-tokens-check" data-username="${u.username}" ${u.showTokens ? 'checked' : ''}>Ver tokens en sus mensajes</label>` : ''}
               <button class="settings-user-pwd-btn btn-secondary" data-username="${u.username}" style="padding: 4px 8px; font-size: 11px;">🔑</button>
               ${u.username !== 'admin' ? `<button class="settings-user-delete" data-username="${u.username}">✕</button>` : ''}
             </div>
@@ -1427,6 +1429,19 @@ export async function initSettings(isAdmin) {
               body: JSON.stringify({ role: newRole })
             });
             await loadUsers();
+          });
+        });
+
+        usersList.querySelectorAll('.settings-user-tokens-check').forEach(box => {
+          box.addEventListener('change', async () => {
+            const res = await fetchWithAuth(`${BASE_URL}/auth/users/${encodeURIComponent(box.dataset.username)}/show-tokens`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ showTokens: box.checked })
+            }).catch(() => null);
+            if (res?.ok) return;
+            box.checked = !box.checked;
+            alert('No se pudo guardar el permiso de tokens.');
           });
         });
 
@@ -2007,6 +2022,7 @@ export async function initSettings(isAdmin) {
   await _bindHardwareProfileToggle();
   await _bindResponseLanguage();
   initModelProfiles({ isAdmin: _isAdmin, onDownloadsVisible: _setDownloadsPolling });
+  initUsagePanel({ isAdmin: _isAdmin });
 
   await _initSearchSettings();
 }

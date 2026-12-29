@@ -635,3 +635,95 @@
 .client-mode #contextFolderControls,
 .client-mode .context-folder-delete,
 .client-mode .patch-apply-btn { display: none; }
+
+.settings-user-tokens {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.settings-user-tokens input {
+  width: auto;
+  margin: 0;
+}
+
+.usage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.usage-controls .settings-input,
+.usage-controls .usage-period {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.usage-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.usage-total {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.usage-total strong {
+  font-size: 15px;
+  color: #e2e8f0;
+}
+
+.usage-user {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.usage-user summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.usage-name {
+  margin-right: 10px;
+  font-weight: 600;
+}
+
+.usage-figures {
+  color: #94a3b8;
+}
+
+.usage-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.usage-table th,
+.usage-table td {
+  padding: 3px 6px;
+  text-align: left;
+  border-top: 1px solid #1e293b;
+  white-space: nowrap;
+}

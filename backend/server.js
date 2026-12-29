@@ -7,6 +7,11 @@ require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 // centralizado — hallazgo de logs incompletos para diagnóstico post-release".
 const { initErrorLogging, logError, cleanupOldLogs } = require('./utils/logger');
 initErrorLogging();
+try {
+  require('./services/usage.service').summarizeClosedDays();
+} catch (err) {
+  console.warn('[usage] no se pudo resumir el uso:', err.message);
+}
 cleanupOldLogs(30);
 
 // Errores que de otra forma tumbarían el proceso en silencio (sin terminal
