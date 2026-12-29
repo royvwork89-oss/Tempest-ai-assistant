@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const { extractPptx } = require('./attachment/extractors/pptx.extractor');
+const { readPdfText } = require('./attachment/extractors/pdf.text');
+const { sheetRows } = require('./attachment/extractors/xlsx.rows');
+const { isOn } = require('../utils/experiments');
 const { extractImage } = require('./attachment/extractors/image.extractor');
 const { extractPdfOCR } = require('./attachment/extractors/pdf.ocr.extractor');
 const { extractDocxImagesOCR } = require('./attachment/extractors/docx.ocr.extractor');
@@ -166,8 +169,8 @@ async function extractText(file, maxChars = MAX_CHARS, question = '', language =
 
 // PDF
   if (ext === '.pdf') {
-    let raw = '';
-    try {
+    let raw = isOn('pdfColumns') ? await readPdfText(file.path) : '';
+    if (!raw) try {
       const PDFParser = require('pdf2json');
 
       raw = await new Promise((resolve, reject) => {
@@ -245,6 +248,11 @@ if (ext === '.xlsx') {
 
     workbook.SheetNames.forEach(sheetName => {
       const sheet = workbook.Sheets[sheetName];
+      const rows = imageOptions?.excelRows && isOn('excelRows') ? sheetRows(XLSX, sheet, sheetName) : '';
+      if (rows) {
+        raw += `${rows}\n\n`;
+        return;
+      }
       const csv = XLSX.utils.sheet_to_csv(sheet, { blankrows: false });
       if (csv.trim()) {
         raw += `[Hoja: ${sheetName}]\n${csv}\n\n`;

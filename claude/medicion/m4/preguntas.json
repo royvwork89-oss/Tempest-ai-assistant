@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿Cuándo se considera que hay una transferencia entre áreas, según el puesto y la identificación?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Cómo debo manejar los materiales vencidos y qué hago con su empaque y el contenedor?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Qué es lo que no confirma por sí sola la carga de un informe en el sistema?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿El turno depende del momento en que uno aparece o hay otro criterio?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "¿En qué momento queda firme la programación?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "¿Cómo procedemos si a un envase no se le distinguen los datos?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿A qué persona le toca autorizar otro formato si no hay del que usamos siempre?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿A qué hora le toca a la persona auxiliar de ingreso revisar la agenda en la apertura diaria?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿A qué hora se revisan las muestras en aclaración los martes?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿Cuándo le toca a coordinación revisar la cobertura semanal del martes?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿A qué hora coteja recepción las citas el sábado?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿En qué casos se puede dejar para después el registro de un incidente?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Qué hacemos si el cubículo de aislamiento ya está ocupado?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿Qué apoyo buscamos si a la persona responsable le cuesta entender las indicaciones?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Qué se necesita para poder reabrir el área después de una evacuación?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿A qué hora revisa la agenda la veterinaria de turno en la apertura diaria?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿A qué hora coteja recepción las citas el viernes?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿A qué hora hace enfermería la entrega de observación el sábado?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿A qué hora revisa farmacia interna los productos separados el martes?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿A qué hora revisa coordinación la cobertura semanal el jueves?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿Cada cuánto tiempo toca el refuerzo anual de vacunación?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Cuánto se cobra por una consulta de urgencia?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿Cuántos días de vacaciones le corresponden a cada puesto?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Qué teléfono tiene el servicio externo de referencia?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿A qué temperatura tiene que estar el refrigerador de farmacia?"
+ }
+]

@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿A qué hora le toca al panadero revisar la mezcladora en la apertura?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Con qué pesa patrón se revisa la báscula al arrancar?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Cada cuánto toca la inspección de los burletes del horno?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿Qué anoto en la bitácora antes de la firma si no hubo ninguna novedad?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "¿Cada cuánto hay que aceitar los rieles del bastidor con ruedas que metemos a cocer?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "¿Qué insumo se añade justo detrás del trigo molido al preparar la mezcla del pan?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿De qué forma hay que guardar una bolsa ya comenzada al cerrar la jornada?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿Qué 3 detalles tiene que traer una charola al meterla a levado?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "Según los controles de turno, ¿qué hay que hacer con el filtro de la campana si baja la fuerza de extracción?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "Para Mostrador el 2026-11-05, ¿qué valor o condición tiene que cumplir la etiqueta inicial?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "En el registro de Taller del 2026-11-08, ¿qué valor debe anotar mantenimiento para autorizar el retorno?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Qué se hace si la guía del carro está deformada?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Qué procede con un saco que tenga humedad?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "Si veo condensación pero las lecturas cuadran y no salta alarma, ¿qué dice el protocolo?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "Si solo falla la iluminación del mostrador y los equipos siguen con energía, ¿hay que parar la producción?"
+ },
+ {
+  "id": "otro_sujeto",
+  "pregunta": "¿Cada cuántos días le toca a mantenimiento revisar las guías del carro de fermentación?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿A qué puesto le toca registrar el cambio de orden de carga en mostrador?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿Cada cuántos días revisan el filtro de campana en el área de lavado?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿A qué puesto le corresponde revisar la pesa patrón en el mostrador?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿Qué fecha aparece para la revisión del burlete en fermentación?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿Cuál es la temperatura objetivo única del horno para todos los productos?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Cuánto es el costo autorizado para el repuesto de la mezcladora?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿Con qué proveedor pedimos el detergente de limpieza?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cuál es el teléfono externo para reportar una falla eléctrica?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿De cuántos minutos es la fermentación estándar del pan base?"
+ }
+]

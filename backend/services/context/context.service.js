@@ -11,6 +11,8 @@ const folderMap = require('./folder.map');
 const folderIndex = require('./folder.index');
 const folderIndexer = require('./folder.indexer');
 const notFound = require('./not.found');
+const { isOn } = require('../../utils/experiments');
+const { dropQuietVerbs } = require('../../utils/quiet.verbs');
 const { loadLinkedFolderManifest } = require('./linked-folder.service');
 const MAX_USER_LIST_CHARS = 20000;
 const uploadProvider = require('./providers/upload.provider');
@@ -204,7 +206,8 @@ async function projectQuestionHint(projectId, userId, question) {
   const sources = blocks.map((b) => `${b.relPath || b.name}\n${b.content}`).join('\n');
   const words = notFound.isFactQuestion(question) ? notFound.factWords(question) : null;
   if (blocks.length === 0 || !words) return { hint: '', absent: [], sources };
-  const absent = words.split(' ').filter((word) => !matchesFiles(blocks, word));
+  const unmatched = words.split(' ').filter((word) => !matchesFiles(blocks, word));
+  const absent = isOn('quietVerbs') ? dropQuietVerbs(unmatched, sources) : unmatched;
   // Si faltan casi todas, la pregunta usa otras palabras: ni aviso ni orden de rendirse.
   if (absent.length * 2 > words.split(' ').length) {
     return { hint: '(Contesta solo con lo que dicen los archivos del proyecto; pueden decirlo con otras palabras que las de la pregunta.)', absent: [], sources };

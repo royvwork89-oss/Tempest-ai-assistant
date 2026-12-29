@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿A qué hora trabaja el equipo de riego de lunes a viernes?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Cuántos días tengo para entregar la comprobación tras el regreso?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Qué tiene que llevar un acuerdo de comité al registrar un compromiso?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿Hasta cuándo siguen vigentes los acuerdos del año 2026?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "Cuando el contador está averiado, ¿qué utilidad tiene el número aproximado de esa jornada?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "Si sube la cantidad esperada de recolección, ¿a qué departamentos les toca moverse?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿Qué hace bodega si reciben mercancía con el rótulo borroso?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "Si todavía esperamos contestación de afuera, ¿cómo queda marcado ese encargo y qué día mantiene?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿Cuál es el límite máximo que puedo autorizar para semillas y sustratos?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿En qué horario se recibe en acondicionamiento los sábados?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿De qué fecha es el aviso de previsión de Campo en abril de 2026?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Cuándo se permite recibir una entrega en almacén fuera de horario?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Quién lleva el caso cuando un reclamo puede tener que ver con inocuidad?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿Tenemos que esperar al comité para parar una tarea si hay alerta de seguridad?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Qué se hace si no hay proveedor para sacar una cotización en una compra urgente?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿A qué hora se riega los domingos?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿Cuál es el tope para comprar semillas y sustratos en julio de 2026?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿Para qué fecha tiene Campo su revisión de humedad en mayo de 2026?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿Quién se encarga de registrar los reclamos de Distribución en agosto de 2026?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "Cuando hay una suplencia compartida, ¿quién da la validación técnica de las dos áreas?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿En qué año se fundó la cooperativa?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Con qué proveedor se contrataron las cajas de empaque para este ciclo?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿En qué ciudad o localidad queda la sede administrativa?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cuántos kilos se vendieron en total en 2026?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿Cómo se llama quien maneja el transporte contratado?"
+ }
+]

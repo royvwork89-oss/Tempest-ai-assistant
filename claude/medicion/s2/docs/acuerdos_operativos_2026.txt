@@ -1,0 +1,59 @@
+COOPERATIVA DE LA LOMA CLARA
+Carpeta interna de acuerdos de trabajo
+Periodo de aplicación: enero a diciembre de 2026
+Documento de coordinación; edición de trabajo del 18 de diciembre de 2025
+
+1. Alcance y forma de aplicación
+La Cooperativa de la Loma Clara es ficticia y se organiza para planear cultivos, acondicionar cosechas y distribuir insumos entre sus unidades. Este documento reúne acuerdos operativos aprobados para el ciclo 2026. Las cantidades y fechas son metas de planeación, salvo que un apartado indique expresamente que son topes, estimaciones o condiciones. Cada jefatura debe comunicar los cambios a su equipo antes de aplicarlos; una anotación en una hoja compartida no sustituye esa comunicación.
+
+El Comité de Coordinación revisa los acuerdos el último jueves de cada mes. Si la revisión coincide con una jornada de recepción, se pasa al siguiente día hábil y la secretaría deja constancia del cambio en el acta. La coordinación puede resolver asuntos urgentes entre sesiones, pero la resolución debe quedar asentada en la minuta mensual para que las áreas operativas trabajen con el mismo criterio. Las excepciones de seguridad alimentaria y resguardo de personas se atienden de inmediato y no esperan la minuta.
+
+2. Puestos y responsabilidades
+La coordinación general convoca al comité, confirma qué acuerdos siguen vigentes y comunica las decisiones que afectan a más de un área. No puede modificar por sí sola las cantidades autorizadas para compras consolidadas; para ello se requiere acuerdo del comité y constancia de la persona responsable de administración.
+
+La secretaría de acuerdos registra asistentes, responsables y fechas de seguimiento. Si una persona responsable no está presente, la secretaría anota el puesto pendiente, no asigna la tarea a quien tenga más antigüedad. El responsable de administración coteja facturas, órdenes y anticipos; no valida por sí solo la calidad del producto recibido. La jefatura de campo ordena labores de cultivo y riego, mientras que la jefatura de acondicionamiento responde por el uso del centro de selección y empaque.
+
+La persona encargada de almacén mantiene el registro de entradas, salidas y lotes inmovilizados. Cuando un lote queda inmovilizado, el encargado lo separa físicamente y avisa a calidad antes de cerrar el turno. La persona de calidad decide si se libera, se reclasifica o se devuelve un lote, con apoyo del área que lo recibió. El enlace de distribución programa salidas y entrega al transportista la hoja de carga; no cambia el destino de un pedido sin autorización de coordinación general o de quien la supla formalmente.
+
+Cada área nombra una suplencia por escrito para periodos de ausencia. La suplencia puede ejecutar las tareas ordinarias del puesto, pero no autorizar gastos fuera del rango vigente ni levantar una inmovilización de calidad. Si la suplencia no está asentada antes de la ausencia, el comité asigna una cobertura temporal y la secretaría registra sus límites.
+
+3. Ventanas de operación
+El equipo de riego trabaja de 06:30 a 14:30 de lunes a viernes y de 07:00 a 11:00 los sábados. Las labores de mantenimiento de canal se programan al inicio del turno, antes de la primera apertura de compuertas. Si se declara alerta de calor, la jefatura de campo puede adelantar la revisión de humedad; cualquier adelanto debe conservar el descanso del equipo y quedar en el registro diario.
+
+El centro de acondicionamiento recibe producto de 07:30 a 15:30 de lunes a viernes. Los sábados recibe de 08:00 a 12:00 solo con aviso previo de distribución. La ventana de recepción no equivale a horario de despacho: el enlace de distribución confirma cada salida por separado y la hoja de carga debe indicar lote, peso, destino y hora estimada.
+
+El almacén de insumos atiende solicitudes de 08:00 a 13:00. Después de esa hora solo entrega piezas o materiales cuando una avería detiene el riego o la línea de selección. La persona solicitante debe explicar la interrupción y la jefatura del área debe firmar el vale antes de retirar el material. Si la jefatura no está disponible, coordinación general puede dejar autorización provisional, que se regulariza en el siguiente día hábil.
+
+4. Compras y anticipos
+Las compras ordinarias se consolidan cada dos semanas. Administración reúne solicitudes recibidas hasta el martes a las 12:00 y presenta el paquete al comité en la revisión correspondiente. Las solicitudes posteriores pasan al ciclo siguiente, excepto las reposiciones de seguridad, las reparaciones que detengan una labor crítica y los insumos perecederos con ventana de entrega confirmada. La excepción no elimina la cotización ni el registro del motivo.
+
+Para compras de herramientas menores, el rango de autorización de jefatura es de 1 a 2,400 unidades de cuenta por solicitud. Por encima de ese rango se requiere acuerdo de coordinación general y visto bueno de administración. Para semillas y sustratos se aplica un rango distinto, que consta en el cuadro de compras del archivo de cálculo; no se debe inferir el límite de un rubro a partir de otro.
+
+Los anticipos de viaje se solicitan con dos días hábiles de anticipación. Si el viaje responde a una incidencia de campo, administración puede tramitarlo el mismo día, siempre que la jefatura de campo deje un motivo y la coordinación confirme el destino. La comprobación se presenta dentro de los tres días hábiles posteriores al regreso. Un comprobante incompleto se devuelve para aclaración y no se toma como gasto aprobado por el solo hecho de que el viaje haya concluido.
+
+5. Registro de labores de campo
+La cuadrilla anota parcela, labor, tramo horario y responsable al terminar cada jornada. Para riego, además, registra la lectura inicial y final del medidor. Si el medidor no responde, se anota “lectura no disponible”, se informa a mantenimiento y se utiliza la estimación de turno solo para continuidad operativa; esa estimación no sirve para liquidar consumo ni para comparar parcelas.
+
+Los cambios de cultivo se comunican a acondicionamiento antes de la cosecha prevista. El aviso incluye variedad, semana probable y condición de entrega. Cuando el pronóstico de cosecha se mueve más de una semana, campo debe confirmar una nueva fecha y distribución actualiza su previsión de transporte. La confirmación de una fecha no garantiza recepción si calidad ha comunicado una restricción de lote o si el centro no tiene espacio de resguardo.
+
+El equipo de campo no puede trasladar producto entre parcelas para completar una carga. Si una carga se arma con más de una parcela, cada origen queda separado en la hoja de cosecha y en la etiqueta de lote. La excepción se limita a muestras de evaluación, que llevan marca visible de “muestra” y no ingresan al inventario disponible para venta.
+
+6. Calidad, inmovilización y reclamos
+Calidad toma una muestra al inicio de cada lote y otra cuando cambia la condición de cosecha. Un resultado fuera de especificación activa la inmovilización preventiva hasta que calidad determine el siguiente paso. El área que detecta la anomalía conserva la trazabilidad del lote y evita mezclarlo con producto liberado. El comité puede revisar la decisión, pero no ordenar la expedición mientras el lote permanezca inmovilizado.
+
+Los reclamos de entrega se remiten a distribución el mismo día hábil en que se reciben. Distribución confirma la recepción del reclamo y solicita a acondicionamiento los registros de peso y empaque. Si el reclamo involucra una posible condición de inocuidad, calidad toma la conducción del expediente y comunica a coordinación general; distribución conserva el contacto con el cliente ficticio y no ofrece una reposición hasta recibir indicación de calidad.
+
+Las devoluciones se separan del inventario disponible. Administración registra el crédito o ajuste una vez que calidad emite su resolución. Si el producto se recibe sin etiqueta legible, almacén lo coloca en revisión y busca el registro de origen con campo; no reconstruye el lote usando solo la fecha de llegada.
+
+7. Uso de instalaciones y mantenimiento
+El centro de selección se entrega al turno con piso despejado, báscula revisada y zona de rechazo señalada. Acondicionamiento llena una lista al inicio y al cierre. Si la báscula presenta una diferencia entre verificaciones, se detiene el pesaje comercial y se coloca el aviso de equipo en revisión. La línea puede continuar con tareas que no dependan de ese equipo, siempre que calidad confirme que no se compromete la identificación de los lotes.
+
+Las solicitudes de mantenimiento se clasifican como programadas, urgentes o críticas. Una solicitud crítica es aquella que detiene el riego principal, compromete el resguardo de producto o implica riesgo para una persona. Mantenimiento responde primero a las solicitudes críticas, aunque ya exista una orden programada para otra área. La persona que reporta incluye el equipo, la ubicación y el efecto observado; una descripción vaga se devuelve para completar antes de asignar materiales.
+
+8. Revisión y cierre de periodo
+En la última semana de cada trimestre, cada jefatura entrega un resumen de avances, pendientes y acuerdos que requieren renovación. Administración cruza compromisos de compra con recepción de bienes y campo contrasta labores ejecutadas con el calendario de parcelas. Si las fuentes no coinciden, la secretaría registra ambas versiones y pide aclaración; no reemplaza un dato por otro sin dejar constancia.
+
+El cierre anual se prepara durante la segunda semana de diciembre. La secretaría recopila minutas, responsables pendientes y excepciones abiertas. Coordinación general presenta al comité una propuesta de acuerdos para el ciclo siguiente, y cada área entrega observaciones por escrito. Los acuerdos de 2026 continúan vigentes hasta el 31 de diciembre de 2026, salvo que una resolución posterior indique una fecha distinta. Las excepciones de seguridad continúan sujetas a revisión inmediata durante todo el periodo.
+
+9. Vocabulario interno
+“Lote liberado” significa que calidad registró una decisión de disponibilidad. “Lote inmovilizado” significa que el movimiento comercial está detenido mientras se investiga o se define una disposición. “Vale provisional” es la autorización de entrega urgente que requiere regularización. “Ventana de recepción” es el intervalo en que acondicionamiento admite producto; no autoriza por sí misma una salida de transporte. “Ciclo de compra” es la consolidación quincenal de solicitudes ordinarias. Estas expresiones se usan con el mismo sentido en las actas, los registros de almacén y el archivo de cálculo.

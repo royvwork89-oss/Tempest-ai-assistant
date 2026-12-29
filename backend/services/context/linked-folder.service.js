@@ -164,7 +164,7 @@ function crawl(rootPath, realRootPath, currentPath, depth, ignoreGlobs, maxDepth
 async function extractFileContent(absolutePath, relPath, imageMode = 'full') {
   const fakeFile = { originalname: path.basename(relPath), path: absolutePath };
   try {
-    const result = await extractText(fakeFile, MAX_STORAGE_CHARS, '', 'es', { noVision: imageMode === 'text' });
+    const result = await extractText(fakeFile, MAX_STORAGE_CHARS, '', 'es', { noVision: imageMode === 'text', excelRows: true });
     if (result?.error) return { content: '', error: result.error };
     return { content: result?.content || '', error: null, undescribed: !!result?.meta?.undescribed };
   } catch (err) {

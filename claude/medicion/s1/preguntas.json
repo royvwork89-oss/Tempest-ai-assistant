@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿A qué hora arranca el horario ordinario de entrada?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Qué dice exactamente sobre cuándo Cocina prepara el desayuno?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Qué regla aplica cuando visitantes o proveedores preguntan por la presencia de alguien hospedado?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿Con qué folio se identifica el equipaje guardado?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "¿En qué momento comprueba la oficina las cuentas de dinero al finalizar una jornada?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "Cuando el cuarto sigue libre después, ¿cuál es el tope para dejar las llaves más tarde antes de pedir autorización?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿Qué tanto tiempo antes hay que notificar si alguien se va de madrugada y quiere comida para llevar?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿En qué momentos reporta limpieza cómo van las habitaciones si entran huéspedes?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿Qué días le toca la revisión adicional al técnico de guardia en febrero de 2027?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿A qué hora es la salida ordinaria en enero de 2027 para el agente de cierre de recepción?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿Cuándo hay que avisarle a cocina por una salida temprana en diciembre de 2026?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Cuánto tiempo se conserva el archivo de turnos de operaciones en marzo de 2027?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Qué se necesita para entregar un cuarto antes del horario ordinario?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿En qué caso se puede intervenir aunque el huésped haya pedido no recibir servicio?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Quién guarda un medicamento refrigerado y qué límites tiene ese puesto?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿A qué hora arranca el desayuno para la encargada de cocina en marzo de 2027?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿A qué hora toca el segundo aviso de avance para la supervisora de pisos en diciembre de 2026?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿Qué días realiza la revisión adicional el técnico de guardia en enero de 2027?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿Hasta qué hora se puede extender la salida en recepción durante febrero de 2027?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿A qué puesto le toca revisar los cierres de caja en febrero de 2027?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿A qué temperatura exacta tienen que quedar las habitaciones en la noche?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Qué porcentaje de descuento se da al reservar tres noches?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿Cuánto extra se cobra por alojar una mascota?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cuántos espacios tiene el estacionamiento de la posada?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿Cuánto se cobra de penalización si alguien cancela su reserva el mismo día?"
+ }
+]

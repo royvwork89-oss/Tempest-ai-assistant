@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿Con cuánta anticipación tengo que avisar una ausencia prevista?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Cuánto tiempo dura una reserva ordinaria de práctica libre?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Cuánto tiempo después de la entrega se puede presentar una solicitud de corrección?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿Cuántos estudiantes admiten como máximo los grupos de iniciación?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "Si la fecha límite para regresar lo que me llevé coincide con unos días en que no abrimos por aviso previo, ¿qué día me toca entregarlo a tiempo?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "¿A más tardar cuándo tiene que informarnos el encargado si se suspende una sesión de la tarde porque no va a asistir el profesor?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿Qué tanto tiempo hay para volver a dar una clase que cancelaron los jefes de la escuela cuando se recorre a la próxima etapa?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿Cuál es el cupo máximo para la práctica colectiva?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿Hasta qué hora hay atención administrativa en la semana de cierre?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿Cuál es el plazo para recibir respuesta a una corrección?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿Para qué día se tiene que devolver un préstamo para presentación?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Una recuperación ordinaria puede sustituir una evaluación?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Dónde se debe dejar el agua cuando hay cables en el suelo?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿La tolerancia para devolver al siguiente día hábil también aplica a un instrumento reservado para presentación?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Quién lleva la conversación de una queja si la jefatura estuvo directamente involucrada en el asunto?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿A qué hora como límite debe avisar Control Escolar la ausencia de un docente matutino?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿Cuántos días tiene Control Escolar para entregar su resumen semanal de asistencia?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿Durante cuántos ciclos guarda Secretaría Académica las fichas de préstamo?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿Cuántos minutos dura la reserva de práctica del ensamble de percusión?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿Cuántos días tiene Dirección para responder una solicitud de corrección?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿De qué color tiene que ser el uniforme para las muestras?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Cuánto cuesta la cuota anual de inscripción?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿Qué marca de violín pide la escuela para el nivel inicial?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cuántos minutos dura el receso general entre clases?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿Qué porcentaje de descuento da la beca de excelencia?"
+ }
+]

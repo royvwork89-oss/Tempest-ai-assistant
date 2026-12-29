@@ -1,0 +1,123 @@
+{
+ "_clave": {
+  "m3.d16": {
+   "respuesta": "12",
+   "evidencia": "12",
+   "valores_clave": [
+    "12"
+   ]
+  },
+  "m3.d18": {
+   "respuesta": "20",
+   "evidencia": "20",
+   "valores_clave": [
+    "20"
+   ]
+  },
+  "m3.d19": {
+   "respuesta": "Recepción de turno",
+   "evidencia": "Recepción de turno",
+   "valores_clave": [
+    "Recepción de turno"
+   ]
+  },
+  "m3.d20": {
+   "respuesta": "18:45",
+   "evidencia": "18:45",
+   "valores_clave": [
+    "18:45"
+   ]
+  },
+  "m4.d17": {
+   "discutible": true
+  },
+  "m4.d18": {
+   "respuesta": "13:40",
+   "evidencia": "13:40",
+   "valores_clave": [
+    "13:40"
+   ]
+  },
+  "m3.d17": {
+   "respuesta": "17:10",
+   "evidencia": "17:10",
+   "valores_clave": [
+    "17:10"
+   ]
+  },
+  "m4.d19": {
+   "respuesta": "11:20",
+   "evidencia": "11:20",
+   "valores_clave": [
+    "11:20"
+   ]
+  }
+ },
+ "hoy": {
+  "m1.d13": "acierto",
+  "m1.d14": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m3.d12": "acierto",
+  "m4.d3": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto"
+ },
+ "base": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m3.d12": "acierto",
+  "m4.d3": "acierto"
+ },
+ "pdf": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m4.d13": "acierto",
+  "m3.d4": "acierto"
+ },
+ "excel": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d3": "acierto",
+  "m4.d13": "acierto"
+ },
+ "pdf-excel": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d13": "acierto",
+  "m3.d4": "acierto"
+ },
+ "todo": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m4.d12": "acierto",
+  "m4.d6": "acierto",
+  "m3.d11": "acierto",
+  "m4.d13": "acierto",
+  "m3.d4": "acierto"
+ }
+}

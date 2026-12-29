@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿Qué hay que anotar en la hoja de turno cuando la bandeja azul no tiene órdenes?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "Para la familia de volantes, ¿cuál es la variación de corte permitida?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿En qué momento se actualiza el inventario con el material y los sobrantes?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿Cómo actúa el encargado si el papel elegido modifica el acabado y el matiz se ve distinto?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "¿Qué información anota quien maneja la máquina cuando se va la luz?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "¿Qué parte se retiene cuando una pieza revisada trae mal las palabras o el orden?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿Qué se anota si tras revisar un problema no logramos saber por qué pasó?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿Cuántas hojas de merma tuvo la orden BR-264?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿Cuántas hojas de papel se apartaron para la orden BR-270?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿A qué hora termina el turno de laminado en febrero de 2026?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿Qué incidencia hubo en el turno de Corte en junio de 2026?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Cuándo se puede despachar solo una parte de un trabajo que está retenido?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Bajo qué condición se permite completar una reserva urgente con material posterior?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿Qué pasa si un producto no aparece en la lista de tolerancias?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Qué hay que hacer con la identificación de una caja cuando se reempacan unidades después del control?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿Cuántas hojas de merma salieron en la orden BR-265?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿Cuántas hojas se reservaron para la orden BR-271?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿A qué hora cierra el turno del puesto de Corte en marzo de 2026?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿Qué incidencia quedó registrada para Plegado en febrero de 2026?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿Qué puesto se encargó de la orden BR-272?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿Qué temperatura exacta hay que usar para el laminado según el manual?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Cuál es el nombre completo de quien coordina producción?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿Cuánto cuesta cada hoja cuando hay que reimprimir?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cómo se llama la empresa que provee el papel?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿Cuántos mililitros de solvente le tocan a cada turno?"
+ }
+]

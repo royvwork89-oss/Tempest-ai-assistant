@@ -1,0 +1,102 @@
+[
+ {
+  "id": "d1",
+  "pregunta": "¿A qué hora se hace la entrega ordinaria del turno?"
+ },
+ {
+  "id": "d2",
+  "pregunta": "¿Cuál es el plazo general de préstamo?"
+ },
+ {
+  "id": "d3",
+  "pregunta": "¿Cuánto duran los bloques del taller de consulta?"
+ },
+ {
+  "id": "d4",
+  "pregunta": "¿A qué hora se cierra la entrada y a qué hora es la salida?"
+ },
+ {
+  "id": "d5",
+  "pregunta": "¿Qué tiempo extra dan para alargar el uso de un libro cuando ningún otro lector lo pidió?"
+ },
+ {
+  "id": "d6",
+  "pregunta": "¿Cuáles son los horarios para verificar el buzón donde regresan los libros?"
+ },
+ {
+  "id": "d7",
+  "pregunta": "¿Qué tiempo suelen dar por sesión en una PC?"
+ },
+ {
+  "id": "d8",
+  "pregunta": "¿Cuántos minutos respetan el espacio apartado cuando varias personas vienen con retraso?"
+ },
+ {
+  "id": "d9",
+  "pregunta": "¿Cuántos materiales audiovisuales puede tener como máximo una persona en el área de préstamo?"
+ },
+ {
+  "id": "d10",
+  "pregunta": "¿Cuántas niñas y niños caben en el área infantil sin contar acompañantes?"
+ },
+ {
+  "id": "d11",
+  "pregunta": "¿Con cuántos días hábiles de anticipación hay que solicitar una sala?"
+ },
+ {
+  "id": "d12",
+  "pregunta": "¿Cuántas páginas se pueden imprimir al día por persona?"
+ },
+ {
+  "id": "d13",
+  "pregunta": "¿Cómo tiene que ser el recipiente de agua permitido en la sala silenciosa?"
+ },
+ {
+  "id": "d14",
+  "pregunta": "¿En qué caso se permite sacar un mapa temporalmente del edificio?"
+ },
+ {
+  "id": "d15",
+  "pregunta": "¿Cuándo se puede alargar el turno de uso de equipo?"
+ },
+ {
+  "id": "d16",
+  "pregunta": "¿Cuánto dura el turno de consulta supervisada en el depósito a cargo de conservación?"
+ },
+ {
+  "id": "d17",
+  "pregunta": "¿A qué hora termina su turno la persona encargada de sala?"
+ },
+ {
+  "id": "d18",
+  "pregunta": "¿Cuántos días se presta un mapa de gran formato para llevar a casa?"
+ },
+ {
+  "id": "d19",
+  "pregunta": "¿A qué hora inicia el mantenimiento interno los lunes?"
+ },
+ {
+  "id": "d20",
+  "pregunta": "¿Con cuántos días de anticipación tiene que pedir el área infantil una actividad escolar?"
+ },
+ {
+  "id": "d21",
+  "pregunta": "¿Cuánto cuesta imprimir cada página en la biblioteca?"
+ },
+ {
+  "id": "d22",
+  "pregunta": "¿Cuántos días de suspensión dan por devolver un libro tarde?"
+ },
+ {
+  "id": "d23",
+  "pregunta": "¿A partir de qué edad puede entrar un menor sin acompañante?"
+ },
+ {
+  "id": "d24",
+  "pregunta": "¿Cuánto cuesta la inscripción anual para sacar la credencial?"
+ },
+ {
+  "id": "d25",
+  "pregunta": "¿Cuánto se paga por reponer un ejemplar perdido?"
+ }
+]

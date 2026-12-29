@@ -37,6 +37,19 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
   - Instalado el 28/12: Antigravity CLI (`agy`) con sesión iniciada; Codex de la app usable desde terminal en solo lectura, consultas desde `%USERPROFILE%\segunda-opinion`.
 - Análisis con Opus. Propuesta: indexar en segundo plano al leer la carpeta, por lotes y con vectores binarios; medir primero con 100, 300 y 500 archivos inventados. Descartado: solo subir el número (la primera pregunta esperaría minutos) e indexar solo archivos elegidos por cabecera (pierde datos).
 
+### Fase 1 de medición (28/12, hecha en NEXUS, TEM-31)
+- Material en claude/medicion/ (LEEME.md); s1–s4 selladas. presentes 35/60 bien, 12 se rinde, 13 mal; sin respuesta 28/40 bien, 12 inventos; 20 errores sin aviso de 25; 6 avisos de sobra.
+- Causas (25 fallos con dato presente): extracción 12, respuesta 9, búsqueda 4. La extracción: pdf2json mezcla las dos columnas línea por línea; la atribución es por regla (dato del PDF que no sale seguido), no probada caso a caso.
+- La variante «juez» queda para la fase 4; «otras palabras» y «trozo a mano», sin correr.
+- El usuario pidió (vía chat coordinador, 28/12) avanzar sin él, implementar varias fases y probarlas juntas en una sesión de la app. Decisiones sin contestar: usar las recomendadas de forma reversible y decírselo.
+- **Las cifras «hoy» de arriba tenían claves mal puestas** (7 preguntas «sin dato» sí lo tenían y 1 es discutible). Corregidas: con dato 39/67, sin dato 26/32, errores sin aviso 15, avisos de sobra 6.
+- 28/12 (agente, aprobado por el usuario): interruptores `pdfColumns`, `excelRows`, `rowCheck`, `typeCheck`, `quietVerbs` en `TEMPEST_EXPERIMENTS`, **todos apagados**; 469/469.
+- Medido en la app (con dato / sin dato / errores sin aviso / avisos de sobra): base 38/25/10/6 · pdf 41/23/15/8 · excel 39/27/14/6 · pdf-excel **46/25/12/9** · todo 43/22/9/5 (con dato sobre 67, sin dato sobre 32).
+- Recomendación: encender `pdfColumns`, `excelRows` y `rowCheck`; `quietVerbs` no. Esa combinación exacta, **sin probar**. Una pasada: diferencias de 2 o 3 pueden ser ruido.
+- Juez en GPU: 6 de 16 errores y 5 falsas alarmas en 45 aciertos; no se integra.
+- Límite: las listas de palabras y los ajustes salen de m1–m4; validar antes del examen sellado.
+- Visto y sin corregir: el aviso lee «Otoño 1,18» de una línea CSV como la cifra decimal 1,18 y avisa de «18» aunque esté.
+
 ### Cita con solo el nombre del archivo (28/12, aprobado y aplicado; sin probar en la app)
 - Se quita como cualquier cita que no es real, sin aviso. Antes/después: 221A/221D.
 

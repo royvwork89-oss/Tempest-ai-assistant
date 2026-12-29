@@ -1,0 +1,48 @@
+PANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO
+Edición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026
+Documento ficticio para el ejercicio. Los nombres de puestos y áreas son funcionales; no identifican personas ni entidades reales.
+
+1. Propósito y alcance
+Este manual ordena la apertura, producción, limpieza, cierre y atención de fallas en el taller. Cada turno registra lo que hizo y entrega al turno siguiente el estado de los equipos, las existencias sensibles y las tareas que siguen pendientes. Si una instrucción de equipo difiere de la rutina general, se aplica la instrucción específica de ese equipo y se deja constancia de la diferencia en la bitácora.
+
+El área de amasado comprende la mezcladora, la mesa de pesado y el resguardo de harina en uso. El área de fermentación incluye cámara, carros y sondas. Horneado abarca horno, campana y zona de enfriamiento; lavado comprende tarjas, estantes de secado y depósito de útiles. El mostrador y el almacén seco quedan bajo control operativo, aunque no formen parte del taller caliente. El encargado de turno coordina; el panadero de línea ejecuta la producción; el auxiliar de lavado prepara útiles limpios; mantenimiento revisa fallas y autoriza el regreso de un equipo intervenido. Una misma persona puede cubrir una tarea auxiliar si el encargado lo anota, pero no puede autorizar su propia reparación.
+
+2. Entrega y apertura
+El encargado que recibe el turno compara la bitácora con el tablero de producción antes de aceptar la entrega. Debe confirmar qué lotes siguen en fermentación, cuál es la siguiente carga de horno y si una alarma quedó silenciada. Si la bitácora y el tablero no coinciden, se detiene la carga afectada y se consulta al encargado saliente; no se corrige una cifra por intuición.
+
+A las 05:20, el panadero de línea revisa visualmente el cable, la guarda y el recipiente de la mezcladora antes de conectar el equipo. La revisión de apertura no sustituye la inspección de mantenimiento. Si hay vibración nueva, olor a aislamiento caliente, una guarda floja o ruido irregular, se coloca la tarjeta “FUERA DE SERVICIO”, se desconecta desde el mando previsto y se avisa al encargado. No se retira una guarda con el equipo conectado, aunque solo se quiera recuperar masa adherida.
+
+El auxiliar de lavado comprueba que las bandejas de secado estén libres de residuos y que los paños de contacto estén separados de los paños de piso. Si falta una bandeja, puede usarse una limpia de reserva; si no existe reserva, los utensilios se mantienen apartados y el encargado decide si se reduce la producción. No se apilan piezas húmedas para liberar espacio. En el mostrador, el responsable de venta confirma que la etiqueta del primer lote corresponda al lote físico; una etiqueta legible no prueba por sí sola que el lote sea el correcto.
+
+3. Pesado, amasado y fermentación
+El panadero de línea pesa cada ingrediente contra la ficha vigente del producto. La báscula se comprueba al inicio del turno con la pesa patrón de 500 g; se registra el resultado y la identificación de la báscula. Una desviación visible o una lectura inestable obliga a retirar esa báscula de uso. No se compensa una lectura dudosa agregando harina a ojo. El encargado determina si el pesaje afectado se repite o si se aparta el lote.
+
+Para la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta. La sal no debe quedar concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido y aislado. Al terminar cada amasado, el operador anota hora de inicio, hora de fin, número de lote y observación de consistencia; “normal” no reemplaza una descripción cuando hubo ajuste.
+
+La cámara de fermentación se revisa al comienzo y a mitad del turno. La lectura de la pantalla se compara con la sonda de control, que se mantiene limpia y colocada según su guía. Si las dos lecturas difieren de manera persistente, se registra ambas y se informa a mantenimiento; no se cambia el valor objetivo para ocultar la diferencia. Los carros con masa sensible se identifican con producto, lote y hora de entrada. Una bandeja sin identificación se retira de la secuencia y se consulta al encargado antes de hornear.
+
+El tiempo de fermentación depende de la ficha, la carga y la respuesta de la masa. Una interrupción breve de cámara no implica automáticamente descartar el lote: el encargado evalúa el tiempo fuera de condición y la apariencia, anota la decisión y evita mezclarlo con producto de otro lote. Si hay duda sobre inocuidad o trazabilidad, el lote queda retenido hasta que el responsable de calidad ficticio de turno revise la situación.
+
+4. Horneado y enfriamiento
+Antes de precalentar, el panadero comprueba que el interior esté despejado, que el burlete no presente desprendimientos y que la ventilación esté libre. La receta de horno manda sobre la rutina general de carga. No se aumenta el ajuste para recuperar una demora sin revisar primero el estado de la cámara y la carga prevista. La bandeja se introduce con guantes secos; un guante húmedo transmite calor con rapidez y se cambia antes de continuar.
+
+El encargado de turno organiza las cargas para evitar que un lote de menor tamaño quede detrás de una carga que requiera más tiempo. Cuando cambia el orden, la hora y el motivo se anotan en el tablero. Si la puerta no cierra de forma pareja, se detiene la carga nueva; si ya hay producto dentro, el operador informa al encargado y usa el procedimiento de apertura segura. Una puerta trabada no se fuerza con una palanca ni se golpea para asentarla.
+
+El producto sale a la zona de enfriamiento en carros separados por lote. No se cubre con material que retenga vapor mientras siga caliente. El responsable del mostrador recibe producto una vez que la etiqueta de lote esté colocada y la condición de enfriamiento permita el traslado. El panadero registra las piezas apartadas por color, forma o cocción insuficiente. Una corrección de horneado puede aplicarse únicamente si la ficha lo permite y el lote conserva su identificación.
+
+5. Limpieza y cierre
+Al cierre, el auxiliar de lavado retira residuos sólidos antes de aplicar agua o detergente. Las superficies de contacto se limpian con el producto autorizado y la concentración indicada en su etiqueta interna. No se mezclan químicos ni se trasvasan a botellas de bebida. Los útiles se enjuagan cuando corresponde, se dejan secar en su zona y se guardan sin contacto con el piso. El encargado verifica visualmente el resultado y firma la lista de cierre; una firma sin revisión no cuenta como verificación.
+
+La mezcladora se limpia con el interruptor en apagado y el aislamiento establecido para la tarea. El agua no se dirige al motor, tablero ni conectores. Si una protección o cable se moja, el equipo permanece desconectado hasta revisión. En el horno se retiran migas cuando la cámara permite hacerlo sin exposición a superficies peligrosas. La campana se limpia según calendario; si se observa acumulación antes de la fecha prevista, se adelanta la limpieza y se registra la razón.
+
+El cierre de almacén seco incluye verificar que sacos abiertos estén cerrados, fechados y separados del muro para facilitar inspección. Un saco con humedad, insectos o etiqueta ilegible se aparta con su lote y se avisa al encargado. No se traslada a otro recipiente sin conservar la identificación. Los productos de limpieza se guardan en su armario señalizado, separados de ingredientes y envases de venta.
+
+6. Mantenimiento planificado
+La lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.
+
+Mantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.
+
+7. Incidentes y registros
+Ante humo, olor eléctrico, fuga de agua cerca de conexiones o lesión, se detiene la operación afectada y se avisa al encargado. Si una condición requiere evacuación, se sigue la ruta señalizada y nadie vuelve a entrar para recuperar producto o herramientas. El encargado registra hora, área, equipo, personas de puesto involucradas, producto retenido y medidas tomadas. El registro describe hechos observables; no atribuye causas antes de la inspección.
+
+Las correcciones se escriben de modo que la anotación original siga siendo legible, con fecha y firma del puesto que corrige. No se borra una lectura para que coincida con el objetivo. La bitácora se entrega al turno entrante junto con pendientes, equipos aislados y lotes retenidos. Si no hubo novedad, se escribe “sin novedad” y se firma; dejar el campo vacío no significa lo mismo.

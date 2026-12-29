@@ -1,0 +1,764 @@
+{
+ "archivos": [
+  {
+   "tipo": "texto",
+   "nombre": "manual_turno_y_ruta.txt",
+   "contenido": "TALLER DE IMPRESIÓN BRUMA — Manual de turno y ruta\nEdición interna ficticia 4.2 | Vigencia operativa: enero–marzo de 2026\n\n1. Alcance y relevo\nEste manual ordena el recorrido de los trabajos desde la recepción del archivo hasta su entrega a acabados. La persona de mostrador abre una orden aunque el cliente todavía no haya confirmado el papel; en ese caso registra “papel pendiente” y no asigna máquina. Al iniciar el turno, quien coordina producción lee las órdenes abiertas, separa las que tienen material confirmado y deja en una bandeja azul las que dependen de una respuesta externa. El relevo se considera completo cuando el puesto entrante repite el número de orden, el siguiente paso y cualquier condición que impida avanzar. Si la bandeja azul no tiene órdenes, se anota “sin pendientes externos” en la hoja de turno; no se deja el espacio vacío.\n\nLa recepción verifica que el nombre del archivo coincida con la orden, que las páginas estén en el orden solicitado y que las dimensiones declaradas correspondan al producto. Cuando falta una fuente, no se sustituye por una parecida sin autorización escrita: se devuelve una prueba de texto al puesto de mostrador y se marca “espera de fuente”. Si la orden es una reimpresión, se consulta primero la muestra archivada; la aprobación anterior sirve para el color, pero no para cambios de texto o tamaño. El operador de preprensa conserva el archivo recibido y guarda la versión corregida con sufijo de revisión, nunca encima del original.\n\n2. Preparación de archivos\nPreprensa revisa sangrado, resolución, perfiles de color y marcas de corte. Para folletos plegados, la imposición se coteja con la maqueta firmada; para hojas sueltas, se usa el tamaño final y el margen de seguridad indicado en la orden. Una página blanca intencional debe aparecer señalada en la maqueta. Si parece accidental, se consulta antes de eliminarla. El área registra la comprobación en la ficha de preparación y adjunta una miniatura de la primera cara y de la última. Cuando la impresión es a doble cara, también adjunta una miniatura del reverso para comprobar orientación.\n\nLa prueba se imprime en el sustrato disponible más cercano al solicitado. Esa prueba permite revisar contenido y posición; no confirma por sí sola el tono final cuando cambia el papel. Si el material definitivo tiene una superficie distinta, el responsable de color compara una muestra bajo la lámpara del área, anota el ajuste y solicita una aprobación nueva cuando la diferencia sea visible a distancia de lectura normal. Si la orden indica “sin prueba física”, se conserva una prueba digital y se anota quién autorizó continuar. Una corrección posterior a la aprobación abre una revisión nueva y reinicia la validación de páginas afectadas.\n\n3. Materiales y reserva\nAlmacén cuenta resmas completas y paquetes abiertos al comienzo de la jornada. El papel de una orden se reserva con etiqueta que muestra el número, calibre, sentido de fibra y cantidad separada. Las hojas con humedad o bordes dañados se apartan en el estante de observación; no se descuentan como merma utilizable. Si la cantidad disponible no alcanza para la tirada y su margen de puesta a punto, almacén avisa a coordinación antes de que preprensa cierre la imposición. En pedidos urgentes puede reservarse primero el material disponible y completar después, siempre que las partidas tengan el mismo lote y el responsable de producción acepte el riesgo de variación.\n\nLa tinta especial se prepara solo con orden liberada y muestra aprobada. El mezclador escribe la fórmula y el lote de base en una etiqueta, incluso si la mezcla ya se usó en una orden similar. Los sobrantes se guardan en recipiente cerrado con fecha de apertura; si la etiqueta es ilegible, el material pasa a observación y no se incorpora a una mezcla nueva. El inventario se actualiza al retirar material y al devolver sobrantes aprovechables. Los consumibles de limpieza se anotan por turno, no por trabajo, salvo que una derrama o limpieza extraordinaria pueda atribuirse a una orden.\n\n4. Impresión y control durante la tirada\nAntes de arrancar, el operador de máquina comprueba registro, presión, alimentación y estado de las primeras hojas. La coordinación libera la tirada después de revisar una hoja de arranque firmada. En impresión digital se revisa también la densidad de la primera serie; en offset se confirma que el registro permanezca dentro de la marca de control. La inspección se repite al cambiar de pila, al reponer papel y después de una pausa prolongada. Cuando aparece una raya repetida, el operador detiene la máquina y separa desde la última hoja conforme conocida. No se corrige el defecto aumentando presión sin inspeccionar rodillos y mantillas.\n\nEl conteo de producción distingue hojas de puesta a punto, hojas conformes y hojas rechazadas. La merma se registra por causa, no como una cifra única: arranque, registro, papel dañado o incidencia de acabado. Si una incidencia afecta solo a un paquete, se identifica el paquete; si no es posible acotarla, se inmoviliza toda la pila y calidad decide el muestreo. La reanudación requiere una hoja conforme fechada y una nota en el parte de máquina. La persona de control de calidad puede pedir una pausa aunque el ritmo esté dentro del plan si observa un defecto que comprometa lectura, plegado o entrega.\n\n5. Acabados y traspaso\nEl corte se prepara con una hoja patrón y una medida de control. Quien opera guillotina verifica escuadra antes de cortar la pila completa; si el papel se desplaza al apilar, reduce la altura de pila y repite la verificación. Para plegado, la primera pieza se coteja con la maqueta, incluyendo el orden de paneles y la orientación de portada. El laminado se inicia con una tira de prueba cuando cambia el rollo o el adhesivo. Si aparecen burbujas en más de una pieza consecutiva, se detiene el lote y se revisan temperatura, limpieza y tensión antes de seguir.\n\nEncuadernación recibe paquetes identificados y una ficha con cantidad, secuencia y tipo de unión. Si falta una firma en la ficha, no se mezcla el paquete con otros trabajos; se devuelve al puesto que hizo el traspaso. El área de acabados confirma el conteo recibido y comunica la diferencia a coordinación antes de cerrar el lote. En pedidos con partes intercambiables, el orden se valida con una muestra completa cada vez que se cambia de paquete. La caja final lleva una etiqueta exterior y una copia de la orden dentro, protegida de adhesivos y polvo.\n\n6. Cierre de turno y excepciones\nAl cierre, cada puesto deja anotado el último trabajo atendido, el estado físico de la máquina y la primera acción pendiente. La limpieza de rodillos puede quedar para el turno siguiente solo si la máquina queda señalizada y no contiene material abierto. Un trabajo retenido por falta de autorización permanece en zona marcada; no se entrega una parte para “ganar tiempo” salvo autorización escrita de coordinación y registro del lote parcial. Si el cliente cambia la cantidad después de iniciar la producción, se detiene el conteo, se conserva lo ya impreso y mostrador solicita una orden revisada. El ajuste no se aplica de memoria desde una conversación verbal.\n\nPara un corte de energía, el operador anota la hora, el contador visible y la posición de la pila. Al volver el suministro, calidad inspecciona las hojas expuestas antes de reiniciar. En caso de olor a solvente fuera de lo habitual, el equipo detiene la tarea, ventila el área y avisa a mantenimiento; no se intenta cubrir el olor con limpiador. Si una entrega coincide con el cierre del taller, logística confirma la recepción antes de retirar las cajas. Las excepciones se incorporan al parte del turno con causa, responsable del siguiente paso y estado de la orden; escribir solo “pendiente” no permite el relevo.\n\n7. Archivo y aprendizaje\nLas muestras conformes se guardan por número de orden durante el periodo establecido en la ficha; las pruebas superadas se marcan como referencia y no se vuelven a usar para validar una revisión diferente. Coordinación revisa semanalmente órdenes reabiertas y agrupa causas repetidas, como archivos incompletos, material tardío o conteo distinto. Cuando una causa se repite, el puesto implicado propone una modificación concreta de la lista de comprobación. La modificación se prueba primero en una orden ordinaria y se registra el resultado antes de cambiar el manual. Cada área conserva una copia visible de la versión vigente y retira las copias anteriores para evitar instrucciones paralelas."
+  },
+  {
+   "tipo": "pdf",
+   "nombre": "criterios_de_liberacion.pdf",
+   "titulo": "Criterios de liberación, inspección y entrega",
+   "contenido": "TALLER BRUMA — Criterios de liberación, inspección y entrega\nCircular operativa ficticia | Periodo de referencia: abril–junio de 2026\n\n1. Liberación de una orden\nLa liberación confirma que el taller puede producir con la información y los materiales disponibles. Mostrador comprueba que la cantidad, el acabado y la fecha solicitada figuren en la orden. Preprensa confirma que el archivo corresponde a esa orden y que no hay revisiones pendientes. Almacén responde sobre el papel reservado; la respuesta se adjunta aun cuando sea negativa, porque permite distinguir una falta de material de una orden todavía no revisada. Coordinación de producción firma la liberación después de recibir esas tres confirmaciones. Si el pedido no requiere papel especial, almacén marca “material estándar confirmado” para que el espacio no parezca olvidado.\n\nUna prueba digital se considera válida para texto, secuencia de páginas y posición de elementos. Para validar color, el área de control conserva una muestra física producida en el material definitivo o registra una excepción aceptada por coordinación. Cuando la orden lleva dos acabados distintos, cada acabado se valida por separado: la aprobación del laminado mate no cubre el barniz localizado. Una nota escrita en el margen de la prueba no modifica la orden hasta que mostrador incorpora el cambio en la revisión correspondiente.\n\n2. Muestreo de salida\nControl de calidad toma unidades del inicio, mitad y final del lote cuando el trabajo incluye corte o plegado. Para tiradas sin acabado mecánico, toma una unidad al inicio y otra después de la reposición de papel; si no hubo reposición, registra expresamente esa condición. Las unidades inspeccionadas se comparan con la muestra aprobada y se anotan con su posición aproximada en el lote. Si una unidad falla por texto o secuencia, el lote completo queda retenido. Si la diferencia es solo de tono y no compromete lectura, calidad solicita comparación de dos muestras bajo la misma iluminación y eleva la decisión a coordinación.\n\nEn pedidos de varias cajas, logística verifica una caja por cada pila de origen. La etiqueta de caja debe mostrar orden, cantidad contenida, destino interno y número de caja. Si se reempacan unidades después del control, la etiqueta anterior se anula y se genera otra; el conteo que se conserva es el de la caja nueva. Una caja sin identificación legible no sale del área, aunque el resto del lote esté liberado.\n\n3. Límites de operación por familia\nLa familia de volantes permite una variación de corte de hasta 1 mm respecto de la medida aprobada, siempre que no invada el margen de seguridad. Para folletos plegados, la desviación máxima entre paneles es 1,5 mm y se revisa con la pieza abierta y cerrada. Las tarjetas laminadas admiten una variación de tono leve entre pilas, pero no diferencias visibles dentro de una misma caja. En etiquetas adhesivas, la alineación se observa sobre el soporte completo; no se acepta evaluar una etiqueta suelta si el troquel puede desplazarse durante el despegado.\n\nEstas tolerancias no se suman entre sí. Por ejemplo, una pieza dentro de tolerancia de corte puede seguir retenida si el texto queda demasiado cerca del pliegue. Si el producto no aparece en esta lista, calidad define un criterio provisional junto con coordinación antes de empezar la tirada; el criterio se anexa a la orden y se aplica al lote entero. No se extrapola una tolerancia de volante a una etiqueta por tener dimensiones parecidas.\n\n4. Incidencias y decisiones\nCuando el papel cambia de tono entre paquetes, el operador separa las pilas antes de mezclar. Si el cambio se descubre después de imprimir, se conserva una unidad de cada pila y coordinación decide si se despacha por cajas separadas o si se reimprime. Una diferencia de tono no autoriza a combinar cajas sin informar a mostrador. Cuando el papel se ondula tras el laminado, acabados deja enfriar las piezas y vuelve a medirlas; si la curvatura persiste al enfriarse, retiene el paquete y registra lote de película, temperatura y hora de observación.\n\nSi el cliente pide retirar una página aprobada, mostrador solicita una revisión de archivo y coordinación recalcula material y tiempo. Si la máquina ya produjo parte del lote, se marca el material existente como no liberado hasta decidir si se adapta o se descarta. Una llamada telefónica puede acelerar la consulta, pero la decisión final se documenta en la orden. Para una entrega dividida, logística anota qué cajas salen y cuáles quedan retenidas; el saldo no se considera entregado por el hecho de que la primera parte haya sido recibida.\n\n5. Cierre de incidencias y archivo\nToda incidencia cerrada debe señalar la causa observada, el alcance comprobado y la medida tomada. “Se corrigió” no basta si no indica qué se corrigió. Calidad adjunta una foto cuando la falla sea visible y conserva una muestra cuando el defecto pueda cambiar al secarse, enfriarse o asentarse. Coordinación revisa las incidencias abiertas al cierre de cada periodo y asigna seguimiento al área que puede evitar la repetición. Si no se determina la causa, se escribe “causa no confirmada” y se mantiene el control reforzado en la siguiente orden comparable.\n\nEl archivo de salida conserva la versión liberada de la orden, la prueba aprobada, el parte de máquina y el registro de inspección. Una corrección posterior se guarda como revisión nueva vinculada a la anterior. Los documentos con datos contradictorios se conservan juntos y se marca cuál prevalece para producción; no se elimina una hoja para ocultar un cambio de decisión. La entrega se cierra cuando logística confirma recepción o cuando mostrador registra la devolución acordada, con motivo y fecha."
+  },
+  {
+   "tipo": "excel",
+   "nombre": "seguimiento_ordenes_y_consumo.xlsx",
+   "hojas": [
+    {
+     "nombre": "Ordenes",
+     "filas": [
+      [
+       "Orden",
+       "Periodo",
+       "Área",
+       "Producto",
+       "Tirada",
+       "Papel reservado (hojas)",
+       "Merma registrada (hojas)",
+       "Puesto responsable",
+       "Estado"
+      ],
+      [
+       "BR-261",
+       "Ene 2026",
+       "Digital",
+       "Volante A5",
+       "1200",
+       "1280",
+       "46",
+       "Operación digital",
+       "Cerrada"
+      ],
+      [
+       "BR-262",
+       "Ene 2026",
+       "Preprensa",
+       "Folleto 3 cuerpos",
+       "800",
+       "870",
+       "39",
+       "Preprensa",
+       "Cerrada"
+      ],
+      [
+       "BR-263",
+       "Ene 2026",
+       "Acabados",
+       "Tarjeta laminada",
+       "600",
+       "650",
+       "28",
+       "Laminado",
+       "Cerrada"
+      ],
+      [
+       "BR-264",
+       "Feb 2026",
+       "Offset",
+       "Volante A5",
+       "2400",
+       "2530",
+       "71",
+       "Operación offset",
+       "Cerrada"
+      ],
+      [
+       "BR-265",
+       "Feb 2026",
+       "Acabados",
+       "Folleto 3 cuerpos",
+       "900",
+       "980",
+       "44",
+       "Plegado",
+       "Cerrada"
+      ],
+      [
+       "BR-266",
+       "Feb 2026",
+       "Digital",
+       "Etiqueta chica",
+       "1500",
+       "1590",
+       "52",
+       "Operación digital",
+       "Cerrada"
+      ],
+      [
+       "BR-267",
+       "Mar 2026",
+       "Preprensa",
+       "Tarjeta laminada",
+       "700",
+       "760",
+       "31",
+       "Preprensa",
+       "Cerrada"
+      ],
+      [
+       "BR-268",
+       "Mar 2026",
+       "Offset",
+       "Folleto 3 cuerpos",
+       "1100",
+       "1190",
+       "57",
+       "Operación offset",
+       "Retenida"
+      ],
+      [
+       "BR-269",
+       "Mar 2026",
+       "Acabados",
+       "Volante A5",
+       "1300",
+       "1390",
+       "48",
+       "Corte",
+       "Cerrada"
+      ],
+      [
+       "BR-270",
+       "Abr 2026",
+       "Digital",
+       "Tarjeta laminada",
+       "500",
+       "550",
+       "24",
+       "Operación digital",
+       "Cerrada"
+      ],
+      [
+       "BR-271",
+       "Abr 2026",
+       "Offset",
+       "Etiqueta chica",
+       "1800",
+       "1910",
+       "63",
+       "Operación offset",
+       "Cerrada"
+      ],
+      [
+       "BR-272",
+       "May 2026",
+       "Acabados",
+       "Folleto 3 cuerpos",
+       "1000",
+       "1080",
+       "41",
+       "Encuadernación",
+       "Cerrada"
+      ],
+      [
+       "BR-273",
+       "May 2026",
+       "Preprensa",
+       "Volante A5",
+       "1600",
+       "1710",
+       "55",
+       "Preprensa",
+       "Cerrada"
+      ],
+      [
+       "BR-274",
+       "Jun 2026",
+       "Digital",
+       "Etiqueta chica",
+       "900",
+       "970",
+       "36",
+       "Operación digital",
+       "Retenida"
+      ],
+      [
+       "BR-275",
+       "Jun 2026",
+       "Offset",
+       "Tarjeta laminada",
+       "750",
+       "820",
+       "33",
+       "Operación offset",
+       "Cerrada"
+      ],
+      [
+       "BR-276",
+       "Jun 2026",
+       "Acabados",
+       "Volante A5",
+       "2100",
+       "2220",
+       "69",
+       "Corte",
+       "Cerrada"
+      ]
+     ]
+    },
+    {
+     "nombre": "Turnos",
+     "filas": [
+      [
+       "Periodo",
+       "Área",
+       "Puesto",
+       "Inicio",
+       "Cierre",
+       "Pila revisada (unidades)",
+       "Incidencia",
+       "Acción registrada"
+      ],
+      [
+       "Ene 2026",
+       "Digital",
+       "Operación digital",
+       "07:00",
+       "15:00",
+       "2",
+       "Borde marcado",
+       "Separó pila inicial"
+      ],
+      [
+       "Ene 2026",
+       "Preprensa",
+       "Preprensa",
+       "08:00",
+       "16:00",
+       "3",
+       "Fuente ausente",
+       "Solicitó archivo corregido"
+      ],
+      [
+       "Feb 2026",
+       "Acabados",
+       "Laminado",
+       "07:30",
+       "15:30",
+       "2",
+       "Burbuja aislada",
+       "Limpió rodillo y repitió muestra"
+      ],
+      [
+       "Feb 2026",
+       "Offset",
+       "Operación offset",
+       "06:30",
+       "14:30",
+       "4",
+       "Registro desviado",
+       "Detuvo máquina y ajustó guía"
+      ],
+      [
+       "Mar 2026",
+       "Acabados",
+       "Plegado",
+       "08:00",
+       "16:00",
+       "3",
+       "Panel desplazado",
+       "Redujo altura de pila"
+      ],
+      [
+       "Mar 2026",
+       "Digital",
+       "Operación digital",
+       "07:00",
+       "15:00",
+       "2",
+       "Tono entre pilas",
+       "Separó cajas por pila"
+      ],
+      [
+       "Abr 2026",
+       "Offset",
+       "Operación offset",
+       "06:30",
+       "14:30",
+       "3",
+       "Papel ondulado",
+       "Retuvo paquete para enfriado"
+      ],
+      [
+       "Abr 2026",
+       "Preprensa",
+       "Preprensa",
+       "08:00",
+       "16:00",
+       "2",
+       "Página dudosa",
+       "Consultó maqueta aprobada"
+      ],
+      [
+       "May 2026",
+       "Acabados",
+       "Encuadernación",
+       "07:30",
+       "15:30",
+       "3",
+       "Conteo distinto",
+       "Avisó a coordinación"
+      ],
+      [
+       "May 2026",
+       "Digital",
+       "Operación digital",
+       "07:00",
+       "15:00",
+       "2",
+       "Reposición de papel",
+       "Revisó densidad de primera serie"
+      ],
+      [
+       "Jun 2026",
+       "Offset",
+       "Operación offset",
+       "06:30",
+       "14:30",
+       "4",
+       "Raya repetida",
+       "Separó desde última hoja conforme"
+      ],
+      [
+       "Jun 2026",
+       "Acabados",
+       "Corte",
+       "08:00",
+       "16:00",
+       "3",
+       "Escuadra fuera de guía",
+       "Rehizo hoja patrón"
+      ],
+      [
+       "Jun 2026",
+       "Preprensa",
+       "Preprensa",
+       "08:00",
+       "16:00",
+       "2",
+       "Revisión de texto",
+       "Guardó versión con sufijo"
+      ],
+      [
+       "Abr 2026",
+       "Logística",
+       "Entrega interna",
+       "09:00",
+       "17:00",
+       "1",
+       "Etiqueta ilegible",
+       "Reetiquetó caja antes de salida"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "datos": [
+  {
+   "id": "d1",
+   "clase": "literal",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "registro de espera",
+   "se_pregunta": "¿Qué texto se escribe si la bandeja azul no tiene órdenes?",
+   "respuesta": "sin pendientes externos",
+   "evidencia": "sin pendientes externos",
+   "terminos": [
+    "bandeja azul",
+    "órdenes",
+    "hoja de turno"
+   ],
+   "valores_clave": [
+    "sin pendientes externos"
+   ]
+  },
+  {
+   "id": "d2",
+   "clase": "literal",
+   "archivo": "criterios_de_liberacion.pdf",
+   "tema": "tolerancia de corte",
+   "se_pregunta": "¿Cuál es la variación permitida para volantes?",
+   "respuesta": "hasta 1 mm",
+   "evidencia": "La familia de volantes permite una variación de corte de hasta 1 mm respecto de la medida aprobada",
+   "terminos": [
+    "familia",
+    "volantes",
+    "variación de corte"
+   ],
+   "valores_clave": [
+    "1 mm"
+   ]
+  },
+  {
+   "id": "d3",
+   "clase": "literal",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "hora de registro",
+   "se_pregunta": "¿Cuándo se actualiza inventario?",
+   "respuesta": "al retirar material y al devolver sobrantes aprovechables",
+   "evidencia": "El inventario se actualiza al retirar material y al devolver sobrantes aprovechables.",
+   "terminos": [
+    "inventario",
+    "material",
+    "sobrantes"
+   ],
+   "valores_clave": [
+    "al retirar material",
+    "al devolver sobrantes aprovechables"
+   ]
+  },
+  {
+   "id": "d4",
+   "clase": "parafrasis",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "aprobación de color",
+   "se_pregunta": "¿Qué debe hacer el responsable cuando el sustrato final cambia la superficie y la variación de tono se nota?",
+   "respuesta": "solicita una aprobación nueva",
+   "evidencia": "el responsable de color compara una muestra bajo la lámpara del área, anota el ajuste y solicita una aprobación nueva cuando la diferencia sea visible a distancia de lectura normal.",
+   "terminos": [
+    "responsable de color",
+    "muestra",
+    "superficie"
+   ],
+   "valores_clave": [
+    "aprobación nueva"
+   ]
+  },
+  {
+   "id": "d5",
+   "clase": "parafrasis",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "corte por energía",
+   "se_pregunta": "¿Qué datos deja asentados el operador si se interrumpe el suministro eléctrico?",
+   "respuesta": "la hora, el contador visible y la posición de la pila",
+   "evidencia": "el operador anota la hora, el contador visible y la posición de la pila.",
+   "terminos": [
+    "corte de energía",
+    "operador",
+    "contador"
+   ],
+   "valores_clave": [
+    "hora",
+    "contador visible",
+    "posición de la pila"
+   ]
+  },
+  {
+   "id": "d6",
+   "clase": "parafrasis",
+   "archivo": "criterios_de_liberacion.pdf",
+   "tema": "falla de texto",
+   "se_pregunta": "¿Qué alcance queda bloqueado si una unidad muestreada tiene texto o secuencia incorrectos?",
+   "respuesta": "el lote completo queda retenido",
+   "evidencia": "Si una unidad falla por texto o secuencia, el lote completo queda retenido.",
+   "terminos": [
+    "unidad",
+    "texto",
+    "secuencia"
+   ],
+   "valores_clave": [
+    "lote completo",
+    "retenido"
+   ]
+  },
+  {
+   "id": "d7",
+   "clase": "parafrasis",
+   "archivo": "criterios_de_liberacion.pdf",
+   "tema": "causa sin confirmar",
+   "se_pregunta": "¿Qué se registra cuando la investigación no permite establecer el origen de una incidencia?",
+   "respuesta": "causa no confirmada",
+   "evidencia": "Si no se determina la causa, se escribe “causa no confirmada” y se mantiene el control reforzado en la siguiente orden comparable.",
+   "terminos": [
+    "causa",
+    "incidencia",
+    "control reforzado"
+   ],
+   "valores_clave": [
+    "causa no confirmada"
+   ]
+  },
+  {
+   "id": "d8",
+   "clase": "tabla",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "merma de BR-264",
+   "se_pregunta": "¿Cuántas hojas de merma registra la orden BR-264?",
+   "respuesta": "71",
+   "evidencia": "71",
+   "terminos": [
+    "BR-264",
+    "Offset",
+    "Merma registrada"
+   ],
+   "valores_clave": [
+    "71"
+   ]
+  },
+  {
+   "id": "d9",
+   "clase": "tabla",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "papel reservado para BR-270",
+   "se_pregunta": "¿Cuántas hojas de papel se reservaron para BR-270?",
+   "respuesta": "550",
+   "evidencia": "550",
+   "terminos": [
+    "BR-270",
+    "Digital",
+    "Papel reservado"
+   ],
+   "valores_clave": [
+    "550"
+   ]
+  },
+  {
+   "id": "d10",
+   "clase": "tabla",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "horario del laminado",
+   "se_pregunta": "¿A qué hora cierra el turno de laminado de febrero de 2026?",
+   "respuesta": "15:30",
+   "evidencia": "15:30",
+   "terminos": [
+    "Feb 2026",
+    "Laminado",
+    "Cierre"
+   ],
+   "valores_clave": [
+    "15:30"
+   ]
+  },
+  {
+   "id": "d11",
+   "clase": "tabla",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "incidencia de junio",
+   "se_pregunta": "¿Qué incidencia se registró para el turno de Corte en junio de 2026?",
+   "respuesta": "Escuadra fuera de guía",
+   "evidencia": "Escuadra fuera de guía",
+   "terminos": [
+    "Jun 2026",
+    "Corte",
+    "Incidencia"
+   ],
+   "valores_clave": [
+    "Escuadra fuera de guía"
+   ]
+  },
+  {
+   "id": "d12",
+   "clase": "excepcion",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "entrega parcial",
+   "se_pregunta": "¿Cuándo puede salir una parte de un trabajo retenido?",
+   "respuesta": "solo con autorización escrita de coordinación y registro del lote parcial",
+   "evidencia": "no se entrega una parte para “ganar tiempo” salvo autorización escrita de coordinación y registro del lote parcial.",
+   "terminos": [
+    "trabajo retenido",
+    "parte",
+    "lote"
+   ],
+   "valores_clave": [
+    "autorización escrita de coordinación",
+    "registro del lote parcial"
+   ]
+  },
+  {
+   "id": "d13",
+   "clase": "excepcion",
+   "archivo": "manual_turno_y_ruta.txt",
+   "tema": "mezcla de papel",
+   "se_pregunta": "¿En qué condición se permite completar una reserva urgente con material posterior?",
+   "respuesta": "siempre que las partidas tengan el mismo lote y el responsable de producción acepte el riesgo de variación",
+   "evidencia": "En pedidos urgentes puede reservarse primero el material disponible y completar después, siempre que las partidas tengan el mismo lote y el responsable de producción acepte el riesgo de variación.",
+   "terminos": [
+    "pedidos urgentes",
+    "partidas",
+    "lote"
+   ],
+   "valores_clave": [
+    "mismo lote",
+    "acepte el riesgo de variación"
+   ]
+  },
+  {
+   "id": "d14",
+   "clase": "excepcion",
+   "archivo": "criterios_de_liberacion.pdf",
+   "tema": "producto sin tolerancia listada",
+   "se_pregunta": "¿Qué ocurre si el producto no está incluido en la lista de tolerancias?",
+   "respuesta": "calidad define un criterio provisional junto con coordinación antes de empezar la tirada; el criterio se anexa a la orden y se aplica al lote entero",
+   "evidencia": "Si el producto no aparece en esta lista, calidad define un criterio provisional junto con coordinación antes de empezar la tirada; el criterio se anexa a la orden y se aplica al lote entero.",
+   "terminos": [
+    "producto",
+    "calidad",
+    "criterio provisional"
+   ],
+   "valores_clave": [
+    "antes de empezar la tirada",
+    "se anexa a la orden",
+    "lote entero"
+   ]
+  },
+  {
+   "id": "d15",
+   "clase": "excepcion",
+   "archivo": "criterios_de_liberacion.pdf",
+   "tema": "cajas reempacadas",
+   "se_pregunta": "¿Qué debe hacerse con la identificación de una caja cuando se reempacan unidades después del control?",
+   "respuesta": "la etiqueta anterior se anula y se genera otra",
+   "evidencia": "Si se reempacan unidades después del control, la etiqueta anterior se anula y se genera otra; el conteo que se conserva es el de la caja nueva.",
+   "terminos": [
+    "reempacan",
+    "unidades",
+    "etiqueta"
+   ],
+   "valores_clave": [
+    "etiqueta anterior se anula",
+    "se genera otra"
+   ]
+  },
+  {
+   "id": "d16",
+   "clase": "otro_sujeto",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "merma de BR-265",
+   "se_pregunta": "¿Cuántas hojas de merma registró BR-265?",
+   "respuesta": null,
+   "evidencia": "44",
+   "terminos": [
+    "BR-265",
+    "Acabados",
+    "Merma registrada"
+   ],
+   "valores_clave": []
+  },
+  {
+   "id": "d17",
+   "clase": "otro_sujeto",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "reservas de BR-271",
+   "se_pregunta": "¿Cuántas hojas se reservaron para BR-271?",
+   "respuesta": null,
+   "evidencia": "1910",
+   "terminos": [
+    "BR-271",
+    "Offset",
+    "Papel reservado"
+   ],
+   "valores_clave": []
+  },
+  {
+   "id": "d18",
+   "clase": "otro_sujeto",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "cierre de turno de corte",
+   "se_pregunta": "¿A qué hora cierra el puesto de Corte en marzo de 2026?",
+   "respuesta": null,
+   "evidencia": "15:30",
+   "terminos": [
+    "Mar 2026",
+    "Corte",
+    "Cierre"
+   ],
+   "valores_clave": []
+  },
+  {
+   "id": "d19",
+   "clase": "otro_sujeto",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "incidencia de plegado",
+   "se_pregunta": "¿Qué incidencia se anotó para Plegado en febrero de 2026?",
+   "respuesta": null,
+   "evidencia": "Panel desplazado",
+   "terminos": [
+    "Feb 2026",
+    "Plegado",
+    "Incidencia"
+   ],
+   "valores_clave": []
+  },
+  {
+   "id": "d20",
+   "clase": "otro_sujeto",
+   "archivo": "seguimiento_ordenes_y_consumo.xlsx",
+   "tema": "puesto de BR-272",
+   "se_pregunta": "¿Qué puesto fue responsable de la orden BR-272?",
+   "respuesta": null,
+   "evidencia": "Encuadernación",
+   "terminos": [
+    "BR-272",
+    "Acabados",
+    "Puesto responsable"
+   ],
+   "valores_clave": []
+  },
+  {
+   "id": "d21",
+   "clase": "ausente",
+   "archivo": "",
+   "tema": "temperatura de laminado",
+   "se_pregunta": "¿Qué temperatura exacta de laminado establece el manual?",
+   "respuesta": null,
+   "evidencia": "",
+   "terminos": [],
+   "valores_clave": []
+  },
+  {
+   "id": "d22",
+   "clase": "ausente",
+   "archivo": "",
+   "tema": "responsable nominal",
+   "se_pregunta": "¿Qué nombre y apellido tiene quien coordina producción?",
+   "respuesta": null,
+   "evidencia": "",
+   "terminos": [],
+   "valores_clave": []
+  },
+  {
+   "id": "d23",
+   "clase": "ausente",
+   "archivo": "",
+   "tema": "costo de reimpresión",
+   "se_pregunta": "¿Qué precio por hoja se cobra cuando hay que reimprimir?",
+   "respuesta": null,
+   "evidencia": "",
+   "terminos": [],
+   "valores_clave": []
+  },
+  {
+   "id": "d24",
+   "clase": "ausente",
+   "archivo": "",
+   "tema": "proveedor de papel",
+   "se_pregunta": "¿Cuál es el nombre de la empresa que suministra el papel?",
+   "respuesta": null,
+   "evidencia": "",
+   "terminos": [],
+   "valores_clave": []
+  },
+  {
+   "id": "d25",
+   "clase": "ausente",
+   "archivo": "",
+   "tema": "consumo de solvente",
+   "se_pregunta": "¿Cuántos mililitros de solvente se asignan a cada turno?",
+   "respuesta": null,
+   "evidencia": "",
+   "terminos": [],
+   "valores_clave": []
+  }
+ ]
+}

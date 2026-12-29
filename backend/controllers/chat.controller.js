@@ -1550,6 +1550,7 @@ async function chat(req, res) {
         question: rawTrimmed,
         absent: projectGrounding.absent,
         quoted: askQuote,
+        catalog: projectGrounding.sources,
       });
       if (text !== fullReply) {
         fullReply = text;
