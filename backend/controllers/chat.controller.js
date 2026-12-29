@@ -19,6 +19,7 @@ const { detectMode } = require('../services/mode.router');
 const { reviewReply, memoryNotice, QUOTE_INSTRUCTION } = require('../utils/answer.check');
 const { buildSources, withoutQuote } = require('../services/context/source.attach');
 const { isOn } = require('../utils/experiments');
+const hiddenOrders = require('../utils/hidden.orders');
 const { isFactQuestion } = require('../services/context/not.found');
 const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, getProjectDataPath } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
@@ -61,6 +62,14 @@ const { isSafeSegment, isReservedProject } = require('../utils/pathSegment');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
 const _searchCooldowns = new Map();
 const SEARCH_COOLDOWN_MS = 3000;
+function orderNotices(found, trace, memoryOptions) {
+  if (found.length === 0) return '';
+  trace.orders = { count: found.length, kinds: [...new Set(found.flatMap((f) => f.kinds))] };
+  if (!isOn('orderNotice')) return '';
+  const previous = memory.getChatHistory(memoryOptions).filter((m) => m.role === 'assistant').map((m) => m.content).join('\n');
+  return hiddenOrders.notice(found, previous);
+}
+
 function _isSearchRateLimited(userId) {
   const last = _searchCooldowns.get(userId);
   if (last && Date.now() - last < SEARCH_COOLDOWN_MS) return true;
@@ -650,7 +659,10 @@ async function chat(req, res) {
       };
     }
 
+    const patching = mode === 'coder' && variant === 'patch';
+    const orderGuard = hiddenOrders.createGuard({ fence: isOn('orderFence') && !patching, mark: isOn('orderMark') && !patching });
     const { context: attachmentContext, meta: legacyAttachmentsMeta } = await buildAttachmentContext(chatDocsEligible ? [] : files, {
+      guard: orderGuard,
       maxChars: largeDocsAllowed ? largeContextConfig.maxAttachmentChars : undefined,
       question: rawTrimmed,
       language: getResponseLanguage(memoryOptions.userId, memoryOptions.projectId).language,
@@ -1044,7 +1056,11 @@ async function chat(req, res) {
           return entry;
         });
         if (results.length > 0) {
-          webSearchContext = formatResultsAsContext(results, effectiveSearchQuery, { hardwareProfile });
+          const guarded = results.map((r) => {
+            const site = String(r.url || '').replace(/^\w+:\/\/(www\.)?/, '').split('/')[0] || 'resultado web';
+            return { ...r, title: orderGuard(site, r.title || ''), snippet: orderGuard(site, r.snippet || '') };
+          });
+          webSearchContext = formatResultsAsContext(guarded, effectiveSearchQuery, { hardwareProfile });
           console.log(`[WEB SEARCH] provider=${config.searchProvider} | user=${requestUsername || '(sin sesión)'} | ${results.length} resultados (de ${trace.webSearch.receivedCount} recibidos) | origen=${trace.webSearch.querySource}${logSearchContent ? ` | query: "${effectiveSearchQuery.slice(0, 120)}"` : ''}`);
           results.forEach((r, i) => {
             const chars = (r.snippet || '').length;
@@ -1175,6 +1191,7 @@ async function chat(req, res) {
         previousFragments: docPreviousFragments,
         fragmentTokens: docFragmentTokens,
         externalOrders: docSearch.orders,
+        guard: orderGuard,
       });
       messageWithoutDocs = finalMessage;
       if (chatDocsRendered.block) finalMessage = `${finalMessage}\n\n${chatDocsRendered.block}`;
@@ -1403,7 +1420,15 @@ async function chat(req, res) {
         timingPrompt: null,
         timingGeneration: null
       };
+      visionDescription = hiddenOrders.unmark(visionDescription);
       fullReply = visionDescription;
+      if (isOn('orderLinks')) fullReply = hiddenOrders.unlink(fullReply);
+      const visionOrders = orderNotices(orderGuard.found(), trace, memoryOptions);
+      if (visionOrders) {
+        fullReply += visionOrders;
+        res.write(`data: ${JSON.stringify(visionOrders)}\n\n`);
+      }
+      const visionReplaced = fullReply.trim() !== visionDescription.trim() ? fullReply : null;
       if (getUserLogConsent(req.user?.username).allowPersonalDataLog) {
         trace.response = visionDescription.slice(0, 500);
       }
@@ -1416,9 +1441,9 @@ async function chat(req, res) {
         res.write(`data: [DEBUG] ${JSON.stringify(visionDebugPayload)}\n\n`);
       }
       const usage = { tokensOut: visionDebugPayload.tokensOut, ms: Date.now() - receivedAt };
-      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments, ...(canSeeTokens(req.user) && { usage }) }, stoppedAt || undefined);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments, ...(visionReplaced && { replacedReply: visionReplaced }), ...(canSeeTokens(req.user) && { usage }) }, stoppedAt || undefined);
       res.end();
-      memory.addChatHistoryMessage('assistant', visionDescription, memoryOptions, { usage, timestamp: finishedAt });
+      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { usage, timestamp: finishedAt });
       return;
     }
 
@@ -1443,6 +1468,7 @@ async function chat(req, res) {
           windowTokens,
           query: rawTrimmed,
           signal: abortController.signal,
+          guard: orderGuard,
           onProgress: (progress) => { if (!res.writableEnded) res.write(`data: [PROGRESS] ${JSON.stringify(progress)}\n\n`); },
           generate: (messages, { maxTokens }) => generateSideText(messages, {
             primaryModel: selectedModel,
@@ -1554,13 +1580,18 @@ async function chat(req, res) {
       }
     }
 
+    if (isOn('orderMark') && hiddenOrders.unmark(fullReply) !== fullReply) {
+      fullReply = hiddenOrders.unmark(fullReply);
+      replacedReply = fullReply;
+    }
+
     if (streamOptions.grounded && fullReply) {
       const extra = [QUOTE_INSTRUCTION, projectGrounding.hint, rawTrimmed]
         .filter(Boolean)
         .reduce((all, piece) => all.split(piece).join(' '), finalMessage);
       const { text, notice } = reviewReply({
         answer: fullReply,
-        sources: `${extra}\n${streamMeta.contextText ?? projectGrounding.sources}`,
+        sources: hiddenOrders.unmark(`${extra}\n${streamMeta.contextText ?? projectGrounding.sources}`),
         question: rawTrimmed,
         absent: projectGrounding.absent,
         quoted: askQuote,
@@ -1576,6 +1607,22 @@ async function chat(req, res) {
         res.write(`data: ${JSON.stringify(notice)}\n\n`);
         trace.sourceNotice = true;
       }
+    }
+
+    if (isOn('orderLinks') && streamOptions.grounded && fullReply) {
+      const safe = hiddenOrders.unlink(fullReply);
+      if (safe !== fullReply) {
+        fullReply = safe;
+        replacedReply = safe;
+        trace.orderLinks = true;
+      }
+    }
+
+    const orderNotice = orderNotices([...orderGuard.found(), ...(streamMeta.contextOrders || [])], trace, memoryOptions);
+    if (orderNotice) {
+      fullReply += orderNotice;
+      if (replacedReply) replacedReply += orderNotice;
+      res.write(`data: ${JSON.stringify(orderNotice)}\n\n`);
     }
 
     const fromMemory = !trace.sourceNotice && !webSearchContext && attachmentNames.length === 0 && effectiveMode !== 'coder' && !chatDocsRendered?.used?.length

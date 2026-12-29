@@ -146,7 +146,7 @@ function renderText(text) {
         img.className = 'generated-image';
         img.alt = 'Imagen generada';
         import('./fileLinks.js').then(({ privateFileUrl }) => privateFileUrl(linkUrl))
-          .then((src) => { img.src = src; })
+          .then((src) => { if (src) img.src = src; else img.remove(); })
           .catch((err) => console.error('[imageGen] No se pudo mostrar la imagen:', err.message));
         container.appendChild(img);
       }
@@ -157,7 +157,7 @@ function renderText(text) {
         video.loop = true;
         video.playsInline = true;
         import('./fileLinks.js').then(({ privateBlobUrl }) => privateBlobUrl(linkUrl))
-          .then((src) => { video.src = src; })
+          .then((src) => { if (src) video.src = src; else video.remove(); })
           .catch((err) => console.error('[videoGen] No se pudo mostrar el video:', err.message));
         container.appendChild(video);
       }

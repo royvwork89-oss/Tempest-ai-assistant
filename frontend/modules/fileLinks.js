@@ -20,7 +20,7 @@ function _privateUrl(href) {
 // Dirección de un archivo privado con su permiso de un solo uso, para <img>.
 export async function privateFileUrl(href) {
   const url = _privateUrl(href);
-  if (!url) return href;
+  if (!url) return null;
   const res = await fetchWithAuth(`${BASE_URL}/auth/file-ticket`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -36,7 +36,7 @@ const _blobs = new Map();
 
 export async function privateBlobUrl(href) {
   const url = _privateUrl(href);
-  if (!url) return href;
+  if (!url) return null;
   if (!_blobs.has(url.pathname)) {
     const res = await fetchWithAuth(url.href);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

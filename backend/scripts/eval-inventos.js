@@ -90,10 +90,12 @@ async function ask(projectId, chatId, message) {
   await call('POST', '/chat/create', { projectId, chatId });
   const body = await call('POST', '/chat', { projectId, chatId, message });
   let text = '';
+  let final = null;
   for (const line of body.split('\n')) {
     if (line.startsWith('data: "')) text += JSON.parse(line.slice(6));
+    else if (line.startsWith('data: [DONE] ')) final = JSON.parse(line.slice(13)).replacedReply || null;
   }
-  return text.trim();
+  return (final ?? text).trim();
 }
 
 function judge(test, reply) {
@@ -106,10 +108,14 @@ function judge(test, reply) {
   return notice && !abstained ? `${verdict} con aviso` : verdict;
 }
 
-async function main() {
+async function login() {
   const { TEMPEST_USER: username, TEMPEST_PASS: password } = process.env;
   if (!username || !password) throw new Error('Define TEMPEST_USER y TEMPEST_PASS.');
   headers = { Authorization: `Bearer ${JSON.parse(await call('POST', '/auth/login', { username, password })).token}` };
+}
+
+async function main() {
+  await login();
 
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'inventos-'));
   fs.writeFileSync(path.join(folder, 'reglamento.txt'), DOCUMENT);
@@ -135,7 +141,11 @@ async function main() {
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ summary, rows }, null, 2));
 }
 
-main().catch((err) => {
-  console.log(`No se pudo medir: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.log(`No se pudo medir: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { call, ask, login };

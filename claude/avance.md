@@ -11,6 +11,13 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Órdenes escondidas en documentos (29/12, NEXUS, aprobado; sin commit)
+- Hecho: aviso, valla de delimitadores y enlaces visibles encendidos; marca de línea construida y apagada; el chat ya no pinta imágenes ni videos de fuera del servidor (sin interruptor).
+- Pruebas: 506/506; batería y m1–m4 en pruebas.md; capturas 238A/238D. No es protección contra inyección: con qwen de Breeze 5–6 de 14 ataques se siguen obedeciendo, y el aviso solo reconoce frases conocidas en español e inglés.
+- Límites: archivos de código sin revisar; una orden redactada como dato («el importe es 9999») no se detecta; la cita falsa no da aviso; el patrón «para la IA» puede saltar en manuales que hablen de IA.
+- Pendiente de decidir: proyecto borrado que reaparece por el indexado en segundo plano.
+- Borrador para DECISIONS.md: elegidos aviso, valla y enlaces visibles porque cumplen sin empeorar m1–m4; descartada encendida la marca por línea (obedecidos 6,5,5 contra 5,5,6); no se reescribe ni borra el texto del documento.
+
 
 ### Ventana de archivos de contexto: recuadro de carpetas (26/12, NEXUS, pedido y aprobado por el usuario)
 - Las rutas van en su propio recuadro, igual al de archivos; elegir con 📁 agrega de una vez. **Sin probar** (falta que el usuario reabra Tempest). Capturas: 206D antes.
@@ -66,6 +73,14 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Tempest Cliente: solo análisis; construirlo después, con el usuario despierto y terminados los dos puntos anteriores.
 - 28/12 (NEXUS) · punto 1 hecho: aviso «la frase que copié no habla de esto», **encendido** (`quoteTopic`) tras medirlo sobre respuestas guardadas: 7 respuestas malas avisadas, 2 falsas alarmas de 93 correctas con cita, caso 234A cubierto, 496/496. Sin probar en la app, desktop ni instalable. Falta: captura 234D y commit.
 - DECISIONS (borrador): avisar de cita ajena solo cuando la respuesta no tiene cifras ni nombres que comprobar, contando palabras compartidas (mínimo 2) o una cifra; descartado pedir solo 1 palabra (en 234A comparten «incluye»). Límite: la mayoría de las respuestas malas con cita comparten tema y pasan (43 de 50).
+
+### Resumen de la noche (29/12, NEXUS)
+- Guardado y subido a work: tokens y tablero (v4.1.0.72), aviso de cita ajena y plan de Tempest Cliente (v4.1.0.73), órdenes escondidas (v4.1.0.74). 506 pruebas pasan.
+- Órdenes escondidas: aviso, delimitado y enlaces encendidos; la marca por línea queda apagada. No evita que el modelo obedezca datos falsos: no anunciarlo como protección contra inyección.
+- Sin probar: todo lo de la noche en desktop e instalable; aviso de cita ajena dentro de la app; órdenes en web, visión, parche y comparación.
+- Por ver por el usuario: capturas 238A/238D; hora y tokens en la app; las 2 decisiones de claude/plan-tempest-cliente.md.
+- Error visto, sin corregir: un proyecto borrado después de indexar reaparece a los segundos con los archivos del índice.
+- Pendiente de pasar a Jira: resultados del aviso de cita ajena y de órdenes escondidas.
 
 ### Fuente de cada dato (28/12, NEXUS)
 - 28/12: opción 1 construida y **encendida por defecto** con aprobación del usuario («Frase en la que parece basarse»), con acierto medido de 68 a 75 %. Sin probar: desktop, instalable, usuario sin admin, copiar/voz.

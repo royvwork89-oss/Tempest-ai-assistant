@@ -227,7 +227,7 @@ async function getProjectContext({ projectId, userMessage, question = userMessag
   const projectDataPath = getProjectDataPath(projectId, userId);
   console.log('[getProjectContext] items en index:', index.items.length);
 
-  const { text: result, report, sources = [] } = await assemble({
+  const { text: result, report, sources = [], orders = [] } = await assemble({
     items: index.items,
     projectDataPath,
     settings,
@@ -236,7 +236,7 @@ async function getProjectContext({ projectId, userMessage, question = userMessag
     dynamicMaxChars,
     filesMaxChars: getFilesMaxChars(),
   });
-  if (meta) Object.assign(meta, { contextFiles: report, contextText: result, contextSources: sources });
+  if (meta) Object.assign(meta, { contextFiles: report, contextText: result, contextSources: sources, contextOrders: orders });
   console.log('[getProjectContext] assemble completado, chars:', result.length);
   return result;
 }

@@ -362,10 +362,11 @@ async function buildAttachmentContext(files, options = {}) {
 
   const extractions = await Promise.all(validFiles.map((f) => extractText(f, maxChars, options.question, options.language)));
 
+  const guard = options.guard || ((name, content) => content);
   const blocks = extractions.map((item, i) =>
     item.error
       ? `[Archivo ${i + 1}: ${item.name}]\nNo se pudo leer este archivo (${item.error}). No inventes su contenido; dile al usuario que no lo tienes.`
-      : `[Archivo ${i + 1}: ${item.name}]\n${item.content}`
+      : `[Archivo ${i + 1}: ${item.name}]\n${guard(item.name, item.content)}`
   );
 
   const context = (

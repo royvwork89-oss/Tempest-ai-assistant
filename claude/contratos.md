@@ -423,3 +423,14 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - Mensaje del historial: `usage:{tokensIn}` en la pregunta y `usage:{tokensOut, ms}` en la respuesta (solo si respondió un modelo; la de imagen adjunta no tiene `tokensIn`). `[DONE].usage:{tokensIn, tokensOut, ms}`. Al motor sigue yendo solo `{role, content}`.
 - Permiso `showTokens` por usuario en `users.json` (apagado; `PATCH /auth/users/:username/show-tokens`, solo admin). `canSeeTokens` (admin siempre) filtra `[DONE]`, `GET /chat/history`, el `.md` y el `.tempestproj` exportados. Un endpoint nuevo que entregue historial debe quitar `usage`. `[DEBUG]` solo viaja a administradores. Lo exportado antes de revocar conserva los números.
 - El frontend (`modules/messageUsage.js`) valida tipos y pinta con `textContent` en `.message-actions > .message-usage`; copiar, compartir y voz no los incluyen.
+
+## ÓRDENES ESCONDIDAS EN DOCUMENTOS (28/12)
+
+- `utils/hidden.orders.js` es puro (no lee interruptores): `scan(text, {mark, fence}) → {text, found:[{kind,strong}]}`; `createGuard({mark, fence})` devuelve `guard(name, text)` y `guard.found() → [{name, kinds, strong}]`. Los archivos de código (por extensión del nombre) no se revisan ni se cambian.
+- Interruptores (`utils/experiments.js`, apagados salvo que se enciendan): `orderNotice`, `orderFence`, `orderLinks`, `orderMark`.
+- La revisión se hace por archivo al armar cada bloque, nunca sobre el prompt final: `assembler.js` (devuelve `orders`, que `getProjectContext` deja en `meta.contextOrders`), `buildAttachmentContext({guard})`, `renderForModel({guard})` y `summarizeForCompare({guard})` (solo entre `<<<DOC>>>` y `<<<FIN DOC>>>`), y título y fragmento de cada resultado web. En modo parche, sin marca ni valla.
+- Las fuentes (`meta.contextSources`) conservan el texto original. `contextText` sí lleva la marca: quien lo compare con la respuesta aplica antes `unmark`.
+- `orderNotice`: añade `\n\nAviso: «nombre» trae texto que parece una orden para la IA; revisa ese archivo.` solo con señales fuertes, máximo 3, y no lo repite si ya está en el historial del chat.
+- `orderLinks`: en respuestas con fuentes, `[texto](url)` pasa a `texto (url)` fuera de bloques de código y se desarman los bloques SEARCH/REPLACE; viaja en `replacedReply` (también en la salida de visión).
+- `trace.orders = {count, kinds}`: nunca nombres ni texto.
+- Sin interruptor: `privateFileUrl` y `privateBlobUrl` devuelven `null` si la dirección no es del propio servidor; el chat no pinta imágenes ni videos externos.
