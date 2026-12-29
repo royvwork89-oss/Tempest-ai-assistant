@@ -3,6 +3,7 @@
 const { isOn } = require('./experiments');
 const { rowMismatch } = require('./row.check');
 const { missingAmount } = require('./type.check');
+const { offTopic } = require('./quote.topic');
 
 const ABSTAIN = /no (lo )?(encontr|s[eé](?![a-záéíóú])|se (menciona|indica|especifica)|aparece|menciona|especifica|indica|tengo|dispongo|cuento|hay (información|datos|registro)|está)|sin información|desconozco/i;
 const CALCULATION = /(?<![a-záéíóú])(suma|resta|total|promedio|calcula|multiplica|divide|porcentaje|convierte|cuánto es)(?![a-záéíóú])|%|\d\s*[-+*/x]\s*\d/i;
@@ -68,6 +69,7 @@ function checkQuote(answer, sources, question = '') {
     ok: verbatim && supported,
     copied: verbatim ? found[1].trim() : '',
     missing: verbatim && !supported ? [...new Set(claims.map((c) => c.label))].slice(0, 3) : [],
+    offTopic: verbatim && claims.length === 0 && offTopic(found[1], claimsOnly(body), question),
   };
 }
 
@@ -89,7 +91,7 @@ const claimsOnly = (text) => String(text || '')
 // Deja la cita solo si pasó la comprobación y arma el aviso de debajo.
 function reviewReply({ answer, sources, question = '', absent = [], quoted: quoteAsked = false, catalog = '' }) {
   if (!quoteAsked) return { text: answer, notice: sourceNotice({ answer, sources, question, absent, catalog }) };
-  const { body, ok, copied, missing } = checkQuote(answer, sources, question);
+  const { body, ok, copied, missing, offTopic: unrelated } = checkQuote(answer, sources, question);
   if (!body.trim()) {
     const text = copied
       ? `No redacté una respuesta, solo copié esta frase de tus archivos: ${copied}`
@@ -97,11 +99,11 @@ function reviewReply({ answer, sources, question = '', absent = [], quoted: quot
     return { text, notice: '' };
   }
   if (!claimsOnly(body)) return { text: body, notice: '' };
-  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: missing, catalog, quote: copied }) };
+  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: missing, catalog, quote: copied, unrelated }) };
 }
 
 // Aviso que escribe Tempest debajo de la respuesta; no bloquea nada.
-function sourceNotice({ answer, sources, question = '', absent = [], quoted: quoteAsked = false, unsupported = [], catalog = '', quote = '' }) {
+function sourceNotice({ answer, sources, question = '', absent = [], quoted: quoteAsked = false, unsupported = [], catalog = '', quote = '', unrelated = false }) {
   const stated = claimsOnly(answer);
   if (!stated) return '';
   const notes = [];
@@ -113,6 +115,7 @@ function sourceNotice({ answer, sources, question = '', absent = [], quoted: quo
     if (names.length > 0) notes.push(`${quoted(names)} no sale en lo que leí`);
   }
   if (unsupported.length > 0) notes.push(`la frase que copié no menciona ${quoted(unsupported)}`);
+  if (unrelated && isOn('quoteTopic')) notes.push('la frase que copié no habla de esto');
   const row = isOn('rowCheck') ? rowMismatch({ answer: stated, question, sources, catalog, quote }) : null;
   if (row) notes.push(`esa fila es de «${row.has}», no de «${row.asked}»`);
   if (isOn('typeCheck') && !ABSTAIN.test(answer) && missingAmount(stated, question)) notes.push('me pediste una cantidad o una hora y no di ningún número');

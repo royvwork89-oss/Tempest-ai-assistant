@@ -82,3 +82,18 @@ test('el nombre de un archivo o su encabezado no sirven de cita', () => {
   }
   assert.equal(checkQuote('Cambian las órdenes.\nCita: "actualiza las órdenes cuando cambia"', sources).ok, true);
 });
+
+test('avisa cuando la cita es real pero habla de otra cosa', () => {
+  const { reviewReply } = require('../utils/answer.check');
+  const phrase = 'La inteligencia artificial (IA) es la simulación de procesos de inteligencia humana por parte de sistemas informáticos. Estos procesos incluyen el aprendizaje, el razonamiento, la resolución de problemas, la percepción y el lenguaje natural.';
+  const answer = `Para un cambio de aforo temporal, los datos que se incluyen generalmente son:\n- La fecha y hora del cambio\n- El nuevo aforo permitido\n- El motivo del cambio\n\nCita: "${phrase}"`;
+  const out = reviewReply({ answer, sources: phrase, question: '¿Qué tres datos incluye todo cambio de aforo temporal?', quoted: true });
+  assert.match(out.notice, /la frase que copié no habla de esto/);
+});
+
+test('no avisa si la cita comparte dos palabras o una cifra con lo preguntado o contestado', () => {
+  const { reviewReply } = require('../utils/answer.check');
+  const ask = (phrase, body, question) => reviewReply({ answer: `${body}\nCita: "${phrase}"`, sources: phrase, question, quoted: true }).notice;
+  assert.equal(ask('Los sacos húmedos se apartan junto con su lote.', 'Se aparta con su lote.', '¿Qué se hace con un saco húmedo?'), '');
+  assert.equal(ask('El tope vigente son 45 minutos.', 'Son 45.', '¿Cuál es el máximo?'), '');
+});

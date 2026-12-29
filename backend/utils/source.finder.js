@@ -3,6 +3,7 @@
 const {
   claimsOnly, unverifiedFigures, checkQuote, knownValues, properNames, QUOTE_RE, CALCULATION,
 } = require('./answer.check');
+const { STOPWORDS } = require('./quote.topic');
 
 const HEADER = /^--- (.+?)(?: \([^()]*\))? ---$/;
 const OMITTED = /^\[\.\.\. se omite texto \.\.\.\]$/;
@@ -12,11 +13,10 @@ const SHEET_FILE = /\.(xlsx|xlsm|xls|csv)$/i;
 const BULLET = /^(?:[-*•]|\d{1,2}[.)])\s/;
 const SENTENCE_END = /(?<=(?:[\p{L}\p{N}"»)]{2}|\d)[.!?])\s+(?=[«"(¿¡]?[\p{Lu}\p{N}])/u;
 const CLAIM_END = /(?<=[.!?])\s+|;\s+/;
-const BAD_NOTICE = /esa fila es de|no menciona/i;
+const BAD_NOTICE = /esa fila es de|no menciona|no habla de esto/i;
 const NEGATION = / (no|nunca|ni|sin|tampoco|jamas) /;
 const YES_NO = /^\s*(sí|si|no)(?![\p{L}])/iu;
 const ARTICLE_NUMBERS = /(?<![\p{L}])(un|una|uno|primer|primero|segundo)(?![\p{L}])/giu;
-const STOPWORDS = new Set(('a al ante bajo como con contra cual cuales cuando cuanto cuanta cuantos cuantas de del desde donde durante el ella ellas ellos en entre era eran es esa esas ese eso esos esta estan estas este esto estos fue fueron ha han hasta hay la las le les lo los mas me mi mientras muy ni no nos o otra otras otro otros para pero por porque puede pueden que quien quienes se segun ser si sin sobre son su sus tambien tanto te tiene tienen toda todas todo todos tu u un una unas uno unos y ya debe deben cada solo').split(' '));
 const MAX_SOURCES = 3;
 const MAX_LENGTH = 600;
 const MARGIN = 1.2;

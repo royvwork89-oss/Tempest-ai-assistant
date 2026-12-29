@@ -61,6 +61,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Sin probar: desktop, instalable, modo cliente, servidor antiguo (404), imagen adjunta, imagen, video, detener y cola.
 - DECISIONS (borrador): resumir por día desde los logs, solo números (descartado guardar un contador en cada petición); el servidor quita `usage` a quien no tiene permiso, no la pantalla. Error visto: con Dev Mode activo, `[DEBUG]` mandaba los tokens a cualquier usuario; ahora solo a administradores. Límites: id = nombre (recrear el mismo nombre el mismo día mezcla datos); los tokens son estimados.
 
+### Aprobado para mientras el usuario duerme (28/12)
+- Construir de uno en uno, sin descargas: 1) aviso de cita ajena (medir antes de encender); 2) órdenes escondidas en documentos. Cada parte que pase las pruebas: commit y push a work, sin tag.
+- Tempest Cliente: solo análisis; construirlo después, con el usuario despierto y terminados los dos puntos anteriores.
+- 28/12 (NEXUS) · punto 1 hecho: aviso «la frase que copié no habla de esto», **encendido** (`quoteTopic`) tras medirlo sobre respuestas guardadas: 7 respuestas malas avisadas, 2 falsas alarmas de 93 correctas con cita, caso 234A cubierto, 496/496. Sin probar en la app, desktop ni instalable. Falta: captura 234D y commit.
+- DECISIONS (borrador): avisar de cita ajena solo cuando la respuesta no tiene cifras ni nombres que comprobar, contando palabras compartidas (mínimo 2) o una cifra; descartado pedir solo 1 palabra (en 234A comparten «incluye»). Límite: la mayoría de las respuestas malas con cita comparten tema y pasan (43 de 50).
+
 ### Fuente de cada dato (28/12, NEXUS)
 - 28/12: opción 1 construida y **encendida por defecto** con aprobación del usuario («Frase en la que parece basarse»), con acierto medido de 68 a 75 %. Sin probar: desktop, instalable, usuario sin admin, copiar/voz.
 - Plan (análisis con Opus) aprobado por el usuario; aprobado solo el paso 1: elegir la frase por código y medirla, sin tocar el chat ni la pantalla.

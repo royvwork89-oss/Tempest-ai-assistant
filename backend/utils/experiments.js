@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 
-const ON_BY_DEFAULT = new Set(['pdfColumns', 'excelRows', 'rowCheck', 'sources']);
+const ON_BY_DEFAULT = new Set(['pdfColumns', 'excelRows', 'rowCheck', 'sources', 'quoteTopic']);
 
 function isOn(name) {
   const fallback = ON_BY_DEFAULT.has(name);

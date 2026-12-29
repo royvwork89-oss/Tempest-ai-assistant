@@ -128,7 +128,7 @@ async function principal() {
   fs.mkdirSync(salida, { recursive: true });
   const previos = interruptores && fs.existsSync(interruptores) ? fs.readFileSync(interruptores, 'utf8') : null;
   try {
-    if (interruptores) fs.writeFileSync(interruptores, JSON.stringify(Object.fromEntries(['pdfColumns', 'excelRows', 'rowCheck', 'typeCheck', 'quietVerbs', 'sources'].map((n) => [n, con.includes(n)]))));
+    if (interruptores) fs.writeFileSync(interruptores, JSON.stringify(Object.fromEntries(['pdfColumns', 'excelRows', 'rowCheck', 'typeCheck', 'quietVerbs', 'sources', 'quoteTopic'].map((n) => [n, con.includes(n)]))));
     await call('POST', `/model-profiles/${PERFIL}/activate`);
     await dormir(20000);
     for (const id of ids) {
