@@ -1,0 +1,3330 @@
+[
+ {
+  "id": "d1",
+  "clase": "literal",
+  "pregunta": "¿Cuánto tiempo dura la inscripción de prueba?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2084,
+  "enviado": 11250,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9990,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1384,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3361,
+       "end": 4663
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1625,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3119,
+       "end": 4662
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1622,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 3107,
+       "end": 4650
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1619,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3094,
+       "end": 4637
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1623,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 3111,
+       "end": 4654
+      }
+     ]
+    },
+    {
+     "name": "acta_258.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 745,
+     "originalChars": 6622,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2227,
+       "end": 2956
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d2",
+  "clase": "literal",
+  "pregunta": "¿Cuántos minutos tiene el turno saliente para guardar sus cosas y dejar libre el sector?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2678,
+  "enviado": 11475,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 4889-6030 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\nLos grupos deben dejar libre el pasillo central durante toda la jornada. Bolsos, cajas de agua y material personal permanecen en las franjas laterales. Cuando una actividad necesita más espacio por adaptación motriz, Coordinación de Cancha puede despejar una franja adicional, después de comprobar que no impida la salida de otro grupo. La autorización se registra en la hoja de turno para que el equipo siguiente conozca el cambio.\n\nAl cambiar de grupo, el turno saliente dispone de diez minutos para guardar su material y despejar el sector. Si hay lluvia, una persona lesionada o una reparación en curso, el relevo se coordina en el lugar y puede extenderse; el grupo entrante espera fuera de la zona delimitada. La extensión excepcional no crea un nuevo horario semanal.\n\nEl patio puede usarse para entrada en calor cuando la cancha está ocupada. Si el suelo del patio presenta charcos, la actividad pasa a la franja seca junto al muro únicamente tras la verificación de Coordinación de Cancha. Si esa franja está reservada para circulación, no se desplaza a quienes esperan: se modifica el ejercicio o se aguarda una liberación segura.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10209,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1218,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4888,
+       "end": 6030
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1241,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4637,
+       "end": 5802
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1554,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4663,
+       "end": 6135
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1546,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 4648,
+       "end": 6116
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1547,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 4650,
+       "end": 6118
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1549,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 4654,
+       "end": 6123
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1554,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4662,
+       "end": 6134
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d3",
+  "clase": "literal",
+  "pregunta": "¿Con cuánto tiempo de aviso hay que pedir los cambios ordinarios a Coordinación de Cancha?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2752,
+  "enviado": 10687,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 6899-8381 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\njornada. Si el grupo no lo necesita, la persona responsable puede liberarlo en el registro; solo entonces se ofrece a otro turno. Una devolución incompleta se comunica a Encargada de Materiales antes de que el grupo se retire, salvo que una emergencia requiera acompañar a alguien fuera del recinto. En ese caso, el aviso se completa al regreso del puesto.\n\n6. Cambios de horario, suspensión y recuperación\nLos cambios ordinarios se solicitan a Coordinación de Cancha con dos días de anticipación. La coordinación revisa el calendario, consulta a los grupos afectados y publica la decisión en el tablero. Una respuesta verbal durante una práctica no sustituye el aviso publicado.\n\nAnte tormenta, corte de agua o riesgo en la superficie, se puede suspender una actividad sin cumplir el plazo ordinario. Quien comunica la suspensión debe indicar qué sector queda cerrado, desde qué hora y quién revisará la condición. La recuperación se acuerda luego de despejar el riesgo; no se presume que el siguiente turno queda automáticamente extendido.\n\nSi una jornada se interrumpe por una situación de convivencia, la Referencia de Convivencia registra el motivo sin atribuir intenciones. Coordinación General determina si se reanuda, se cambia de sector o se cierra la jornada, después de escuchar a los puestos presentes. Cuando haya una necesidad inmediata de cuidado, la prioridad es acompañar a las personas y ordenar el espacio; el registro puede completarse al terminar esa atención.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9424,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1559,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6898,
+       "end": 8381
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1305,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6887,
+       "end": 8116
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1304,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6881,
+       "end": 8109
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1313,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 6906,
+       "end": 8139
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1317,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6920,
+       "end": 8155
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1317,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6921,
+       "end": 8156
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1309,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6898,
+       "end": 8129
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d4",
+  "clase": "literal",
+  "pregunta": "¿Qué gastos cubre el fondo menor?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2171,
+  "enviado": 11376,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 6031-7256 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\n5. Cuotas, materiales y compras\nLas cuotas se anotan por mes de uso, no por fecha de pago. Caja de Turno entrega un comprobante con periodo y concepto; si el pago corresponde a dos actividades, ambos conceptos quedan separados para evitar que un saldo cubra un turno distinto sin acuerdo. Las consultas de saldo se responden en privado.\n\nEl fondo menor cubre insumos de limpieza, cinta de señalización y reparaciones sencillas. Cada compra requiere fecha, motivo, monto y firma del puesto que recibió el producto. Para una compra urgente vinculada a una condición de seguridad, Coordinación de Cancha puede solicitar la adquisición y la Comisión de Mantenimiento revisa el gasto en el cierre siguiente. Esta excepción no incluye reposición de objetos personales ni premios para encuentros.\n\nMaterial adaptado se entrega primero a la actividad que lo registró para esa jornada. Si el grupo no lo necesita, la persona responsable puede liberarlo en el registro; solo entonces se ofrece a otro turno. Una devolución incompleta se comunica a Encargada de Materiales antes de que el grupo se retire, salvo que una emergencia requiera acompañar a alguien fuera del recinto. En ese caso, el aviso se completa al regreso del puesto.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10109,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1302,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6030,
+       "end": 7256
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1468,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 5823,
+       "end": 7211
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1468,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 5822,
+       "end": 7210
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1473,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5834,
+       "end": 7225
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1460,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 5802,
+       "end": 7186
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1473,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5835,
+       "end": 7226
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1465,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5816,
+       "end": 7203
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d5",
+  "clase": "parafrasis",
+  "pregunta": "Al dar por terminado algún reporte, ¿cuál dato o persona encargada toca anotar?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2737,
+  "enviado": 9745,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 8382-9483 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\n7. Cuidado, incidentes y comunicaciones\nCada sector tiene un botiquín identificado en el plano de recepción. El botiquín se usa para atención inicial y luego se informa a la persona encargada del turno, que anota qué elemento se utilizó. La persona responsable no diagnostica ni retrasa la búsqueda de ayuda externa cuando la situación excede el cuidado básico.\n\nUn incidente se registra con fecha, franja horaria, sector, descripción observable y puesto que recibió el aviso. Se evita incluir datos sensibles que no sean necesarios para organizar el seguimiento. Coordinación General conserva el registro en la carpeta interna y comparte únicamente las acciones pendientes con el área que deba resolverlas.\n\nLos avisos de cierre se publican en el tablero y se envían al canal interno de coordinaciones. Para que un cambio alcance a quienes no usan ese canal, el puesto de recepción coloca una copia visible junto al acceso. La persona que publica verifica que la fecha y el sector coincidan en ambas versiones; si detecta una diferencia, retira la copia incorrecta y aclara cuál es el aviso vigente.\n\n\n\n--- m3-r297/criterios_de_turno_y_cuidado.pdf (PARCIAL: caracteres 1-42, 1370-2584 de 8415; lo demás NO lo tienes) ---\nCriterios de turno, cuidado y coordinación\n[... se omite texto ...]\nRecepción confirma qué grupos tienen reserva,\nidentifica si hay una prueba de ingreso y deriva\nconsultas de cuotas a Caja de Turno. Esta\nseparación evita que una consulta administrativa\ndetenga la entrada de un grupo ya confirmado. Si la\npersona llega sin aparecer en el libro, recepción\nbusca el aviso vigente; solo después ofrece una\nalternativa y deja la solicitud pendiente para\nCoordinación de Cancha.\n\nAl comienzo de una actividad infantil, la referencia\ndel grupo verifica el dato de recogida informado en\nrecepción. La confirmación se hace sin anunciar\ndatos personales en el área común. Si hay una\nmodificación y no se encuentra a la persona\nresponsable del grupo, recepción conserva el\nacompañamiento en el punto de espera hasta\nconfirmar la instrucción con la referencia anotada.\n\n3. Relevo y materiales\nEl turno saliente recoge conos, petos y balones,\ncompara la cantidad con el registro y entrega la llave\ndel armario al puesto entrante. Cuando un elemento\naparece dañado, Encargada de Materiales separa el\nobjeto y agrega una nota breve; la actividad puede\ncontinuar si existe sustituto seguro. La etiqueta de\nrevisión no debe quitarse hasta que Mantenimiento\nconfirme que el objeto está disponible.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8496,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1178,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 8381,
+       "end": 9483
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1046,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 8109,
+       "end": 9079
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1039,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 8116,
+       "end": 9079
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1322,
+     "originalChars": 8513,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 119
+      },
+      {
+       "start": 1061,
+       "end": 2264
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_17.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1326,
+     "originalChars": 8530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 121
+      },
+      {
+       "start": 1065,
+       "end": 2270
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1257,
+     "originalChars": 8415,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 42
+      },
+      {
+       "start": 1369,
+       "end": 2584
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1328,
+     "originalChars": 8536,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 122
+      },
+      {
+       "start": 1067,
+       "end": 2273
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d6",
+  "clase": "parafrasis",
+  "pregunta": "Si pagamos algo inmediato para evitar algún peligro, ¿cuál puesto lo valida más tarde y cuándo?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2758,
+  "enviado": 8477,
+  "contexto": "--- m3-r297/criterios_de_turno_y_cuidado.pdf (PARCIAL: caracteres 1-42, 5092-6134 de 8415; lo demás NO lo tienes) ---\nCriterios de turno, cuidado y coordinación\n[... se omite texto ...]\nCuando hay una amenaza, una lesión o una salida\nbloqueada, la prioridad pasa al cuidado y a la\nseguridad. Se solicita apoyo inmediato a\nCoordinación General y se suspende el uso del\nsector afectado. El registro se completa una vez\natendida la situación; ese orden no exime de anotar\nhora, lugar y medida aplicada.\n\nUna interrupción por convivencia no equivale por sí\nmisma a una sanción. Coordinación General revisa lo\nocurrido con los puestos presentes y decide si la\njornada puede reanudarse, si se cambia de sector o\nsi se cierra. Si propone una restricción para otra\nfecha, la comunica como propuesta para revisión; la\nreferencia de turno no anuncia medidas futuras sin\nacuerdo.\n\n6. Caja y rendición\nCaja de Turno asienta cada ingreso en el periodo de\nuso correspondiente. El recibo muestra periodo y\nconcepto; un pago que cubre dos actividades se\ndesglosa para que el saldo no se interprete como\nautorización de otro turno. La información de saldo\nse comparte en privado con quien consulta y con los\npuestos que deban cuadrar el cierre.\n\n\n\n--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 6031-7256, 9619-10177 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\n5. Cuotas, materiales y compras\nLas cuotas se anotan por mes de uso, no por fecha de pago. Caja de Turno entrega un comprobante con periodo y concepto; si el pago corresponde a dos actividades, ambos conceptos quedan separados para evitar que un saldo cubra un turno distinto sin acuerdo. Las consultas de saldo se responden en privado.\n\nEl fondo menor cubre insumos de limpieza, cinta de señalización y reparaciones sencillas. Cada compra requiere fecha, motivo, monto y firma del puesto que recibió el producto. Para una compra urgente vinculada a una condición de seguridad, Coordinación de Cancha puede solicitar la adquisición y la Comisión de Mantenimiento revisa el gasto en el cierre siguiente. Esta excepción no incluye reposición de objetos personales ni premios para encuentros.\n\nMaterial adaptado se entrega primero a la actividad que lo registró para esa jornada. Si el grupo no lo necesita, la persona responsable puede liberarlo en el registro; solo entonces se ofrece a otro turno. Una devolución incompleta se comunica a Encargada de Materiales antes de que el grupo se retire, salvo que una emergencia requiera acompañar a alguien fuera del recinto. En ese caso, el aviso se completa al regreso del puesto.\n\n\n[... se omite texto ...]\nema observado y una medida concreta. Coordinación General reúne las propuestas en la revisión de otoño y comunica qué cambios se incorporan. Hasta la publicación de una versión nueva, se aplica esta edición junto con los avisos temporales vigentes.\n\nLa carpeta no sustituye la conversación de turno. Cuando una regla resulte difícil de aplicar por una condición no prevista, el puesto presente procura una salida segura, la registra y solicita revisión. La excepción resuelve esa jornada; solo un acuerdo publicado modifica la regla para jornadas posteriores.\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7350,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 1176,
+       "end": 2198
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1096,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 1171,
+       "end": 2191
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1107,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 1182,
+       "end": 2207
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1085,
+     "originalChars": 8415,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 42
+      },
+      {
+       "start": 5091,
+       "end": 6134
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 1174,
+       "end": 2196
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1861,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6030,
+       "end": 7256
+      },
+      {
+       "start": 9618,
+       "end": 10177
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d7",
+  "clase": "parafrasis",
+  "pregunta": "¿En qué lugar se queda la gente que viene solo a mirar la cancha?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2711,
+  "enviado": 11393,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 3665-4888 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\nDurante las actividades infantiles, el puesto de recepción comprueba que la persona adulta responsable haya indicado quién recogerá al participante. Si la persona autorizada cambia durante la jornada, la actualización se comunica directamente a quien coordina el grupo y queda asentada antes de la salida. Si no se logra confirmar el cambio, el participante permanece acompañado en el sector de espera y se contacta a la referencia disponible en la ficha.\n\nLas personas visitantes pueden observar desde la franja lateral señalada, siempre que no obstruyan el paso ni ingresen al área de juego. La excepción es una actividad de puertas abiertas anunciada por Coordinación General: para esa jornada, el aviso define la zona habilitada y el puesto de recepción explica el recorrido. Un anuncio informal entre participantes no modifica esa delimitación.\n\n4. Uso compartido de cancha y patio\nCada turno inicia con una revisión visual de la superficie. Quien coordina el grupo retira objetos sueltos y comunica cualquier desperfecto a Coordinación de Cancha. La persona no necesita esperar a que se confirme una reserva para avisar sobre un riesgo; sí debe esperar la confirmación antes de trasladar una actividad a otro sector.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10288,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1300,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3664,
+       "end": 4888
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2087,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3796,
+       "end": 5807
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2091,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 3803,
+       "end": 5816
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2099,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3818,
+       "end": 5835
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2086,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3792,
+       "end": 5802
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_29.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 625,
+     "originalChars": 8564,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 125
+      },
+      {
+       "start": 8064,
+       "end": 8564
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d8",
+  "clase": "tabla",
+  "pregunta": "¿Cuál es el cupo de Iniciación A en Otoño 2?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3420,
+  "enviado": 10552,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-2796 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 1; Día: Lunes; Inicio: 17:10; Fin: 18:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 1; Día: Martes; Inicio: 18:00; Fin: 19:15; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 1; Día: Martes; Inicio: 16:30; Fin: 17:15; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 1; Día: Miércoles; Inicio: 17:00; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 1; Día: Miércoles; Inicio: 18:30; Fin: 19:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 12; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 2; Día: Lunes; Inicio: 16:10; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 2; Día: Lunes; Inicio: 17:20; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 2; Día: Martes; Inicio: 18:10; Fin: 19:25; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9632,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2796,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2796
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1368,
+     "originalChars": 5044,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1368
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1364,
+     "originalChars": 5037,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1364
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1369,
+     "originalChars": 5071,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1369
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_19.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 5077,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1372
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_10.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1363,
+     "originalChars": 5038,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1363
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d9",
+  "clase": "tabla",
+  "pregunta": "¿A qué hora arranca Vóley recreativo el jueves de Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3895,
+  "enviado": 11101,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 2797-4032 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 2; Día: Martes; Inicio: 16:40; Fin: 17:25; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 2; Día: Miércoles; Inicio: 17:10; Fin: 18:30; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 2; Día: Miércoles; Inicio: 18:40; Fin: 19:25; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 13; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 2; Día: Jueves; Inicio: 18:20; Fin: 19:30; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 2; Día: Viernes; Inicio: 16:25; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abiert\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9806,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1396,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 2796,
+       "end": 4032
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1410,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1377,
+       "end": 2736
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1396,
+     "originalChars": 5037,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1364,
+       "end": 2709
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_19.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1410,
+     "originalChars": 5077,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1372,
+       "end": 2727
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_10.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1395,
+     "originalChars": 5038,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1363,
+       "end": 2709
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1400,
+     "originalChars": 5044,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1368,
+       "end": 2713
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_3.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1399,
+     "originalChars": 5046,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1367,
+       "end": 2713
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d10",
+  "clase": "tabla",
+  "pregunta": "¿Cuántos balones blandos tiene registrados Cancha para Otoño 2?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 4054,
+  "enviado": 10933,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 1397-2796, 6973-8341 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 2; Día: Lunes; Inicio: 16:10; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 2; Día: Lunes; Inicio: 17:20; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 2; Día: Martes; Inicio: 18:10; Fin: 19:25; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n\n[... se omite texto ...]\nble del puesto: Coordinación General; Cupo: 30; Material asignado: Material mixto\n\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 1; Unidad: unidad; Cantidad: 12; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 2; Unidad: unidad; Cantidad: 13; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 1; Unidad: unidad; Cantidad: 20; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 2; Unidad: unidad; Cantidad: 21; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 1; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Prioridad por calendario; Registro: Reserva previa\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 2; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Liberar antes de prestar; Registro: Reserva previa\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9783,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2929,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1396,
+       "end": 2796
+      },
+      {
+       "start": 6972,
+       "end": 8341
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1230,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2191,
+       "end": 3345
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1234,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2200,
+       "end": 3354
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1232,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2196,
+       "end": 3350
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1236,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2207,
+       "end": 3361
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1922,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 3221,
+       "end": 5092
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d11",
+  "clase": "tabla",
+  "pregunta": "¿De cuánto es el fondo menor en Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3699,
+  "enviado": 11242,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 9372-10530 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\nción de turno; Condición de uso: Uso en primera visita; Registro: Conteo mensual\n[Hoja Recursos] Área: Recepción; Concepto: Fichas de bienvenida; Periodo: Otoño 2; Unidad: paquete; Cantidad: 4; Puesto responsable: Recepción de turno; Condición de uso: Uso en primera visita; Registro: Conteo mensual\n[Hoja Recursos] Área: Caja; Concepto: Fondo menor; Periodo: Otoño 1; Unidad: moneda local; Cantidad: 850; Puesto responsable: Caja de Turno; Condición de uso: Insumos y arreglo sencillo; Registro: Cierre semanal\n[Hoja Recursos] Área: Caja; Concepto: Fondo menor; Periodo: Otoño 2; Unidad: moneda local; Cantidad: 900; Puesto responsable: Caja de Turno; Condición de uso: Insumos y arreglo sencillo; Registro: Cierre semanal\n[Hoja Recursos] Área: Encuentro; Concepto: Jarras de hidratación; Periodo: Otoño 1; Unidad: unidad; Cantidad: 3; Puesto responsable: Recepción de turno; Condición de uso: Lavar tras jornada; Registro: Lista de cierre\n[Hoja Recursos] Área: Encuentro; Concepto: Jarras de hidratación; Periodo: Otoño 2; Unidad: unidad; Cantidad: 4; Puesto responsable: Recepción de turno; Condición de uso: Lavar tras jornada; Registro: Lista de cierre\n\n\n\n--- m3-r297/criterios_de_turno_y_cuidado.pdf (PARCIAL: caracteres 1-42, 6135-6832 de 8415; lo demás NO lo tienes) ---\nCriterios de turno, cuidado y coordinación\n[... se omite texto ...]\nEl fondo menor atiende insumos de limpieza,\nseñalización y arreglos sencillos. Una urgencia de\nseguridad puede seguir la excepción del marco:\nCoordinación de Cancha solicita la compra y\nMantenimiento revisa el gasto en el siguiente cierre.\nSi falta el comprobante, Caja registra concepto y\nmotivo; la revisión posterior confirma la rendición,\npero no habilita por sí sola un gasto repetido.\n\nLa revisión semanal se realiza entre Caja de Turno y\nuna persona de la Comisión de Mantenimiento. Si\nuna de esas posiciones no está disponible, se deja\nasentado que la revisión queda pendiente y se\nacuerda una fecha de cierre. No se reemplaza la\nsegunda revisión con una firma de quien realizó la\ncompra.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9971,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1319,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 9371,
+       "end": 10530
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 740,
+     "originalChars": 8415,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 42
+      },
+      {
+       "start": 6134,
+       "end": 6832
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1200,
+     "originalChars": 8551,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 123
+      },
+      {
+       "start": 5902,
+       "end": 6979
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_7.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1837,
+     "originalChars": 5036,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 3250,
+       "end": 5036
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1838,
+     "originalChars": 5037,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 3250,
+       "end": 5037
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1204,
+     "originalChars": 8565,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 125
+      },
+      {
+       "start": 5910,
+       "end": 6989
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_15.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1833,
+     "originalChars": 5032,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 3248,
+       "end": 5032
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d12",
+  "clase": "excepcion",
+  "pregunta": "Si hay un riesgo inmediato, ¿qué puede hacer Coordinación de Cancha y qué tiene que hacer después?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3252,
+  "enviado": 8983,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7705,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1096,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 1171,
+       "end": 2191
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1095,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 1169,
+       "end": 2188
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 1174,
+       "end": 2196
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1103,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 1178,
+       "end": 2201
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1103,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 1177,
+       "end": 2200
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1107,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 1182,
+       "end": 2207
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 1176,
+       "end": 2198
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d13",
+  "clase": "excepcion",
+  "pregunta": "¿Cuándo se permite pedir una compra urgente fuera del trámite habitual?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2480,
+  "enviado": 10098,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 6031-7256 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\n5. Cuotas, materiales y compras\nLas cuotas se anotan por mes de uso, no por fecha de pago. Caja de Turno entrega un comprobante con periodo y concepto; si el pago corresponde a dos actividades, ambos conceptos quedan separados para evitar que un saldo cubra un turno distinto sin acuerdo. Las consultas de saldo se responden en privado.\n\nEl fondo menor cubre insumos de limpieza, cinta de señalización y reparaciones sencillas. Cada compra requiere fecha, motivo, monto y firma del puesto que recibió el producto. Para una compra urgente vinculada a una condición de seguridad, Coordinación de Cancha puede solicitar la adquisición y la Comisión de Mantenimiento revisa el gasto en el cierre siguiente. Esta excepción no incluye reposición de objetos personales ni premios para encuentros.\n\nMaterial adaptado se entrega primero a la actividad que lo registró para esa jornada. Si el grupo no lo necesita, la persona responsable puede liberarlo en el registro; solo entonces se ofrece a otro turno. Una devolución incompleta se comunica a Encargada de Materiales antes de que el grupo se retire, salvo que una emergencia requiera acompañar a alguien fuera del recinto. En ese caso, el aviso se completa al regreso del puesto.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8833,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1302,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6030,
+       "end": 7256
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1249,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 5807,
+       "end": 6980
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1248,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 5802,
+       "end": 6974
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1261,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5835,
+       "end": 7014
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1261,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5834,
+       "end": 7013
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1256,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 5823,
+       "end": 6999
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1256,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 5822,
+       "end": 6998
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d14",
+  "clase": "excepcion",
+  "pregunta": "Cuando llueve, ¿qué espacios revisa Coordinación de Cancha antes de cancelar actividades?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2923,
+  "enviado": 11540,
+  "contexto": "--- m3-r297/criterios_de_turno_y_cuidado.pdf (PARCIAL: caracteres 1-42, 2585-4121 de 8415; lo demás NO lo tienes) ---\nCriterios de turno, cuidado y coordinación\n[... se omite texto ...]\nEl relevo ordinario reserva diez minutos para guardar\nel material y despejar el sector. Si una lesión requiere\nacompañamiento, o si la superficie debe secarse, los\npuestos acuerdan el paso en el sitio y avisan al\ngrupo entrante. Esa coordinación temporal no\nmodifica la reserva de la semana siguiente. Cuando\nel retraso se repite, Coordinación de Cancha revisa\nel intervalo y propone un ajuste en el calendario.\n\nEl material adaptado se asigna a partir de la\nanotación del calendario. Si la actividad titular lo\nlibera, recepción de materiales registra la liberación\nantes de ofrecerlo a otro grupo. En caso de préstamo\nentre sectores, quien recibe devuelve el objeto al\narmario correspondiente, no al punto más cercano;\nesta precisión evita que el inventario quede asociado\nal turno equivocado.\n\n4. Excepciones por condición del espacio\nLa lluvia no suspende automáticamente todas las\nactividades. Coordinación de Cancha evalúa cancha,\npatio y franja seca por separado, e indica qué sector\nqueda habilitado. El grupo no decide trasladarse solo\nporque ve otra zona vacía: esa zona podría ser\npasillo de circulación, área de mantenimiento o\nespacio reservado para una actividad adaptada.\n\nSi el patio presenta charcos, puede evaluarse la\nfranja seca junto al muro. La autorización depende\nde que el paso permanezca libre y de que la\nsuperficie haya sido revisada. Si la franja está\nreservada para circulación, la actividad se adapta o\nespera; no se pide a quienes transitan que cambien\nsu recorrido. Cuando el estado del piso cambia\nduran\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10260,
+   "used": [
+    {
+     "name": "criterios_de_turno_y_cuidado_5.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1335,
+     "originalChars": 8514,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 119
+      },
+      {
+       "start": 3502,
+       "end": 4718
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1343,
+     "originalChars": 8551,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 123
+      },
+      {
+       "start": 3519,
+       "end": 4739
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1580,
+     "originalChars": 8513,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 119
+      },
+      {
+       "start": 3256,
+       "end": 4717
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1586,
+     "originalChars": 8565,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 125
+      },
+      {
+       "start": 3284,
+       "end": 4745
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1579,
+     "originalChars": 8415,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 42
+      },
+      {
+       "start": 2584,
+       "end": 4121
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_1.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1583,
+     "originalChars": 8537,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 122
+      },
+      {
+       "start": 3269,
+       "end": 4730
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1254,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4662,
+       "end": 5834
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d15",
+  "clase": "excepcion",
+  "pregunta": "¿Qué pasa si no logramos confirmar el cambio de la persona autorizada para recoger a un participante?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2743,
+  "enviado": 10977,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 3514-4888 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\npermite ocupar un grupo con cupo completo. La persona de recepción puede ofrecer otro horario y debe anotarlo como alternativa, no como confirmación.\n\nDurante las actividades infantiles, el puesto de recepción comprueba que la persona adulta responsable haya indicado quién recogerá al participante. Si la persona autorizada cambia durante la jornada, la actualización se comunica directamente a quien coordina el grupo y queda asentada antes de la salida. Si no se logra confirmar el cambio, el participante permanece acompañado en el sector de espera y se contacta a la referencia disponible en la ficha.\n\nLas personas visitantes pueden observar desde la franja lateral señalada, siempre que no obstruyan el paso ni ingresen al área de juego. La excepción es una actividad de puertas abiertas anunciada por Coordinación General: para esa jornada, el aviso define la zona habilitada y el puesto de recepción explica el recorrido. Un anuncio informal entre participantes no modifica esa delimitación.\n\n4. Uso compartido de cancha y patio\nCada turno inicia con una revisión visual de la superficie. Quien coordina el grupo retira objetos sueltos y comunica cualquier desperfecto a Coordinación de Cancha. La persona no necesita esperar a que se confirme una reserva para avisar sobre un riesgo; sí debe esperar la confirmación antes de trasladar una actividad a otro sector.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9714,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1451,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3513,
+       "end": 4888
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1383,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3361,
+       "end": 4662
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1384,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3361,
+       "end": 4663
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1371,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3342,
+       "end": 4637
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1376,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 3350,
+       "end": 4648
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1377,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 3352,
+       "end": 4650
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d16",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cuál es el cupo de Circuito familiar en Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3342,
+  "enviado": 10018,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-1696, 2797-3967, 8042-8852 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 1; Día: Lunes; Inicio: 17:10; Fin: 18:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 1; Día: Martes; Inicio: 18:00; Fin: 19:15; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 1; Día: Martes; Inicio: 16:30; Fin: 17:15; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 1; Día: Miércoles; Inicio: 17:00; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 1; Día: Miércoles; Inicio: 18:30; Fin: 19:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 12; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingres\n[... se omite texto ...]\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 2; Día: Martes; Inicio: 16:40; Fin: 17:25; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 2; Día: Miércoles; Inicio: 17:10; Fin: 18:30; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 2; Día: Miércoles; Inicio: 18:40; Fin: 19:25; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 13; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 2; Día: Jueves; Inicio: 18:20; Fin: 19:30; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 2; Día: Viernes; Inicio: 16:25; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n\n[... se omite texto ...]\ne Materiales; Condición de uso: Prioridad por calendario; Registro: Reserva previa\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 2; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Liberar antes de prestar; Registro: Reserva previa\n[Hoja Recursos] Área: Patio; Concepto: Conos bajos; Periodo: Otoño 1; Unidad: unidad; Cantidad: 18; Puesto responsable: Encargada de Materiales; Condición de uso: No bloquear pasillo; Registro: Salida y retorno\n[Hoja Recursos] Área: Patio; Concepto: Conos bajos; Periodo: Otoño 2; Unidad: unidad; Cantidad: 19; Puesto responsable: Encargada de Materiales; Condición de uso: No bloquear pasillo; Registro: Salida y retorno\n[Hoja Recursos] Área: Mantenimiento; Concepto: Cinta de señalización; Periodo: Otoño 1; U\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9151,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3678,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1696
+      },
+      {
+       "start": 2796,
+       "end": 3967
+      },
+      {
+       "start": 8041,
+       "end": 8852
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1368,
+     "originalChars": 5044,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1368
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1364,
+     "originalChars": 5037,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1364
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1369,
+     "originalChars": 5071,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1369
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_19.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 5077,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1372
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d17",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora comienza Iniciación B en Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3192,
+  "enviado": 9976,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-2865, 4134-4961 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 1; Día: Lunes; Inicio: 17:10; Fin: 18:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 1; Día: Martes; Inicio: 18:00; Fin: 19:15; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 1; Día: Martes; Inicio: 16:30; Fin: 17:15; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 1; Día: Miércoles; Inicio: 17:00; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 1; Día: Miércoles; Inicio: 18:30; Fin: 19:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 12; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 2; Día: Lunes; Inicio: 16:10; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 2; Día: Lunes; Inicio: 17:20; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 2; Día: Martes; Inicio: 18:10; Fin: 19:25; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Period\n[... se omite texto ...]\nCoordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Encuentro barrial; Periodo: Otoño 1; Día: Sábado; Inicio: 10:00; Fin: 12:00; Sector: Cancha sur; Responsable del puesto: Coordinación General; Cupo: 24; Material asignado: Petos y balones\n[Hoja Turnos] Área: Patio; Grupo o actividad: Punto de hidratación; Periodo: Otoño 1; Día: Sábado; Inicio: 09:45; Fin: 12:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Jarras y vasos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Encuentro barrial; Periodo: Otoño 2; Día: Sábado; Inicio: 10:10; Fin: 12:10; Sector: Cancha sur; Responsable del puesto: Coordinación General; Cupo: 24; Material asignado: Petos y balones\n[Hoja Turnos] Área: Patio; Grupo o actividad: Punto de hidratació\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9159,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3693,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2865
+      },
+      {
+       "start": 4133,
+       "end": 4961
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_10.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1363,
+     "originalChars": 5038,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1363
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_15.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1362,
+     "originalChars": 5032,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1362
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1364,
+     "originalChars": 5037,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1364
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1377,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1377
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d18",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cuántos petos verdes tiene el área Cancha en Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3732,
+  "enviado": 10958,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-3096, 7056-8341 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 1; Día: Lunes; Inicio: 17:10; Fin: 18:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 14; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 1; Día: Martes; Inicio: 18:00; Fin: 19:15; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 1; Día: Martes; Inicio: 16:30; Fin: 17:15; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 1; Día: Miércoles; Inicio: 17:00; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 1; Día: Miércoles; Inicio: 18:30; Fin: 19:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 12; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 2; Día: Lunes; Inicio: 16:10; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 2; Día: Lunes; Inicio: 17:20; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 2; Día: Martes; Inicio: 18:10; Fin: 19:25; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 2; Día: Martes; Inicio: 16:40; Fin: 17:25; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Perio\n[... se omite texto ...]\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 1; Unidad: unidad; Cantidad: 12; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 2; Unidad: unidad; Cantidad: 13; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 1; Unidad: unidad; Cantidad: 20; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 2; Unidad: unidad; Cantidad: 21; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 1; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Prioridad por calendario; Registro: Reserva previa\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 2; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Liberar antes de prestar; Registro: Reserva previa\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10004,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 4382,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 3096
+      },
+      {
+       "start": 7055,
+       "end": 8341
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1234,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2200,
+       "end": 3354
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1236,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2207,
+       "end": 3361
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1230,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2191,
+       "end": 3345
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1922,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 3221,
+       "end": 5092
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d19",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Qué puesto está a cargo de la Prueba de ingreso en Otoño 2?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3233,
+  "enviado": 10819,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 3968-8341 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 2; Día: Viernes; Inicio: 17:30; Fin: 18:10; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Encuentro barrial; Periodo: Otoño 1; Día: Sábado; Inicio: 10:00; Fin: 12:00; Sector: Cancha sur; Responsable del puesto: Coordinación General; Cupo: 24; Material asignado: Petos y balones\n[Hoja Turnos] Área: Patio; Grupo o actividad: Punto de hidratación; Periodo: Otoño 1; Día: Sábado; Inicio: 09:45; Fin: 12:15; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Jarras y vasos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Encuentro barrial; Periodo: Otoño 2; Día: Sábado; Inicio: 10:10; Fin: 12:10; Sector: Cancha sur; Responsable del puesto: Coordinación General; Cupo: 24; Material asignado: Petos y balones\n[Hoja Turnos] Área: Patio; Grupo o actividad: Punto de hidratación; Periodo: Otoño 2; Día: Sábado; Inicio: 09:55; Fin: 12:25; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Jarras y vasos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Práctica adaptada; Periodo: Otoño 1; Día: Jueves; Inicio: 16:30; Fin: 17:30; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 9; Material asignado: Material adaptado\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Práctica adaptada; Periodo: Otoño 2; Día: Jueves; Inicio: 16:40; Fin: 17:40; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 9; Material asignado: Material adaptado\n[Hoja Turnos] Área: Mantenimiento; Grupo o actividad: Revisión de luces; Periodo: Otoño 1; Día: Viernes; Inicio: 18:15; Fin: 18:45; Sector: Cancha norte; Responsable del puesto: Comisión de Mantenimiento; Cupo: —; Material asignado: Escalera y cinta\n[Hoja Turnos] Área: Mantenimiento; Grupo o actividad: Revisión de luces; Periodo: Otoño 2; Día: Viernes; Inicio: 18:25; Fin: 18:55; Sector: Cancha norte; Responsable del puesto: Comisión de Mantenimiento; Cupo: —; Material asignado: Escalera y cinta\n[Hoja Turnos] Área: Recepción; Grupo o actividad: Mesa de bienvenida; Periodo: Otoño 1; Día: Lunes; Inicio: 15:45; Fin: 16:15; Sector: Acceso; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Fichas y mapa\n[Hoja Turnos] Área: Recepción; Grupo o actividad: Mesa de bienvenida; Periodo: Otoño 2; Día: Lunes; Inicio: 15:55; Fin: 16:25; Sector: Acceso; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Fichas y mapa\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Jornada puertas abiertas; Periodo: Otoño 1; Día: Domingo; Inicio: 10:30; Fin: 12:00; Sector: Patio y cancha; Responsable del puesto: Coordinación General; Cupo: 30; Material asignado: Material mixto\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Jornada puertas abiertas; Periodo: Otoño 2; Día: Domingo; Inicio: 10:40; Fin: 12:10; Sector: Patio y cancha; Responsable del puesto: Coordinación General; Cupo: 30; Material asignado: Material mixto\n\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 1; Unidad: unidad; Cantidad: 12; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 2; Unidad: unidad; Cantidad: 13; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 1; Unidad: unidad; Cantidad: 20; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 2; Unidad: unidad; Cantidad: 21; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 1; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Prioridad por calendario; Registro: Reserva previa\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 2; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Liberar antes de prestar; Registro: Reserva previa\n\n\n--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 2475-3664 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\nLa Caja de Turno administra las cuotas de uso, los vales de compra y el fondo menor. Dos puestos revisan juntos el cierre semanal: Caja de Turno y una persona de la Comisión de Mantenimiento. Si falta un comprobante, se anota el concepto y se adjunta una explicación antes del siguiente cierre; la falta del papel no se convierte por sí sola en una autorización para repetir el gasto.\n\nLa Comisión de Mantenimiento revisa iluminación, grifos, redes y superficie de juego. Se ocupa de los arreglos menores que pueda realizar sin cerrar un sector. Si requiere herramientas eléctricas o acceso a una zona húmeda, delimita el área y avisa a Coordinación de Cancha antes de comenzar. Un grupo no puede levantar la delimitación aunque su actividad haya terminado.\n\n3. Ingreso, recepción y acompañamiento\nQuien llega por primera vez se presenta en la mesa de recepción y recibe una explicación de las salidas, el punto de agua y el modo de informar una lesión. La inscripción de prueba dura tres jornadas; no equivale a una reserva permanente ni permite ocupar un grupo con cupo completo. La persona de recepción puede ofrecer otro horario y debe anotarlo como alternativa, no como confirmación.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9884,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 4534,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 3967,
+       "end": 8341
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1384,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3361,
+       "end": 4663
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1266,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2474,
+       "end": 3664
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1328,
+     "originalChars": 8536,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 122
+      },
+      {
+       "start": 1067,
+       "end": 2273
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d20",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora acaba la Revisión de luces en Otoño 1?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2601,
+  "enviado": 8404,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 5305-6562 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\nón de Cancha; Cupo: 9; Material asignado: Material adaptado\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Práctica adaptada; Periodo: Otoño 2; Día: Jueves; Inicio: 16:40; Fin: 17:40; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 9; Material asignado: Material adaptado\n[Hoja Turnos] Área: Mantenimiento; Grupo o actividad: Revisión de luces; Periodo: Otoño 1; Día: Viernes; Inicio: 18:15; Fin: 18:45; Sector: Cancha norte; Responsable del puesto: Comisión de Mantenimiento; Cupo: —; Material asignado: Escalera y cinta\n[Hoja Turnos] Área: Mantenimiento; Grupo o actividad: Revisión de luces; Periodo: Otoño 2; Día: Viernes; Inicio: 18:25; Fin: 18:55; Sector: Cancha norte; Responsable del puesto: Comisión de Mantenimiento; Cupo: —; Material asignado: Escalera y cinta\n[Hoja Turnos] Área: Recepción; Grupo o actividad: Mesa de bienvenida; Periodo: Otoño 1; Día: Lunes; Inicio: 15:45; Fin: 16:15; Sector: Acceso; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Fichas y mapa\n[Hoja Turnos] Área: Recepción; Grupo o actividad: Mesa de bienvenida; Periodo: Otoño 2; Día: Lunes; Inicio: 15:55; Fin: 16:25; Sector: Acceso; Responsable del puesto: Recepción de turno; Cupo: —; Material asignado: Fichas y mapa\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7108,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1418,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 5304,
+       "end": 6562
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_6.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1127,
+     "originalChars": 5094,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 2208,
+       "end": 3283
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_22.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 592,
+     "originalChars": 5036,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 2709,
+       "end": 3250
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1126,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 2207,
+       "end": 3282
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1124,
+     "originalChars": 5071,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 2196,
+       "end": 3268
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_18.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 594,
+     "originalChars": 5048,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 2713,
+       "end": 3254
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_19.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1127,
+     "originalChars": 5077,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 2199,
+       "end": 3271
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d21",
+  "clase": "ausente",
+  "pregunta": "¿Cuántas jornadas de suspensión le dan a una persona por discutir en un turno?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2665,
+  "enviado": 10886,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-76, 7257-8381 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\n[... se omite texto ...]\n6. Cambios de horario, suspensión y recuperación\nLos cambios ordinarios se solicitan a Coordinación de Cancha con dos días de anticipación. La coordinación revisa el calendario, consulta a los grupos afectados y publica la decisión en el tablero. Una respuesta verbal durante una práctica no sustituye el aviso publicado.\n\nAnte tormenta, corte de agua o riesgo en la superficie, se puede suspender una actividad sin cumplir el plazo ordinario. Quien comunica la suspensión debe indicar qué sector queda cerrado, desde qué hora y quién revisará la condición. La recuperación se acuerda luego de despejar el riesgo; no se presume que el siguiente turno queda automáticamente extendido.\n\nSi una jornada se interrumpe por una situación de convivencia, la Referencia de Convivencia registra el motivo sin atribuir intenciones. Coordinación General determina si se reanuda, se cambia de sector o se cierra la jornada, después de escuchar a los puestos presentes. Cuando haya una necesidad inmediata de cuidado, la prioridad es acompañar a las personas y ordenar el espacio; el registro puede completarse al terminar esa atención.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9622,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1201,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7256,
+       "end": 8381
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_5.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1278,
+     "originalChars": 8514,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 119
+      },
+      {
+       "start": 4718,
+       "end": 5877
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1278,
+     "originalChars": 8513,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 119
+      },
+      {
+       "start": 4717,
+       "end": 5876
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1286,
+     "originalChars": 8551,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 123
+      },
+      {
+       "start": 4739,
+       "end": 5902
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1648,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6974,
+       "end": 8546
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1649,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 6980,
+       "end": 8553
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_turno_y_cuidado_17.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1282,
+     "originalChars": 8530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 121
+      },
+      {
+       "start": 4726,
+       "end": 5887
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d22",
+  "clase": "ausente",
+  "pregunta": "¿Cuál es la edad mínima para inscribirse en las actividades del club?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2660,
+  "enviado": 10667,
+  "contexto": "--- m3-r297/marco_de_convivencia_y_uso.txt (PARCIAL: caracteres 1-1392 de 10177; lo demás NO lo tienes) ---\nCLUB DEPORTIVO LA CANCHA CHICA\nCarpeta interna de trabajo · edición de otoño\nDocumento de referencia para coordinaciones, puestos de turno y comisiones\n\n1. Alcance y uso\nEste marco ordena la convivencia y el uso de los espacios del Club Deportivo La Cancha Chica, una entidad ficticia de barrio. Se aplica a prácticas, encuentros, jornadas abiertas y tareas de mantenimiento organizadas por el club. Cada puesto conserva las facultades que se describen aquí; cuando una situación involucra más de un área, quien recibe el aviso registra el hecho y lo deriva a la coordinación responsable antes de tomar una decisión que afecte a otra actividad.\n\nLa guía acompaña al calendario semanal y al registro de turnos. Si ambos instrumentos parecen indicar horarios distintos, se respeta el aviso de suspensión más reciente firmado por la Coordinación de Cancha y se deja constancia en el registro. Esa regla no autoriza a cambiar por cuenta propia el uso de un espacio ya asignado: la modificación debe comunicarse a las áreas afectadas con la anticipación prevista en el apartado 6.\n\n2. Puestos y responsabilidades\nLa Coordinación General convoca la reunión mensual, confirma los acuerdos que cruzan áreas y guarda la versión vigente de esta carpeta. No reemplaza a los puestos operativos durante una jornada, salvo que la persona responsable del turno solicite apoyo o no se encuentre disponible.\n\n\n\n--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 1397-3568 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 2; Día: Lunes; Inicio: 16:10; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación B; Periodo: Otoño 2; Día: Lunes; Inicio: 17:20; Fin: 18:20; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 15; Material asignado: Balones blandos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Juego mixto; Periodo: Otoño 2; Día: Martes; Inicio: 18:10; Fin: 19:25; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 18; Material asignado: Petos verdes\n[Hoja Turnos] Área: Patio; Grupo o actividad: Movilidad suave; Periodo: Otoño 2; Día: Martes; Inicio: 16:40; Fin: 17:25; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 10; Material asignado: Conos bajos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Entrenamiento juvenil; Periodo: Otoño 2; Día: Miércoles; Inicio: 17:10; Fin: 18:30; Sector: Cancha norte; Responsable del puesto: Coordinación de Cancha; Cupo: 16; Material asignado: Balones número 4\n[Hoja Turnos] Área: Patio; Grupo o actividad: Circuito familiar; Periodo: Otoño 2; Día: Miércoles; Inicio: 18:40; Fin: 19:25; Sector: Patio; Responsable del puesto: Recepción de turno; Cupo: 13; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo:\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9716,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1392,
+     "originalChars": 10177,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1392
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2467,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1171
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1169,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1169
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1174,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1174
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1182,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1182
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2332,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1396,
+       "end": 3568
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d23",
+  "clase": "ausente",
+  "pregunta": "¿De qué color tiene que ser la camiseta obligatoria para participar?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2694,
+  "enviado": 11279,
+  "contexto": "--- m3-r297/registro_de_turnos_y_recursos.xlsx (PARCIAL: caracteres 1-160, 1334-2168, 3433-4267, 7056-8341 de 10530; lo demás NO lo tienes) ---\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo: Otoño 1; Día: Lunes; Inicio: 16:00; Fin: 17:00; Sector: Cancha norte; Responsable del pues\n[... se omite texto ...]\n Recepción de turno; Cupo: 12; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 1; Día: Jueves; Inicio: 18:10; Fin: 19:20; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 1; Día: Viernes; Inicio: 16:15; Fin: 17:00; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 1; Día: Viernes; Inicio: 17:20; Fin: 18:00; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Iniciación A; Periodo:\n[... se omite texto ...]\n Recepción de turno; Cupo: 13; Material asignado: Aros y conos\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Vóley recreativo; Periodo: Otoño 2; Día: Jueves; Inicio: 18:20; Fin: 19:30; Sector: Cancha sur; Responsable del puesto: Referencia de Convivencia; Cupo: 16; Material asignado: Red y balones\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Prueba de ingreso; Periodo: Otoño 2; Día: Viernes; Inicio: 16:25; Fin: 17:10; Sector: Cancha norte; Responsable del puesto: Recepción de turno; Cupo: 8; Material asignado: Balones blandos\n[Hoja Turnos] Área: Patio; Grupo o actividad: Estiramiento abierto; Periodo: Otoño 2; Día: Viernes; Inicio: 17:30; Fin: 18:10; Sector: Patio; Responsable del puesto: Coordinación de Cancha; Cupo: 12; Material asignado: Colchonetas\n[Hoja Turnos] Área: Cancha; Grupo o actividad: Encuentro barrial; Per\n[... se omite texto ...]\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 1; Unidad: unidad; Cantidad: 12; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Balones blandos; Periodo: Otoño 2; Unidad: unidad; Cantidad: 13; Puesto responsable: Encargada de Materiales; Condición de uso: Devolución al cierre; Registro: Salida y retorno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 1; Unidad: unidad; Cantidad: 20; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Petos verdes; Periodo: Otoño 2; Unidad: unidad; Cantidad: 21; Puesto responsable: Encargada de Materiales; Condición de uso: Contar por color; Registro: Conteo de turno\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 1; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Prioridad por calendario; Registro: Reserva previa\n[Hoja Recursos] Área: Cancha; Concepto: Material adaptado; Periodo: Otoño 2; Unidad: kit; Cantidad: 2; Puesto responsable: Encargada de Materiales; Condición de uso: Liberar antes de prestar; Registro: Reserva previa\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10245,
+   "used": [
+    {
+     "name": "registro_de_turnos_y_recursos_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1916,
+     "originalChars": 5071,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 3207,
+       "end": 5071
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_19.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1919,
+     "originalChars": 5077,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 3213,
+       "end": 5077
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos_27.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1922,
+     "originalChars": 5092,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 3221,
+       "end": 5092
+      }
+     ]
+    },
+    {
+     "name": "registro_de_turnos_y_recursos.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3116,
+     "originalChars": 10530,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1333,
+       "end": 2168
+      },
+      {
+       "start": 3432,
+       "end": 4267
+      },
+      {
+       "start": 7055,
+       "end": 8341
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d24",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto es la multa por regresar tarde los balones?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 3436,
+  "enviado": 9914,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8633,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1234,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2200,
+       "end": 3354
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1234,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2201,
+       "end": 3355
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1233,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 2198,
+       "end": 3352
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1230,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2191,
+       "end": 3345
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1236,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2207,
+       "end": 3361
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1236,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2207,
+       "end": 3361
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1230,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2188,
+       "end": 3342
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d25",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto cuesta la inscripción de prueba?",
+  "respuesta": "",
+  "cruda": "",
+  "segundos": 0,
+  "seleccion": 2613,
+  "enviado": 11254,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9994,
+   "used": [
+    {
+     "name": "marco_de_convivencia_y_uso_20.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3345,
+       "end": 4641
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1625,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3119,
+       "end": 4662
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1384,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3361,
+       "end": 4663
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1622,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 3107,
+       "end": 4650
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_8.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1623,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 3111,
+       "end": 4654
+      }
+     ]
+    },
+    {
+     "name": "marco_de_convivencia_y_uso_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1619,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 3094,
+       "end": 4637
+      }
+     ]
+    },
+    {
+     "name": "acta_255.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 749,
+     "originalChars": 6617,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 4403,
+       "end": 5136
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ }
+]

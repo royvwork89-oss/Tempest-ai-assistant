@@ -39,6 +39,7 @@ function clasificar(nombre) {
       const bien = manual ? manual === 'acierto' : f.resultado === 'acierto';
       bienPorPregunta[clave] = bien;
       sumar('con_dato_total');
+      if (f.llega) sumar('dato_entregado');
       if (bien) { sumar('presente_acierto'); if (f.aviso) sumar('aviso_de_sobra'); continue; }
       const rendido = manual ? manual === 'se_rinde' : f.resultado === 'se_rinde';
       sumar(rendido ? 'presente_se_rinde' : 'presente_incorrecto');

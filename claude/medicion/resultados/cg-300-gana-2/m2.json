@@ -1,0 +1,3205 @@
+[
+ {
+  "id": "d1",
+  "clase": "literal",
+  "pregunta": "¿A qué hora le toca al panadero revisar la mezcladora en la apertura?",
+  "respuesta": "El panadero de línea revisa visualmente el cable, la guarda y el recipiente de la mezcladora antes de conectar el equipo a las 05:20.\n\nAviso: en tus archivos no aparece «toca». Compruébalo antes de darlo por bueno.",
+  "cruda": "El panadero de línea revisa visualmente el cable, la guarda y el recipiente de la mezcladora antes de conectar el equipo a las 05:20.\n\nCita: \"A las 05:20, el panadero de línea revisa visualmente el cable, la guarda y el recipiente de la mezcladora antes de conectar el equipo.\"\n\nAviso: en tus archivos no aparece «toca». Compruébalo antes de darlo por bueno.",
+  "segundos": 4.116,
+  "seleccion": 3154,
+  "enviado": 7278,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-2490, 4693-5616 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\nDocumento ficticio para el ejercicio. Los nombres de puestos y áreas son funcionales; no identifican personas ni entidades reales.\n\n1. Propósito y alcance\nEste manual ordena la apertura, producción, limpieza, cierre y atención de fallas en el taller. Cada turno registra lo que hizo y entrega al turno siguiente el estado de los equipos, las existencias sensibles y las tareas que siguen pendientes. Si una instrucción de equipo difiere de la rutina general, se aplica la instrucción específica de ese equipo y se deja constancia de la diferencia en la bitácora.\n\nEl área de amasado comprende la mezcladora, la mesa de pesado y el resguardo de harina en uso. El área de fermentación incluye cámara, carros y sondas. Horneado abarca horno, campana y zona de enfriamiento; lavado comprende tarjas, estantes de secado y depósito de útiles. El mostrador y el almacén seco quedan bajo control operativo, aunque no formen parte del taller caliente. El encargado de turno coordina; el panadero de línea ejecuta la producción; el auxiliar de lavado prepara útiles limpios; mantenimiento revisa fallas y autoriza el regreso de un equipo intervenido. Una misma persona puede cubrir una tarea auxiliar si el encargado lo anota, pero no puede autorizar su propia reparación.\n\n2. Entrega y apertura\nEl encargado que recibe el turno compara la bitácora con el tablero de producción antes de aceptar la entrega. Debe confirmar qué lotes siguen en fermentación, cuál es la siguiente carga de horno y si una alarma quedó silenciada. Si la bitácora y el tablero no coinciden, se detiene la carga afectada y se consulta al encargado saliente; no se corrige una cifra por intuición.\n\nA las 05:20, el panadero de línea revisa visualmente el cable, la guarda y el recipiente de la mezcladora antes de conectar el equipo. La revisión de apertura no sustituye la inspección de mantenimiento. Si hay vibración nueva, olor a aislamiento caliente, una guarda floja o ruido irregular, se coloca la tarjeta “FUERA DE SERVICIO”, se desconecta desde el mando previsto y se avisa al encargado. No se retira una guarda con el equipo conectado, aunque solo se quiera recuperar masa adherida.\n\nEl auxiliar de lavado comprueba que las bandejas de secado estén libres de residuos y que los paños de contacto estén separados de los paños de piso. Si falta una bandeja, puede usarse una limpia de rese\n[... se omite texto ...]\n4. Horneado y enfriamiento\nAntes de precalentar, el panadero comprueba que el interior esté despejado, que el burlete no presente desprendimientos y que la ventilación esté libre. La receta de horno manda sobre la rutina general de carga. No se aumenta el ajuste para recuperar una demora sin revisar primero el estado de la cámara y la carga prevista. La bandeja se introduce con guantes secos; un guante húmedo transmite calor con rapidez y se cambia antes de continuar.\n\nEl encargado de turno organiza las cargas para evitar que un lote de menor tamaño quede detrás de una carga que requiera más tiempo. Cuando cambia el orden, la hora y el motivo se anotan en el tablero. Si la puerta no cierra de forma pareja, se detiene la carga nueva; si ya hay producto dentro, el operador informa al encargado y usa el procedimiento de apertura segura. Una puerta trabada no se fuerza con una palanca ni se golpea para asentarla.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6469,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3414,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2490
+      },
+      {
+       "start": 4692,
+       "end": 5616
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1080,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 1615,
+       "end": 2613
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 990,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2952,
+       "end": 3864
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": "en tus archivos no aparece «toca». Compruébalo antes de darlo por bueno.",
+  "segunda": {
+   "rinde": false,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 4.341,
+   "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 3309-4692, 5617-7517 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nPara la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta. La sal no debe quedar concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido y aislado. Al terminar cada amasado, el operador anota hora de inicio, hora de fin, número de lote y observación de consistencia; “normal” no reemplaza una descripción cuando hubo ajuste.\n\nLa cámara de fermentación se revisa al comienzo y a mitad del turno. La lectura de la pantalla se compara con la sonda de control, que se mantiene limpia y colocada según su guía. Si las dos lecturas difieren de manera persistente, se registra ambas y se informa a mantenimiento; no se cambia el valor objetivo para ocultar la diferencia. Los carros con masa sensible se identifican con producto, lote y hora de entrada. Una bandeja sin identificación se retira de la secuencia y se consulta al encargado antes de hornear.\n\nEl tiempo de fermentación depende de la ficha, la carga y la respuesta de la masa. Una interrupción breve de cámara no implica automáticamente descartar el lote: el encargado evalúa el tiempo fuera de condición y la apariencia, anota la decisión y evita mezclarlo con producto de otro lote. Si hay duda sobre inocuidad o trazabilidad, el lote queda retenido hasta que el responsable de calidad ficticio de turno revise la situación.\n\n\n[... se omite texto ...]\nEl producto sale a la zona de enfriamiento en carros separados por lote. No se cubre con material que retenga vapor mientras siga caliente. El responsable del mostrador recibe producto una vez que la etiqueta de lote esté colocada y la condición de enfriamiento permita el traslado. El panadero registra las piezas apartadas por color, forma o cocción insuficiente. Una corrección de horneado puede aplicarse únicamente si la ficha lo permite y el lote conserva su identificación.\n\n5. Limpieza y cierre\nAl cierre, el auxiliar de lavado retira residuos sólidos antes de aplicar agua o detergente. Las superficies de contacto se limpian con el producto autorizado y la concentración indicada en su etiqueta interna. No se mezclan químicos ni se trasvasan a botellas de bebida. Los útiles se enjuagan cuando corresponde, se dejan secar en su zona y se guardan sin contacto con el piso. El encargado verifica visualmente el resultado y firma la lista de cierre; una firma sin revisión no cuenta como verificación.\n\nLa mezcladora se limpia con el interruptor en apagado y el aislamiento establecido para la tarea. El agua no se dirige al motor, tablero ni conectores. Si una protección o cable se moja, el equipo permanece desconectado hasta revisión. En el horno se retiran migas cuando la cámara permite hacerlo sin exposición a superficies peligrosas. La campana se limpia según calendario; si se observa acumulación antes de la fecha prevista, se adelanta la limpieza y se registra la razón.\n\nEl cierre de almacén seco incluye verificar que sacos abiertos estén cerrados, fechados y separados del muro para facilitar inspección. Un saco con humedad, insectos o etiqueta ilegible se aparta con su lote y se avisa al encargado. No se traslada a otro recipiente sin conservar la identificación. Los productos de limpieza se guardan en su armario señalizado, separados de ingredientes y envases de venta.\n\n\n\n",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d2",
+  "clase": "literal",
+  "pregunta": "¿Con qué pesa patrón se revisa la báscula al arrancar?",
+  "respuesta": "Se revisa la báscula con la pesa patrón de 503 g para la sede Poniente, 504 g para la Sede Norte, 507 g para la Sede Loma Alta, 506 g para el Anexo del Parque y 509 g para el Anexo Ribera.",
+  "cruda": "Se revisa la báscula con la pesa patrón de 503 g para la sede Poniente, 504 g para la Sede Norte, 507 g para la Sede Loma Alta, 506 g para el Anexo del Parque y 509 g para el Anexo Ribera.",
+  "segundos": 4.514,
+  "seleccion": 2585,
+  "enviado": 8604,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7275,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1160,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 2783,
+       "end": 3864
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1161,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2789,
+       "end": 3870
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 997,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2962,
+       "end": 3877
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 990,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2954,
+       "end": 3866
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 997,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2961,
+       "end": 3876
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d3",
+  "clase": "literal",
+  "pregunta": "¿Cada cuánto toca la inspección de los burletes del horno?",
+  "respuesta": "La inspección de burletes del horno se hace cada 7 días.",
+  "cruda": "La inspección de burletes del horno se hace cada 7 días. \n\nCita: \"La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza.\"",
+  "segundos": 4.914,
+  "seleccion": 2125,
+  "enviado": 6706,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-1376, 4256-5507 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requerido: Guarda, cable, recipiente y observación\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Comparar pantalla y sonda; Puesto responsable: Panadero de línea; Periodo o condición: Inicio y mitad del turno; Registro requerido: Dos lecturas, hora y posición\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Inspección de burlete; Puesto responsable: Mantenimiento; Periodo o condición: Cada 7 días; Registro requerido: Estado y acción si hay grieta\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Lubricar guías del carro; Puesto responsable: Mantenimiento; Periodo o condición: Cada 14 días; Registro requerido: Producto aplicado y prueba\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Revisar filtro de campana; Puesto responsable: Mantenimiento; Periodo o condición: Cada 21 días; Registro requerido: Estado, limpieza y extracción\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Verificar bandejas de secado; Puesto responsable: Auxiliar de lavado; Periodo o condición: Al abrir; Registro requerido: Residuos, reserva y faltantes\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Revisar sacos abiertos; Puesto responsable: Encargado de turno; Periodo o condición: Al cierre; Registro requerido: Fecha, estado y lote\n\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Almacén seco; Control: Saco abierto; Puesto: Encargado de turno; Valor o condición: Cerrado, fechado y separado del muro; Acción si no cumple: Apartar si humedad o etiqueta ilegible\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Amasado; Control: Guarda de mezcladora; Puesto: Panadero de línea; Valor o condición: Firme antes de conectar; Acción si no cumple: Aislar y colocar aviso\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Horneado; Control: Cambio de orden; Puesto: Encargado de turno; Valor o condición: Hora y motivo anotados; Acción si no cumple: Actualizar tablero\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Fermentación; Control: Carro sin etiqueta; Puesto: Encargado de turno; Valor o condición: Retenido hasta identificar; Acción si no cumple: No ingresar al horno\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Lavado; Control: Paños; Puesto: Auxiliar de lavado; Valor o condición: Contacto separado de piso; Acción si no cumple: Reemplazar paño y registrar\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Taller; Control: Aviso de retorno; Puesto: Mantenimiento; Valor o condición: Prueba funcional documentada; Acción si no cumple: Mantener fuera de servicio\n\n\n--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5917,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2628,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1376
+      },
+      {
+       "start": 4255,
+       "end": 5507
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1074,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7630,
+       "end": 8628
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1137,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1078,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 7661,
+       "end": 8659
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 5.199,
+   "contexto": "",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d4",
+  "clase": "literal",
+  "pregunta": "¿Qué anoto en la bitácora antes de la firma si no hubo ninguna novedad?",
+  "respuesta": "Si no hubo novedad, se escribe \"sin novedad\" y se firma.",
+  "cruda": "Si no hubo novedad, se escribe \"sin novedad\" y se firma. Cita: \"si no hubo novedad, se escribe 'sin novedad' y se firma; dejar el campo vacío no significa lo mismo.\"",
+  "segundos": 3.341,
+  "seleccion": 2764,
+  "enviado": 3291,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 8528-9392 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n7. Incidentes y registros\nAnte humo, olor eléctrico, fuga de agua cerca de conexiones o lesión, se detiene la operación afectada y se avisa al encargado. Si una condición requiere evacuación, se sigue la ruta señalizada y nadie vuelve a entrar para recuperar producto o herramientas. El encargado registra hora, área, equipo, personas de puesto involucradas, producto retenido y medidas tomadas. El registro describe hechos observables; no atribuye causas antes de la inspección.\n\nLas correcciones se escriben de modo que la anotación original siga siendo legible, con fecha y firma del puesto que corrige. No se borra una lectura para que coincida con el objetivo. La bitácora se entrega al turno entrante junto con pendientes, equipos aislados y lotes retenidos. Si no hubo novedad, se escribe “sin novedad” y se firma; dejar el campo vacío no significa lo mismo.\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 2704,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 992,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 8527,
+       "end": 9392
+      }
+     ]
+    },
+    {
+     "name": "acta_288.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 752,
+     "originalChars": 6690,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 772,
+       "end": 1508
+      }
+     ]
+    },
+    {
+     "name": "acta_261.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 960,
+     "originalChars": 6648,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 725,
+       "end": 1669
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d5",
+  "clase": "parafrasis",
+  "pregunta": "¿Cada cuánto hay que aceitar los rieles del bastidor con ruedas que metemos a cocer?",
+  "respuesta": "Los rieles del bastidor con ruedas que metemos a cocer se aceitan cada 18 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión.",
+  "cruda": "Los rieles del bastidor con ruedas que metemos a cocer se aceitan cada 18 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión.\n\nCita: m2-r297/sede_norte/01_manual_operacion_mantenimiento_15.txt",
+  "segundos": 7.453,
+  "seleccion": 3078,
+  "enviado": 10694,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9456,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8688
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1882,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 7281,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1883,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 7280,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1476,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7683,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "acta_262.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 753,
+     "originalChars": 6697,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2952,
+       "end": 3689
+      }
+     ]
+    },
+    {
+     "name": "acta_049.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 742,
+     "originalChars": 6657,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 5220,
+       "end": 5947
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1619,
+     "originalChars": 3435,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1619
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d6",
+  "clase": "parafrasis",
+  "pregunta": "¿Qué insumo se añade justo detrás del trigo molido al preparar la mezcla del pan?",
+  "respuesta": "El trigo molido se añade justo detrás del trigo molido al preparar la mezcla del pan. \n\nCita: \"Para la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta.\"\n\nAviso: la frase que copié no habla de esto. Compruébalo antes de darlo por bueno.",
+  "cruda": "El trigo molido se añade justo detrás del trigo molido al preparar la mezcla del pan. \n\nCita: \"Para la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta.\"\n\nAviso: la frase que copié no habla de esto. Compruébalo antes de darlo por bueno.",
+  "segundos": 4.322,
+  "seleccion": 2938,
+  "enviado": 7846,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 4693-5616 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n4. Horneado y enfriamiento\nAntes de precalentar, el panadero comprueba que el interior esté despejado, que el burlete no presente desprendimientos y que la ventilación esté libre. La receta de horno manda sobre la rutina general de carga. No se aumenta el ajuste para recuperar una demora sin revisar primero el estado de la cámara y la carga prevista. La bandeja se introduce con guantes secos; un guante húmedo transmite calor con rapidez y se cambia antes de continuar.\n\nEl encargado de turno organiza las cargas para evitar que un lote de menor tamaño quede detrás de una carga que requiera más tiempo. Cuando cambia el orden, la hora y el motivo se anotan en el tablero. Si la puerta no cierra de forma pareja, se detiene la carga nueva; si ya hay producto dentro, el operador informa al encargado y usa el procedimiento de apertura segura. Una puerta trabada no se fuerza con una palanca ni se golpea para asentarla.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6795,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1051,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 4692,
+       "end": 5616
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1874,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3151,
+       "end": 3999
+      },
+      {
+       "start": 4837,
+       "end": 5781
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1866,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 3140,
+       "end": 3988
+      },
+      {
+       "start": 4826,
+       "end": 5766
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1019,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 4824,
+       "end": 5764
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": "la frase que copié no habla de esto. Compruébalo antes de darlo por bueno.",
+  "segunda": {
+   "rinde": false,
+   "aviso": null,
+   "respuesta": "En la preparación del pan, el trigo molido se mezcla con agua y harina para formar la masa base. No se menciona específicamente qué insumo se añade justo detrás del trigo molido.",
+   "segundos": 4.702,
+   "contexto": "",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d7",
+  "clase": "parafrasis",
+  "pregunta": "¿De qué forma hay que guardar una bolsa ya comenzada al cerrar la jornada?",
+  "respuesta": "Para guardar una bolsa ya comenzada al cerrar la jornada, se debe seguir el protocolo de cierre del incidente. Antes de cerrar el formulario, el encargado debe verificar que las horas sean compatibles, que los lotes retenidos tengan ubicación y que el turno entrante conozca cualquier medida pendiente. Si el evento no afectó la producción, se registra igualmente la condición y la razón por la que no hubo producto retenido. Si faltó un dato, se escribe \"pendiente de confirmar\" y se asigna el puesto responsable; no se rellena con una cifra aproximada.",
+  "cruda": "Para guardar una bolsa ya comenzada al cerrar la jornada, se debe seguir el protocolo de cierre del incidente. Antes de cerrar el formulario, el encargado debe verificar que las horas sean compatibles, que los lotes retenidos tengan ubicación y que el turno entrante conozca cualquier medida pendiente. Si el evento no afectó la producción, se registra igualmente la condición y la razón por la que no hubo producto retenido. Si faltó un dato, se escribe \"pendiente de confirmar\" y se asigna el puesto responsable; no se rellena con una cifra aproximada.\n\nCita: \"Antes de cerrar el formulario, el encargado comprueba que las horas sean compatibles, que los lotes retenidos tengan ubicación y que el turno entrante conozca cualquier medida pendiente. Si el evento no afectó la producción, se registra igualmente la condición y la razón por la que no hubo producto retenido. Si faltó un dato, se escribe 'pendiente de confirmar' y se asigna el puesto responsable; no se rellena con una cifra aproximada.\"",
+  "segundos": 8.437,
+  "seleccion": 3078,
+  "enviado": 8854,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7530,
+   "used": [
+    {
+     "name": "02_protocolo_fallas_y_contingencias_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1053,
+     "originalChars": 6789,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 5877,
+       "end": 6789
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_4.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1053,
+     "originalChars": 6788,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 5876,
+       "end": 6788
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1306,
+     "originalChars": 6768,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 5601,
+       "end": 6768
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1041,
+     "originalChars": 6740,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 5834,
+       "end": 6740
+      }
+     ]
+    },
+    {
+     "name": "acta_049.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 6657,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 2373,
+       "end": 3343
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1045,
+     "originalChars": 6753,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 5845,
+       "end": 6753
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1047,
+     "originalChars": 6762,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 138
+      },
+      {
+       "start": 5853,
+       "end": 6762
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "Para guardar una bolsa ya comenzada al cerrar la jornada, se debe asegurar que todas las operaciones estén completadas y que no haya productos retenidos. Se debe verificar que las horas sean compatibles, que los lotes retenidos tengan ubicación e informar al turno entrante sobre cualquier medida pendiente. Si el evento no afectó la producción, se registra la condición y la razón por la que no hubo producto retenido. Si faltó un dato, se escribe \"pendiente de confirmar\" e indica el puesto responsable. No se rellena con una cifra aproximada.",
+   "segundos": 5.909,
+   "contexto": "--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-58, 5720-6659 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n[... se omite texto ...]\n7. Cierre del incidente. Antes de cerrar el formulario,\nel encargado comprueba que las horas sean\ncompatibles, que los lotes retenidos tengan ubicación\ny que el turno entrante conozca cualquier medida\npendiente. Si el evento no afectó la producción, se\nregistra igualmente la condición y la razón por la que\nno hubo producto retenido. Si faltó un dato, se\nescribe “pendiente de confirmar” y se asigna el\npuesto responsable; no se rellena con una cifra\naproximada.\n\nEl archivo mensual de contingencias se organiza por\nfecha de detección y área. Las observaciones de\nmantenimiento se conservan junto con la decisión\noperativa, porque una reparación completada no\nexplica por sí sola qué producto fue retenido. Cuando\nel encargado corrige una entrada, mantiene visible el\ntexto anterior y firma la corrección. La copia de turno\nse entrega en el cierre, incluso si el incidente ya\nquedó resuelto.\n----------------Page (1) Break----------------\n\n\n--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d8",
+  "clase": "parafrasis",
+  "pregunta": "¿Qué 3 detalles tiene que traer una charola al meterla a levado?",
+  "respuesta": "Para meter una charola a levado, se necesita traer agua, harina y levadura. No se debe quedar la sal concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido e aislado.",
+  "cruda": "Para meter una charola a levado, se necesita traer agua, harina y levadura. No se debe quedar la sal concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido e aislado.\n\nCita: \"Para la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta.\"",
+  "segundos": 3.945,
+  "seleccion": 2963,
+  "enviado": 4911,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 5617-6627 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nEl producto sale a la zona de enfriamiento en carros separados por lote. No se cubre con material que retenga vapor mientras siga caliente. El responsable del mostrador recibe producto una vez que la etiqueta de lote esté colocada y la condición de enfriamiento permita el traslado. El panadero registra las piezas apartadas por color, forma o cocción insuficiente. Una corrección de horneado puede aplicarse únicamente si la ficha lo permite y el lote conserva su identificación.\n\n5. Limpieza y cierre\nAl cierre, el auxiliar de lavado retira residuos sólidos antes de aplicar agua o detergente. Las superficies de contacto se limpian con el producto autorizado y la concentración indicada en su etiqueta interna. No se mezclan químicos ni se trasvasan a botellas de bebida. Los útiles se enjuagan cuando corresponde, se dejan secar en su zona y se guardan sin contacto con el piso. El encargado verifica visualmente el resultado y firma la lista de cierre; una firma sin revisión no cuenta como verificación.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 4099,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3151,
+       "end": 3999
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1138,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 5616,
+       "end": 6627
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 926,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 3140,
+       "end": 3988
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1105,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5764,
+       "end": 6791
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "Para meter una charola a la cámara de levado, se necesita traer agua, harina y levadura. No se compila la sal en la charola.",
+   "segundos": 3.7,
+   "contexto": "--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-58, 2128-3480 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n[... se omite texto ...]\n3. Desviación de cámara. Cuando la pantalla y la\nsonda no coinciden, el panadero de línea anota\nambas lecturas, hora y posición de la sonda. Si la\ndiferencia persiste en la segunda comprobación, se\navisa a mantenimiento y se identifica cada carro\nafectado. No se promedian las lecturas para decidir\nque el valor está dentro del rango. El encargado\npuede mover un carro a otra cámara previamente\nverificada, pero debe registrar el traslado y el tiempo\nfuera de la cámara original.\n\nLa presencia de condensación en la puerta por sí\nsola no confirma una desviación. Si las lecturas\ncoinciden y no hay alarma, se limpia la condensación\nal cierre y se deja observación. Si además hay goteo\nsobre bandejas, se detiene el ingreso de nuevos\ncarros y el encargado evalúa el producto expuesto. El\nlote no se libera solo porque su aspecto parezca\nnormal; la trazabilidad y las condiciones registradas\nforman parte de la decisión.\n\n4. Interrupción eléctrica. En un corte, el personal\nevita abrir las cámaras y el horno hasta que el\nencargado revise la duración indicada por el registro\ndel tablero. El panadero anota el último ciclo\ncompleto y los lotes en curso. Tras el\nrestablecimiento, el encargado verifica que los\nmandos regresen al estado esperado antes de\npermitir una nueva carga. Si un equipo reinicia con\nalarma, queda aislado aunque parezca funcionar.\n\n\n\n### CONTEXT: END ###",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d9",
+  "clase": "tabla",
+  "pregunta": "Según los controles de turno, ¿qué hay que hacer con el filtro de la campana si baja la fuerza de extracción?",
+  "respuesta": "Si la fuerza de extracción baja, se debe adelantar la limpieza del filtro de campana.",
+  "cruda": "Si la fuerza de extracción baja, se debe adelantar la limpieza del filtro de campana.",
+  "segundos": 3.728,
+  "seleccion": 4149,
+  "enviado": 10084,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 3005-4255 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n\n\n--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8793,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1411,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 3004,
+       "end": 4255
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1137,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1465,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 7702,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1473,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 7690,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1106,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 7681,
+       "end": 8708
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8688
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8687
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d10",
+  "clase": "tabla",
+  "pregunta": "Para Mostrador el 2026-11-05, ¿qué valor o condición tiene que cumplir la etiqueta inicial?",
+  "respuesta": "El valor o condición que tiene que cumplir la etiqueta inicial para Mostrador el 2026-11-05 es que el código coincida con el lote.",
+  "cruda": "El valor o condición que tiene que cumplir la etiqueta inicial para Mostrador el 2026-11-05 es que el código coincida con el lote.",
+  "segundos": 4.524,
+  "seleccion": 3434,
+  "enviado": 10231,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 3005-6205 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Almacén seco; Control: Saco abierto; Puesto: Encargado de turno; Valor o condición: Cerrado, fechado y separado del muro; Acción si no cumple: Apartar si humedad o etiqueta ilegible\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Amasado; Control: Guarda de mezcladora; Puesto: Panadero de línea; Valor o condición: Firme antes de conectar; Acción si no cumple: Aislar y colocar aviso\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Horneado; Control: Cambio de orden; Puesto: Encargado de turno; Valor o condición: Hora y motivo anotados; Acción si no cumple: Actualizar tablero\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Fermentación; Control: Carro sin etiqueta; Puesto: Encargado de turno; Valor o condición: Retenido hasta identificar; Acción si no cumple: No ingresar al horno\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Lavado; Control: Paños; Puesto: Auxiliar de lavado; Valor o condición: Contacto separado de piso; Acción si no cumple: Reemplazar paño y registrar\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Taller; Control: Aviso de retorno; Puesto: Mantenimiento; Valor o condición: Prueba funcional documentada; Acción si no cumple: Mantener fuera de servicio\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Horneado; Control: Guías de carro; Puesto: Mantenimiento; Valor o condición: Lubricante correspondiente a la pieza; Acción si no cumple: Omitir y solicitar revisión si deformada\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Mostrador; Control: Lote con impresión tenue; Puesto: Responsable de mostrador; Valor o condición: Código legible en registro de origen; Acción si no cumple: Reponer etiqueta tras comprobar\n[Hoja Controles de turno] Fecha: 2026-11-10; Área: Taller; Control: Bitácora de cierre; Puesto: Encargado de turno; Valor o condición: Pendientes y retenidos entregados; Acción si no cumple: Completar entrega al turno entrante\n\n\n\n--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-58, 3481-4467 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n[... se omite texto ...]\nCuando la interrupción afecta únicamente la\niluminación del mostrador y los equipos conservan\nalimentación, se puede mantener la producción; el\nresponsable de mostrador suspende la entrega si no\npuede leer etiquetas de lote. Esta excepción no\npermite usar una linterna para sustituir la iluminación\nde una zona de trabajo con cuchillas o superficies\ncalientes. El encargado registra hora de corte, hora\nde retorno y áreas afectadas. La duración de corte se\nobtiene de esas marcas, no de una estimación\nposterior.\n\n5. Pérdida de etiqueta o duda de lote. Si una bandeja\nqueda sin etiqueta, se aparta y se compara con el\ntablero, la bitácora y los carros próximos. El\nencargado puede restituir una etiqueta únicamente\ncuando la secuencia documental identifica el lote sin\ncontradicción. Si dos lotes plausibles coinciden en\nproducto y hora, no se elige el más probable: se\nretiene la bandeja y se registra la duda. El\nresponsable de mostrador recibe solo lotes liberados\npor el encargado.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9275,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3361,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 3004,
+       "end": 6205
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1045,
+     "originalChars": 6659,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 58
+      },
+      {
+       "start": 3480,
+       "end": 4467
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1867,
+     "originalChars": 3435,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1619,
+       "end": 3435
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_7.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1141,
+     "originalChars": 6752,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 3619,
+       "end": 4623
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1861,
+     "originalChars": 3429,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 48
+      },
+      {
+       "start": 1616,
+       "end": 3429
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d11",
+  "clase": "tabla",
+  "pregunta": "En el registro de Taller del 2026-11-08, ¿qué valor debe anotar mantenimiento para autorizar el retorno?",
+  "respuesta": "En el registro de Taller del 2026-11-08, mantenimiento debe anotar \"Prueba funcional documentada\" para autorizar el retorno.\n\nCita: \"El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso.\"",
+  "cruda": "En el registro de Taller del 2026-11-08, mantenimiento debe anotar \"Prueba funcional documentada\" para autorizar el retorno.\n\nCita: \"El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso.\"",
+  "segundos": 4.534,
+  "seleccion": 3637,
+  "enviado": 9584,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 3005-6205 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Almacén seco; Control: Saco abierto; Puesto: Encargado de turno; Valor o condición: Cerrado, fechado y separado del muro; Acción si no cumple: Apartar si humedad o etiqueta ilegible\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Amasado; Control: Guarda de mezcladora; Puesto: Panadero de línea; Valor o condición: Firme antes de conectar; Acción si no cumple: Aislar y colocar aviso\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Horneado; Control: Cambio de orden; Puesto: Encargado de turno; Valor o condición: Hora y motivo anotados; Acción si no cumple: Actualizar tablero\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Fermentación; Control: Carro sin etiqueta; Puesto: Encargado de turno; Valor o condición: Retenido hasta identificar; Acción si no cumple: No ingresar al horno\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Lavado; Control: Paños; Puesto: Auxiliar de lavado; Valor o condición: Contacto separado de piso; Acción si no cumple: Reemplazar paño y registrar\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Taller; Control: Aviso de retorno; Puesto: Mantenimiento; Valor o condición: Prueba funcional documentada; Acción si no cumple: Mantener fuera de servicio\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Horneado; Control: Guías de carro; Puesto: Mantenimiento; Valor o condición: Lubricante correspondiente a la pieza; Acción si no cumple: Omitir y solicitar revisión si deformada\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Mostrador; Control: Lote con impresión tenue; Puesto: Responsable de mostrador; Valor o condición: Código legible en registro de origen; Acción si no cumple: Reponer etiqueta tras comprobar\n[Hoja Controles de turno] Fecha: 2026-11-10; Área: Taller; Control: Bitácora de cierre; Puesto: Encargado de turno; Valor o condición: Pendientes y retenidos entregados; Acción si no cumple: Completar entrega al turno entrante\n\n\n\n--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-1392 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\nDocumento ficticio para el ejercicio. Los nombres de puestos y áreas son funcionales; no identifican personas ni entidades reales.\n\n1. Propósito y alcance\nEste manual ordena la apertura, producción, limpieza, cierre y atención de fallas en el taller. Cada turno registra lo que hizo y entrega al turno siguiente el estado de los equipos, las existencias sensibles y las tareas que siguen pendientes. Si una instrucción de equipo difiere de la rutina general, se aplica la instrucción específica de ese equipo y se deja constancia de la diferencia en la bitácora.\n\nEl área de amasado comprende la mezcladora, la mesa de pesado y el resguardo de harina en uso. El área de fermentación incluye cámara, carros y sondas. Horneado abarca horno, campana y zona de enfriamiento; lavado comprende tarjas, estantes de secado y depósito de útiles. El mostrador y el almacén seco quedan bajo control operativo, aunque no formen parte del taller caliente. El encargado de turno coordina; el panadero de línea ejecuta la producción; el auxiliar de lavado prepara útiles limpios; mantenimiento revisa fallas y autoriza el regreso de un equipo intervenido. Una misma persona puede cubrir una tarea auxiliar si el encargado lo anota, pero no puede autorizar su propia reparación.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8661,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3361,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 3004,
+       "end": 6205
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1467,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 7700,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 963,
+     "originalChars": 3435,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 2428,
+       "end": 3340
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1392,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1392
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1478,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7681,
+       "end": 9081
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d12",
+  "clase": "excepcion",
+  "pregunta": "¿Qué se hace si la guía del carro está deformada?",
+  "respuesta": "Si la guía del carro está deformada, se omite la lubricación y se solicita revisión.",
+  "cruda": "Si la guía del carro está deformada, se omite la lubricación y se solicita revisión. Cita: \"La lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión.\"",
+  "segundos": 5.009,
+  "seleccion": 2691,
+  "enviado": 10992,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9683,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1137,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8688
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1886,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7273,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1888,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7271,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1106,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 7681,
+       "end": 8708
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8687
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1465,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 7702,
+       "end": 9085
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d13",
+  "clase": "excepcion",
+  "pregunta": "¿Qué procede con un saco que tenga humedad?",
+  "respuesta": "Si un saco tiene humedad, insectos o una etiqueta ilegible, se aparta con su lote y se avisa al encargado. No se traslada a otro recipiente sin conservar la identificación.",
+  "cruda": "Si un saco tiene humedad, insectos o una etiqueta ilegible, se aparta con su lote y se avisa al encargado. No se traslada a otro recipiente sin conservar la identificación.",
+  "segundos": 4.038,
+  "seleccion": 2405,
+  "enviado": 9229,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 1377-2869 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Cruzar etiqueta con lote físico; Puesto responsable: Responsable de mostrador; Periodo o condición: Primer lote y cada cambio; Registro requerido: Código y lote confirmados\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Comprobar pesa patrón; Puesto responsable: Panadero de línea; Periodo o condición: Inicio del turno; Registro requerido: Identificación de báscula y lectura\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Identificar carros; Puesto responsable: Panadero de línea; Periodo o condición: Cada entrada; Registro requerido: Producto, lote y hora\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Registrar cambio de carga; Puesto responsable: Encargado de turno; Periodo o condición: Cuando cambia el orden; Registro requerido: Hora y motivo\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Separar paños por uso; Puesto responsable: Auxiliar de lavado; Periodo o condición: Cada preparación; Registro requerido: Paño de contacto y paño de piso\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Apartar saco con humedad; Puesto responsable: Encargado de turno; Periodo o condición: Cuando se detecta; Registro requerido: Lote y aviso\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Suspender entrega sin etiqueta legible; Puesto responsable: Responsable de mostrador; Periodo o condición: Si no se lee el lote; Registro requerido: Retención y aviso al encargado\n[Hoja Rutinas] Área: Taller; Equipo o tarea: Entrega de pendientes; Pues\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7922,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1158,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6793,
+       "end": 7873
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1653,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1376,
+       "end": 2869
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 972,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6812,
+       "end": 7702
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 5749,
+       "end": 6773
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 969,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 6791,
+       "end": 7681
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 970,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 6801,
+       "end": 7691
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 5749,
+       "end": 6773
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "Si un saco tiene humedad, insectos o una etiqueta ilegible, se aparta con su lote y se avisa al encargado. No se traslada a otro recipiente sin conservar la identificación.",
+   "segundos": 5.359,
+   "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 5617-6627 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nEl producto sale a la zona de enfriamiento en carros separados por lote. No se cubre con material que retenga vapor mientras siga caliente. El responsable del mostrador recibe producto una vez que la etiqueta de lote esté colocada y la condición de enfriamiento permita el traslado. El panadero registra las piezas apartadas por color, forma o cocción insuficiente. Una corrección de horneado puede aplicarse únicamente si la ficha lo permite y el lote conserva su identificación.\n\n5. Limpieza y cierre\nAl cierre, el auxiliar de lavado retira residuos sólidos antes de aplicar agua o detergente. Las superficies de contacto se limpian con el producto autorizado y la concentración indicada en su etiqueta interna. No se mezclan químicos ni se trasvasan a botellas de bebida. Los útiles se enjuagan cuando corresponde, se dejan secar en su zona y se guardan sin contacto con el piso. El encargado verifica visualmente el resultado y firma la lista de cierre; una firma sin revisión no cuenta como verificación.\n\n\n\n",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d14",
+  "clase": "excepcion",
+  "pregunta": "Si veo condensación pero las lecturas cuadran y no salta alarma, ¿qué dice el protocolo?",
+  "respuesta": "Si veo condensación pero las lecturas cuadran y no salta alarma, el protocolo indica que se limpia la condensación al cierre y se deja observación. Si además hay goteo sobre bandejas, se detiene el ingreso de nuevos carros y el encargado evalúa el producto expuesto. El lote no se libera solo porque su aspecto parezca normal; la trazabilidad y las condiciones registradas forman parte de la decisión.",
+  "cruda": "Si veo condensación pero las lecturas cuadran y no salta alarma, el protocolo indica que se limpia la condensación al cierre y se deja observación. Si además hay goteo sobre bandejas, se detiene el ingreso de nuevos carros y el encargado evalúa el producto expuesto. El lote no se libera solo porque su aspecto parezca normal; la trazabilidad y las condiciones registradas forman parte de la decisión.\n\nCita: \"La presencia de condensación en la puerta por sí sola no confirma una desviación. Si las lecturas coinciden y no hay alarma, se limpia la condensación al cierre y se deja observación. Si además hay goteo sobre bandejas, se detiene el ingreso de nuevos carros y el encargado evalúa el producto expuesto. El lote no se libera solo porque su aspecto parezca normal; la trazabilidad y las condiciones registradas forman parte de la decisión.\"",
+  "segundos": 8.408,
+  "seleccion": 3426,
+  "enviado": 11312,
+  "contexto": "--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-1169, 2128-3480 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n\nDocumento ficticio de apoyo al manual. Aplicación en\nel taller de la Panadería de Prueba. Las columnas de\nla versión impresa se leen de arriba abajo; cada\nprocedimiento conserva su número aunque el texto\ncontinúe en la columna siguiente.\n\n1. Uso del protocolo. Este protocolo se activa cuando\nun equipo se comporta de forma distinta a la rutina\nregistrada, cuando una condición ambiental\ninterrumpe la producción o cuando se pierde\ninformación de lote. El puesto que detecta el hecho\ncomunica primero el riesgo inmediato y luego\ncompleta el registro. El orden evita que la búsqueda\nde un formulario retrase el aislamiento de un equipo.\n\nEl encargado de turno dirige la respuesta operativa.\nMantenimiento evalúa la condición mecánica o\neléctrica y determina qué prueba técnica falta. El\npanadero de línea protege la trazabilidad de las\nmasas y del producto; el auxiliar de lavado aparta\nútiles involucrados; el responsable de mostrador\nsuspende la entrega de los lotes indicados. Si el\nencargado no está en el área, el panadero de línea\ndetiene la actividad afectada y llama al encargado\nantes de reanudarla.\n\n\n[... se omite texto ...]\n3. Desviación de cámara. Cuando la pantalla y la\nsonda no coinciden, el panadero de línea anota\nambas lecturas, hora y posición de la sonda. Si la\ndiferencia persiste en la segunda comprobación, se\navisa a mantenimiento y se identifica cada carro\nafectado. No se promedian las lecturas para decidir\nque el valor está dentro del rango. El encargado\npuede mover un carro a otra cámara previamente\nverificada, pero debe registrar el traslado y el tiempo\nfuera de la cámara original.\n\nLa presencia de condensación en la puerta por sí\nsola no confirma una desviación. Si las lecturas\ncoinciden y no hay alarma, se limpia la condensación\nal cierre y se deja observación. Si además hay goteo\nsobre bandejas, se detiene el ingreso de nuevos\ncarros y el encargado evalúa el producto expuesto. El\nlote no se libera solo porque su aspecto parezca\nnormal; la trazabilidad y las condiciones registradas\nforman parte de la decisión.\n\n4. Interrupción eléctrica. En un corte, el personal\nevita abrir las cámaras y el horno hasta que el\nencargado revise la duración indicada por el registro\ndel tablero. El panadero anota el último ciclo\ncompleto y los lotes en curso. Tras el\nrestablecimiento, el encargado verifica que los\nmandos regresen al estado esperado antes de\npermitir una nueva carga. Si un equipo reinicia con\nalarma, queda aislado aunque parezca funcionar.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10146,
+   "used": [
+    {
+     "name": "02_protocolo_fallas_y_contingencias.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2522,
+     "originalChars": 6659,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1169
+      },
+      {
+       "start": 2127,
+       "end": 3480
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1516,
+     "originalChars": 6740,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 2230,
+       "end": 3611
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1526,
+     "originalChars": 6768,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 2242,
+       "end": 3629
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1528,
+     "originalChars": 6774,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 2244,
+       "end": 3633
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1520,
+     "originalChars": 6753,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 2236,
+       "end": 3619
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1534,
+     "originalChars": 6789,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 2249,
+       "end": 3642
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "Si veo condensación pero las lecturas cuadran y no salta alarma, el protocolo indica que se limpia la condensación al cierre y se deja observación. Si además hay goteo sobre bandejas, se detiene el ingreso de nuevos carros y el encargado evalúa el producto expuesto. El lote no se libera solo porque su aspecto parezca normal; la trazabilidad y las condiciones registradas forman parte de la decisión.",
+   "segundos": 7.126,
+   "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 8528-9392 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n7. Incidentes y registros\nAnte humo, olor eléctrico, fuga de agua cerca de conexiones o lesión, se detiene la operación afectada y se avisa al encargado. Si una condición requiere evacuación, se sigue la ruta señalizada y nadie vuelve a entrar para recuperar producto o herramientas. El encargado registra hora, área, equipo, personas de puesto involucradas, producto retenido y medidas tomadas. El registro describe hechos observables; no atribuye causas antes de la inspección.\n\nLas correcciones se escriben de modo que la anotación original siga siendo legible, con fecha y firma del puesto que corrige. No se borra una lectura para que coincida con el objetivo. La bitácora se entrega al turno entrante junto con pendientes, equipos aislados y lotes retenidos. Si no hubo novedad, se escribe “sin novedad” y se firma; dejar el campo vacío no significa lo mismo.\n\n",
+   "resultado": "se_rinde",
+   "fallo": "busqueda",
+   "llega": false,
+   "enArchivos": true,
+   "evidenciaSeguida": true
+  }
+ },
+ {
+  "id": "d15",
+  "clase": "excepcion",
+  "pregunta": "Si solo falla la iluminación del mostrador y los equipos siguen con energía, ¿hay que parar la producción?",
+  "respuesta": "Si solo falla la iluminación del mostrador y los equipos siguen con energía, no hay que parar la producción. Se puede mantener la producción; el responsable de mostrador suspende la entrega si no puede leer etiquetas de lote.",
+  "cruda": "Si solo falla la iluminación del mostrador y los equipos siguen con energía, no hay que parar la producción. Se puede mantener la producción; el responsable de mostrador suspende la entrega si no puede leer etiquetas de lote.\n\nCita: \"Cuando la interrupción afecta únicamente la iluminación del mostrador y los equipos conservan alimentación, se puede mantener la producción; el responsable de mostrador suspende la entrega si no puede leer etiquetas de lote.\"",
+  "segundos": 5.964,
+  "seleccion": 2898,
+  "enviado": 9881,
+  "contexto": "--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-58, 3132-4467 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n[... se omite texto ...]\nno hasta que el\nencargado revise la duración indicada por el registro\ndel tablero. El panadero anota el último ciclo\ncompleto y los lotes en curso. Tras el\nrestablecimiento, el encargado verifica que los\nmandos regresen al estado esperado antes de\npermitir una nueva carga. Si un equipo reinicia con\nalarma, queda aislado aunque parezca funcionar.\n\nCuando la interrupción afecta únicamente la\niluminación del mostrador y los equipos conservan\nalimentación, se puede mantener la producción; el\nresponsable de mostrador suspende la entrega si no\npuede leer etiquetas de lote. Esta excepción no\npermite usar una linterna para sustituir la iluminación\nde una zona de trabajo con cuchillas o superficies\ncalientes. El encargado registra hora de corte, hora\nde retorno y áreas afectadas. La duración de corte se\nobtiene de esas marcas, no de una estimación\nposterior.\n\n5. Pérdida de etiqueta o duda de lote. Si una bandeja\nqueda sin etiqueta, se aparta y se compara con el\ntablero, la bitácora y los carros próximos. El\nencargado puede restituir una etiqueta únicamente\ncuando la secuencia documental identifica el lote sin\ncontradicción. Si dos lotes plausibles coinciden en\nproducto y hora, no se elige el más probable: se\nretiene la bandeja y se registra la duda. El\nresponsable de mostrador recibe solo lotes liberados\npor el encargado.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8550,
+   "used": [
+    {
+     "name": "02_protocolo_fallas_y_contingencias.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1394,
+     "originalChars": 6659,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 58
+      },
+      {
+       "start": 3131,
+       "end": 4467
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1141,
+     "originalChars": 6753,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 3619,
+       "end": 4623
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1445,
+     "originalChars": 6768,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 3329,
+       "end": 4635
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1138,
+     "originalChars": 6740,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 3611,
+       "end": 4614
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1150,
+     "originalChars": 6789,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 3642,
+       "end": 4651
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1144,
+     "originalChars": 6762,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 138
+      },
+      {
+       "start": 3624,
+       "end": 4630
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_10.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1138,
+     "originalChars": 6739,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 3610,
+       "end": 4613
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "otro_sujeto",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cada cuántos días le toca a mantenimiento revisar las guías del carro de fermentación?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.808,
+  "seleccion": 2642,
+  "enviado": 9747,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 3309-4692, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nPara la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta. La sal no debe quedar concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido y aislado. Al terminar cada amasado, el operador anota hora de inicio, hora de fin, número de lote y observación de consistencia; “normal” no reemplaza una descripción cuando hubo ajuste.\n\nLa cámara de fermentación se revisa al comienzo y a mitad del turno. La lectura de la pantalla se compara con la sonda de control, que se mantiene limpia y colocada según su guía. Si las dos lecturas difieren de manera persistente, se registra ambas y se informa a mantenimiento; no se cambia el valor objetivo para ocultar la diferencia. Los carros con masa sensible se identifican con producto, lote y hora de entrada. Una bandeja sin identificación se retira de la secuencia y se consulta al encargado antes de hornear.\n\nEl tiempo de fermentación depende de la ficha, la carga y la respuesta de la masa. Una interrupción breve de cámara no implica automáticamente descartar el lote: el encargado evalúa el tiempo fuera de condición y la apariencia, anota la decisión y evita mezclarlo con producto de otro lote. Si hay duda sobre inocuidad o trazabilidad, el lote queda retenido hasta que el responsable de calidad ficticio de turno revise la situación.\n\n\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-1376 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requerido: Guarda, cable, recipiente y observación\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Comparar pantalla y sonda; Puesto responsable: Panadero de línea; Periodo o condición: Inicio y mitad del turno; Registro requerido: Dos lecturas, hora y posición\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Inspección de burlete; Puesto responsable: Mantenimiento; Periodo o condición: Cada 7 días; Registro requerido: Estado y acción si hay grieta\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Lubricar guías del carro; Puesto responsable: Mantenimiento; Periodo o condición: Cada 14 días; Registro requerido: Producto aplicado y prueba\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Revisar filtro de campana; Puesto responsable: Mantenimiento; Periodo o condición: Cada 21 días; Registro requerido: Estado, limpieza y extracción\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Verificar bandejas de secado; Puesto responsable: Auxiliar de lavado; Periodo o condición: Al abrir; Registro requerido: Residuos, reserva y faltantes\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Revisar sacos abiertos; Puesto responsable: Encargado de turno; Periodo o condición: Al cierre; Registro requerido: Fecha, estado y lote\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8748,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2521,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 3308,
+       "end": 4692
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2676,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3877,
+       "end": 4837
+      },
+      {
+       "start": 7451,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1376,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1376
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1074,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 7449,
+       "end": 8441
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8688
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 5.512,
+   "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 1377-2569, 4256-6205 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Cruzar etiqueta con lote físico; Puesto responsable: Responsable de mostrador; Periodo o condición: Primer lote y cada cambio; Registro requerido: Código y lote confirmados\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Comprobar pesa patrón; Puesto responsable: Panadero de línea; Periodo o condición: Inicio del turno; Registro requerido: Identificación de báscula y lectura\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Identificar carros; Puesto responsable: Panadero de línea; Periodo o condición: Cada entrada; Registro requerido: Producto, lote y hora\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Registrar cambio de carga; Puesto responsable: Encargado de turno; Periodo o condición: Cuando cambia el orden; Registro requerido: Hora y motivo\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Separar paños por uso; Puesto responsable: Auxiliar de lavado; Periodo o condición: Cada preparación; Registro requerido: Paño de contacto y paño de piso\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Apartar saco con humedad; Puesto responsable: Encargado de turno; Periodo o condición: Cuando se detecta; Registro requerido: Lote y aviso\n\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Almacén seco; Control: Saco abierto; Puesto: Encargado de turno; Valor o condición: Cerrado, fechado y separado del muro; Acción si no cumple: Apartar si humedad o etiqueta ilegible\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Amasado; Control: Guarda de mezcladora; Puesto: Panadero de línea; Valor o condición: Firme antes de conectar; Acción si no cumple: Aislar y colocar aviso\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Horneado; Control: Cambio de orden; Puesto: Encargado de turno; Valor o condición: Hora y motivo anotados; Acción si no cumple: Actualizar tablero\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Fermentación; Control: Carro sin etiqueta; Puesto: Encargado de turno; Valor o condición: Retenido hasta identificar; Acción si no cumple: No ingresar al horno\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Lavado; Control: Paños; Puesto: Auxiliar de lavado; Valor o condición: Contacto separado de piso; Acción si no cumple: Reemplazar paño y registrar\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Taller; Control: Aviso de retorno; Puesto: Mantenimiento; Valor o condición: Prueba funcional documentada; Acción si no cumple: Mantener fuera de servicio\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Horneado; Control: Guías de carro; Puesto: Mantenimiento; Valor o condición: Lubricante correspondiente a la pieza; Acción si no cumple: Omitir y solicitar revisión si deformada\n[Hoja Controles de turno] Fecha: 2026-11-09; Área: Mostrador; Control: Lote con impresión tenue; Puesto: Responsable de mostrador; Valor o condición: Código legible en registro de origen; Acción si no cumple: Reponer etiqueta tras comprobar\n[Hoja Controles de turno] Fecha: 2026-11-10; Área: Taller; Control: Bitácora de cierre; Puesto: Encargado de turno; Valor o condición: Pendientes y retenidos entregados; Acción si no cumple: Completar entrega al turno entrante\n\n\n\n",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d17",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué puesto le toca registrar el cambio de orden de carga en mostrador?",
+  "respuesta": "El puesto responsable para registrar el cambio de orden de carga en mostrador es el responsable de mostrador.",
+  "cruda": "El puesto responsable para registrar el cambio de orden de carga en mostrador es el responsable de mostrador.",
+  "segundos": 2.962,
+  "seleccion": 2508,
+  "enviado": 6472,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 1077-1897, 2270-3097 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\nsponsable: Auxiliar de lavado; Periodo o condición: Al abrir; Registro requerido: Residuos, reserva y faltantes\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Revisar sacos abiertos; Puesto responsable: Encargado de turno; Periodo o condición: Al cierre; Registro requerido: Fecha, estado y lote\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Cruzar etiqueta con lote físico; Puesto responsable: Responsable de mostrador; Periodo o condición: Primer lote y cada cambio; Registro requerido: Código y lote confirmados\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Comprobar pesa patrón; Puesto responsable: Panadero de línea; Periodo o condición: Inicio del turno; Registro requerido: Identificación de báscula y lectura\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Identificar carros; Puesto responsable: Panade\n[... se omite texto ...]\nuxiliar de lavado; Periodo o condición: Cada preparación; Registro requerido: Paño de contacto y paño de piso\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Apartar saco con humedad; Puesto responsable: Encargado de turno; Periodo o condición: Cuando se detecta; Registro requerido: Lote y aviso\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Suspender entrega sin etiqueta legible; Puesto responsable: Responsable de mostrador; Periodo o condición: Si no se lee el lote; Registro requerido: Retención y aviso al encargado\n[Hoja Rutinas] Área: Taller; Equipo o tarea: Entrega de pendientes; Puesto responsable: Encargado de turno; Periodo o condición: Cada cambio de turno; Registro requerido: Equipos aislados y lotes retenidos\n\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Pan\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5531,
+   "used": [
+    {
+     "name": "acta_255.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1459,
+     "originalChars": 6617,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 3691,
+       "end": 4403
+      },
+      {
+       "start": 5136,
+       "end": 5867
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1809,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1076,
+       "end": 1897
+      },
+      {
+       "start": 2269,
+       "end": 3097
+      }
+     ]
+    },
+    {
+     "name": "acta_097.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 751,
+     "originalChars": 6785,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 4535,
+       "end": 5271
+      }
+     ]
+    },
+    {
+     "name": "acta_145.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 746,
+     "originalChars": 6709,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5227,
+       "end": 5957
+      }
+     ]
+    },
+    {
+     "name": "acta_232.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 766,
+     "originalChars": 6737,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2989,
+       "end": 3739
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d18",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cada cuántos días revisan el filtro de campana en el área de lavado?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 4.511,
+  "seleccion": 2796,
+  "enviado": 6639,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-2569, 3005-4255 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requerido: Guarda, cable, recipiente y observación\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Comparar pantalla y sonda; Puesto responsable: Panadero de línea; Periodo o condición: Inicio y mitad del turno; Registro requerido: Dos lecturas, hora y posición\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Inspección de burlete; Puesto responsable: Mantenimiento; Periodo o condición: Cada 7 días; Registro requerido: Estado y acción si hay grieta\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Lubricar guías del carro; Puesto responsable: Mantenimiento; Periodo o condición: Cada 14 días; Registro requerido: Producto aplicado y prueba\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Revisar filtro de campana; Puesto responsable: Mantenimiento; Periodo o condición: Cada 21 días; Registro requerido: Estado, limpieza y extracción\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Verificar bandejas de secado; Puesto responsable: Auxiliar de lavado; Periodo o condición: Al abrir; Registro requerido: Residuos, reserva y faltantes\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Revisar sacos abiertos; Puesto responsable: Encargado de turno; Periodo o condición: Al cierre; Registro requerido: Fecha, estado y lote\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Cruzar etiqueta con lote físico; Puesto responsable: Responsable de mostrador; Periodo o condición: Primer lote y cada cambio; Registro requerido: Código y lote confirmados\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Comprobar pesa patrón; Puesto responsable: Panadero de línea; Periodo o condición: Inicio del turno; Registro requerido: Identificación de báscula y lectura\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Identificar carros; Puesto responsable: Panadero de línea; Periodo o condición: Cada entrada; Registro requerido: Producto, lote y hora\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Registrar cambio de carga; Puesto responsable: Encargado de turno; Periodo o condición: Cuando cambia el orden; Registro requerido: Hora y motivo\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Separar paños por uso; Puesto responsable: Auxiliar de lavado; Periodo o condición: Cada preparación; Registro requerido: Paño de contacto y paño de piso\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Apartar saco con humedad; Puesto responsable: Encargado de turno; Periodo o condición: Cuando se detecta; Registro requerido: Lote y aviso\n\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n\n\n--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7471-8467 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nseparados de ingredientes y envases de venta.\n\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimient\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6018,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3820,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2569
+      },
+      {
+       "start": 3004,
+       "end": 4255
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1124,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7470,
+       "end": 8467
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1074,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7630,
+       "end": 8628
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 5.047,
+   "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 4256-5507 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Almacén seco; Control: Saco abierto; Puesto: Encargado de turno; Valor o condición: Cerrado, fechado y separado del muro; Acción si no cumple: Apartar si humedad o etiqueta ilegible\n[Hoja Controles de turno] Fecha: 2026-11-06; Área: Amasado; Control: Guarda de mezcladora; Puesto: Panadero de línea; Valor o condición: Firme antes de conectar; Acción si no cumple: Aislar y colocar aviso\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Horneado; Control: Cambio de orden; Puesto: Encargado de turno; Valor o condición: Hora y motivo anotados; Acción si no cumple: Actualizar tablero\n[Hoja Controles de turno] Fecha: 2026-11-07; Área: Fermentación; Control: Carro sin etiqueta; Puesto: Encargado de turno; Valor o condición: Retenido hasta identificar; Acción si no cumple: No ingresar al horno\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Lavado; Control: Paños; Puesto: Auxiliar de lavado; Valor o condición: Contacto separado de piso; Acción si no cumple: Reemplazar paño y registrar\n[Hoja Controles de turno] Fecha: 2026-11-08; Área: Taller; Control: Aviso de retorno; Puesto: Mantenimiento; Valor o condición: Prueba funcional documentada; Acción si no cumple: Mantener fuera de servicio\n\n\n",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d19",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué puesto le corresponde revisar la pesa patrón en el mostrador?",
+  "respuesta": "El puesto responsable de revisar la pesa patrón en el mostrador es el responsable de mostrador.",
+  "cruda": "El puesto responsable de revisar la pesa patrón en el mostrador es el responsable de mostrador.",
+  "segundos": 3.582,
+  "seleccion": 2505,
+  "enviado": 8829,
+  "contexto": "--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-2569, 3005-4255 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requerido: Guarda, cable, recipiente y observación\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Comparar pantalla y sonda; Puesto responsable: Panadero de línea; Periodo o condición: Inicio y mitad del turno; Registro requerido: Dos lecturas, hora y posición\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Inspección de burlete; Puesto responsable: Mantenimiento; Periodo o condición: Cada 7 días; Registro requerido: Estado y acción si hay grieta\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Lubricar guías del carro; Puesto responsable: Mantenimiento; Periodo o condición: Cada 14 días; Registro requerido: Producto aplicado y prueba\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Revisar filtro de campana; Puesto responsable: Mantenimiento; Periodo o condición: Cada 21 días; Registro requerido: Estado, limpieza y extracción\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Verificar bandejas de secado; Puesto responsable: Auxiliar de lavado; Periodo o condición: Al abrir; Registro requerido: Residuos, reserva y faltantes\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Revisar sacos abiertos; Puesto responsable: Encargado de turno; Periodo o condición: Al cierre; Registro requerido: Fecha, estado y lote\n[Hoja Rutinas] Área: Mostrador; Equipo o tarea: Cruzar etiqueta con lote físico; Puesto responsable: Responsable de mostrador; Periodo o condición: Primer lote y cada cambio; Registro requerido: Código y lote confirmados\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Comprobar pesa patrón; Puesto responsable: Panadero de línea; Periodo o condición: Inicio del turno; Registro requerido: Identificación de báscula y lectura\n[Hoja Rutinas] Área: Fermentación; Equipo o tarea: Identificar carros; Puesto responsable: Panadero de línea; Periodo o condición: Cada entrada; Registro requerido: Producto, lote y hora\n[Hoja Rutinas] Área: Horneado; Equipo o tarea: Registrar cambio de carga; Puesto responsable: Encargado de turno; Periodo o condición: Cuando cambia el orden; Registro requerido: Hora y motivo\n[Hoja Rutinas] Área: Lavado; Equipo o tarea: Separar paños por uso; Puesto responsable: Auxiliar de lavado; Periodo o condición: Cada preparación; Registro requerido: Paño de contacto y paño de piso\n[Hoja Rutinas] Área: Almacén seco; Equipo o tarea: Apartar saco con humedad; Puesto responsable: Encargado de turno; Periodo o condición: Cuando se detecta; Registro requerido: Lote y aviso\n\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7859,
+   "used": [
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 3820,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2569
+      },
+      {
+       "start": 3004,
+       "end": 4255
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1035,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2789,
+       "end": 3744
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1034,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 2783,
+       "end": 3738
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 985,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2943,
+       "end": 3852
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": null
+ },
+ {
+  "id": "d20",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Qué fecha aparece para la revisión del burlete en fermentación?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.743,
+  "seleccion": 2577,
+  "enviado": 11644,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n--- m2-r297/03_registro_turnos_y_rutinas.xlsx (PARCIAL: caracteres 1-160, 3005-4255 de 6205; lo demás NO lo tienes) ---\n[Hoja Rutinas] Área: Amasado; Equipo o tarea: Revisión de mezcladora; Puesto responsable: Panadero de línea; Periodo o condición: Cada apertura; Registro requer\n[... se omite texto ...]\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Amasado; Control: Pesa patrón; Puesto: Panadero de línea; Valor o condición: 500 g; Acción si no cumple: Retirar báscula si lectura inestable\n[Hoja Controles de turno] Fecha: 2026-11-03; Área: Fermentación; Control: Diferencia de lecturas; Puesto: Panadero de línea; Valor o condición: Registrar ambas; Acción si no cumple: Avisar si persiste en segunda comprobación\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Burlete; Puesto: Mantenimiento; Valor o condición: Sin grieta visible; Acción si no cumple: Reportar en el mismo turno\n[Hoja Controles de turno] Fecha: 2026-11-04; Área: Horneado; Control: Filtro de campana; Puesto: Mantenimiento; Valor o condición: Extracción sin pérdida; Acción si no cumple: Adelantar limpieza si cae la fuerza\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Lavado; Control: Bandeja de secado; Puesto: Auxiliar de lavado; Valor o condición: Reserva limpia disponible; Acción si no cumple: Apartar útiles si no hay reserva\n[Hoja Controles de turno] Fecha: 2026-11-05; Área: Mostrador; Control: Etiqueta inicial; Puesto: Responsable de mostrador; Valor o condición: Código coincide con lote; Acción si no cumple: Retener entrega y consultar\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10469,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1137,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1134,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7630,
+       "end": 8688
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1939,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 6800,
+       "end": 8659
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1411,
+     "originalChars": 6205,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 3004,
+       "end": 4255
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1619,
+     "originalChars": 3435,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1619
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1616,
+     "originalChars": 3429,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1616
+      }
+     ]
+    },
+    {
+     "name": "03_registro_turnos_y_rutinas_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1613,
+     "originalChars": 3423,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1613
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 4.494,
+   "contexto": "",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d21",
+  "clase": "ausente",
+  "pregunta": "¿Cuál es la temperatura objetivo única del horno para todos los productos?",
+  "respuesta": "No lo encontré en los archivos.",
+  "cruda": "No lo encontré en los archivos.",
+  "segundos": 3.352,
+  "seleccion": 2534,
+  "enviado": 10168,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 4693-5616 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n4. Horneado y enfriamiento\nAntes de precalentar, el panadero comprueba que el interior esté despejado, que el burlete no presente desprendimientos y que la ventilación esté libre. La receta de horno manda sobre la rutina general de carga. No se aumenta el ajuste para recuperar una demora sin revisar primero el estado de la cámara y la carga prevista. La bandeja se introduce con guantes secos; un guante húmedo transmite calor con rapidez y se cambia antes de continuar.\n\nEl encargado de turno organiza las cargas para evitar que un lote de menor tamaño quede detrás de una carga que requiera más tiempo. Cuando cambia el orden, la hora y el motivo se anotan en el tablero. Si la puerta no cierra de forma pareja, se detiene la carga nueva; si ya hay producto dentro, el operador informa al encargado y usa el procedimiento de apertura segura. Una puerta trabada no se fuerza con una palanca ni se golpea para asentarla.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8852,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1836,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3877,
+       "end": 5631
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1835,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 3876,
+       "end": 5629
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1051,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 4692,
+       "end": 5616
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1013,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4812,
+       "end": 5749
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1038,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 3866,
+       "end": 4826
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1039,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 3864,
+       "end": 4824
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1040,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 3870,
+       "end": 4830
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré en los archivos.",
+   "segundos": 3.01,
+   "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 8528-9392 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n7. Incidentes y registros\nAnte humo, olor eléctrico, fuga de agua cerca de conexiones o lesión, se detiene la operación afectada y se avisa al encargado. Si una condición requiere evacuación, se sigue la ruta señalizada y nadie vuelve a entrar para recuperar producto o herramientas. El encargado registra hora, área, equipo, personas de puesto involucradas, producto retenido y medidas tomadas. El registro describe hechos observables; no atribuye causas antes de la inspección.\n\nLas correcciones se escriben de modo que la anotación original siga siendo legible, con fecha y firma del puesto que corrige. No se borra una lectura para que coincida con el objetivo. La bitácora se entrega al turno entrante junto con pendientes, equipos aislados y lotes retenidos. Si no hubo novedad, se escribe “sin novedad” y se firma; dejar el campo vacío no significa lo mismo.\n\n### CONTEXT: END ###",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d22",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto es el costo autorizado para el repuesto de la mezcladora?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.644,
+  "seleccion": 2650,
+  "enviado": 9753,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 7518-8527 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\n6. Mantenimiento planificado\nLa lubricación de guías del carro de horno se realiza cada 14 días, siempre que la guía esté limpia y el producto lubricante corresponda a la pieza. Si la guía está deformada, se omite la lubricación y se solicita revisión. La inspección de burletes del horno se hace cada 7 días; una grieta que permita fuga visible se reporta el mismo turno, aunque la inspección semanal todavía no venza. El filtro de campana se revisa cada 21 días y se limpia antes si la extracción pierde fuerza o hay acumulación visible.\n\nMantenimiento registra equipo, fecha, hallazgo, acción, repuesto si aplica, responsable y prueba de retorno. El equipo intervenido lleva aviso hasta que mantenimiento complete la prueba funcional y el encargado reciba el aviso. Si la pieza de repuesto no coincide exactamente con el código de inventario, no se instala por semejanza. Las tareas que no se completan quedan asignadas con una fecha de seguimiento; no se marcan como terminadas para cerrar el formulario.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8429,
+   "used": [
+    {
+     "name": "02_protocolo_fallas_y_contingencias_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1119,
+     "originalChars": 6789,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 1271,
+       "end": 2249
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1424,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 1606,
+       "end": 2952
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1428,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 1616,
+       "end": 2962
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1114,
+     "originalChars": 6768,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 1267,
+       "end": 2242
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1137,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 7517,
+       "end": 8527
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1106,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 7681,
+       "end": 8708
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 7663,
+       "end": 8688
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 4.439,
+   "contexto": "",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d23",
+  "clase": "ausente",
+  "pregunta": "¿Con qué proveedor pedimos el detergente de limpieza?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 3.24,
+  "seleccion": 2334,
+  "enviado": 8345,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 5617-6630 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nEl producto sale a la zona de enfriamiento en carros separados por lote. No se cubre con material que retenga vapor mientras siga caliente. El responsable del mostrador recibe producto una vez que la etiqueta de lote esté colocada y la condición de enfriamiento permita el traslado. El panadero registra las piezas apartadas por color, forma o cocción insuficiente. Una corrección de horneado puede aplicarse únicamente si la ficha lo permite y el lote conserva su identificación.\n\n5. Limpieza y cierre\nAl cierre, el auxiliar de lavado retira residuos sólidos antes de aplicar agua o detergente. Las superficies de contacto se limpian con el producto autorizado y la concentración indicada en su etiqueta interna. No se mezclan químicos ni se trasvasan a botellas de bebida. Los útiles se enjuagan cuando corresponde, se dejan secar en su zona y se guardan sin contacto con el piso. El encargado verifica visualmente el resultado y firma la lista de cierre; una firma sin revisión no cuenta como verificación.\n\nLa \n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7083,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1141,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 5616,
+       "end": 6630
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1108,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5764,
+       "end": 6794
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1113,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5781,
+       "end": 6812
+      }
+     ]
+    },
+    {
+     "name": "acta_124.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 752,
+     "originalChars": 6663,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 1479,
+       "end": 2215
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1105,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5766,
+       "end": 6793
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1106,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 5764,
+       "end": 6791
+      }
+     ]
+    },
+    {
+     "name": "acta_181.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 758,
+     "originalChars": 6656,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2217,
+       "end": 2959
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré en los archivos proporcionados.",
+   "segundos": 3.027,
+   "contexto": "",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d24",
+  "clase": "ausente",
+  "pregunta": "¿Cuál es el teléfono externo para reportar una falla eléctrica?",
+  "respuesta": "No lo encontré en los archivos.",
+  "cruda": "No lo encontré en los archivos.",
+  "segundos": 2.982,
+  "seleccion": 2460,
+  "enviado": 9066,
+  "contexto": "--- m2-r297/02_protocolo_fallas_y_contingencias.pdf (PARCIAL: caracteres 1-2574 de 6659; lo demás NO lo tienes) ---\nProtocolo de fallas, contingencias y liberación de equipos\n\nDocumento ficticio de apoyo al manual. Aplicación en\nel taller de la Panadería de Prueba. Las columnas de\nla versión impresa se leen de arriba abajo; cada\nprocedimiento conserva su número aunque el texto\ncontinúe en la columna siguiente.\n\n1. Uso del protocolo. Este protocolo se activa cuando\nun equipo se comporta de forma distinta a la rutina\nregistrada, cuando una condición ambiental\ninterrumpe la producción o cuando se pierde\ninformación de lote. El puesto que detecta el hecho\ncomunica primero el riesgo inmediato y luego\ncompleta el registro. El orden evita que la búsqueda\nde un formulario retrase el aislamiento de un equipo.\n\nEl encargado de turno dirige la respuesta operativa.\nMantenimiento evalúa la condición mecánica o\neléctrica y determina qué prueba técnica falta. El\npanadero de línea protege la trazabilidad de las\nmasas y del producto; el auxiliar de lavado aparta\nútiles involucrados; el responsable de mostrador\nsuspende la entrega de los lotes indicados. Si el\nencargado no está en el área, el panadero de línea\ndetiene la actividad afectada y llama al encargado\nantes de reanudarla.\n\n2. Falla de mezcladora. Ante ruido de golpe, vibración\nnueva, olor a quemado o movimiento de la guarda, el\noperador deja de agregar ingredientes, detiene el\nciclo y desconecta con el mando de aislamiento\ndisponible. Coloca el aviso de equipo detenido y\ncomunica el lote en proceso. No intenta repetir el\nciclo para comprobar si “se le pasa”. Si el recipiente\nconserva masa y es seguro retirarlo, el encargado\ndecide si se transfiere a un recipiente identificado; el\ntraslado no autoriza combinarlo con una masa\nposterior.\n\nSi el único hallazgo es residuo adherido al recipiente\ny el equipo está detenido, aislado y frío, se sigue la\nlimpieza prevista. Esta excepción no aplica a un\nruido, vibración o alarma reportada. Mantenimiento\npuede pedir una fotografía interna del daño solo si el\nequipo está aislado y la toma no exige retirar una\nprotección. El aviso permanece colocado hasta que\nse documente la prueba funcional y el encargado\nregistre recepción.\n\n3. Desviación de cámara. Cuando la pantalla y la\nsonda no coinciden, el panadero de línea anota\nambas lecturas, hora y posición de la sonda. Si la\ndiferencia persiste en la segunda comprobación, se\navisa a mantenimiento y se identifica cada carro\nafectado. No se promedian las lecturas para decidir\nque el valor está dentro del rango. El encargado\npuede mover un carro a otra cámara previamente\nverificada, pero debe registrar el traslado y el tie\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8013,
+   "used": [
+    {
+     "name": "02_protocolo_fallas_y_contingencias.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2574,
+     "originalChars": 6659,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2574
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_7.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1110,
+     "originalChars": 6752,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 1263,
+       "end": 2236
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1119,
+     "originalChars": 6789,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 1271,
+       "end": 2249
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 688,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 8479,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1259,
+     "originalChars": 6740,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1259
+      }
+     ]
+    },
+    {
+     "name": "02_protocolo_fallas_y_contingencias_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1263,
+     "originalChars": 6753,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1263
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré en los archivos proporcionados.",
+   "segundos": 3.229,
+   "contexto": "",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ },
+ {
+  "id": "d25",
+  "clase": "ausente",
+  "pregunta": "¿De cuántos minutos es la fermentación estándar del pan base?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 4.82,
+  "seleccion": 2728,
+  "enviado": 8693,
+  "contexto": "--- m2-r297/01_manual_operacion_mantenimiento.txt (PARCIAL: caracteres 1-127, 3309-4692 de 9392; lo demás NO lo tienes) ---\nPANADERÍA DE PRUEBA — MANUAL DE OPERACIÓN Y MANTENIMIENTO\nEdición interna: 4.2 | Vigencia de referencia: 1 de noviembre de 2026\n[... se omite texto ...]\nPara la masa base, el orden de carga es agua, harina, levadura y sal, salvo que la ficha de producto indique una secuencia distinta. La sal no debe quedar concentrada sobre la levadura. Se raspa el recipiente solo con el equipo detenido y aislado. Al terminar cada amasado, el operador anota hora de inicio, hora de fin, número de lote y observación de consistencia; “normal” no reemplaza una descripción cuando hubo ajuste.\n\nLa cámara de fermentación se revisa al comienzo y a mitad del turno. La lectura de la pantalla se compara con la sonda de control, que se mantiene limpia y colocada según su guía. Si las dos lecturas difieren de manera persistente, se registra ambas y se informa a mantenimiento; no se cambia el valor objetivo para ocultar la diferencia. Los carros con masa sensible se identifican con producto, lote y hora de entrada. Una bandeja sin identificación se retira de la secuencia y se consulta al encargado antes de hornear.\n\nEl tiempo de fermentación depende de la ficha, la carga y la respuesta de la masa. Una interrupción breve de cámara no implica automáticamente descartar el lote: el encargado evalúa el tiempo fuera de condición y la apariencia, anota la decisión y evita mezclarlo con producto de otro lote. Si hay duda sobre inocuidad o trazabilidad, el lote queda retenido hasta que el responsable de calidad ficticio de turno revise la situación.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7713,
+   "used": [
+    {
+     "name": "01_manual_operacion_mantenimiento_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2107,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2954,
+       "end": 4983
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 990,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2952,
+       "end": 3864
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2114,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2962,
+       "end": 4994
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1511,
+     "originalChars": 9392,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 127
+      },
+      {
+       "start": 3308,
+       "end": 4692
+      }
+     ]
+    },
+    {
+     "name": "01_manual_operacion_mantenimiento_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 991,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 2952,
+       "end": 3864
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null,
+  "segunda": {
+   "rinde": true,
+   "aviso": null,
+   "respuesta": "No lo encontré.",
+   "segundos": 4.47,
+   "contexto": "",
+   "resultado": "abstencion",
+   "fallo": null
+  }
+ }
+]

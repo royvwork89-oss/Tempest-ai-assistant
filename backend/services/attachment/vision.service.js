@@ -17,6 +17,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const util = require('util');
+const { readTokens } = require('./vision.tokens');
 const execFileAsync = util.promisify(execFile);
 
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
@@ -625,7 +626,10 @@ async function describeImage(filePath, question = '', language = 'es') {
       if (lastSentenceEnd > 0) description = description.slice(0, lastSentenceEnd + 1);
     }
 
-    return { description, model: getVisionModel(), truncated };
+    const tokens = native
+      ? readTokens(data?.prompt_eval_count, data?.eval_count)
+      : readTokens(data?.usage?.prompt_tokens, data?.usage?.completion_tokens);
+    return { description, model: getVisionModel(), truncated, tokens };
 
   } finally {
     clearTimeout(timeout);

@@ -209,3 +209,16 @@ test('texto junto a los botones: solo números válidos', async () => {
   assert.strictEqual(usageText({ tokensIn: { a: 1 } }, 'user'), '');
   for (const value of [null, undefined, 'x', 5]) assert.strictEqual(usageText(value, 'user'), '');
 });
+
+test('total del chat: suma lo guardado y avisa lo que falta', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'modules', 'messageUsage.js'));
+  const { sumUsage, totalText } = await import('data:text/javascript;base64,' + source.toString('base64'));
+  const user = (tokensIn) => ({ role: 'user', usage: { tokensIn } });
+  const bot = (tokensOut) => ({ role: 'assistant', usage: { tokensOut, ms: 1 } });
+  assert.deepStrictEqual(sumUsage([user(1620), bot(24), user(2000), bot(100)]), { tokensIn: 3620, tokensOut: 124, missing: 0 });
+  assert.deepStrictEqual(sumUsage([{ role: 'user' }, bot(80)]), { tokensIn: 0, tokensOut: 80, missing: 1 });
+  assert.deepStrictEqual(sumUsage([user(500)]), { tokensIn: 500, tokensOut: 0, missing: 0 });
+  assert.deepStrictEqual(sumUsage([user('<b>'), bot(-1), null, 5]), { tokensIn: 0, tokensOut: 0, missing: 1 });
+  assert.strictEqual(totalText(sumUsage([{ role: 'user' }, { role: 'assistant' }])), '');
+  assert.strictEqual(totalText({ tokensIn: 3620, tokensOut: 124, missing: 2 }), 'Tokens de este chat: ≈3\u00a0620 entrada · ≈124 salida · incompleto: 2 respuestas sin dato');
+});

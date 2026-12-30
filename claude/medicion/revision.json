@@ -180,5 +180,144 @@
   "m4.d12": "acierto",
   "m4.d13": "acierto",
   "m3.d12": "acierto"
+ },
+ "cg-chica-base": {
+  "m1.d13": "acierto",
+  "m1.d14": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d4": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d6": "acierto",
+  "m4.d12": "acierto",
+  "m4.d13": "acierto"
+ },
+ "cg-300-base": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d11": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-todas": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-m4": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d12": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-m8": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-m12": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-fusion": {
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto"
+ },
+ "cg-300-a8": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m3.d12": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-af8": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d4": "acierto",
+  "m3.d12": "acierto",
+  "m4.d2": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-300-gana-1": {
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto"
+ },
+ "cg-300-gana-2": {
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto"
+ },
+ "cg-300-frr": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto"
+ },
+ "cg-300-rr4": {
+  "m1.d13": "acierto",
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto",
+  "m3.d11": "acierto",
+  "m4.d12": "acierto"
+ },
+ "cg-chica-gana": {
+  "m2.d9": "acierto",
+  "m2.d10": "acierto",
+  "m2.d12": "acierto",
+  "m2.d13": "acierto",
+  "m2.d14": "acierto"
  }
 }

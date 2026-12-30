@@ -18,7 +18,7 @@ const describeCalls = [];
 stub('../services/settings.service', { getHardwareProfile: () => 'laptop' });
 stub('../services/profiles/profile.service', { getActiveProfile: () => activeProfile });
 stub('../services/engine/python.sidecar', {
-  describe: async (args) => { describeCalls.push(args); return { description: 'Un triángulo azul. Y un texto cortad', truncated: true, timings: { load_ms: 10, generate_ms: 20 }, vram_peak_bytes: 123 }; },
+  describe: async (args) => { describeCalls.push(args); return { description: 'Un triángulo azul. Y un texto cortad', truncated: true, timings: { load_ms: 10, generate_ms: 20 }, vram_peak_bytes: 123, tokens: { input: 900, output: 40 } }; },
   unload: async () => true,
   peek: async () => ({ loaded: true, model: 'Qwen/Qwen3-VL-2B-Instruct' })
 });
@@ -47,6 +47,7 @@ test('con Python en el perfil, describe va al sidecar y recorta la frase cortada
   assert.strictEqual(out.description, 'Un triángulo azul.');
   assert.strictEqual(out.engine, 'python');
   assert.strictEqual(out.vramPeakBytes, 123);
+  assert.deepStrictEqual(out.tokens, { input: 900, output: 40 });
   assert.match(describeCalls[0].question, /¿Qué figura hay\?/);
   assert.strictEqual(describeCalls[0].maxNewTokens, 768);
   assert.strictEqual(describeCalls[0].language, 'es');

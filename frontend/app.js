@@ -43,7 +43,7 @@ import { initDubbing } from './modules/dubbing.js';
 import { initAttachments, getAttachedFiles, clearAttachedFiles } from './modules/attachments.js';
 import { initChat, ensureGeneralChatExists, autoResizeUserInput, isSendingMessage, resendMessage } from './modules/chat.js';
 import { stampRow, syncDayBars } from './modules/messageTime.js';
-import { showUsage } from './modules/messageUsage.js';
+import { showUsage, setUsageTotal } from './modules/messageUsage.js';
 import { initMessageActions } from './modules/messageActions.js';
 import { refreshChatDocuments } from './modules/chatDocuments.js';
 import { initDevPanel, handleDebugEvent } from './modules/devPanel.js';
@@ -254,6 +254,7 @@ function renderWelcomeScreen() {
     </div>
   `;
   refreshChatDocuments();
+  setUsageTotal([]);
 }
 
 /**
@@ -313,6 +314,7 @@ async function loadChatHistory() {
     }
 
     refreshChatDocuments();
+    setUsageTotal([]);
     const requested = getChatState();
     const data = await getChatHistory();
     const current = getChatState();
@@ -346,6 +348,7 @@ async function loadChatHistory() {
       }
     });
     syncDayBars(chatBox);
+    setUsageTotal(data.history);
   } catch (error) {
     console.error('No se pudo cargar el historial:', error);
   }

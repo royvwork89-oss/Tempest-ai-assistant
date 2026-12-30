@@ -226,7 +226,8 @@ async function extractImage(file, question = '', language = 'es', { noVision = f
         truncated: !!vision.truncated,
         meta: {
           ocrAttempted: true, error: err.message,
-          visionAttempted, visionUsed: true, visionModel: vision.model, truncated: !!vision.truncated
+          visionAttempted, visionUsed: true, visionModel: vision.model, truncated: !!vision.truncated,
+          visionTokens: vision.tokens || null
         }
       };
     }

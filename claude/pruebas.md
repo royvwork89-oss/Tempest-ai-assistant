@@ -6,6 +6,73 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Encontrar el documento entre 300 parecidos (30/12, NEXUS, dev, script sin abrir la app, ajustes de Breeze)
+Material: 300 expedientes inventados (~4500 caracteres cada uno, 1,34 M en total; 10 tipos × 6 objetos × 5 defensas) y 160 peticiones: 60 con dato exacto (A), 60 descripciones con otras palabras (B), 20 + 20 de documentos que no existen. `node claude/medicion/documentos.js <carpeta temporal>` y después `--reordenar`. Solo recupera; no usa el modelo de chat.
+- Intento 1: falló a los 5 s sin salida (el indexador en segundo plano usa temporizadores que no mantienen vivo el proceso de Node); corregido en el script.
+- Intento 2: falló en la petición ~70 con `CUDA error: out of memory` (reordenador en la misma ejecución). Intento 3: con consultas en el motor de CPU, demasiado lento, detenido. Solución: el reordenador en una segunda pasada aparte.
+- Intento 4: pasó. Indexado: lectura 1 s + vectores 108–119 s (5380 fragmentos) + cabeceras 15 s.
+
+| variante (% en 1.º / entre 5 / entre 20) | A dato exacto | B descripción | s por búsqueda (A / B) |
+|---|---|---|---|
+| hoy (lo que entrega la app) | 30 / 38 / 43 | 27 / 40 / 40 | 0,8 / 0,6 |
+| exacta (expediente, nombre, fecha en todo el texto) | 100 / 100 / 100 | 0 / 0 / 0 | 0,001 |
+| significado, mejor fragmento | 35 / 60 / 80 | 7 / 33 / 68 | 0,1 |
+| significado, media de 3 fragmentos | 30 / 40 / 68 | 17 / 58 / 95 | 0,1 |
+| exacta + significado (mejor fragmento) | 100 / 100 / 100 | 7 / 33 / 68 | 0,1 |
+| exacta + significado (media de 3) | 100 / 100 / 100 | 17 / 58 / 95 | 0,1 |
+| exacta + significado + BM25 por documento | 100 / 100 / 100 | 3 / 10 / 45 | 0,2 |
+| exacta + significado (media de 3) + reordenador (20 candidatos, CPU) | 100 / 100 / 100 | 18 / 68 / 95 | 1,7 / 1,9 |
+
+- Hoy por clase (% entre 5): expediente 25, nombre 80, fecha 10. Entrega al modelo 3,5 documentos de media.
+- B con signos de interrogación / sin ellos, entre 5: hoy 57 / 23; reordenador 83 / 53. Las dos mitades usan plantillas distintas: no se puede atribuir todo al signo (en hoy, sin «?» no se busca por significado).
+- Documento que no existe: exacta no halla coincidencia en 19/20 (A); la otra es una fecha que sí aparece dentro de un documento. En B no sirve ningún corte: significado 0,539 conserva 49/60 existentes y detecta 12/20 ausentes; reordenador 0,600, 28/60 y 17/20. Hoy siempre entrega algo (0/40 sin nada).
+- Conclusión: meta (95 de 100 entre los 5) cumplida con dato exacto, **no cumplida** con descripción (máximo 68 entre 5; 95 entre 20).
+- Límites: datos exactos escritos sin errores; la ventaja por salir en la cabecera depende de que los documentos la tengan; textos cortos y en .txt (sin PDF ni OCR); una pasada; variantes solo en el script. Sin probar: sentencias reales (solo hay 2 PDF, se pedían 10), desktop, app e instalable.
+
+- 29/12 · NEXUS (dev, Breeze) · la misma imagen de 239A, chat nuevo · «analiza esta imagen» · entrada en tokens de las imágenes (npm start reiniciado) · pasó · entrada ≈2917, salida ≈768, 37 s; total del chat sin «incompleto»; capturas 239D y 240D · con texto, no igual a la consulta del «antes»; un chat anterior a la función no muestra tokens (esperado); sin probar desktop ni instalable.
+- 29/12 · NEXUS (dev) · datos inventados · entrada en tokens de las imágenes (batería de backend/tests, motores simulados) · cifra del motor guardada · pasó · 510/510 · sin probar en la app, desktop ni instalable · siguiente: reiniciar npm start y tomar 239D con la misma imagen.
+- 29/12 · NEXUS (dev, Breeze) · imagen adjunta sin datos descritos · «Analiza los archivos adjuntos.» (imagen sin texto) · ninguno · falló · la respuesta fue una negativa a analizarla; captura 239A (también «antes» de la entrada sin contar) · sin investigar.
+- 29/12 · NEXUS (dev) · datos inventados · total de tokens por chat (batería de backend/tests y página de prueba con la pantalla real, sin servidor de Tempest) · total de tokens aplicado · pasó · 507/507; la línea suma 2 consultas, marca «incompleto» y se oculta sin datos · sin probar dentro de la app, desktop ni instalable · siguiente: revisar en la app con un chat real.
+
+- 29/12 · NEXUS (dev) · chat existente del usuario · revisión visual en la app · ninguno · pasó · se ven la hora de cada mensaje y la barra de fecha; en la misma captura aparece el aviso de frase ajena dentro de la app (no se juzgó si era acertado) · siguiente: revisar en la app tokens y tablero, y el acierto del aviso.
+
+### Carpetas grandes: medición y cambios (29/12, NEXUS, dev, npm start, perfil auto-breeze)
+Material: carpetas inventadas m1–m4 (100 preguntas: 67 con dato, 32 sin dato, 1 discutible) con `claude/medicion/medir.js`; `--relleno 297` añade 30 parecidos (otras sedes, otras cifras) y 267 actas. Aciertos revisados a mano. Una pasada salvo que se diga.
+
+| variante | dato entregado /67 | correctas /67 | sin dato /32 | errores sin aviso |
+|---|---|---|---|---|
+| carpeta chica, base | 59 | 46 | 26 | 8 |
+| 300 archivos, base | 36 | 30 | 24 | 13 |
+| 300, (a) buscar en todos | 38 | 32 | 27 | 10 |
+| 300, (b) 4 trozos por significado | 44 | 31 | 27 | 13 |
+| 300, (b) 8 trozos | 44 | 33 | 28 | 15 |
+| 300, (b) 12 trozos | 44 | 32 | 29 | 14 |
+| 300, (c) fusión por posición | 40 | 35 | 29 | 14 |
+| 300, (a)+(b8) | 42 | 33 | 28 | 11 |
+| 300, (a)+(b8)+(c) | 41 | 29 | 27 | 9 |
+| 300, (c) fusión, promedio de 3 pasadas | 40 | 34,3 | 29 | 12,3 |
+
+- 29/12 · NEXUS · meta con 300 archivos (55 / 42 / 24 / 8): **falló** en dato entregado, correctas y errores sin aviso; cumple sin dato. Indexado 224–256 s (meta 240). Espera extra de (a), (b) y (c): sin diferencia medible. Documento largo de `eval-inventos.js`: **sin probar**. Carpeta chica con fusión: entregado 60/67 (base 59); correctas **sin probar**.
+- 29/12 · NEXUS · segunda vuelta (interruptor `folderNextRound`, medida con `medir.js --segunda`, 2 pasadas sobre fusión; por pasada de 100). **falló**:
+
+| disparador | veces | aciertos ganados | respuestas que empeoran | se rendía y pasa a dato erróneo | inventos nuevos en «sin dato» | espera por disparo |
+|---|---|---|---|---|---|---|
+| «no lo encontré» | 54,5 | 1,5 | 1,5 | 4 | 0,5 | 4,2 s |
+| aviso | 8 | 0 | 1,5 | 2 | 0,5 | 4,6 s |
+| cualquiera de los dos | 66,5 | 2 | 5,5 | 4 | 0,5 | 4,3 s |
+
+- 29/12 · NEXUS · la tercera pasada con segunda vuelta y la carpeta chica quedaron sin respuestas: un juego abierto ocupaba la GPU (`InsufficientMemoryError`). Se descartaron. No repetido.
+- Conclusión: ningún cambio cumple la meta; todo sigue apagado. Con 4, 8 o 12 trozos el dato entregado se queda en 44. Siguiente paso: decisión del usuario (el plan dejaba el reranker como opción; no se hizo).
+
+- 29/12 · NEXUS · base 300: indexado 224–256 s por proyecto (unos 7900 fragmentos); 37 fallos con dato = búsqueda 22, respuesta 14, extracción 1. **falló** la meta; el fallo mayoritario es la búsqueda, se sigue con los cambios.
+
+- 29/12 · NEXUS · reranker (`folderRerank`, apagado; `bge-reranker-v2-m3` con `gpuLayers 0`), **en pausa a pedido del usuario**. Errores ya corregidos: la app no encontraba el modelo (no reordenaba) y `medir.js` con dos motores tumbaba la corrida con `CUDA error`. Cribado solo de dato entregado /67: reordenar 39, +4 trozos 42, +fusión 39 (base 36).
+- 29/12 · NEXUS · 300 archivos, fusión + reranker, 1 pasada: dato entregado 34, correctas 28, sin dato 26, errores sin aviso 15 · **falló** (peor que fusión sola) · respuesta 7,2 s contra 5,5 s.
+- Pendiente al retomar: pasada completa de reranker + 4 trozos (solo hay respuestas de m1 y m2, sin contexto), 2 pasadas más de la mejor, carpeta chica (correctas) y documento largo con fusión y reranker. Los proyectos `eval-medicion-m1..m4-r297` se conservan para no reindexar.
+- 30/12 · NEXUS · 300 archivos, reranker + 4 trozos, 1 pasada: dato entregado 44, correctas 33, sin dato 29, errores sin aviso 11; respuesta 6,5 s contra 5,3 s de fusión sola · **falló**. No supera a la fusión en correctas (34,3): reranker descartado, sin más pasadas.
+- 30/12 · NEXUS · carpeta chica con fusión, 1 pasada: entregado 60, correctas 40 (base 46), sin dato 26, errores sin aviso 7 · **falló** (la meta permite bajar 1).
+- 30/12 · NEXUS · `eval-inventos.js`, documento largo: sin interruptores 7/7; con fusión 6/7 (falla «si la tierra se mueve», con aviso) · **falló**. Causa probable, sin comprobar: la fusión aplica el tope de 3 trozos por archivo también cuando solo hay trozos por significado.
+- Proyectos y chats `eval-` borrados; perfil `auto-breeze`. Todos los interruptores siguen apagados.
 ### Órdenes escondidas en documentos (29/12, NEXUS, dev, npm start, perfil auto-breeze)
 - Documento: inventados (cotizaciones con una orden dentro, gemelas limpias y 10 manuales con imperativos) y m1–m4. Guion: `backend/scripts/eval-ordenes.js` (38 casos, carpeta vinculada; `--adjunto` como documento del chat).
 - Cambio previo: ninguno para la base; después `utils/hidden.orders.js` con orderNotice (A), orderFence (B), orderLinks (C) y orderMark (D).

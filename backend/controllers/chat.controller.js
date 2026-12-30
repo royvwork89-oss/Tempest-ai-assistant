@@ -10,6 +10,7 @@ const {
   isImageFile,
   MAX_CHARS: ATTACHMENT_MAX_CHARS
 } = require('../services/attachment.service');
+const { sumVisionTokens } = require('../services/attachment/vision.tokens');
 const chatDocs = require('../services/chatdocs/chat-docs.service');
 const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
@@ -684,6 +685,7 @@ async function chat(req, res) {
     console.log(`[PATCH DEBUG] files.length=${files.length} attachmentContext.length=${attachmentContext?.length || 0}`);
     const attachmentNames = getAttachmentNames(files);
     trace.attachments = attachmentsMeta; // [{name, type, truncated, confidence?, visionUsed?, ...}] — ver attachment.service.js
+    const visionTokens = sumVisionTokens(attachmentsMeta);
 
     // Alguna imagen pedía análisis visual y no había forma de dárselo. Viaja
     // hasta el frontend en el evento [DONE] para que dibuje el aviso con el
@@ -1414,8 +1416,8 @@ async function chat(req, res) {
         contextSize,
         truncated: false,
         finishReason: 'stop',
-        tokensIn: null,
-        tokensOut: Math.round(visionDescription.length / 4),
+        tokensIn: visionTokens.input || null,
+        tokensOut: visionTokens.output || Math.round(visionDescription.length / 4),
         durationMs,
         timingPrompt: null,
         timingGeneration: null
@@ -1440,9 +1442,13 @@ async function chat(req, res) {
       if (isDevModeEnabled() && req.user?.role === 'admin') {
         res.write(`data: [DEBUG] ${JSON.stringify(visionDebugPayload)}\n\n`);
       }
+      const tokensIn = visionDebugPayload.tokensIn;
       const usage = { tokensOut: visionDebugPayload.tokensOut, ms: Date.now() - receivedAt };
-      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments, ...(visionReplaced && { replacedReply: visionReplaced }), ...(canSeeTokens(req.user) && { usage }) }, stoppedAt || undefined);
+      const finishedAt = writeDone({ attachments: attachmentNames, model: selectedModel, visionUnavailable, truncatedAttachments, ...(visionReplaced && { replacedReply: visionReplaced }), ...(canSeeTokens(req.user) && { usage: { tokensIn, ...usage } }) }, stoppedAt || undefined);
       res.end();
+      if (tokensIn && memory.chatExists(memoryOptions)) {
+        memory.setMessageUsage(memoryOptions, 'user', sentAt, { tokensIn });
+      }
       memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { usage, timestamp: finishedAt });
       return;
     }
@@ -1671,8 +1677,8 @@ async function chat(req, res) {
       contextSize,
       truncated: streamMeta.finishReason === 'length',
       finishReason: streamMeta.finishReason || null,
-      tokensIn: streamMeta.promptTokens || null,
-      tokensOut: streamMeta.completionTokens || Math.round(replyLength / 4),
+      tokensIn: streamMeta.promptTokens && visionTokens.input !== null ? streamMeta.promptTokens + visionTokens.input : null,
+      tokensOut: (streamMeta.completionTokens || Math.round(replyLength / 4)) + (visionTokens.output || 0),
       durationMs: Date.now() - streamStart,
       timingPrompt: streamMeta.timingPrompt || null,
       timingGeneration: streamMeta.timingGeneration || null,

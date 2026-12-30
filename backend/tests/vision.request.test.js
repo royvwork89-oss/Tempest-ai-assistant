@@ -18,7 +18,10 @@ test('la petición de visión lleva la pregunta y en laptop fija repeat_penalty'
   t.mock.method(global, 'fetch', async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
     const message = { content: 'Un círculo.' };
-    return { ok: true, json: async () => ({ message, choices: [{ message }] }) };
+    const counts = calls.length < 3
+      ? { prompt_eval_count: 800, eval_count: 30, usage: { prompt_tokens: 700, completion_tokens: 20 } }
+      : {};
+    return { ok: true, json: async () => ({ message, choices: [{ message }], ...counts }) };
   });
 
   const laptop = await describeImage(file, '¿Qué figuras hay?');
@@ -31,4 +34,7 @@ test('la petición de visión lleva la pregunta y en laptop fija repeat_penalty'
   const desktop = await describeImage(file);
   assert.strictEqual(desktop.description, 'Un círculo.');
   assert.match(calls[1].url, /\/v1\/chat\/completions$/);
+  assert.deepStrictEqual(laptop.tokens, { input: 800, output: 30 });
+  assert.deepStrictEqual(desktop.tokens, { input: 700, output: 20 });
+  assert.deepStrictEqual((await describeImage(file)).tokens, { input: null, output: null });
 });

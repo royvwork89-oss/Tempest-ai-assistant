@@ -217,3 +217,15 @@ QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendiente
 [tokens y tablero de uso · agente, 28/12 NEXUS] LIBERADOS (494 pruebas, sin commit). Turno: app cerrada, puertos 3005 y 9222 libres, usuario eval- y sus datos borrados.
 [ordenes escondidas · agente, 28/12 NEXUS] RESERVADOS: utils/hidden.orders.js (nuevo), scripts/eval-ordenes.js (nuevo) y eval-inventos.js, tests/hidden.orders.test.js (nuevo), services/context/assembler.js y context.service.js, attachment.service.js, chatdocs/chat-docs.service.js, controllers/chat.controller.js, frontend/modules/fileLinks.js y messageRenderer.js, claude/medicion/medir.js, contratos.md. Turno: app abierta, puertos 3005 y 9222, GPU.
 [ordenes escondidas · agente, 29/12 NEXUS] LIBERADOS (506 pruebas, sin commit; añadido utils/experiments.js). Turno: app cerrada, puertos 3005 y 9222 libres, proyectos y chats eval- borrados.
+[tokens de imagen · agente, 29/12 NEXUS] RESERVADOS: controllers/chat.controller.js, contratos.md, services/attachment/vision.service.js, vision.tokens.js (nuevo), extractors/image.extractor.js, frontend/modules/messageUsage.js, tests.
+[tokens de imagen · agente, 29/12 NEXUS] LIBERADOS (510 pruebas, sin commit, sin probar en la app).
+
+[carpetas grandes · agente, 29/12 NEXUS] RESERVADOS: claude/medicion/ (medir.js, relleno.js nuevo, clasificar.js, revision.json), utils/experiments.js, services/context/{file.selector,folder.index,assembler}.js, tests/context.files.test.js, tests/folder.fragments.test.js; contratos.md solo si hace falta (añadir líneas). Turno: app, puerto 3005, GPU.
+[carpetas grandes · agente, 29/12 NEXUS] LIBERADOS (515 pruebas, sin commit). Turno: app cerrada, puerto 3005 libre, proyectos eval- borrados y verificados.
+
+[reranker carpetas · agente, 29/12 NEXUS] RESERVADOS: claude/medicion/, utils/experiments.js, services/context/{assembler,file.selector,folder.index,folder.rerank(nuevo)}.js, tests/folder.rerank.test.js (nuevo). Turno: app, 3005, GPU cuando el juego del usuario la libere.
+[reranker carpetas · agente, 29/12 NEXUS] EN PAUSA (a pedido del usuario): archivos y turno LIBERADOS, app cerrada, 3005 y GPU libres; proyectos eval-medicion-*-r297 conservados a propósito (sin commit).
+[reranker carpetas · agente, 30/12 NEXUS] RETOMADO: RESERVADOS claude/medicion/ y services/context/ (los mismos del 29/12). Turno: app, 3005, GPU.
+[reranker carpetas · agente, 30/12 NEXUS] LIBERADOS (sin commit). App cerrada, 3005 y GPU libres, proyectos y chats eval- borrados.
+[buscar documento entre 300 · agente, 30/12 NEXUS] RESERVADOS: claude/medicion/documentos.js y corpus.documentos.js (nuevos), claude/medicion/resultados/doc-*, entradas propias en pruebas.md y avance.md. Turno: GPU (sin app ni puerto 3005).
+[buscar documento entre 300 · agente, 30/12 NEXUS] LIBERADOS (sin commit, código de la app sin cambios). GPU libre; no se abrió la app, el puerto 3005 ni se crearon proyectos.

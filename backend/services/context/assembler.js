@@ -6,6 +6,7 @@ const linkedFolderProvider = require('./providers/linked-folder.provider');
 const { budget }           = require('./budgeter');
 const { selectFiles, wantsMeaning, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderIndex          = require('./folder.index');
+const folderRerank         = require('./folder.rerank');
 const { isSmallTalk }      = require('../chatdocs/chat-docs.retriever');
 const { createGuard }      = require('../../utils/hidden.orders');
 const { isOn }             = require('../../utils/experiments');
@@ -38,16 +39,44 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });
   const fileBlocks = [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash));
   const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > Math.min(filesMax, SMALL_PROJECT_CHARS);
-  const meaning = large && wantsMeaning(question)
-    ? await folderIndex.rankFragments({ projectDataPath, blocks: fileBlocks, question })
+  const limit = [12, 8, 4].find((n) => isOn(`folderMeaning${n}`));
+  const nextRound = isOn('folderNextRound');
+  const count = limit || 4;
+  const reranking = isOn('folderRerank');
+  const fusion = isOn('folderFusion');
+  const ranked = large && wantsMeaning(question)
+    ? await folderIndex.rankFragments({ projectDataPath, blocks: fileBlocks, question, limit: reranking ? folderRerank.CANDIDATES : nextRound ? count * 2 : limit })
     : [];
-  const files = selectFiles({
+  const textOf = (relPath, start, end) => `${relPath}\n${fileBlocks.find((b) => b.relPath === relPath)?.content.slice(start, end) || ''}`;
+  const select = (meaning, skip, reorder) => selectFiles({
     preferred,
     meaning,
+    skip,
     blocks: fileBlocks,
     question,
     maxChars: filesMax,
+    allWords: isOn('folderAllWords'),
+    moreMeaning: !!limit && !(reranking && fusion),
+    fusion,
+    reorder,
   });
+  let files;
+  if (reranking && ranked.length > 0 && fusion) {
+    let found = [];
+    select(ranked, undefined, (items) => (found = items));
+    const ordered = await folderRerank.rerank({ question, items: found, textOf: (i) => textOf(i.file.relPath, i.start, i.end) });
+    const key = (i) => `${i.file.relPath}:${i.start}:${i.end}`;
+    const place = new Map(ordered.map((i, n) => [key(i), n]));
+    files = select(ranked, undefined, (items) => items.slice().sort((a, b) => place.get(key(a)) - place.get(key(b))));
+  } else if (reranking && ranked.length > 0) {
+    const ordered = await folderRerank.rerank({ question, items: ranked, textOf: (m) => textOf(m.relPath, m.start, m.end) });
+    files = select(ordered.slice(0, count));
+  } else files = select(nextRound ? ranked.slice(0, count) : ranked);
+  if (nextRound) {
+    const sent = files.blocks.map(({ relPath, ranges }) => ({ relPath, ranges }));
+    const unused = ranked.filter((m) => !sent.some((s) => s.relPath === m.relPath && s.ranges.some((r) => m.start < r.end && r.start < m.end)));
+    files = select(unused.slice(0, count), sent);
+  }
   const filesSent = new Set(files.blocks.map((b) => b.hash).filter(Boolean));
   const others = [...fsBlocks, ...snapshotBlocks.filter((b) => !filesSent.has(snapshotHash.get(b.relPath)))];
   const remaining = maxChars - files.report.sentChars - files.note.length;

@@ -81,3 +81,13 @@ test('con muchos fragmentos se indexa aparte y con pocos al preguntar', async ()
   indexer.setTiming();
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('el número de trozos por significado se puede pedir', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag-n-'));
+  const blocks = Array.from({ length: 12 }, (_, i) => block(`t${i}.txt`, 10, 'taller'));
+  const embedder = fakeEmbedder([]);
+  const args = { projectDataPath: dir, blocks, question: '¿Dónde está el taller?', config, embedder };
+  assert.equal((await folderIndex.rankFragments(args)).length, 4);
+  assert.equal((await folderIndex.rankFragments({ ...args, limit: 8 })).length, 8);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

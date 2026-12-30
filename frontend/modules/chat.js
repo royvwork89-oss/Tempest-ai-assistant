@@ -12,7 +12,7 @@ import { setActiveChat, getChatState } from '../chatState.js';
 import { progressLabel } from './messageRenderer.js';
 import { showSources } from './sourcesView.js';
 import { stampRow, syncDayBars } from './messageTime.js';
-import { showUsage } from './messageUsage.js';
+import { showUsage, addUsageTurn } from './messageUsage.js';
 import { showAnalysis } from './analysisView.js';
 import {
   addMessage,
@@ -239,6 +239,7 @@ async function sendMessage(override = null) {
 
       if (data.ok && data.document) {
         showTime(chatBox, addDocumentCard(chatBox, data.document), new Date());
+        addUsageTurn(null);
 
         const documentSummary = [
           '📄 Documento generado',
@@ -340,6 +341,7 @@ async function sendMessage(override = null) {
         showAnalysis(bubble, data.analysis);
         showSources(bubble, data.sources);
       }
+      if (fullText || data.ok === true) addUsageTurn(data.usage);
 
       // Alguna imagen adjunta necesitaba análisis visual y no estaba
       // disponible. El aviso lo dibujamos nosotros, después de la respuesta

@@ -13,12 +13,15 @@ const MIN_HEAD_CHARS = 400;
 const MIN_SAMPLE_CHARS = 700;
 const MAX_LIST_CHARS = 1000;
 const SMALL_PROJECT_CHARS = 6000;
+const PREFERRED_BOOST = 1.25;
+const RRF_K = 60;
+const MAX_HEADING_CHARS = 160;
 const FILES_WORD_RE = /\b(archivos?|documentos?|carpeta|proyecto)\b/i;
 const FILLER = new Set(['resume', 'resumen', 'resumir', 'resumeme', 'lista', 'listar', 'listame', 'enlista',
   'tema', 'punto', 'principal', 'principales', 'clave', 'idea', 'general', 'proyecto', 'carpeta', 'contenido', 'contexto']);
 
 const size = (ranges) => ranges.reduce((sum, r) => sum + r.end - r.start, 0);
-const overlaps = (file, c) => file.ranges.some((r) => c.start < r.end && r.start < c.end);
+const overlaps = (file, c) => [...file.ranges, ...(file.skip || [])].some((r) => c.start < r.end && r.start < c.end);
 
 function dedupe(blocks) {
   const byKey = new Map();
@@ -56,9 +59,18 @@ function takeSample(file, cap) {
   for (const i of indexes) file.ranges.push({ start: file.chunks[i].start, end: file.chunks[i].end });
 }
 
-function takeRanked(files, question, { room, limit, perFile }) {
+function rankPool(files, question, prefer) {
   const pool = files.flatMap((file) => file.chunks.filter((c) => !overlaps(file, c)).map((c) => ({ ...c, file })));
-  const { ranked } = retriever.rankChunks(pool, question);
+  let { ranked } = retriever.rankChunks(pool, question);
+  if (prefer?.size) {
+    ranked = ranked.map((r) => ({ ...r, score: r.score * (prefer.has(pool[r.index].file) ? PREFERRED_BOOST : 1) }))
+      .sort((a, b) => b.score - a.score);
+  }
+  return { pool, ranked };
+}
+
+function takeRanked(files, question, { room, limit, perFile, prefer }) {
+  const { pool, ranked } = rankPool(files, question, prefer);
   const counts = new Map();
   const taken = [];
   let used = 0;
@@ -73,6 +85,55 @@ function takeRanked(files, question, { room, limit, perFile }) {
     taken.push(c);
   }
   return { taken, used, matched: ranked.length > 0 };
+}
+
+const covered = (file, start, end) => mergeRanges(file.ranges)
+  .reduce((sum, r) => sum + Math.max(Math.min(r.end, end) - Math.max(r.start, start), 0), 0);
+
+function headingEnd(content) {
+  const match = content.match(/^\s*[^\n]*(\n[^\n]+)?/);
+  return Math.min(match ? match[0].length : 0, MAX_HEADING_CHARS);
+}
+
+// Fusión por posición (RRF): un trozo que sale en las dos listas suma las dos, y entra una sola vez.
+function takeFused(files, pool, words, meaning, { room, limit, perFile, prefer, reorder }) {
+  const items = [];
+  const add = (list, ranked) => ranked.forEach(({ file, start, end }, rank) => {
+    const score = 1 / (RRF_K + rank + 1);
+    const same = items.find((i) => i.file === file && start < i.end && i.start < end);
+    if (!same) items.push({ file, start, end, score, lists: new Set([list]) });
+    else if (!same.lists.has(list)) {
+      Object.assign(same, { start: Math.min(same.start, start), end: Math.max(same.end, end), score: same.score + score });
+      same.lists.add(list);
+    }
+  });
+  if (words) {
+    const lexical = rankPool(pool, words, prefer);
+    add('words', lexical.ranked.filter((r) => r.score >= lexical.ranked[0].score * MIN_SCORE_RATIO).map((r) => lexical.pool[r.index]));
+  }
+  add('meaning', meaning.map((m) => ({ ...m, file: files.find((f) => f.relPath === m.relPath) })).filter((m) => m.file));
+  items.sort((a, b) => b.score - a.score);
+
+  const counts = new Map();
+  const taken = [];
+  const order = [];
+  let used = 0;
+  for (const item of reorder ? reorder(items) : items) {
+    if (taken.length >= limit) break;
+    const { file, start, end } = item;
+    const count = counts.get(file) || 0;
+    const head = file.ranges.length === 0 && start > 0 ? Math.min(headingEnd(file.content), start) : 0;
+    const cost = end - start - covered(file, start, end) + head;
+    if (count >= perFile || cost === head || used + cost > room) continue;
+    if (head) file.ranges.push({ start: 0, end: head });
+    file.ranges.push({ start, end });
+    counts.set(file, count + 1);
+    used += cost;
+    if (!order.includes(file)) order.push(file);
+    const index = file.chunks.findIndex((c) => c.start < end && start < c.end);
+    taken.push({ file, index });
+  }
+  return { taken, used, matched: items.length > 0, order };
 }
 
 function takeAlways(files, question, budget) {
@@ -114,8 +175,8 @@ function wantsMeaning(question = '') {
   return String(question).includes('?') && retriever.tokenize(question).some((w) => !FILLER.has(w));
 }
 
-function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [] }) {
-  const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], chunks: retriever.splitIntoChunks(b.content) }));
+function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [], allWords = false, moreMeaning = false, fusion = false, skip = [], reorder }) {
+  const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], skip: skip.filter((s) => s.relPath === b.relPath).flatMap((s) => s.ranges), chunks: retriever.splitIntoChunks(b.content) }));
   const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
   if (files.length === 0) return { blocks: [], note: '', report };
 
@@ -126,6 +187,8 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
   const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
   const named = files.filter((f) => f.includeWhenMentioned && findNamedDocument(question, [f]));
   let note = '';
+  let order = [];
+  let fused = false;
   const entries = files.map((f) => ({ file: f, relPath: f.relPath, description: f.description ?? folderMap.describe({ ext: path.extname(f.relPath), content: f.content }) }));
   const listed = named.length === 0 ? folderMap.inventory(question, entries) : null;
   const chosen = preferred.map((p) => files.find((f) => f.relPath === p)).filter(Boolean);
@@ -151,12 +214,22 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
       left -= first.taken.length;
       room -= first.used;
     }
-    const pool = chosen.length > 0 ? chosen : files;
+    const pool = chosen.length > 0 && !allWords ? chosen : files;
+    const prefer = allWords ? new Set(chosen) : null;
     // Se aparta sitio para el fragmento más parecido por significado, o las palabras lo llenan todo.
-    const reserved = meaning.length > 0 ? meaning[0].end - meaning[0].start : 0;
-    const forWords = { room: Math.max(room - reserved, 0), limit: left, perFile: MAX_FRAGMENTS_PER_FILE };
-    let others = takeRanked(pool, words, forWords);
-    if (chosen.length > 0 && !others.matched) others = takeRanked(files, words, forWords);
+    let reserved = meaning.length > 0 ? meaning[0].end - meaning[0].start : 0;
+    if (moreMeaning) reserved = Math.max(reserved, Math.min(meaning.reduce((sum, m) => sum + m.end - m.start, 0), Math.floor(room / 2)));
+    fused = fusion && meaning.length > 0;
+    const forWords = { room: Math.max(room - reserved, 0), limit: left, perFile: MAX_FRAGMENTS_PER_FILE, prefer };
+    let others;
+    if (fused) {
+      const limit = Math.max(left + 1, moreMeaning ? meaning.length : 0);
+      others = takeFused(files, pool, words, meaning, { room: Math.max(room, 0), limit, perFile: MAX_FRAGMENTS_PER_FILE, prefer, reorder });
+      order = [...named, ...others.order];
+    } else {
+      others = takeRanked(pool, words, forWords);
+      if (chosen.length > 0 && !allWords && !others.matched) others = takeRanked(files, words, forWords);
+    }
     room -= others.used;
     const taken = [...first.taken, ...others.taken];
     if (taken.length === 1) {
@@ -199,10 +272,15 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
   }
 
   // Si las palabras llevaron a otra parte, se suma el fragmento más parecido por significado.
-  if (report.mode === 'query' && meaning.length > 0) {
-    const { relPath, start, end } = meaning[0];
-    const file = files.find((f) => f.relPath === relPath);
-    if (file && !overlaps(file, { start, end }) && end - start <= room) file.ranges.push({ start, end });
+  if (report.mode === 'query' && !fused) {
+    for (const { relPath, start, end } of meaning.slice(0, moreMeaning ? meaning.length : 1)) {
+      const file = files.find((f) => f.relPath === relPath);
+      if (!file || (!moreMeaning && overlaps(file, { start, end }))) continue;
+      const extra = end - start - covered(file, start, end);
+      if (extra <= 0 || extra > room) continue;
+      file.ranges.push({ start, end });
+      room -= extra;
+    }
   }
 
   const out = [];
@@ -211,7 +289,7 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
   if (stale.length > 0) {
     note = [note, `Estos archivos se guardaron recortados y les falta texto: ${listNames(stale)}. Si el dato no está en lo que recibiste, di que hay que volver a cargarlos y no lo inventes.`].filter(Boolean).join('\n');
   }
-  for (const f of files) {
+  for (const f of [...new Set([...order, ...files])]) {
     if (f.ranges.length === 0) {
       if (f.alwaysInclude) report.omitted.push({ name: f.name, reason: 'budget_exceeded' });
       continue;

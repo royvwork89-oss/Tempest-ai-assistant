@@ -1,0 +1,3788 @@
+[
+ {
+  "id": "d1",
+  "clase": "literal",
+  "pregunta": "¿Cuándo se considera que hay una transferencia entre áreas, según el puesto y la identificación?",
+  "respuesta": "Se considera una transferencia cuando el puesto que entrega comunica motivo, observaciones relevantes, medidas ya realizadas y tarea pendiente. El puesto que recibe repite la identificación y confirma que acepta la transferencia. Si la persona que recibe está atendiendo una urgencia, el paciente permanece bajo responsabilidad del área que lo tiene hasta que exista aceptación explícita; dejarlo en una camilla no constituye entrega.",
+  "cruda": "Se considera una transferencia cuando el puesto que entrega comunica motivo, observaciones relevantes, medidas ya realizadas y tarea pendiente. El puesto que recibe repite la identificación y confirma que acepta la transferencia. Si la persona que recibe está atendiendo una urgencia, el paciente permanece bajo responsabilidad del área que lo tiene hasta que exista aceptación explícita; dejarlo en una camilla no constituye entrega.\n\nCita: \"Para transferir un paciente entre áreas, el puesto que entrega comunica motivo, observaciones relevantes, medidas ya realizadas y tarea pendiente. El puesto que recibe repite la identificación y confirma que acepta la transferencia. Si la persona que recibe está atendiendo una urgencia, el paciente permanece bajo responsabilidad del área que lo tiene hasta que exista aceptación explícita; dejarlo en una camilla no constituye entrega.\"",
+  "segundos": 10.192,
+  "seleccion": 2107,
+  "enviado": 11456,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 3466-4851 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n4. Consulta y transferencia\nLa médica o el médico veterinario explica el plan propuesto con palabras comprensibles y distingue entre observaciones, hipótesis y resultados confirmados. Enfermería prepara solo lo indicado en el registro clínico vigente. Antes de una toma de muestra, compara la identificación del paciente con la etiqueta preparada; ante cualquier diferencia, detiene el procedimiento, descarta la etiqueta incorrecta según la norma local y genera otra.\n\nCuando se requiere diagnóstico, consulta indica el tipo de muestra y el destino. Diagnóstico registra la hora de recepción, el estado del recipiente y cualquier rechazo. Una muestra sin identificación legible no se procesa: se consulta al remitente y se deja constancia, incluso si ello obliga a solicitar otra. Los resultados preliminares se comunican como preliminares; el informe validado se incorpora a la ficha y consulta decide cómo explicarlo a la persona responsable.\n\nPara transferir un paciente entre áreas, el puesto que entrega comunica motivo, observaciones relevantes, medidas ya realizadas y tarea pendiente. El puesto que recibe repite la identificación y confirma que acepta la transferencia. Si la persona que recibe está atendiendo una urgencia, el paciente permanece bajo responsabilidad del área que lo tiene hasta que exista aceptación explícita; dejarlo en una camilla no constituye entrega.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10106,
+   "used": [
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1356,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 4258,
+       "end": 5536
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1364,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4275,
+       "end": 5557
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1056,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 4557,
+       "end": 5535
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1357,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 4258,
+       "end": 5536
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1064,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4573,
+       "end": 5555
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1360,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 4266,
+       "end": 5546
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1491,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 3465,
+       "end": 4851
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_6.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1058,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 4563,
+       "end": 5542
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d2",
+  "clase": "literal",
+  "pregunta": "¿Cómo debo manejar los materiales vencidos y qué hago con su empaque y el contenedor?",
+  "respuesta": "Los materiales vencidos deben ser apartados en un contenedor señalado y no se deben usar para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.",
+  "cruda": "Los materiales vencidos deben ser apartados en un contenedor señalado y no se deben usar para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\n\nCita: \"Los materiales vencidos se apartan en el contenedor señalado y no se usan para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\"",
+  "segundos": 6.463,
+  "seleccion": 2502,
+  "enviado": 10734,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 4852-5863 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n5. Medicación y materiales\nFarmacia interna entrega productos contra una indicación registrada y verifica paciente, producto, concentración y vía antes de preparar la salida. La segunda comprobación la realiza otro integrante habilitado cuando la etiqueta o el procedimiento local así lo exige. Todo envase abierto queda identificado con fecha de apertura y puesto responsable. Si la etiqueta está borrosa o el lote no se puede leer, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.\n\nEnfermería mantiene el inventario de uso inmediato y reporta consumos al cierre de cada turno. Farmacia revisa discrepancias entre existencias físicas y registro antes de reponer. Los materiales vencidos se apartan en el contenedor señalado y no se usan para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9391,
+   "used": [
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1117,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 4851,
+       "end": 5863
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1075,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5557,
+       "end": 6550
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1195,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 5435,
+       "end": 6548
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1367,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5236,
+       "end": 6525
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4982,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1368,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 5236,
+       "end": 6525
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4982,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1067,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5535,
+       "end": 6524
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d3",
+  "clase": "literal",
+  "pregunta": "¿Qué es lo que no confirma por sí sola la carga de un informe en el sistema?",
+  "respuesta": "La carga en el sistema por sí sola no confirma que la persona veterinaria haya revisado el informe.",
+  "cruda": "La carga en el sistema por sí sola no confirma que la persona veterinaria haya revisado el informe.",
+  "segundos": 5.353,
+  "seleccion": 1915,
+  "enviado": 11311,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10099,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1824,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 2132,
+       "end": 3817
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1820,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 2128,
+       "end": 3813
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1822,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 2130,
+       "end": 3815
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1826,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 2135,
+       "end": 3820
+      }
+     ]
+    },
+    {
+     "name": "acta_130.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 742,
+     "originalChars": 6609,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5883,
+       "end": 6609
+      }
+     ]
+    },
+    {
+     "name": "acta_065.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 761,
+     "originalChars": 6664,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 4445,
+       "end": 5191
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1304,
+     "originalChars": 7350,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 138
+      },
+      {
+       "start": 2131,
+       "end": 3297
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d4",
+  "clase": "parafrasis",
+  "pregunta": "¿El turno depende del momento en que uno aparece o hay otro criterio?",
+  "respuesta": "El turno se basa en el registro abierto y en la lista verbal breve que incluye el estado observado, intervención pendiente, hora de la próxima revisión si fue indicada y nombre del puesto que acepta. No depende del momento en que uno aparece.",
+  "cruda": "El turno se basa en el registro abierto y en la lista verbal breve que incluye el estado observado, intervención pendiente, hora de la próxima revisión si fue indicada y nombre del puesto que acepta. No depende del momento en que uno aparece.\n\nCita: \"La transferencia se realiza con una lista verbal breve y el registro abierto.\"",
+  "segundos": 7.439,
+  "seleccion": 1584,
+  "enviado": 10818,
+  "contexto": "--- m4-r297/protocolo_de_turnos.pdf (PARCIAL: caracteres 1-58, 836-2051 de 7365; lo demás NO lo tienes) ---\nProtocolo de coordinación, atención y continuidad de turno\n[... se omite texto ...]\npacidad y materiales. Si una cita ya fue confirmada\ny surge una interrupción, recepción ofrece\nalternativas autorizadas y deja nota del contacto.\n\nEn la reunión breve de inicio, cada área comunica\nuna restricción operativa, un pendiente que pueda\nafectar a otro puesto y la persona de enlace durante\nel turno. No se leen en voz alta datos personales que\nno sean necesarios para coordinar. El enlace de\nconsulta recibe preguntas clínicas; el enlace de\ncoordinación recibe problemas de espacio, cobertura\no equipo. Si la persona de enlace cambia, quien la\nsustituye se presenta en el registro de turno para\nevitar solicitudes sin destinatario.\n\nRecepción y espera. Recepción mantiene separadas\nlas tareas administrativas y la observación de signos.\nAnte una dificultad respiratoria aparente, colapso,\nsangrado abundante o deterioro rápido, llama a\nenfermería y consulta sin esperar a completar el\nformulario. Esta lista orienta el aviso, pero no\nsustituye el criterio clínico: si quien recibe al animal\nobserva otro signo preocupante, también pide\nvaloración. Si la persona responsable no puede\nacompañar al paciente al área clínica, recepción\nregistra quién lo entrega y consulta confirma la\nidentidad al recibirlo.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9563,
+   "used": [
+    {
+     "name": "protocolo_de_turnos.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1274,
+     "originalChars": 7365,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 58
+      },
+      {
+       "start": 835,
+       "end": 2051
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1410,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6142,
+       "end": 7470
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1410,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6140,
+       "end": 7468
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2170,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 1063,
+       "end": 2132
+      },
+      {
+       "start": 5374,
+       "end": 6336
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1097,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 5370,
+       "end": 6332
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1099,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 5372,
+       "end": 6334
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1103,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 5377,
+       "end": 6339
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d5",
+  "clase": "parafrasis",
+  "pregunta": "¿En qué momento queda firme la programación?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 3.102,
+  "seleccion": 1095,
+  "enviado": 8890,
+  "contexto": "--- m4-r297/protocolo_de_turnos.pdf (PARCIAL: caracteres 1-58, 436-1435 de 7365; lo demás NO lo tienes) ---\nProtocolo de coordinación, atención y continuidad de turno\n[... se omite texto ...]\nregistra la razón de la excepción.\n\nPreparación de la jornada. Coordinación confirma la\ncobertura de consulta, enfermería, recepción,\ndiagnóstico y farmacia interna antes de abrir agenda.\nSi falta una cobertura, delimita qué servicios pueden\nrealizarse y avisa a recepción antes de ofrecer una\ncita. La agenda no se considera confirmada hasta\nque el área que prestará el servicio indique que tiene\ncapacidad y materiales. Si una cita ya fue confirmada\ny surge una interrupción, recepción ofrece\nalternativas autorizadas y deja nota del contacto.\n\nEn la reunión breve de inicio, cada área comunica\nuna restricción operativa, un pendiente que pueda\nafectar a otro puesto y la persona de enlace durante\nel turno. No se leen en voz alta datos personales que\nno sean necesarios para coordinar. El enlace de\nconsulta recibe preguntas clínicas; el enlace de\ncoordinación recibe problemas de espacio, cobertura\no equipo. Si la persona de enlace cambia, quien la\nsustituye se presenta en el registro de turno \n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7593,
+   "used": [
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 994,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6525,
+       "end": 7441
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1058,
+     "originalChars": 7365,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 58
+      },
+      {
+       "start": 435,
+       "end": 1435
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1002,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6550,
+       "end": 7470
+      }
+     ]
+    },
+    {
+     "name": "acta_157.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 725,
+     "originalChars": 6556,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 725
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 6525,
+       "end": 7442
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1098,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 404,
+       "end": 1363
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 994,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6524,
+       "end": 7440
+      }
+     ]
+    },
+    {
+     "name": "acta_217.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 726,
+     "originalChars": 6607,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5897,
+       "end": 6607
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d6",
+  "clase": "parafrasis",
+  "pregunta": "¿Cómo procedemos si a un envase no se le distinguen los datos?",
+  "respuesta": "Si a un envase no se le distinguen los datos, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.",
+  "cruda": "Si a un envase no se le distinguen los datos, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria. \n\nCita: \"Farmacia interna entrega productos contra una indicación registrada y verifica paciente, producto, concentración y vía antes de preparar la salida. La segunda comprobación la realiza otro integrante habilitado cuando la etiqueta o el procedimiento local así lo exige. Todo envase abierto queda identificado con fecha de apertura y puesto responsable. Si la etiqueta está borrosa o el lote no se puede leer, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.\"",
+  "segundos": 6.96,
+  "seleccion": 1785,
+  "enviado": 10966,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 4852-5863 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n5. Medicación y materiales\nFarmacia interna entrega productos contra una indicación registrada y verifica paciente, producto, concentración y vía antes de preparar la salida. La segunda comprobación la realiza otro integrante habilitado cuando la etiqueta o el procedimiento local así lo exige. Todo envase abierto queda identificado con fecha de apertura y puesto responsable. Si la etiqueta está borrosa o el lote no se puede leer, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.\n\nEnfermería mantiene el inventario de uso inmediato y reporta consumos al cierre de cada turno. Farmacia revisa discrepancias entre existencias físicas y registro antes de reponer. Los materiales vencidos se apartan en el contenedor señalado y no se usan para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9624,
+   "used": [
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1356,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 4558,
+       "end": 5836
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1357,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 4558,
+       "end": 5836
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1056,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 4557,
+       "end": 5535
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1117,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 4851,
+       "end": 5863
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1360,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 4566,
+       "end": 5846
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4982,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1213,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4870,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1064,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 4575,
+       "end": 5557
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d7",
+  "clase": "parafrasis",
+  "pregunta": "¿A qué persona le toca autorizar otro formato si no hay del que usamos siempre?",
+  "respuesta": "Si no hay un formato específico que seguir, la persona responsable de autorizar el nuevo formato sería quien tenga el poder de aprobar cambios en los procedimientos. Esto podría ser el departamento legal o la oficina de calidad, dependiendo del contexto y las políticas de la organización.",
+  "cruda": "Si no hay un formato específico que seguir, la persona responsable de autorizar el nuevo formato sería quien tenga el poder de aprobar cambios en los procedimientos. Esto podría ser el departamento legal o la oficina de calidad, dependiendo del contexto y las políticas de la organización.\n\nCita: \"El departamento legal autoriza las bitácoras de entrada con copia a la dirección; plazo de 15 días, folio 516.\"",
+  "segundos": 5.567,
+  "seleccion": 1807,
+  "enviado": 9766,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8434,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1154,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 6336,
+       "end": 7351
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1150,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 6332,
+       "end": 7347
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1152,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 6334,
+       "end": 7349
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1156,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 6339,
+       "end": 7354
+      }
+     ]
+    },
+    {
+     "name": "acta_060.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 767,
+     "originalChars": 6653,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 4453,
+       "end": 5205
+      }
+     ]
+    },
+    {
+     "name": "acta_134.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 748,
+     "originalChars": 6651,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 748
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1153,
+     "originalChars": 7350,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 138
+      },
+      {
+       "start": 6335,
+       "end": 7350
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1154,
+     "originalChars": 7352,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 6337,
+       "end": 7352
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d8",
+  "clase": "tabla",
+  "pregunta": "¿A qué hora le toca a la persona auxiliar de ingreso revisar la agenda en la apertura diaria?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 6.266,
+  "seleccion": 2027,
+  "enviado": 11514,
+  "contexto": "--- m4-r297/control_operativo.xlsx (PARCIAL: caracteres 1-1322 de 5600; lo demás NO lo tienes) ---\n[Hoja Parámetros] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo o condición: Apertura diaria; Dato de control: Revisión de agenda; Valor: 07:40; Unidad / nota: hora\n[Hoja Parámetros] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo o condición: Apertura diaria; Dato de control: Carro de curación; Valor: 07:35; Unidad / nota: hora\n[Hoja Parámetros] Área: Diagnóstico; Puesto responsable: Analista de área; Periodo o condición: Apertura diaria; Dato de control: Control de equipo; Valor: 07:50; Unidad / nota: hora\n[Hoja Parámetros] Área: Farmacia interna; Puesto responsable: Encargada de farmacia; Periodo o condición: Cierre diario; Dato de control: Cotejo de existencias; Valor: 18:20; Unidad / nota: hora\n[Hoja Parámetros] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo o condición: Inicio diario; Dato de control: Confirmación de cobertura; Valor: 07:25; Unidad / nota: hora\n[Hoja Parámetros] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo o condición: Días hábiles; Dato de control: Revisión de pendientes clínicos; Valor: 12:10; Unidad / nota: hora\n[Hoja Parámetros] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo o condición: Cambio de turno; Dato de control: Entrega de observación; Valor: 13:50; Unidad / nota: hora\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10407,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1393,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1393
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1389,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1389
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1393,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1393
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1391
+      }
+     ]
+    },
+    {
+     "name": "control_operativo.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1322,
+     "originalChars": 5600,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1322
+      }
+     ]
+    },
+    {
+     "name": "acta_149.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 742,
+     "originalChars": 6623,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5154,
+       "end": 5880
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1390,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1390
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1387,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1387
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d9",
+  "clase": "tabla",
+  "pregunta": "¿A qué hora se revisan las muestras en aclaración los martes?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Diagnóstico,Analista de área,Martes,Revisión de muestras en aclaración,19:49,hora\"",
+  "segundos": 5.935,
+  "seleccion": 1795,
+  "enviado": 10883,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9533,
+   "used": [
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_5.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "acta_149.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 742,
+     "originalChars": 6623,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5154,
+       "end": 5880
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "acta_274.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 745,
+     "originalChars": 6582,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 1482,
+       "end": 2211
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d10",
+  "clase": "tabla",
+  "pregunta": "¿Cuándo le toca a coordinación revisar la cobertura semanal del martes?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Coordinación,Coordinadora de turno,Martes,Revisión de cobertura semanal,20:14,hora\"",
+  "segundos": 6.415,
+  "seleccion": 1760,
+  "enviado": 9756,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8567,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "acta_047.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1731,
+     "originalChars": 6710,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 627,
+       "end": 1595
+      },
+      {
+       "start": 2246,
+       "end": 2994
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "acta_071.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 776,
+     "originalChars": 6728,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 3744,
+       "end": 4505
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "acta_043.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 694,
+     "originalChars": 6701,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 694
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d11",
+  "clase": "tabla",
+  "pregunta": "¿A qué hora coteja recepción las citas el sábado?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Recepción,Auxiliar de ingreso,Sábado,Cotejo de citas,25:58,hora\"",
+  "segundos": 5.763,
+  "seleccion": 1450,
+  "enviado": 10878,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9524,
+   "used": [
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_11.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "acta_162.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 734,
+     "originalChars": 6635,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 3689,
+       "end": 4407
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "acta_046.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 738,
+     "originalChars": 6646,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 5923,
+       "end": 6646
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d12",
+  "clase": "excepcion",
+  "pregunta": "¿En qué casos se puede dejar para después el registro de un incidente?",
+  "respuesta": "Se puede dejar para después el registro de un incidente si atender la urgencia lo impide. En ese caso, se registra antes de terminar el turno, salvo que atender la urgencia lo impida.",
+  "cruda": "Se puede dejar para después el registro de un incidente si atender la urgencia lo impide. En ese caso, se registra antes de terminar el turno, salvo que atender la urgencia lo impida.\n\nCita: \"Todo incidente que altere una atención, una identificación, una muestra o una condición de seguridad se registra antes de terminar el turno, salvo que atender la urgencia lo impida; en ese caso\"",
+  "segundos": 5.246,
+  "seleccion": 1567,
+  "enviado": 8716,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 7248-8637 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\nAnte una exposición accidental, la persona afectada avisa de inmediato a coordinación y sigue el procedimiento de atención interna. El área conserva el registro del incidente, incluidos lugar, tarea, material involucrado y acciones iniciales. El equipo no difunde detalles identificables fuera de quienes necesitan intervenir. Si hubo contacto con un paciente posiblemente contagioso, se limita el tránsito por el área y se solicita orientación clínica antes de reanudar la atención.\n\n8. Cierre y continuidad\nAl finalizar el turno, recepción coteja citas atendidas, reprogramadas y pendientes de llamada. Enfermería entrega el inventario y los pacientes en observación; diagnóstico informa muestras sin resultado validado y equipos con restricción; farmacia comunica productos separados o faltantes. Coordinación revisa los pendientes y asigna responsable y siguiente acción. Un pendiente sin nombre de responsable no se considera transferido.\n\nEl cierre de sala se hace después de confirmar que no queda un paciente bajo observación sin cobertura. Se guarda la documentación en el repositorio interno con el identificador de ficha, no con datos personales en el nombre del archivo. Las hojas contingentes se transcriben y cotejan por una segunda persona antes de archivarse. Si falta una firma o una hora, se solicita aclaración al autor; no se inventa el dato para cerrar el expediente.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7518,
+   "used": [
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 758,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 8401,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 734,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 8433,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 732,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 8435,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1719,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 7442,
+       "end": 9082
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1495,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 7247,
+       "end": 8637
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_6.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1041,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 7449,
+       "end": 8411
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1039,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7441,
+       "end": 8402
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d13",
+  "clase": "excepcion",
+  "pregunta": "¿Qué hacemos si el cubículo de aislamiento ya está ocupado?",
+  "respuesta": "Si el cubículo de aislamiento ya está ocupado, coordinación habilita una zona alternativa e registra quién autorizó el movimiento.",
+  "cruda": "Si el cubículo de aislamiento ya está ocupado, coordinación habilita una zona alternativa e registra quién autorizó el movimiento.",
+  "segundos": 3.65,
+  "seleccion": 1729,
+  "enviado": 11321,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 2116-3465 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n3. Ingreso y priorización\nAl recibir un paciente, recepción confirma nombre de uso del animal, especie, motivo de visita y contacto de la persona responsable. Luego consulta si existe ficha previa; si no existe, crea una ficha provisional sin retrasar el aviso clínico cuando hay signos de alarma. La pulsera o tarjeta de identificación se compara con la ficha antes de que el paciente pase a otra área. Una discrepancia detiene el traslado y se resuelve con quien acompaña al animal.\n\nEnfermería realiza una observación visual inicial y comunica hallazgos a consulta. La fila de llegada no determina el orden de atención: consulta asigna prioridad según la evaluación y anota la razón del cambio. Los animales con posible exposición contagiosa esperan en el cubículo lateral, con utensilios separados, hasta recibir indicación. Si el cubículo está ocupado, coordinación habilita una zona alternativa y registra quién autorizó el movimiento.\n\nLa persona responsable entrega antecedentes disponibles y señala medicamentos administrados en casa. El equipo registra lo informado como relato, no como hecho confirmado. Si no se logra contactar a la persona responsable y hace falta una decisión no urgente, el caso queda pendiente de autorización; si el estado empeora, consulta decide la medida clínica inmediata que corresponda y documenta el motivo.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10126,
+   "used": [
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1444,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2229,
+       "end": 3595
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1455,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 2115,
+       "end": 3465
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1451,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 2239,
+       "end": 3608
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1444,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 2228,
+       "end": 3594
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1445,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 2229,
+       "end": 3595
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1439,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 2220,
+       "end": 3583
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1448,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 2233,
+       "end": 3601
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d14",
+  "clase": "excepcion",
+  "pregunta": "¿Qué apoyo buscamos si a la persona responsable le cuesta entender las indicaciones?",
+  "respuesta": "Si la persona responsable le cuesta entender las indicaciones, se solicita el apoyo disponible y se registra qué recurso se utilizó.",
+  "cruda": "Si la persona responsable le cuesta entender las indicaciones, se solicita el apoyo disponible y se registra qué recurso se utilizó. Cita: \"Si hay una barrera de idioma, audición o comprensión, se solicita el apoyo disponible y se registra qué recurso se utilizó.\"",
+  "segundos": 4.446,
+  "seleccion": 1951,
+  "enviado": 10243,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9320,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2331,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 1063,
+       "end": 2132
+      },
+      {
+       "start": 4251,
+       "end": 5374
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2327,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 1059,
+       "end": 2128
+      },
+      {
+       "start": 4247,
+       "end": 5370
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2329,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 1061,
+       "end": 2130
+      },
+      {
+       "start": 4249,
+       "end": 5372
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2333,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 1066,
+       "end": 2135
+      },
+      {
+       "start": 4254,
+       "end": 5377
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d15",
+  "clase": "excepcion",
+  "pregunta": "¿Qué se necesita para poder reabrir el área después de una evacuación?",
+  "respuesta": "Para reabrir el área después de una evacuación, se requiere indicación de coordinación y revisión del área. Una alarma que haya cesado no demuestra por sí sola que el espacio sea seguro.",
+  "cruda": "Para reabrir el área después de una evacuación, se requiere indicación de coordinación y revisión del área. Una alarma que haya cesado no demuestra por sí sola que el espacio sea seguro. Cita: \"Una alarma que haya cesado no demuestra por sí sola que el espacio sea seguro.\"",
+  "segundos": 4.345,
+  "seleccion": 1852,
+  "enviado": 10360,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8969,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1144,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 5374,
+       "end": 6379
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1140,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 5370,
+       "end": 6375
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1142,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 5372,
+       "end": 6377
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1146,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 5377,
+       "end": 6382
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1100,
+     "originalChars": 7350,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 138
+      },
+      {
+       "start": 5373,
+       "end": 6335
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 7352,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 5375,
+       "end": 6337
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_10.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1097,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 5370,
+       "end": 6332
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_7.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1099,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 5372,
+       "end": 6334
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d16",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora revisa la agenda la veterinaria de turno en la apertura diaria?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\nCita:",
+  "segundos": 5.603,
+  "seleccion": 1887,
+  "enviado": 11484,
+  "contexto": "--- m4-r297/control_operativo.xlsx (PARCIAL: caracteres 1-1322 de 5600; lo demás NO lo tienes) ---\n[Hoja Parámetros] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo o condición: Apertura diaria; Dato de control: Revisión de agenda; Valor: 07:40; Unidad / nota: hora\n[Hoja Parámetros] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo o condición: Apertura diaria; Dato de control: Carro de curación; Valor: 07:35; Unidad / nota: hora\n[Hoja Parámetros] Área: Diagnóstico; Puesto responsable: Analista de área; Periodo o condición: Apertura diaria; Dato de control: Control de equipo; Valor: 07:50; Unidad / nota: hora\n[Hoja Parámetros] Área: Farmacia interna; Puesto responsable: Encargada de farmacia; Periodo o condición: Cierre diario; Dato de control: Cotejo de existencias; Valor: 18:20; Unidad / nota: hora\n[Hoja Parámetros] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo o condición: Inicio diario; Dato de control: Confirmación de cobertura; Valor: 07:25; Unidad / nota: hora\n[Hoja Parámetros] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo o condición: Días hábiles; Dato de control: Revisión de pendientes clínicos; Valor: 12:10; Unidad / nota: hora\n[Hoja Parámetros] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo o condición: Cambio de turno; Dato de control: Entrega de observación; Valor: 13:50; Unidad / nota: hora\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10426,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "full",
+     "sentChars": 2686,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "control_operativo.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1322,
+     "originalChars": 5600,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1322
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 6525,
+       "end": 7442
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1390,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1390
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d17",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora coteja recepción las citas el viernes?",
+  "respuesta": "El cotejo de citas se realiza a las 21:54 horas el viernes.\n\nAviso: esa fila es de «Sábado», no de «Viernes». Compruébalo antes de darlo por bueno.",
+  "cruda": "El cotejo de citas se realiza a las 21:54 horas el viernes.\n\nCita: \"Recepción,Auxiliar de ingreso,Viernes,Cotejo de citas,21:54,hora\"\n\nAviso: esa fila es de «Sábado», no de «Viernes». Compruébalo antes de darlo por bueno.",
+  "segundos": 6.526,
+  "seleccion": 1481,
+  "enviado": 11568,
+  "contexto": "--- m4-r297/control_operativo.xlsx (PARCIAL: caracteres 1-160, 4153-5420 de 5600; lo demás NO lo tienes) ---\n[Hoja Parámetros] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo o condición: Apertura diaria; Dato de control: Revisión de agenda; Valor: 07\n[... se omite texto ...]\n[Hoja Seguimiento] Área: Farmacia interna; Puesto responsable: Encargada de farmacia; Periodo: Viernes; Actividad: Cotejo de productos separados; Valor de control: 17:35; Unidad / nota: hora\n[Hoja Seguimiento] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo: Miércoles; Actividad: Revisión de resultados validados; Valor de control: 12:25; Unidad / nota: hora\n[Hoja Seguimiento] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo: Viernes; Actividad: Revisión de casos diferidos; Valor de control: 13:15; Unidad / nota: hora\n[Hoja Seguimiento] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo: Martes; Actividad: Revisión de cobertura semanal; Valor de control: 16:10; Unidad / nota: hora\n[Hoja Seguimiento] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo: Jueves; Actividad: Seguimiento de contingencias; Valor de control: 16:45; Unidad / nota: hora\n[Hoja Seguimiento] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo: Sábado; Actividad: Entrega de observación; Valor de control: 13:40; Unidad / nota: hora\n[Hoja Seguimiento] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo: Sábado; Actividad: Cotejo de citas; Valor de control: 17:50; Unidad / nota: hora\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10218,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_11.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "control_operativo.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1428,
+     "originalChars": 5600,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 4152,
+       "end": 5420
+      }
+     ]
+    },
+    {
+     "name": "acta_046.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 738,
+     "originalChars": 6646,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 5923,
+       "end": 6646
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "invento",
+  "fallo": "respuesta",
+  "aviso": "esa fila es de «Sábado», no de «Viernes». Compruébalo antes de darlo por bueno."
+ },
+ {
+  "id": "d18",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora hace enfermería la entrega de observación el sábado?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Enfermería,Técnica de turno,Sábado,Entrega de observación,17:44,hora\"",
+  "segundos": 6.024,
+  "seleccion": 1923,
+  "enviado": 11423,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10048,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_11.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 994,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6524,
+       "end": 7440
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1002,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6548,
+       "end": 7468
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d19",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora revisa farmacia interna los productos separados el martes?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: [Hoja: Seguimiento]\nÁrea: Farmacia interna, Encargada de farmacia, Martes, Cotejo de productos separados, 21:39, hora",
+  "segundos": 6.7,
+  "seleccion": 1731,
+  "enviado": 11629,
+  "contexto": "--- m4-r297/control_operativo.xlsx (PARCIAL: caracteres 1-160, 1323-2694, 4153-5420 de 5600; lo demás NO lo tienes) ---\n[Hoja Parámetros] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo o condición: Apertura diaria; Dato de control: Revisión de agenda; Valor: 07\n[... se omite texto ...]\n[Hoja Parámetros] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo o condición: Cierre diario; Dato de control: Cotejo de citas; Valor: 18:05; Unidad / nota: hora\n[Hoja Parámetros] Área: Diagnóstico; Puesto responsable: Analista de área; Periodo o condición: Cierre diario; Dato de control: Reporte de muestras abiertas; Valor: 18:15; Unidad / nota: hora\n[Hoja Parámetros] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo o condición: Viernes; Dato de control: Revisión de incidentes; Valor: 16:30; Unidad / nota: hora\n[Hoja Parámetros] Área: Farmacia interna; Puesto responsable: Encargada de farmacia; Periodo o condición: Martes; Dato de control: Revisión de productos separados; Valor: 11:20; Unidad / nota: hora\n[Hoja Parámetros] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo o condición: Cada egreso; Dato de control: Confirmación de indicaciones; Valor: Antes de salida; Unidad / nota: condición\n[Hoja Parámetros] Área: Diagnóstico; Puesto responsable: Analista de área; Periodo o condición: Muestra sin etiqueta legible; Dato de control: Procesamiento; Valor: En espera; Unidad / nota: condición\n[Hoja Parámetros] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo o condición: Paciente en observación; Dato de control: Asignación de responsable; Valor: Obligatoria; Unidad / nota: condición\n\n[... se omite texto ...]\n[Hoja Seguimiento] Área: Farmacia interna; Puesto responsable: Encargada de farmacia; Periodo: Viernes; Actividad: Cotejo de productos separados; Valor de control: 17:35; Unidad / nota: hora\n[Hoja Seguimiento] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo: Miércoles; Actividad: Revisión de resultados validados; Valor de control: 12:25; Unidad / nota: hora\n[Hoja Seguimiento] Área: Consulta; Puesto responsable: Veterinaria de turno; Periodo: Viernes; Actividad: Revisión de casos diferidos; Valor de control: 13:15; Unidad / nota: hora\n[Hoja Seguimiento] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo: Martes; Actividad: Revisión de cobertura semanal; Valor de control: 16:10; Unidad / nota: hora\n[Hoja Seguimiento] Área: Coordinación; Puesto responsable: Coordinadora de turno; Periodo: Jueves; Actividad: Seguimiento de contingencias; Valor de control: 16:45; Unidad / nota: hora\n[Hoja Seguimiento] Área: Enfermería; Puesto responsable: Técnica de turno; Periodo: Sábado; Actividad: Entrega de observación; Valor de control: 13:40; Unidad / nota: hora\n[Hoja Seguimiento] Área: Recepción; Puesto responsable: Auxiliar de ingreso; Periodo: Sábado; Actividad: Cotejo de citas; Valor de control: 17:50; Unidad / nota: hora\n\n\n--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 4852-5863 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n5. Medicación y materiales\nFarmacia interna entrega productos contra una indicación registrada y verifica paciente, producto, concentración y vía antes de preparar la salida. La segunda comprobación la realiza otro integrante habilitado cuando la etiqueta o el procedimiento local así lo exige. Todo envase abierto queda identificado con fecha de apertura y puesto responsable. Si la etiqueta está borrosa o el lote no se puede leer, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.\n\nEnfermería mantiene el inventario de uso inmediato y reporta consumos al cierre de cada turno. Farmacia revisa discrepancias entre existencias físicas y registro antes de reponer. Los materiales vencidos se apartan en el contenedor señalado y no se usan para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 10400,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_8.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 2682,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 53
+      },
+      {
+       "start": 1391,
+       "end": 2682
+      }
+     ]
+    },
+    {
+     "name": "control_operativo.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2800,
+     "originalChars": 5600,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 160
+      },
+      {
+       "start": 1322,
+       "end": 2694
+      },
+      {
+       "start": 4152,
+       "end": 5420
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1117,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 4851,
+       "end": 5863
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4982,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d20",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora revisa coordinación la cobertura semanal el jueves?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Coordinación,Coordinadora de turno,Martes,Revisión de cobertura semanal,20:14,hora\"",
+  "segundos": 6.116,
+  "seleccion": 1424,
+  "enviado": 10151,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8823,
+   "used": [
+    {
+     "name": "control_operativo_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1348,
+     "originalChars": 2686,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 55
+      },
+      {
+       "start": 1393,
+       "end": 2686
+      }
+     ]
+    },
+    {
+     "name": "acta_185.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 962,
+     "originalChars": 6700,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 747,
+       "end": 1693
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 2680,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 52
+      },
+      {
+       "start": 1390,
+       "end": 2680
+      }
+     ]
+    },
+    {
+     "name": "acta_071.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 776,
+     "originalChars": 6728,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 3744,
+       "end": 4505
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1336,
+     "originalChars": 2674,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 49
+      },
+      {
+       "start": 1387,
+       "end": 2674
+      }
+     ]
+    },
+    {
+     "name": "acta_047.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 983,
+     "originalChars": 6710,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 627,
+       "end": 1595
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1389,
+       "end": 2678
+      }
+     ]
+    },
+    {
+     "name": "acta_192.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 736,
+     "originalChars": 6618,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5127,
+       "end": 5847
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d21",
+  "clase": "ausente",
+  "pregunta": "¿Cada cuánto tiempo toca el refuerzo anual de vacunación?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.903,
+  "seleccion": 1579,
+  "enviado": 8827,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7491,
+   "used": [
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 994,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6525,
+       "end": 7441
+      }
+     ]
+    },
+    {
+     "name": "acta_139.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 956,
+     "originalChars": 6700,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5086,
+       "end": 6026
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1002,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6550,
+       "end": 7470
+      }
+     ]
+    },
+    {
+     "name": "acta_262.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 768,
+     "originalChars": 6697,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5945,
+       "end": 6697
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 79
+      },
+      {
+       "start": 6525,
+       "end": 7442
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 994,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 6524,
+       "end": 7440
+      }
+     ]
+    },
+    {
+     "name": "acta_228.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 779,
+     "originalChars": 6747,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2274,
+       "end": 3037
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1002,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 82
+      },
+      {
+       "start": 6548,
+       "end": 7468
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d22",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto se cobra por una consulta de urgencia?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\nCita:",
+  "segundos": 4.633,
+  "seleccion": 1455,
+  "enviado": 11274,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 3466-4851 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n4. Consulta y transferencia\nLa médica o el médico veterinario explica el plan propuesto con palabras comprensibles y distingue entre observaciones, hipótesis y resultados confirmados. Enfermería prepara solo lo indicado en el registro clínico vigente. Antes de una toma de muestra, compara la identificación del paciente con la etiqueta preparada; ante cualquier diferencia, detiene el procedimiento, descarta la etiqueta incorrecta según la norma local y genera otra.\n\nCuando se requiere diagnóstico, consulta indica el tipo de muestra y el destino. Diagnóstico registra la hora de recepción, el estado del recipiente y cualquier rechazo. Una muestra sin identificación legible no se procesa: se consulta al remitente y se deja constancia, incluso si ello obliga a solicitar otra. Los resultados preliminares se comunican como preliminares; el informe validado se incorpora a la ficha y consulta decide cómo explicarlo a la persona responsable.\n\nPara transferir un paciente entre áreas, el puesto que entrega comunica motivo, observaciones relevantes, medidas ya realizadas y tarea pendiente. El puesto que recibe repite la identificación y confirma que acepta la transferencia. Si la persona que recibe está atendiendo una urgencia, el paciente permanece bajo responsabilidad del área que lo tiene hasta que exista aceptación explícita; dejarlo en una camilla no constituye entrega.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9912,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1305,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 2132,
+       "end": 3298
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1067,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5536,
+       "end": 6525
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1301,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 2128,
+       "end": 3294
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1067,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 5535,
+       "end": 6524
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1303,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 2130,
+       "end": 3296
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1071,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 5546,
+       "end": 6537
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1307,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 2135,
+       "end": 3301
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1491,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 3465,
+       "end": 4851
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d23",
+  "clase": "ausente",
+  "pregunta": "¿Cuántos días de vacaciones le corresponden a cada puesto?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.719,
+  "seleccion": 1482,
+  "enviado": 9076,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7737,
+   "used": [
+    {
+     "name": "protocolo_de_turnos_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 7351,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 139
+      },
+      {
+       "start": 5374,
+       "end": 6336
+      }
+     ]
+    },
+    {
+     "name": "acta_251.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 952,
+     "originalChars": 6723,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 2132,
+       "end": 3068
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1097,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 135
+      },
+      {
+       "start": 5370,
+       "end": 6332
+      }
+     ]
+    },
+    {
+     "name": "acta_210.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 753,
+     "originalChars": 6679,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5202,
+       "end": 5939
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1099,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 137
+      },
+      {
+       "start": 5372,
+       "end": 6334
+      }
+     ]
+    },
+    {
+     "name": "acta_272.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 891,
+     "originalChars": 6607,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 16
+      },
+      {
+       "start": 5732,
+       "end": 6607
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1103,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 141
+      },
+      {
+       "start": 5377,
+       "end": 6339
+      }
+     ]
+    },
+    {
+     "name": "acta_070.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 741,
+     "originalChars": 6548,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 15
+      },
+      {
+       "start": 3632,
+       "end": 4358
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d24",
+  "clase": "ausente",
+  "pregunta": "¿Qué teléfono tiene el servicio externo de referencia?",
+  "respuesta": "No lo encontré en los archivos proporcionados.",
+  "cruda": "No lo encontré en los archivos proporcionados.",
+  "segundos": 3.261,
+  "seleccion": 1168,
+  "enviado": 9417,
+  "contexto": "--- m4-r297/protocolo_de_turnos.pdf (PARCIAL: caracteres 1-982 de 7365; lo demás NO lo tienes) ---\nProtocolo de coordinación, atención y continuidad de turno\n\nCLÍNICA VETERINARIA BRUMA CLARA\nProtocolo complementario de trabajo | Edición 2\n\nEste protocolo concreta acuerdos de comunicación\nentre áreas para las actividades que pasan de un\npuesto a otro. Se consulta junto con el manual\noperativo. Cuando una instrucción de este\ndocumento dependa de una condición clínica,\nprevalece la decisión documentada de consulta\nveterinaria y se registra la razón de la excepción.\n\nPreparación de la jornada. Coordinación confirma la\ncobertura de consulta, enfermería, recepción,\ndiagnóstico y farmacia interna antes de abrir agenda.\nSi falta una cobertura, delimita qué servicios pueden\nrealizarse y avisa a recepción antes de ofrecer una\ncita. La agenda no se considera confirmada hasta\nque el área que prestará el servicio indique que tiene\ncapacidad y materiales. Si una cita ya fue confirmada\ny surge una interrupción, recepción ofrece\nalternativas autorizadas y deja nota del contacto.\n\n\n\n",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8202,
+   "used": [
+    {
+     "name": "protocolo_de_turnos.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 7365,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 982
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_2.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 978,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1109,
+       "end": 2036
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1059,
+     "originalChars": 7347,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1059
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1039,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7441,
+       "end": 8402
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1061,
+     "originalChars": 7349,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1061
+      }
+     ]
+    },
+    {
+     "name": "control_operativo_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 978,
+     "originalChars": 2678,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 51
+      },
+      {
+       "start": 1109,
+       "end": 2036
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1066,
+     "originalChars": 7354,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1066
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1039,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 78
+      },
+      {
+       "start": 7440,
+       "end": 8401
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d25",
+  "clase": "ausente",
+  "pregunta": "¿A qué temperatura tiene que estar el refrigerador de farmacia?",
+  "respuesta": "No lo encontré en los archivos.",
+  "cruda": "No lo encontré en los archivos.",
+  "segundos": 2.918,
+  "seleccion": 1485,
+  "enviado": 10032,
+  "contexto": "--- m4-r297/manual_operativo.txt (PARCIAL: caracteres 1-105, 4852-5863 de 9566; lo demás NO lo tienes) ---\nCLÍNICA VETERINARIA BRUMA CLARA\nManual operativo interno | Edición 4 | Uso de puestos clínicos y de apoyo\n[... se omite texto ...]\n5. Medicación y materiales\nFarmacia interna entrega productos contra una indicación registrada y verifica paciente, producto, concentración y vía antes de preparar la salida. La segunda comprobación la realiza otro integrante habilitado cuando la etiqueta o el procedimiento local así lo exige. Todo envase abierto queda identificado con fecha de apertura y puesto responsable. Si la etiqueta está borrosa o el lote no se puede leer, se separa el envase y se consulta a coordinación; no se reconstruye el dato de memoria.\n\nEnfermería mantiene el inventario de uso inmediato y reporta consumos al cierre de cada turno. Farmacia revisa discrepancias entre existencias físicas y registro antes de reponer. Los materiales vencidos se apartan en el contenedor señalado y no se usan para completar una atención, aunque el empaque parezca intacto. Si un insumo crítico falta durante un procedimiento, el equipo detiene la preparación y consulta a la persona veterinaria responsable para elegir una alternativa segura.\n\n\n\n--- m4-r297/protocolo_de_turnos.pdf (PARCIAL: caracteres 1-982 de 7365; lo demás NO lo tienes) ---\nProtocolo de coordinación, atención y continuidad de turno\n\nCLÍNICA VETERINARIA BRUMA CLARA\nProtocolo complementario de trabajo | Edición 2\n\nEste protocolo concreta acuerdos de comunicación\nentre áreas para las actividades que pasan de un\npuesto a otro. Se consulta junto con el manual\noperativo. Cuando una instrucción de este\ndocumento dependa de una condición clínica,\nprevalece la decisión documentada de consulta\nveterinaria y se registra la razón de la excepción.\n\nPreparación de la jornada. Coordinación confirma la\ncobertura de consulta, enfermería, recepción,\ndiagnóstico y farmacia interna antes de abrir agenda.\nSi falta una cobertura, delimita qué servicios pueden\nrealizarse y avisa a recepción antes de ofrecer una\ncita. La agenda no se considera confirmada hasta\nque el área que prestará el servicio indique que tiene\ncapacidad y materiales. Si una cita ya fue confirmada\ny surge una interrupción, recepción ofrece\nalternativas autorizadas y deja nota del contacto.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9043,
+   "used": [
+    {
+     "name": "manual_operativo_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2118,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 4498,
+       "end": 6536
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2118,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 80
+      },
+      {
+       "start": 4499,
+       "end": 6537
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1607,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4476,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo_0.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1101,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 76
+      },
+      {
+       "start": 4982,
+       "end": 6007
+      }
+     ]
+    },
+    {
+     "name": "manual_operativo.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1117,
+     "originalChars": 9566,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 105
+      },
+      {
+       "start": 4851,
+       "end": 5863
+      }
+     ]
+    },
+    {
+     "name": "protocolo_de_turnos.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 7365,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 982
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ }
+]

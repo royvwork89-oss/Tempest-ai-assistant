@@ -146,7 +146,7 @@ function prepare({ projectDataPath, blocks, config, embedder, busy }) {
 }
 
 // Cuando ninguna palabra coincide, los fragmentos se eligen por significado.
-async function rankFragments({ projectDataPath, blocks, question = '', config, embedder, busy }) {
+async function rankFragments({ projectDataPath, blocks, question = '', config, embedder, busy, limit = MAX_MEANING_FRAGMENTS }) {
   if (!blocks || blocks.length === 0 || retriever.rankChunks([], question).queryTerms.length === 0) return [];
   try {
     const search = searchModel({ config, embedder });
@@ -176,7 +176,7 @@ async function rankFragments({ projectDataPath, blocks, question = '', config, e
     const [short, long] = [false, true].map((big) => ranked.filter((r) => !!r.f.big === big).map((r) => range(r.f)));
     const chosen = [];
     for (const r of short.flatMap((s, i) => [s, long[i]])) {
-      if (chosen.length >= MAX_MEANING_FRAGMENTS) break;
+      if (chosen.length >= limit) break;
       if (r && !chosen.some((c) => c.relPath === r.relPath && c.start <= r.start && r.end <= c.end)) chosen.push(r);
     }
     return chosen;

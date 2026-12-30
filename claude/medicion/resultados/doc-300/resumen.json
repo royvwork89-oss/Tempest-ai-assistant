@@ -1,0 +1,446 @@
+{
+ "fecha": "2026-12-30T19:34:15.888Z",
+ "equipo": "laptop",
+ "documentos": 300,
+ "fragmentos": 5380,
+ "caracteres": 1336781,
+ "indexado": {
+  "lectura": 0.3146694,
+  "vectores": 111.5043216,
+  "cabeceras": 15.1299951
+ },
+ "grupos": {
+  "A": {
+   "n": 60,
+   "hoy": {
+    "primero": 30,
+    "cinco": 38,
+    "veinte": 43,
+    "segundos": 0.805
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 35,
+    "cinco": 60,
+    "veinte": 80,
+    "segundos": 0.104
+   },
+   "significado3": {
+    "primero": 30,
+    "cinco": 40,
+    "veinte": 68,
+    "segundos": 0.104
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.105
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.105
+   },
+   "palabras": {
+    "primero": 40,
+    "cinco": 63,
+    "veinte": 75,
+    "segundos": 0.13
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.235
+   },
+   "reranker": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 1.692
+   }
+  },
+  "A-expediente": {
+   "n": 20,
+   "hoy": {
+    "primero": 5,
+    "cinco": 25,
+    "veinte": 30,
+    "segundos": 0.789
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 25,
+    "cinco": 45,
+    "veinte": 80,
+    "segundos": 0.105
+   },
+   "significado3": {
+    "primero": 15,
+    "cinco": 20,
+    "veinte": 60,
+    "segundos": 0.105
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.105
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.105
+   },
+   "palabras": {
+    "primero": 25,
+    "cinco": 65,
+    "veinte": 75,
+    "segundos": 0.115
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.22
+   },
+   "reranker": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 1.689
+   }
+  },
+  "A-nombre": {
+   "n": 20,
+   "hoy": {
+    "primero": 75,
+    "cinco": 80,
+    "veinte": 80,
+    "segundos": 0.791
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.003
+   },
+   "significado": {
+    "primero": 60,
+    "cinco": 95,
+    "veinte": 100,
+    "segundos": 0.112
+   },
+   "significado3": {
+    "primero": 75,
+    "cinco": 90,
+    "veinte": 100,
+    "segundos": 0.112
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.115
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.115
+   },
+   "palabras": {
+    "primero": 85,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.155
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.27
+   },
+   "reranker": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 1.752
+   }
+  },
+  "A-fecha": {
+   "n": 20,
+   "hoy": {
+    "primero": 10,
+    "cinco": 10,
+    "veinte": 20,
+    "segundos": 0.835
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 20,
+    "cinco": 40,
+    "veinte": 60,
+    "segundos": 0.094
+   },
+   "significado3": {
+    "primero": 0,
+    "cinco": 10,
+    "veinte": 45,
+    "segundos": 0.094
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.095
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.095
+   },
+   "palabras": {
+    "primero": 10,
+    "cinco": 25,
+    "veinte": 50,
+    "segundos": 0.119
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 0.214
+   },
+   "reranker": {
+    "primero": 100,
+    "cinco": 100,
+    "veinte": 100,
+    "segundos": 1.635
+   }
+  },
+  "B": {
+   "n": 60,
+   "hoy": {
+    "primero": 27,
+    "cinco": 40,
+    "veinte": 40,
+    "segundos": 0.637
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "veinte": 0,
+    "segundos": 0.004
+   },
+   "significado": {
+    "primero": 7,
+    "cinco": 33,
+    "veinte": 68,
+    "segundos": 0.091
+   },
+   "significado3": {
+    "primero": 17,
+    "cinco": 58,
+    "veinte": 95,
+    "segundos": 0.091
+   },
+   "combinada": {
+    "primero": 7,
+    "cinco": 33,
+    "veinte": 68,
+    "segundos": 0.095
+   },
+   "combinada3": {
+    "primero": 17,
+    "cinco": 58,
+    "veinte": 95,
+    "segundos": 0.095
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 7,
+    "veinte": 17,
+    "segundos": 0.054
+   },
+   "fusion": {
+    "primero": 3,
+    "cinco": 10,
+    "veinte": 45,
+    "segundos": 0.149
+   },
+   "reranker": {
+    "primero": 18,
+    "cinco": 68,
+    "veinte": 95,
+    "segundos": 1.902
+   }
+  },
+  "B con ?": {
+   "n": 30,
+   "hoy": {
+    "primero": 43,
+    "cinco": 57,
+    "veinte": 57,
+    "segundos": 0.817
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "veinte": 0,
+    "segundos": 0.002
+   },
+   "significado": {
+    "primero": 10,
+    "cinco": 47,
+    "veinte": 83,
+    "segundos": 0.093
+   },
+   "significado3": {
+    "primero": 30,
+    "cinco": 73,
+    "veinte": 97,
+    "segundos": 0.093
+   },
+   "combinada": {
+    "primero": 10,
+    "cinco": 47,
+    "veinte": 83,
+    "segundos": 0.095
+   },
+   "combinada3": {
+    "primero": 30,
+    "cinco": 73,
+    "veinte": 97,
+    "segundos": 0.095
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 7,
+    "veinte": 23,
+    "segundos": 0.055
+   },
+   "fusion": {
+    "primero": 7,
+    "cinco": 20,
+    "veinte": 53,
+    "segundos": 0.15
+   },
+   "reranker": {
+    "primero": 27,
+    "cinco": 83,
+    "veinte": 97,
+    "segundos": 1.93
+   }
+  },
+  "B sin ?": {
+   "n": 30,
+   "hoy": {
+    "primero": 10,
+    "cinco": 23,
+    "veinte": 23,
+    "segundos": 0.458
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "veinte": 0,
+    "segundos": 0.006
+   },
+   "significado": {
+    "primero": 3,
+    "cinco": 20,
+    "veinte": 53,
+    "segundos": 0.09
+   },
+   "significado3": {
+    "primero": 3,
+    "cinco": 43,
+    "veinte": 93,
+    "segundos": 0.09
+   },
+   "combinada": {
+    "primero": 3,
+    "cinco": 20,
+    "veinte": 53,
+    "segundos": 0.096
+   },
+   "combinada3": {
+    "primero": 3,
+    "cinco": 43,
+    "veinte": 93,
+    "segundos": 0.096
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 7,
+    "veinte": 10,
+    "segundos": 0.052
+   },
+   "fusion": {
+    "primero": 0,
+    "cinco": 0,
+    "veinte": 37,
+    "segundos": 0.148
+   },
+   "reranker": {
+    "primero": 10,
+    "cinco": 53,
+    "veinte": 93,
+    "segundos": 1.875
+   }
+  }
+ },
+ "ausentes": {
+  "exactaSinCoincidencia": {
+   "A": "0/60",
+   "NA": "19/20",
+   "B": "60/60",
+   "NB": "20/20"
+  },
+  "significadoB": {
+   "corte": 0.5386,
+   "existentesConservados": "49/60",
+   "ausentesDetectados": "12/20"
+  },
+  "significadoA": {
+   "corte": 0.5064,
+   "existentesConservados": "47/60",
+   "ausentesDetectados": "7/20"
+  },
+  "rerankerB": {
+   "corte": 0.6001,
+   "existentesConservados": "28/60",
+   "ausentesDetectados": "17/20"
+  },
+  "hoyNoEnviaNada": {
+   "NA": 0,
+   "NB": 0
+  }
+ },
+ "hoyModos": {
+  "A:query": 60,
+  "B:query": 60,
+  "NA:query": 20,
+  "NB:query": 20
+ }
+}

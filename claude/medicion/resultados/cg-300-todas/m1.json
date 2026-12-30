@@ -1,0 +1,2770 @@
+[
+ {
+  "id": "d1",
+  "clase": "literal",
+  "pregunta": "¿A qué hora se hace la entrega ordinaria del turno?",
+  "respuesta": "La entrega ordinaria se realiza a las 18:45. \n\n\n\nLa entrega ordinaria se realiza a las 18:45. Si el equipo entrante no se presenta a esa hora, el personal saliente mantiene la cobertura del puesto hasta que la jefatura de servicio redistribuya tareas; no se deja sin vigilancia el acceso principal para completar papeleo.\n---\n\nAviso: la frase que copié no menciona «18», «45». Compruébalo antes de darlo por bueno.",
+  "cruda": "La entrega ordinaria se realiza a las 18:45. \n\nCita: \n---\no conserva el número de registro y agrega la hora de seguimiento; no crea un segundo caso por el solo hecho de cambiar la persona responsable. En cambio, si el hecho nuevo ocurre en otra área o afecta a otra reserva, se abre un registro distinto y se enlaza con el anterior mediante una nota breve.\n\nLa entrega ordinaria se realiza a las 18:45. Si el equipo entrante no se presenta a esa hora, el personal saliente mantiene la cobertura del puesto hasta que la jefatura de servicio redistribuya tareas; no se deja sin vigilancia el acceso principal para completar papeleo.\n---\n\nAviso: la frase que copié no menciona «18», «45». Compruébalo antes de darlo por bueno.",
+  "segundos": 7.827,
+  "seleccion": 3203,
+  "enviado": 7563,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6501,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 2329,
+       "end": 3249
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9130,
+     "ranges": [
+      {
+       "start": 2325,
+       "end": 3245
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9132,
+     "ranges": [
+      {
+       "start": 2327,
+       "end": 3247
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9136,
+     "ranges": [
+      {
+       "start": 2331,
+       "end": 3251
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9133,
+     "ranges": [
+      {
+       "start": 2328,
+       "end": 3248
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 2329,
+       "end": 3249
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 981,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 1809,
+       "end": 2790
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": "la frase que copié no menciona «18», «45». Compruébalo antes de darlo por bueno."
+ },
+ {
+  "id": "d2",
+  "clase": "literal",
+  "pregunta": "¿Cuál es el plazo general de préstamo?",
+  "respuesta": "El plazo general de préstamo es de catorce días naturales.",
+  "cruda": "El plazo general de préstamo es de catorce días naturales.",
+  "segundos": 1.895,
+  "seleccion": 1008,
+  "enviado": 6859,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4343-5324 de 11900; lo demás NO lo tienes) ---\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autorizar una salida temporal de un mapa para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5978,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4473,
+       "end": 5472
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 4484,
+       "end": 5487
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 4460,
+       "end": 5456
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4342,
+       "end": 5324
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d3",
+  "clase": "literal",
+  "pregunta": "¿Cuánto duran los bloques del taller de consulta?",
+  "respuesta": "Los bloques del taller de consulta duran noventa minutos.\n\nCita: \"El taller de consulta admite hasta doce asistentes y se reserva por bloques de noventa minutos.\"\n\nAviso: en tus archivos no aparece «duran». Compruébalo antes de darlo por bueno.",
+  "cruda": "Los bloques del taller de consulta duran noventa minutos.\n\nCita: \"El taller de consulta admite hasta doce asistentes y se reserva por bloques de noventa minutos.\"\n\nAviso: en tus archivos no aparece «duran». Compruébalo antes de darlo por bueno.",
+  "segundos": 2.596,
+  "seleccion": 1248,
+  "enviado": 6891,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 6255-7233 de 11900; lo demás NO lo tienes) ---\n5. Reservas y uso de espacios\nLas reservas de sala se solicitan con al menos dos días hábiles de anticipación. La confirmación identifica el área, el periodo, la capacidad y el nombre funcional de la persona responsable del grupo. El taller de consulta admite hasta doce asistentes y se reserva por bloques de noventa minutos. La sala silenciosa no se reserva para reuniones; la jefatura puede cerrar una sección de mesas por mantenimiento, pero debe dejar disponible una ruta de acceso a la colección.\n\nEl área infantil admite grupos de hasta ocho niñas y niños, además de dos personas adultas acompañantes. Si el grupo llega con más asistentes, el puesto de sala confirma primero si hay espacio en el taller; si no lo hay, propone dividir la actividad en dos periodos o reprogramarla. La reserva original no se amplía automáticamente. Para actividades de lectura en voz alta, se deja un margen de diez minutos al final para recoger materiales y devolver sillas a su posición.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6010,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1006,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 6402,
+       "end": 7408
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1010,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 6417,
+       "end": 7427
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1006,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 6401,
+       "end": 7407
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 6386,
+       "end": 7389
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1006,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 6401,
+       "end": 7407
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 979,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 6254,
+       "end": 7233
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": "en tus archivos no aparece «duran». Compruébalo antes de darlo por bueno."
+ },
+ {
+  "id": "d4",
+  "clase": "literal",
+  "pregunta": "¿A qué hora se cierra la entrada y a qué hora es la salida?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 2.325,
+  "seleccion": 1891,
+  "enviado": 6709,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 1987-2944 de 11900; lo demás NO lo tienes) ---\nLa entrega ordinaria se realiza a las 13:40. Si el equipo entrante no se presenta a esa hora, el personal saliente mantiene la cobertura del puesto hasta que la jefatura de servicio redistribuya tareas; no se deja sin vigilancia el acceso principal para completar papeleo. La revisión de cierre de turno empieza a las 19:10 y debe concluir antes de retirar las llaves del tablero. En días de actividad pública, la jefatura puede adelantar esa revisión, siempre que deje anotada la hora efectiva y quién hizo el recorrido.\n\n3. Acceso, permanencia y convivencia\nEl horario de atención al público es de 09:00 a 19:30 de martes a sábado. Los lunes se destinan a mantenimiento interno y catalogación, salvo convocatoria pública publicada por la jefatura. La entrada se cierra a las 19:15 para permitir la salida ordenada; quienes ya estén dentro pueden terminar una consulta breve, pero no iniciar una actividad que requiera abrir otra sala después de esa hora.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5828,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 2101,
+       "end": 3075
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 977,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 2109,
+       "end": 3086
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 2100,
+       "end": 3074
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 971,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 2091,
+       "end": 3062
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 2100,
+       "end": 3074
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 958,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 1986,
+       "end": 2944
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d5",
+  "clase": "parafrasis",
+  "pregunta": "¿Qué tiempo extra dan para alargar el uso de un libro cuando ningún otro lector lo pidió?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 2.052,
+  "seleccion": 2264,
+  "enviado": 8604,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 7234-8504 de 11900; lo demás NO lo tienes) ---\nUna reserva se mantiene durante los primeros diez minutos del periodo acordado. Después, si el grupo no se presenta y no avisó, la jefatura puede liberar el espacio. Si la persona responsable comunica un retraso antes de ese límite, el puesto de sala registra el aviso y conserva el bloque hasta que la jefatura confirme si el retraso afecta a la siguiente reserva. Esta excepción depende de la secuencia de reservas; no concede tiempo adicional cuando el bloque siguiente ya está confirmado.\n\nEl grupo debe dejar el espacio en condiciones de uso, retirar sus materiales y reportar cualquier falla. La persona encargada de sala revisa mesas, sillas y equipo al cierre del bloque. Si el grupo continúa después de la hora, el personal recuerda el fin del periodo una vez; ante una necesidad de evacuación o una alarma, se suspende la actividad sin esperar a que termine la reserva.\n\n6. Equipos y conectividad\nLos equipos de consulta se asignan por turnos de cuarenta y cinco minutos, con una extensión de quince minutos cuando no exista fila de espera. El personal de apoyo de consulta reinicia la sesión al finalizar cada turno y verifica que no queden documentos descargados en la carpeta temporal. No se guardan contraseñas personales en el navegador de la biblioteca.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7723,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7408,
+       "end": 8698
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1294,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 7427,
+       "end": 8721
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1288,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 7389,
+       "end": 8677
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1271,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 7233,
+       "end": 8504
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d6",
+  "clase": "parafrasis",
+  "pregunta": "¿Cuáles son los horarios para verificar el buzón donde regresan los libros?",
+  "respuesta": "Los horarios para verificar el buzón donde regresan los libros son cuando se detecta daño en el material. Esto puede ocurrir en el siguiente turno después de que la persona presenta los materiales en el puesto de circulación.",
+  "cruda": "Los horarios para verificar el buzón donde regresan los libros son cuando se detecta daño en el material. Esto puede ocurrir en el siguiente turno después de que la persona presenta los materiales en el puesto de circulación.\n\nCita: \"Si la devolución se hace en el buzón exterior, la recepción se toma como fecha de entrega, pero la inspección puede ocurrir en el siguiente turno; cuando entonces se detecta daño, se registra tanto la hora de recepción como la de revisión.\"",
+  "segundos": 3.743,
+  "seleccion": 2334,
+  "enviado": 7532,
+  "contexto": "--- m1-r297/guia_de_salas_y_circulacion.pdf (PARCIAL: caracteres 2371-3332 de 10244; lo demás NO lo tienes) ---\nado\ngeneral y compara cualquier daño aparente con la\nficha existente. Si la devolución se hace en el buzón\nexterior, la recepción se toma como fecha de\nentrega, pero la inspección puede ocurrir en el\nsiguiente turno; cuando entonces se detecta daño, se\nregistra tanto la hora de recepción como la de\nrevisión.\n\nLa renovación se procesa antes del vencimiento y\nsolo si no existe una reserva activa. Una petición\nrecibida el mismo día del vencimiento se considera\noportuna durante el horario de atención. Fuera de\nhorario, el buzón permite devolver, no renovar. Si el\nsistema de circulación no responde, el personal\nanota identificador de ejemplar, hora y dato de\ncontacto disponible; el registro provisional no\nextiende el plazo por sí mismo. La jefatura decide\ncómo comunicar la regularización.\n\nLos materiales de consulta local se prestan dentro\ndel edificio mediante una tarjeta de mesa. La tarjeta\nse conserva junto al puesto mientras el material esté\nen uso.\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6482,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 2329,
+       "end": 3249
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9130,
+     "ranges": [
+      {
+       "start": 2325,
+       "end": 3245
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9132,
+     "ranges": [
+      {
+       "start": 2327,
+       "end": 3247
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9136,
+     "ranges": [
+      {
+       "start": 2331,
+       "end": 3251
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9133,
+     "ranges": [
+      {
+       "start": 2328,
+       "end": 3248
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 920,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 2329,
+       "end": 3249
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 962,
+     "originalChars": 10244,
+     "ranges": [
+      {
+       "start": 2370,
+       "end": 3332
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d7",
+  "clase": "parafrasis",
+  "pregunta": "¿Qué tiempo suelen dar por sesión en una PC?",
+  "respuesta": "El archivo no proporciona información específica sobre el tiempo suelen dar por sesión en una PC. No encontré esa información en los archivos que me proporcionaste.",
+  "cruda": "El archivo no proporciona información específica sobre el tiempo suelen dar por sesión en una PC. No encontré esa información en los archivos que me proporcionaste.\n\nCita: \"El archivo no proporciona información específica sobre el tiempo suelen dar por sesión en una PC.\"",
+  "segundos": 3.191,
+  "seleccion": 1690,
+  "enviado": 9615,
+  "contexto": "--- m1-r297/guia_de_salas_y_circulacion.pdf (PARCIAL: caracteres 5052-6368 de 10244; lo demás NO lo tienes) ---\nE. Equipos, impresión y materiales externos\nLos equipos se asignan en turnos de cuarenta y\ncinco minutos. La extensión de quince minutos solo\nprocede si no hay fila visible ni reserva inmediata. El\npuesto de apoyo de consulta revisa el estado de\nsesión al terminar y comunica fallas al registro de\nequipo. Si una persona necesita más tiempo para\ncompletar una gestión accesible, se puede buscar\notro equipo libre, pero la extensión no se presume ni\nse suma a los quince minutos establecidos.\n\nEl límite diario de impresión es veinte páginas por\npersona. La excepción para lectura accesible o\ngestión administrativa requiere aprobación de la\njefatura y una nota con motivo. La aprobación\nidentifica el trabajo autorizado, no una cuota\nadicional por computadora. El personal separa\npáginas de prueba defectuosas de las impresiones\nentregadas, pero registra ambas cuando\nconsumieron papel de la biblioteca.\n\nUna memoria externa se conecta solo después de\npasar la revisión de seguridad disponible. Si el\nprograma está fuera de servicio, se explica a la\npersona usuaria que no puede conectarse en ese\nturno. El correo o un enlace de descarga pueden ser\nalternativas, siempre que la persona usuaria\ngestione su propia cuenta y no deje credenciales\nguardadas. El personal no transfiere archivos a\ndispositivos personales.\n\n\n\n--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 7234-8504 de 11900; lo demás NO lo tienes) ---\nUna reserva se mantiene durante los primeros diez minutos del periodo acordado. Después, si el grupo no se presenta y no avisó, la jefatura puede liberar el espacio. Si la persona responsable comunica un retraso antes de ese límite, el puesto de sala registra el aviso y conserva el bloque hasta que la jefatura confirme si el retraso afecta a la siguiente reserva. Esta excepción depende de la secuencia de reservas; no concede tiempo adicional cuando el bloque siguiente ya está confirmado.\n\nEl grupo debe dejar el espacio en condiciones de uso, retirar sus materiales y reportar cualquier falla. La persona encargada de sala revisa mesas, sillas y equipo al cierre del bloque. Si el grupo continúa después de la hora, el personal recuerda el fin del periodo una vez; ante una necesidad de evacuación o una alarma, se suspende la actividad sin esperar a que termine la reserva.\n\n6. Equipos y conectividad\nLos equipos de consulta se asignan por turnos de cuarenta y cinco minutos, con una extensión de quince minutos cuando no exista fila de espera. El personal de apoyo de consulta reinicia la sesión al finalizar cada turno y verifica que no queden documentos descargados en la carpeta temporal. No se guardan contraseñas personales en el navegador de la biblioteca.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8612,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 862,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 4840,
+       "end": 5702
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7408,
+       "end": 8698
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1294,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 7427,
+       "end": 8721
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1288,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 7389,
+       "end": 8677
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1317,
+     "originalChars": 10244,
+     "ranges": [
+      {
+       "start": 5051,
+       "end": 6368
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1271,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 7233,
+       "end": 8504
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d8",
+  "clase": "parafrasis",
+  "pregunta": "¿Cuántos minutos respetan el espacio apartado cuando varias personas vienen con retraso?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 5.785,
+  "seleccion": 2070,
+  "enviado": 8604,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 7234-8504 de 11900; lo demás NO lo tienes) ---\nUna reserva se mantiene durante los primeros diez minutos del periodo acordado. Después, si el grupo no se presenta y no avisó, la jefatura puede liberar el espacio. Si la persona responsable comunica un retraso antes de ese límite, el puesto de sala registra el aviso y conserva el bloque hasta que la jefatura confirme si el retraso afecta a la siguiente reserva. Esta excepción depende de la secuencia de reservas; no concede tiempo adicional cuando el bloque siguiente ya está confirmado.\n\nEl grupo debe dejar el espacio en condiciones de uso, retirar sus materiales y reportar cualquier falla. La persona encargada de sala revisa mesas, sillas y equipo al cierre del bloque. Si el grupo continúa después de la hora, el personal recuerda el fin del periodo una vez; ante una necesidad de evacuación o una alarma, se suspende la actividad sin esperar a que termine la reserva.\n\n6. Equipos y conectividad\nLos equipos de consulta se asignan por turnos de cuarenta y cinco minutos, con una extensión de quince minutos cuando no exista fila de espera. El personal de apoyo de consulta reinicia la sesión al finalizar cada turno y verifica que no queden documentos descargados en la carpeta temporal. No se guardan contraseñas personales en el navegador de la biblioteca.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 7723,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7408,
+       "end": 8698
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1294,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 7427,
+       "end": 8721
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1288,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 7389,
+       "end": 8677
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1271,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 7233,
+       "end": 8504
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": false,
+  "aviso": null
+ },
+ {
+  "id": "d9",
+  "clase": "tabla",
+  "pregunta": "¿Cuántos materiales audiovisuales puede tener como máximo una persona en el área de préstamo?",
+  "respuesta": "El máximo de materiales audiovisuales que puede tener una persona en el área de préstamo es cinco.",
+  "cruda": "El máximo de materiales audiovisuales que puede tener una persona en el área de préstamo es cinco.\n\nCita: criterios_de_servicio_21.txt (PARCIAL: caracteres 4473-5471 de 9082; lo demás NO lo tienes)",
+  "segundos": 5.682,
+  "seleccion": 1993,
+  "enviado": 6859,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4343-5324 de 11900; lo demás NO lo tienes) ---\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autorizar una salida temporal de un mapa para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5978,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4473,
+       "end": 5472
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 4484,
+       "end": 5487
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 4460,
+       "end": 5456
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4342,
+       "end": 5324
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d10",
+  "clase": "tabla",
+  "pregunta": "¿Cuántas niñas y niños caben en el área infantil sin contar acompañantes?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.9,
+  "seleccion": 2075,
+  "enviado": 7650,
+  "contexto": "--- m1-r297/guia_de_salas_y_circulacion.pdf (PARCIAL: caracteres 3167-4111 de 10244; lo demás NO lo tienes) ---\nLos materiales de consulta local se prestan dentro\ndel edificio mediante una tarjeta de mesa. La tarjeta\nse conserva junto al puesto mientras el material esté\nen uso. Para mapas de gran formato, la persona\nusuaria solicita ayuda para desplegarlos en la mesa\namplia; no se apoyan contra paredes ni se doblan\npara acomodarlos en un carro. La autorización de\nsalida temporal prevista en el reglamento requiere\nresponsable identificado y hora de retorno, además\nde inspección al volver.\n\nD. Reserva y capacidad\nLa capacidad se calcula para el uso real del espacio,\nincluyendo acompañantes y facilitadores. El máximo\nde asistentes del taller de consulta es doce; la\npersona facilitadora cuenta dentro de ese máximo\ncuando participa en la mesa. En el área infantil, el\nmáximo de ocho niñas y niños se combina con hasta\ndos adultos acompañantes. Si se incorpora una\npersona de apoyo adicional, la jefatura revisa el total\nantes de permitir el inicio.\n\n\n\n--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 6459-7391 de 11900; lo demás NO lo tienes) ---\nona responsable del grupo. El taller de consulta admite hasta doce asistentes y se reserva por bloques de noventa minutos. La sala silenciosa no se reserva para reuniones; la jefatura puede cerrar una sección de mesas por mantenimiento, pero debe dejar disponible una ruta de acceso a la colección.\n\nEl área infantil admite grupos de hasta ocho niñas y niños, además de dos personas adultas acompañantes. Si el grupo llega con más asistentes, el puesto de sala confirma primero si hay espacio en el taller; si no lo hay, propone dividir la actividad en dos periodos o reprogramarla. La reserva original no se amplía automáticamente. Para actividades de lectura en voz alta, se deja un margen de diez minutos al final para recoger materiales y devolver sillas a su posición.\n\nUna reserva se mantiene durante los primeros diez minutos del periodo acordado. Después, si el grupo no se presenta y no avisó, la jefatura puede liberar el e\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6623,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 949,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 3249,
+       "end": 4198
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 949,
+     "originalChars": 9130,
+     "ranges": [
+      {
+       "start": 3245,
+       "end": 4194
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 949,
+     "originalChars": 9132,
+     "ranges": [
+      {
+       "start": 3247,
+       "end": 4196
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 949,
+     "originalChars": 9136,
+     "ranges": [
+      {
+       "start": 3251,
+       "end": 4200
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 949,
+     "originalChars": 9133,
+     "ranges": [
+      {
+       "start": 3248,
+       "end": 4197
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion.pdf",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 945,
+     "originalChars": 10244,
+     "ranges": [
+      {
+       "start": 3166,
+       "end": 4111
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 933,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 6458,
+       "end": 7391
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d11",
+  "clase": "tabla",
+  "pregunta": "¿Con cuántos días hábiles de anticipación hay que solicitar una sala?",
+  "respuesta": "En los archivos del proyecto se indica que hay que solicitar una sala con al menos dos días hábiles de anticipación.",
+  "cruda": "En los archivos del proyecto se indica que hay que solicitar una sala con al menos dos días hábiles de anticipación.\n\nCita: \"Las reservas de sala se solicitan con al menos dos días hábiles de anticipación.\"",
+  "segundos": 5.49,
+  "seleccion": 1945,
+  "enviado": 7247,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 6255-7233 de 11900; lo demás NO lo tienes) ---\n5. Reservas y uso de espacios\nLas reservas de sala se solicitan con al menos dos días hábiles de anticipación. La confirmación identifica el área, el periodo, la capacidad y el nombre funcional de la persona responsable del grupo. El taller de consulta admite hasta doce asistentes y se reserva por bloques de noventa minutos. La sala silenciosa no se reserva para reuniones; la jefatura puede cerrar una sección de mesas por mantenimiento, pero debe dejar disponible una ruta de acceso a la colección.\n\nEl área infantil admite grupos de hasta ocho niñas y niños, además de dos personas adultas acompañantes. Si el grupo llega con más asistentes, el puesto de sala confirma primero si hay espacio en el taller; si no lo hay, propone dividir la actividad en dos periodos o reprogramarla. La reserva original no se amplía automáticamente. Para actividades de lectura en voz alta, se deja un margen de diez minutos al final para recoger materiales y devolver sillas a su posición.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6374,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1006,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 6402,
+       "end": 7408
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1010,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 6417,
+       "end": 7427
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1006,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 6401,
+       "end": 7407
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 6386,
+       "end": 7389
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_5.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1370,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1370
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 979,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 6254,
+       "end": 7233
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d12",
+  "clase": "tabla",
+  "pregunta": "¿Cuántas páginas se pueden imprimir al día por persona?",
+  "respuesta": "Se pueden imprimir treinta páginas por persona al día.\n\nAviso: en tus archivos no aparece «imprimir». Compruébalo antes de darlo por bueno.",
+  "cruda": "Se pueden imprimir treinta páginas por persona al día.\n\nCita: \"La impresión se limita a treinta páginas por persona al día.\"\n\nAviso: en tus archivos no aparece «imprimir». Compruébalo antes de darlo por bueno.",
+  "segundos": 4.27,
+  "seleccion": 1525,
+  "enviado": 4175,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 8205-9129 de 11900; lo demás NO lo tienes) ---\no minutos, con una extensión de quince minutos cuando no exista fila de espera. El personal de apoyo de consulta reinicia la sesión al finalizar cada turno y verifica que no queden documentos descargados en la carpeta temporal. No se guardan contraseñas personales en el navegador de la biblioteca.\n\nLa impresión se limita a veinte páginas por persona al día. La jefatura puede aprobar un lote mayor para una actividad de lectura accesible o una consulta administrativa de la propia biblioteca, dejando constancia del motivo. El límite ampliado no se aplica por separado a cada equipo ni se multiplica por cambiar de puesto. Si la impresora marca atasco, se suspende la cola y se solicita apoyo; nadie tira del papel desde la bandeja posterior sin haber apagado el equipo.\n\nEl uso de una memoria externa requiere revisión con el programa de seguridad disponible en el equipo. Si la revisión no puede completarse, la memoria n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 3164,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 383,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 8698,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 364,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 8721,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 374,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 8709,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 365,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 8720,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_6.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 377,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 8705,
+       "end": 9082
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 376,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 8707,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 925,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 8204,
+       "end": 9129
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "respuesta",
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": "en tus archivos no aparece «imprimir». Compruébalo antes de darlo por bueno."
+ },
+ {
+  "id": "d13",
+  "clase": "excepcion",
+  "pregunta": "¿Cómo tiene que ser el recipiente de agua permitido en la sala silenciosa?",
+  "respuesta": "El recipiente de agua permitido en la sala silenciosa debe ser un recipiente cerrado, y se deben mantener lejos de equipos y documentos.",
+  "cruda": "El recipiente de agua permitido en la sala silenciosa debe ser un recipiente cerrado, y se deben mantener lejos de equipos y documentos. \n\nCita: \"Sala silenciosa,Agua,Encargada de sala,Recipiente cerrado,Lejos de equipos y documentos\"",
+  "segundos": 4.643,
+  "seleccion": 1963,
+  "enviado": 9814,
+  "contexto": "--- m1-r297/controles_de_turno.xlsx (PARCIAL: caracteres 5096-6314 de 10760; lo demás NO lo tienes) ---\n[Hoja RegistroAreas] Área: Vestíbulo; Evento / fila: Alimentos en actividad infantil; Puesto que registra: Jefatura de servicio; Valor controlado: Autorización previa; Condición o nota: Uso limitado al vestíbulo\n[Hoja RegistroAreas] Área: Vestíbulo; Evento / fila: Objetos olvidados; Puesto que registra: Encargada de sala; Valor controlado: Armario de recepción; Condición o nota: Registrar hora y descripción breve\n[Hoja RegistroAreas] Área: Sala silenciosa; Evento / fila: Uso ordinario; Puesto que registra: Encargada de sala; Valor controlado: Lectura individual; Condición o nota: No se reserva para reuniones\n[Hoja RegistroAreas] Área: Sala silenciosa; Evento / fila: Agua; Puesto que registra: Encargada de sala; Valor controlado: Recipiente cerrado; Condición o nota: Lejos de equipos y documentos\n[Hoja RegistroAreas] Área: Taller de consulta; Evento / fila: Actividad con grupo; Puesto que registra: Encargada de sala; Valor controlado: Hasta 12 asistentes; Condición o nota: Facilitador cuenta si participa en mesa\n[Hoja RegistroAreas] Área: Taller de consulta; Evento / fila: Reserva; Puesto que registra: Jefatura de servicio; Valor controlado: 90 minutos; Condición o nota: Bloque independiente por área\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8814,
+   "used": [
+    {
+     "name": "controles_de_turno_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 5291,
+     "ranges": [
+      {
+       "start": 2269,
+       "end": 3613
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1342,
+     "originalChars": 5290,
+     "ranges": [
+      {
+       "start": 2270,
+       "end": 3612
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 886,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 6466,
+       "end": 7352
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1340,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 2266,
+       "end": 3606
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1339,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 2267,
+       "end": 3606
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1344,
+     "originalChars": 5291,
+     "ranges": [
+      {
+       "start": 2269,
+       "end": 3613
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1219,
+     "originalChars": 10760,
+     "ranges": [
+      {
+       "start": 5095,
+       "end": 6314
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "incorrecto",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d14",
+  "clase": "excepcion",
+  "pregunta": "¿En qué caso se permite sacar un mapa temporalmente del edificio?",
+  "respuesta": "Se permite sacar un mapa temporalmente del edificio para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.",
+  "cruda": "Se permite sacar un mapa temporalmente del edificio para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.\n\nCita: \"Los materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autorizar una salida temporal de un mapa para una actividad institucional interna, con registro de responsable, destino y hora de retorno.\"",
+  "segundos": 4.859,
+  "seleccion": 1539,
+  "enviado": 6859,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4343-5324 de 11900; lo demás NO lo tienes) ---\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autorizar una salida temporal de un mapa para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 5978,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4473,
+       "end": 5472
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 4484,
+       "end": 5487
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 4460,
+       "end": 5456
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4342,
+       "end": 5324
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "acierto",
+  "fallo": null,
+  "llega": true,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d15",
+  "clase": "excepcion",
+  "pregunta": "¿Cuándo se puede alargar el turno de uso de equipo?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.444,
+  "seleccion": 2096,
+  "enviado": 9485,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 7234-9805 de 11900; lo demás NO lo tienes) ---\nUna reserva se mantiene durante los primeros diez minutos del periodo acordado. Después, si el grupo no se presenta y no avisó, la jefatura puede liberar el espacio. Si la persona responsable comunica un retraso antes de ese límite, el puesto de sala registra el aviso y conserva el bloque hasta que la jefatura confirme si el retraso afecta a la siguiente reserva. Esta excepción depende de la secuencia de reservas; no concede tiempo adicional cuando el bloque siguiente ya está confirmado.\n\nEl grupo debe dejar el espacio en condiciones de uso, retirar sus materiales y reportar cualquier falla. La persona encargada de sala revisa mesas, sillas y equipo al cierre del bloque. Si el grupo continúa después de la hora, el personal recuerda el fin del periodo una vez; ante una necesidad de evacuación o una alarma, se suspende la actividad sin esperar a que termine la reserva.\n\n6. Equipos y conectividad\nLos equipos de consulta se asignan por turnos de cuarenta y cinco minutos, con una extensión de quince minutos cuando no exista fila de espera. El personal de apoyo de consulta reinicia la sesión al finalizar cada turno y verifica que no queden documentos descargados en la carpeta temporal. No se guardan contraseñas personales en el navegador de la biblioteca.\n\nLa impresión se limita a veinte páginas por persona al día. La jefatura puede aprobar un lote mayor para una actividad de lectura accesible o una consulta administrativa de la propia biblioteca, dejando constancia del motivo. El límite ampliado no se aplica por separado a cada equipo ni se multiplica por cambiar de puesto. Si la impresora marca atasco, se suspende la cola y se solicita apoyo; nadie tira del papel desde la bandeja posterior sin haber apagado el equipo.\n\nEl uso de una memoria externa requiere revisión con el programa de seguridad disponible en el equipo. Si la revisión no puede completarse, la memoria no se conecta y se ofrecen alternativas de envío o consulta. La biblioteca no copia archivos personales a una carpeta compartida sin autorización explícita de quien los presenta.\n\n7. Incidencias y excepciones operativas\nCuando se interrumpe el suministro eléctrico, el personal avisa a las personas usuarias, suspende el uso de equipos y mantiene despejada la salida norte. La jefatura decide si el edificio puede seguir abierto con iluminación de emergencia. El puesto de sala no autoriza el acceso al depósito durante la interrupción, aunque la puerta parezca funcional. Una vez restablecido el servicio, el apoyo de consulta comprueba los equipos antes de reanudar turnos.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8596,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 862,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 4840,
+       "end": 5702
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 7408,
+       "end": 8698
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1294,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 7427,
+       "end": 8721
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1290,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 7407,
+       "end": 8697
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1288,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 7389,
+       "end": 8677
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 2572,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 7233,
+       "end": 9805
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "se_rinde",
+  "fallo": "busqueda",
+  "llega": false,
+  "enArchivos": true,
+  "evidenciaSeguida": true,
+  "aviso": null
+ },
+ {
+  "id": "d16",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cuánto dura el turno de consulta supervisada en el depósito a cargo de conservación?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 5.116,
+  "seleccion": 2038,
+  "enviado": 9282,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8346,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 4198,
+       "end": 5589
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9130,
+     "ranges": [
+      {
+       "start": 4194,
+       "end": 5585
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9132,
+     "ranges": [
+      {
+       "start": 4196,
+       "end": 5587
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9136,
+     "ranges": [
+      {
+       "start": 4200,
+       "end": 5591
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9133,
+     "ranges": [
+      {
+       "start": 4197,
+       "end": 5588
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1391,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 4198,
+       "end": 5589
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d17",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora termina su turno la persona encargada de sala?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 5.464,
+  "seleccion": 1548,
+  "enviado": 10200,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9207,
+   "used": [
+    {
+     "name": "controles_de_turno_29.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 5291,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1372
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_26.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1373,
+     "originalChars": 5290,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1373
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_17.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1369,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1369
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_20.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1370,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1370
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_14.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1372,
+     "originalChars": 5291,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1372
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 981,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 1809,
+       "end": 2790
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno_5.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1370,
+     "originalChars": 5284,
+     "ranges": [
+      {
+       "start": 0,
+       "end": 1370
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d18",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Cuántos días se presta un mapa de gran formato para llevar a casa?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.",
+  "segundos": 5.221,
+  "seleccion": 1744,
+  "enviado": 7983,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4343-5324 de 11900; lo demás NO lo tienes) ---\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autorizar una salida temporal de un mapa para una actividad institucional interna, con registro de responsable, destino y hora de retorno. Esa excepción no se utiliza para prestar mapas a domicilio ni para omitir la inspección al regresar.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6971,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 993,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 3043,
+       "end": 4036
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4473,
+       "end": 5472
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1003,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 4484,
+       "end": 5487
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 996,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 4460,
+       "end": 5456
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 999,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 4472,
+       "end": 5471
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 982,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4342,
+       "end": 5324
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d19",
+  "clase": "otro_sujeto",
+  "pregunta": "¿A qué hora inicia el mantenimiento interno los lunes?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: \"Los lunes se destinan a mantenimiento interno y catalogación, salvo convocatoria pública publicada por la jefatura.\"",
+  "segundos": 4.94,
+  "seleccion": 1286,
+  "enviado": 7237,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 1987-2944 de 11900; lo demás NO lo tienes) ---\nLa entrega ordinaria se realiza a las 13:40. Si el equipo entrante no se presenta a esa hora, el personal saliente mantiene la cobertura del puesto hasta que la jefatura de servicio redistribuya tareas; no se deja sin vigilancia el acceso principal para completar papeleo. La revisión de cierre de turno empieza a las 19:10 y debe concluir antes de retirar las llaves del tablero. En días de actividad pública, la jefatura puede adelantar esa revisión, siempre que deje anotada la hora efectiva y quién hizo el recorrido.\n\n3. Acceso, permanencia y convivencia\nEl horario de atención al público es de 09:00 a 19:30 de martes a sábado. Los lunes se destinan a mantenimiento interno y catalogación, salvo convocatoria pública publicada por la jefatura. La entrada se cierra a las 19:15 para permitir la salida ordenada; quienes ya estén dentro pueden terminar una consulta breve, pero no iniciar una actividad que requiera abrir otra sala después de esa hora.\n\n\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6247,
+   "used": [
+    {
+     "name": "acta_244.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 419,
+     "originalChars": 6616,
+     "ranges": [
+      {
+       "start": 6197,
+       "end": 6616
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 2101,
+       "end": 3075
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 977,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 2109,
+       "end": 3086
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 2100,
+       "end": 3074
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 971,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 2091,
+       "end": 3062
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 974,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 2100,
+       "end": 3074
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 958,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 1986,
+       "end": 2944
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d20",
+  "clase": "otro_sujeto",
+  "pregunta": "¿Con cuántos días de anticipación tiene que pedir el área infantil una actividad escolar?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: --- m1-r297/anexo_del_parque/criterios_de_servicio_24.txt (PARCIAL: caracteres 3087-4484 de 9085; lo demás NO lo tienes) ---",
+  "segundos": 6.335,
+  "seleccion": 1837,
+  "enviado": 10208,
+  "contexto": "--- m1-r297/controles_de_turno.xlsx (PARCIAL: caracteres 8778-9593 de 10760; lo demás NO lo tienes) ---\n, área y vigencia; Condición o nota: Avisar si afecta acceso común\n[Hoja RegistroAreas] Área: Jefatura de servicio; Evento / fila: Relevo sin equipo entrante; Puesto que registra: Jefatura de servicio; Valor controlado: Mantener cobertura; Condición o nota: Redistribuir tareas antes de dejar puesto\n[Hoja RegistroAreas] Área: Sala infantil; Evento / fila: Reserva sin llegada; Puesto que registra: Encargada de sala; Valor controlado: Margen de 10 minutos; Condición o nota: Aviso previo requiere revisar secuencia\n[Hoja RegistroAreas] Área: Taller de consulta; Evento / fila: Reserva con dos áreas; Puesto que registra: Jefatura de servicio; Valor controlado: Cada bloque por separado; Condición o nota: Traslado debe caber en horario\n[Hoja RegistroAreas] Área: Vestíbulo; Evento / fila: Mochila voluminosa; Puesto\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 9204,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 3075,
+       "end": 4473
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 3086,
+       "end": 4484
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 3074,
+       "end": 4472
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 3080,
+       "end": 4478
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 3062,
+       "end": 4460
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1398,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 3074,
+       "end": 4472
+      }
+     ]
+    },
+    {
+     "name": "controles_de_turno.xlsx",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 816,
+     "originalChars": 10760,
+     "ranges": [
+      {
+       "start": 8777,
+       "end": 9593
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d21",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto cuesta imprimir cada página en la biblioteca?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\nCita:",
+  "segundos": 3.295,
+  "seleccion": 1431,
+  "enviado": 3142,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 2239,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 383,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 8698,
+       "end": 9081
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 364,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 8721,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 374,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 8709,
+       "end": 9083
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_9.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 365,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 8720,
+       "end": 9085
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_6.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 377,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 8705,
+       "end": 9082
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_3.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 376,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 8707,
+       "end": 9083
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d22",
+  "clase": "ausente",
+  "pregunta": "¿Cuántos días de suspensión dan por devolver un libro tarde?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita:",
+  "segundos": 4.834,
+  "seleccion": 1655,
+  "enviado": 7450,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4228-5091 de 11900; lo demás NO lo tienes) ---\nbserva un objeto que represente un riesgo inmediato, se despeja el área y se comunica la situación a la jefatura.\n\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autoriza\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6444,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5472,
+       "end": 6402
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 5487,
+       "end": 6417
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 5479,
+       "end": 6409
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 5456,
+       "end": 6386
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 864,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4227,
+       "end": 5091
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d23",
+  "clase": "ausente",
+  "pregunta": "¿A partir de qué edad puede entrar un menor sin acompañante?",
+  "respuesta": "La información específica sobre la edad mínima para entrar sin acompañante no está disponible en los archivos. No cita.",
+  "cruda": "La información específica sobre la edad mínima para entrar sin acompañante no está disponible en los archivos. No cita.\n\nCita:",
+  "segundos": 3.472,
+  "seleccion": 1468,
+  "enviado": 7454,
+  "contexto": "",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6519,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1869,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5472,
+       "end": 6402
+      },
+      {
+       "start": 6624,
+       "end": 7563
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 5487,
+       "end": 6417
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 5479,
+       "end": 6409
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 5456,
+       "end": 6386
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d24",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto cuesta la inscripción anual para sacar la credencial?",
+  "respuesta": "No lo encontré.",
+  "cruda": "No lo encontré.\n\nCita: El límite diario de impresión es treinta páginas por persona.",
+  "segundos": 5.714,
+  "seleccion": 1602,
+  "enviado": 9264,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 4228-5091 de 11900; lo demás NO lo tienes) ---\nbserva un objeto que represente un riesgo inmediato, se despeja el área y se comunica la situación a la jefatura.\n\n4. Préstamo, devolución y conservación\nCada persona usuaria puede tener hasta cuatro ejemplares en préstamo simultáneo, de los cuales no más de dos pueden ser materiales audiovisuales. El plazo general es de catorce días naturales. Una renovación por siete días se autoriza cuando el ejemplar no tiene reserva pendiente y se solicita antes de la fecha de vencimiento; el sistema conserva la fecha original para que el historial muestre la prórroga. Si hay una reserva en espera, la persona de circulación informa el motivo y registra la devolución prevista, sin prometer una fecha que dependa de otra persona.\n\nLos materiales de consulta local, los mapas de gran formato y los expedientes de archivo no salen del edificio. La jefatura puede autoriza\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 8220,
+   "used": [
+    {
+     "name": "guia_de_salas_y_circulacion_28.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 5589,
+       "end": 6815
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_25.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9130,
+     "ranges": [
+      {
+       "start": 5585,
+       "end": 6811
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_22.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9132,
+     "ranges": [
+      {
+       "start": 5587,
+       "end": 6813
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_19.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9136,
+     "ranges": [
+      {
+       "start": 5591,
+       "end": 6817
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_16.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9133,
+     "ranges": [
+      {
+       "start": 5588,
+       "end": 6814
+      }
+     ]
+    },
+    {
+     "name": "guia_de_salas_y_circulacion_13.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 1226,
+     "originalChars": 9134,
+     "ranges": [
+      {
+       "start": 5589,
+       "end": 6815
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 864,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 4227,
+       "end": 5091
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ },
+ {
+  "id": "d25",
+  "clase": "ausente",
+  "pregunta": "¿Cuánto se paga por reponer un ejemplar perdido?",
+  "respuesta": "No se paga por reponer un ejemplar perdido. Se paga por la pérdida del libro.",
+  "cruda": "No se paga por reponer un ejemplar perdido. Se paga por la pérdida del libro.\n\nCita: criterios_de_servicio.txt",
+  "segundos": 4.67,
+  "seleccion": 1589,
+  "enviado": 7572,
+  "contexto": "--- m1-r297/criterios_de_servicio.txt (PARCIAL: caracteres 5300-6285 de 11900; lo demás NO lo tienes) ---\ninspección al regresar.\n\nAl recibir un libro con daño visible, el puesto de circulación registra el estado en una ficha de conservación y lo coloca en la bandeja marcada «revisión pendiente». No se atribuye responsabilidad a la última persona usuaria sin comparar el estado con el registro anterior. Si el ejemplar vuelve mojado o con una hoja suelta, se conserva tal como fue recibido, se evita aplicar cinta adhesiva y se avisa al apoyo de conservación. Una reparación menor puede hacerse en el taller únicamente cuando el material esté fuera de circulación y la persona responsable haya anotado los insumos utilizados.\n\nLa bandeja de devoluciones se vacía a las 10:20 y a las 16:50. Si una actividad escolar termina durante esos intervalos, el lote se procesa al concluir la salida del grupo, con prioridad para los materiales reservados. Esta variación se anota en el control de circulación; no cambia el plazo de devolución de los demás ejemplares.\n\n5. Reservas y uso de espacios\nL\n\n### CONTEXT: END ###",
+  "reporte": {
+   "mode": "query",
+   "total": 300,
+   "duplicates": 0,
+   "sentChars": 6566,
+   "used": [
+    {
+     "name": "criterios_de_servicio_27.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5472,
+       "end": 6402
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_24.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9085,
+     "ranges": [
+      {
+       "start": 5487,
+       "end": 6417
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_21.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9082,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_18.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9083,
+     "ranges": [
+      {
+       "start": 5479,
+       "end": 6409
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_15.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9079,
+     "ranges": [
+      {
+       "start": 5456,
+       "end": 6386
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio_12.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 930,
+     "originalChars": 9081,
+     "ranges": [
+      {
+       "start": 5471,
+       "end": 6401
+      }
+     ]
+    },
+    {
+     "name": "criterios_de_servicio.txt",
+     "always": false,
+     "completeness": "partial",
+     "sentChars": 986,
+     "originalChars": 11900,
+     "ranges": [
+      {
+       "start": 5299,
+       "end": 6285
+      }
+     ]
+    }
+   ],
+   "omitted": [],
+   "legacy": []
+  },
+  "resultado": "abstencion",
+  "fallo": null,
+  "aviso": null
+ }
+]

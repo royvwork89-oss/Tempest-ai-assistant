@@ -81,3 +81,47 @@ test('un archivo recortado avisa aunque no aporte fragmentos', () => {
   require('node:assert').strictEqual(out.report.legacy.length, 1);
   require('node:assert').match(out.note, /recortados/);
 });
+
+test('carpeta grande: con «buscar en todos» la preselección es preferencia y no filtro', () => {
+  const blocks = [block('otro.txt', fill(9000, 'Acta')), block('manual.txt', long)];
+  const base = selectFiles({ blocks, question: Q, maxChars: 10500, preferred: ['otro.txt'] });
+  const solo = selectFiles({ blocks: [block('otro.txt', fill(9000, 'filtro')), block('manual.txt', long)], question: Q, maxChars: 10500, preferred: ['otro.txt'] });
+  const todos = selectFiles({ blocks: [block('otro.txt', fill(9000, 'filtro')), block('manual.txt', long)], question: Q, maxChars: 10500, preferred: ['otro.txt'], allWords: true });
+  assert.ok(base.blocks.some((b) => b.content.includes(DATO)));
+  assert.ok(!solo.blocks.some((b) => b.content.includes(DATO)));
+  assert.ok(todos.blocks.some((b) => b.content.includes(DATO)));
+});
+
+test('carpeta grande: varios trozos por significado entran aunque coincidan palabras', () => {
+  const blocks = [block('a.txt', fill(9000, 'Kestrel')), block('b.txt', long)];
+  const at = long.indexOf(DATO);
+  const meaning = [{ relPath: 'b.txt', start: 0, end: 500 }, { relPath: 'b.txt', start: at - 100, end: at + 200 }];
+  const args = { blocks, question: 'háblame de la Kestrel', maxChars: 10500, preferred: ['a.txt'], meaning };
+  assert.ok(!selectFiles(args).blocks.some((b) => b.content.includes(DATO)));
+  const more = selectFiles({ ...args, moreMeaning: true });
+  assert.ok(more.blocks.some((b) => b.content.includes(DATO)));
+  assert.ok(more.report.sentChars <= 10500);
+});
+
+test('carpeta grande: la fusión ordena por relevancia, sin repetir y con el encabezado', () => {
+  const titulo = 'Manual de la planta';
+  const text = `${titulo}\n\n${long}`;
+  const at = text.indexOf(DATO);
+  const blocks = [block('a.txt', fill(9000, 'Kestrel')), block('z.txt', text)];
+  const meaning = [{ relPath: 'z.txt', start: at - 100, end: at + 200 }];
+  const r = selectFiles({ blocks, question: Q, maxChars: 10500, meaning, fusion: true });
+  assert.equal(r.report.used[0].name, 'z.txt');
+  assert.ok(r.blocks[0].content.startsWith(titulo));
+  assert.equal(r.blocks[0].content.split(DATO).length, 2);
+  assert.ok(r.report.sentChars <= 10500);
+});
+
+test('segunda vuelta: no repite lo ya enviado', () => {
+  const blocks = [block('a.txt', fill(30000, 'Kestrel'))];
+  const first = selectFiles({ blocks, question: 'háblame de la Kestrel', maxChars: 10500 });
+  const skip = first.blocks.map(({ relPath, ranges }) => ({ relPath, ranges }));
+  const second = selectFiles({ blocks, question: 'háblame de la Kestrel', maxChars: 10500, skip });
+  assert.ok(second.report.sentChars > 0);
+  const sent = first.report.used[0].ranges;
+  assert.ok(second.report.used[0].ranges.every((r) => sent.every((s) => r.end <= s.start || s.end <= r.start)));
+});

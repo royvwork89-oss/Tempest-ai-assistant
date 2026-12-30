@@ -11,6 +11,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Buscar el documento entre 300 (30/12, NEXUS, medición aprobada; sin construir nada)
+- Medido (tabla en pruebas.md): con expediente, nombre o fecha, la coincidencia exacta en todo el texto da 100/100 entre los 5 primeros (hoy 38); con una descripción, lo mejor es significado (media de 3 fragmentos) + reordenador: 68 entre 5 y 95 entre 20 (hoy 40). Indexado ~2 min 15 s.
+- DECISIONS (borrador): opciones: coincidencia exacta, significado por documento (mejor fragmento o media de 3), BM25 por documento y reordenador. Ninguna elegida todavía. Descartado mezclar BM25 con el significado (B baja de 33 a 10 entre 5). No hay corte fiable para decir «no está» con descripciones; con dato exacto, sí. Errores resueltos en la medición: el proceso terminaba solo al indexar; reordenador en la misma ejecución agotaba CUDA.
+- Sin probar: sentencias reales, PDF, documentos largos, desktop, app e instalable.
+
 ### Órdenes escondidas en documentos (29/12, NEXUS, aprobado; sin commit)
 - Hecho: aviso, valla de delimitadores y enlaces visibles encendidos; marca de línea construida y apagada; el chat ya no pinta imágenes ni videos de fuera del servidor (sin interruptor).
 - Pruebas: 506/506; batería y m1–m4 en pruebas.md; capturas 238A/238D. No es protección contra inyección: con qwen de Breeze 5–6 de 14 ataques se siguen obedeciendo, y el aviso solo reconoce frases conocidas en español e inglés.
@@ -73,6 +78,34 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Tempest Cliente: solo análisis; construirlo después, con el usuario despierto y terminados los dos puntos anteriores.
 - 28/12 (NEXUS) · punto 1 hecho: aviso «la frase que copié no habla de esto», **encendido** (`quoteTopic`) tras medirlo sobre respuestas guardadas: 7 respuestas malas avisadas, 2 falsas alarmas de 93 correctas con cita, caso 234A cubierto, 496/496. Sin probar en la app, desktop ni instalable. Falta: captura 234D y commit.
 - DECISIONS (borrador): avisar de cita ajena solo cuando la respuesta no tiene cifras ni nombres que comprobar, contando palabras compartidas (mínimo 2) o una cifra; descartado pedir solo 1 palabra (en 234A comparten «incluye»). Límite: la mayoría de las respuestas malas con cita comparten tema y pasan (43 de 50).
+
+### Confirmado por el usuario en la app (29/12, NEXUS, dev)
+- Se ven la hora de cada mensaje y la barra de fecha en un chat existente.
+- El aviso de frase ajena aparece dentro de la app (antes «sin probar»); no se juzgó si era acertado.
+
+### Total de tokens por chat (29/12, NEXUS)
+- Aprobado (plan con Claude Opus 5.6, opciones A) y construido, **sin commit**: línea bajo la cabecera con la suma de entrada y salida del chat abierto, y «incompleto» si alguna respuesta no tiene dato. 507/507; pantalla vista con datos inventados en una página de prueba.
+- Sin probar: dentro de la app (chat real, cambio de chat, detener, imagen, documento generado, usuario sin permiso), ventana a 800 px, navegador móvil, desktop e instalable.
+- DECISIONS (borrador): opciones: sumar en la pantalla o calcular en el servidor; elegida la pantalla, porque el historial llega completo y no cambia endpoints. Respuestas sin modelo cuentan como «sin dato» (descartado marcarlas en el servidor: solo valdría para mensajes nuevos). Chat sin ningún dato: no se muestra la línea (descartado «sin datos», exigiría que el servidor avisara del permiso). Límite: la entrada es consumo acumulado, no tamaño del chat; no cuenta títulos ni resúmenes previos.
+
+### Entrada en tokens de las imágenes (29/12, NEXUS, aprobado y aplicado; sin commit)
+- La pregunta con imagen guarda la cifra real del motor de visión (Python y Ollama); la salida también es la real, con longitud/4 de respaldo; con segunda llamada al chat se suman las dos. 510/510. «Antes»: captura 239A (consulta «Analiza los archivos adjuntos.»); «después» visto en la app (239D y 240D, NEXUS, Breeze, «analiza esta imagen»: entrada ≈2917, salida ≈768, total completo).
+- Sin probar: en la app con Python y con Ollama (laptop `/api/chat`), Ollama con caché, desktop (`/v1`), instalable.
+- DECISIONS (borrador): error: el sidecar ya devolvía los tokens y el controlador guardaba `tokensIn: null`; en Ollama se descartaban. Elegida la cifra del motor; descartado estimar por letras (no cuenta la imagen). Una imagen sin cifra deja el turno sin entrada, sin sumas parciales. Límites: mensajes anteriores siguen «sin dato»; un análisis que falla no guarda lo gastado.
+- Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla.
+
+### Carpetas grandes: plan SIN APROBAR (29/12, Opus 5.6 + Gemini + Codex)
+- Causa probable (leída en el código, sin medir): si alguna palabra coincide solo entra 1 trozo por significado, y las palabras se buscan solo en los archivos preseleccionados.
+- Medir primero: carpeta chica contra 300 archivos con distractores parecidos, y el caso «trozo correcto puesto a mano».
+- Cambios de uno en uno: buscar palabras en todos los archivos; 4, 8 y 12 trozos por significado; fusionar por posición sin duplicados, conservando nombre de archivo y encabezado. Reranker solo si no alcanza.
+- Aprobado (29/12, usuario): medir además una segunda vuelta con los siguientes fragmentos cuando no lo encuentra o salta el aviso; una sola vez y apagada.
+- Meta (Breeze, 300 archivos): dato entregado 55/67, correctas 42/67, sin dato 24/32, errores sin aviso 8 o menos.
+- 29/12 (aprobado): medir y corregir de uno en uno, todo apagado. Base medida: carpeta chica 59/46/26/8, 300 archivos 36/30/24/13 (entregado/correctas/sin dato/errores sin aviso); 22 de 37 fallos son de búsqueda.
+- 29/12 (NEXUS): construidos y **apagados** `folderAllWords`, `folderMeaning4/8/12`, `folderFusion` y `folderNextRound` (515 pruebas). Mejor variante, fusión (3 pasadas): 40/34,3/29/12,3; no cumple la meta. Segunda vuelta: gana 2 y empeora 5,5 por cada 100. Sin probar: documento largo, correctas en carpeta chica, desktop e instalable. Sin commit.
+- 29/12 (aprobado: medir reranker): **en pausa**. Fusión + reranker (1 pasada): 34/28/26/15, peor que fusión sola. Falta reranker + 4 trozos, carpeta chica y documento largo. Proyectos `eval-medicion-*-r297` conservados.
+- 30/12 (NEXUS), medición cerrada: reranker + 4 trozos 44/33/29/11, descartado. Fusión falla en carpeta chica (40 contra 46) y documento largo (6/7, base 7/7): ninguna variante cumple y todo queda apagado.
+- DECISIONS (borrador): reranker en CPU con `gpuLayers 0` (+1 a 1,7 s y unos 170 MB de VRAM); descartado porque no mejora las correctas. Errores resueltos: la app no encontraba el modelo (`appPaths` no exporta la carpeta de modelos) y `medir.js` con dos motores daba `CUDA error`.
+- DECISIONS (borrador): opciones: buscar palabras en todos los archivos, más trozos por significado, fusión por posición y segunda vuelta; ninguna encendida. Descartado por ahora: segunda vuelta (empeora más de lo que gana y añade unos 4 s). Límite: 30 de los 300 archivos son copias de otras sedes con otras cifras, caso duro a propósito.
 
 ### Resumen de la noche (29/12, NEXUS)
 - Guardado y subido a work: tokens y tablero (v4.1.0.72), aviso de cita ajena y plan de Tempest Cliente (v4.1.0.73), órdenes escondidas (v4.1.0.74). 506 pruebas pasan.
@@ -832,3 +865,8 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Pruebas: node --test 487/487; app en NEXUS con dos preguntas, igual antes y después de recargar. Captura 236D (es una función nueva, sin «antes»).
 - Sin probar en la app: Detener, barra con dos días (solo prueba automática), documentos, doblaje, adjuntos, imagen y video, instalable y desktop.
 - Borrador para DECISIONS.md: elegida la hora del servidor enviada en [DONE], para que coincida tras recargar; descartada solo la del navegador. Límite: si se detiene o falla, en vivo se ve la hora del navegador y puede variar un segundo al recargar.
+
+- Pedido (30/12, usuario): al terminar, entregar una ficha de rendimiento con todas las mediciones (cuánto acierta al buscar y contestar, cuánto se equivoca, dónde es útil y dónde no, y qué quedó sin probar), para ofrecer Tempest a clientes sin exagerar.
+- Decidido (30/12, usuario): agregar SearXNG (buscador) y Obscura (navegador sin pantalla), las dos opcionales, con instalar, activar, actualizar y desinstalar desde la app. Sin versión asignada y sin construir. Pendiente antes: probar SearXNG en Windows sin Docker (falta permiso de descarga) y revisar peso y licencia de Obscura.
+- Plan del buscador web (SIN APROBAR) en claude/plan-buscador-web.md (30/12, Opus 5.6). Cambia la prueba de SearXNG: se descarta simplexng y se usa el código oficial con commit fijo. Nada construido ni descargado.
+- Plan del buscador de documentos (SIN APROBAR) en claude/plan-buscador-documentos.md (30/12, Opus 5.6). Nada construido.
