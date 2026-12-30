@@ -1,5 +1,6 @@
 // Mide en qué puesto queda el documento correcto entre 300 parecidos. Solo recupera: no abre la app ni usa el modelo de chat.
-// Uso: node documentos.js <carpeta de trabajo temporal> [--equipo laptop|desktop]
+// Uso: node documentos.js <carpeta de trabajo temporal> [--equipo laptop|desktop] [--semilla N]
+// La columna «motor» es services/context/doc.finder.js, el de la app.
 // Sin --reordenar mide todo menos el reordenador; con --reordenar lo añade sobre lo guardado (se puede repetir).
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +10,8 @@ const { pathToFileURL } = require('url');
 const argumentos = process.argv.slice(2);
 const posEquipo = argumentos.indexOf('--equipo');
 const equipo = posEquipo >= 0 ? argumentos[posEquipo + 1] : 'laptop';
+const posSemilla = argumentos.indexOf('--semilla');
+const semilla = posSemilla >= 0 ? Number(argumentos[posSemilla + 1]) : 20261230;
 const trabajo = path.resolve(argumentos[0] || path.join(require('os').tmpdir(), 'tempest-documentos'));
 process.env.APP_DATA_DIR = path.join(trabajo, 'app');
 process.env.HARDWARE_PROFILE = equipo;
@@ -23,7 +26,7 @@ const RERANK = 'bge-reranker-v2-m3-Q8_0.gguf';
 const RRF_K = 60;
 const CANDIDATOS = 20;
 
-const salida = path.join(__dirname, 'resultados', 'doc-300');
+const salida = path.join(__dirname, 'resultados', `doc-motor-${semilla}`);
 const estado = path.join(trabajo, 'estado.json');
 const registrar = console.log;
 console.log = () => {};
@@ -87,13 +90,14 @@ async function principal() {
   const retriever = R('services/chatdocs/chat-docs.retriever');
   const store = R('services/context/fragment.store');
   const { assemble } = R('services/context/assembler');
+  const { find } = R('services/context/doc.finder');
   const { wantsMeaning } = R('services/context/file.selector');
   const { tokensToProvisionalChars } = R('services/chatdocs/chat-docs.service');
   const { getDocFragmentTokens } = R('services/localai/token.profiles');
   const filesMaxChars = tokensToProvisionalChars(getDocFragmentTokens(equipo));
 
   const carpeta = path.join(trabajo, 'expedientes');
-  const { docs: corpus, peticiones } = preparar(carpeta);
+  const { docs: corpus, peticiones } = preparar(carpeta, semilla);
   const projectDataPath = path.join(trabajo, 'proyecto');
   fs.rmSync(projectDataPath, { recursive: true, force: true });
 
@@ -128,6 +132,13 @@ async function principal() {
   const filas = [];
   for (const [n, p] of peticiones.entries()) {
     const fila = { ...p, orden: {}, segundos: {}, puntaje: {} };
+
+    t = reloj();
+    const motor = await find({ projectDataPath, items, query: p.texto, config, embedder });
+    fila.segundos.motor = t();
+    fila.orden.motor = motor.results.map((x) => id(x.relPath));
+    fila.kind = motor.kind;
+    fila.total = motor.total;
 
     t = reloj();
     const elegidos = await indice.preselect({ projectDataPath, blocks, question: p.texto });
@@ -230,13 +241,13 @@ function resumir(base, filas) {
   const variantes = Object.keys(filas[0].orden);
   const puesto = (f, v) => (f.orden[v].indexOf(f.doc) + 1) || Infinity;
   const pct = (lista, cond) => (lista.length ? Math.round((100 * lista.filter(cond).length) / lista.length) : 0);
-  const grupos = [['A', (f) => f.grupo === 'A'], ['A-expediente', (f) => f.grupo === 'A' && f.clase === 'expediente'], ['A-nombre', (f) => f.grupo === 'A' && f.clase === 'nombre'], ['A-fecha', (f) => f.grupo === 'A' && f.clase === 'fecha'], ['B', (f) => f.grupo === 'B'], ['B con ?', (f) => f.grupo === 'B' && f.pregunta], ['B sin ?', (f) => f.grupo === 'B' && !f.pregunta]];
+  const grupos = [['A', (f) => f.grupo === 'A'], ['A-expediente', (f) => f.grupo === 'A' && f.clase === 'expediente'], ['A-nombre', (f) => f.grupo === 'A' && f.clase === 'nombre'], ['A-fecha', (f) => f.grupo === 'A' && f.clase === 'fecha'], ['B', (f) => f.grupo === 'B'], ['B con ?', (f) => f.grupo === 'B' && f.pregunta], ['B sin ?', (f) => f.grupo === 'B' && !f.pregunta], ['C', (f) => f.grupo === 'C'], ['C-nombre2', (f) => f.clase === 'nombre2' && f.grupo === 'C'], ['C-invertido', (f) => f.clase === 'invertido' && f.grupo === 'C'], ['C-fechanum', (f) => f.clase === 'fechanum' && f.grupo === 'C'], ['E-errata', (f) => f.grupo === 'E'], ['A+C', (f) => f.grupo === 'A' || f.grupo === 'C'], ['P-apellido+descripcion', (f) => f.grupo === 'P'], ['S-solo apellido', (f) => f.grupo === 'S']];
   const resumen = { ...base, grupos: {}, ausentes: {} };
   for (const [nombre, cond] of grupos) {
     const lista = filas.filter(cond);
     resumen.grupos[nombre] = { n: lista.length };
     for (const v of variantes) {
-      resumen.grupos[nombre][v] = { primero: pct(lista, (f) => puesto(f, v) === 1), cinco: pct(lista, (f) => puesto(f, v) <= 5), veinte: pct(lista, (f) => puesto(f, v) <= 20), segundos: Number((lista.reduce((s, f) => s + f.segundos[v], 0) / (lista.length || 1)).toFixed(3)) };
+      resumen.grupos[nombre][v] = { primero: pct(lista, (f) => puesto(f, v) === 1), cinco: pct(lista, (f) => puesto(f, v) <= 5), diez: pct(lista, (f) => puesto(f, v) <= 10), veinte: pct(lista, (f) => puesto(f, v) <= 20), segundos: Number((lista.reduce((s, f) => s + f.segundos[v], 0) / (lista.length || 1)).toFixed(3)) };
     }
   }
   const corte = (hay, falta, clave) => {
@@ -256,6 +267,15 @@ function resumir(base, filas) {
     significadoA: corte((f) => f.grupo === 'A', (f) => f.grupo === 'NA', 'significado'),
     rerankerB: reranker ? corte((f) => f.grupo === 'B', (f) => f.grupo === 'NB', 'reranker') : null,
     hoyNoEnviaNada: { NA: filas.filter((f) => f.grupo === 'NA' && f.enviados === 0).length, NB: filas.filter((f) => f.grupo === 'NB' && f.enviados === 0).length },
+  };
+  const tipos = (cond) => filas.filter(cond).reduce((m, f) => ({ ...m, [f.kind]: (m[f.kind] || 0) + 1 }), {});
+  resumen.motor = {
+    tipos: Object.fromEntries(['A', 'B', 'C', 'E', 'P', 'S', 'NA', 'NB', 'NC'].map((g) => [g, tipos((f) => f.grupo === g)])),
+    peorSegundos: Number(Math.max(...filas.map((f) => f.segundos.motor)).toFixed(3)),
+    primeraSegundos: Number(filas[0].segundos.motor.toFixed(3)),
+    mediaSegundos: Number((filas.reduce((s, f) => s + f.segundos.motor, 0) / filas.length).toFixed(3)),
+    candidatos: Object.fromEntries(['P', 'S'].map((g) => [g, Math.round(filas.filter((f) => f.grupo === g).reduce((s, f) => s + f.total, 0) / (filas.filter((f) => f.grupo === g).length || 1))])),
+    fallos: filas.filter((f) => !['P', 'S'].includes(f.grupo) && (f.doc ? !(puesto(f, 'motor') <= (f.grupo === 'B' ? 20 : 5)) : f.kind === 'exact' || f.kind === 'similar')).map((f) => `${f.grupo} ${f.clase} [${f.kind}] ${f.grupo === 'B' ? f.doc : f.texto}`),
   };
   resumen.hoyModos = filas.reduce((m, f) => ({ ...m, [`${f.grupo}:${f.modo}`]: (m[`${f.grupo}:${f.modo}`] || 0) + 1 }), {});
 

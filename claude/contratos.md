@@ -437,3 +437,22 @@ Contratos de `backend/services/chatdocs/` tomados de `claude/avance.md` y verifi
 - `orderLinks`: en respuestas con fuentes, `[texto](url)` pasa a `texto (url)` fuera de bloques de código y se desarman los bloques SEARCH/REPLACE; viaja en `replacedReply` (también en la salida de visión).
 - `trace.orders = {count, kinds}`: nunca nombres ni texto.
 - Sin interruptor: `privateFileUrl` y `privateBlobUrl` devuelven `null` si la dirección no es del propio servidor; el chat no pinta imágenes ni videos externos.
+
+## BUSCADOR DE DOCUMENTOS (fase 0, 30/12)
+
+- `services/context/doc.finder.js` → `find({ projectDataPath, items, query, limit, similar, config, embedder })`. `items` son los del índice del usuario y proyecto; cuentan los activados de origen `upload` y `linked-folder`. Lo usa `POST /project/:projectId/context/find`.
+- Devuelve `{ ok, kind, total, files, unread, unreadFiles, indexing, partial, results: [{ itemId, relPath, name, line, reason }] }`. `total` = candidatos que coinciden (puede pasar de `limit`; en `meaning` son todos los ordenados); `files` = archivos del proyecto, `unread` los que no tienen texto. `limit` 1–20 (20 por defecto). Nunca rutas absolutas. `line` puede ir vacía (coincidencia solo en el nombre del archivo).
+- `kind`: `exact` (expediente, nombre o fecha; solo coincidencias) · `similar` (una errata; motivo «Parecido a: …») · `none` (traía un dato y no está; `results` vacío) · `meaning` (media de los 3 mejores fragmentos) · `words` (sin modelo de búsqueda o sin vectores). `partial` indica que falta algún vector.
+- Datos parciales (un apellido suelto, mes y año, expediente sin año) dan `exact` con todos los candidatos: primero cuántos datos coinciden, después si el dato es del propio documento o solo mencionado, y a igualdad el significado del resto de la petición (sin vectores, las palabras). Nunca se elige uno solo. Un nombre de 2 o más palabras tiene que estar entero; no se parte en apellidos sueltos.
+- `similar: true` salta la coincidencia por datos (es «Ver parecidos»).
+- Un expediente que no está da `none`: nunca se ofrece otro número. Un nombre en más de la mitad de los documentos (y en más de 3) no identifica y se ignora.
+- El buscador solo lee vectores: no llama a `folder.index.prepare` ni a `store.prune`. `folder.index.js` exporta `bothSizes` y `searchModel` para él; quien cambie el troceado cambia también lo que el buscador encuentra en el almacén.
+
+## BUSCADOR Y MODO DOCUMENTO (fases 1 y 2, 30/12)
+
+- `POST /project/:projectId/context/find` `{query (≤500), limit?, similar?}` → lo de `doc.finder.find` con `preview`: cada resultado añade `head` (primeros 1200 caracteres) y `ocrPages` si el PDF escaneado se leyó solo en parte. Los archivos de carpeta con error se suman a `files`, `unread` y `unreadFiles`. Sesión y proyecto del propio usuario; 400 sin consulta; sin rutas absolutas.
+- `POST /chat`: `config.focusFile` (relPath), `config.focusItem` (itemId, solo para desempatar nombres iguales) y `config.focusToken` (`[\w-]{1,64}`, identifica la elección). `context.service.resolveFocus` exige un archivo activado, con texto, del índice de ese usuario y proyecto; si no, 409 `{error:'FOCUS_MISSING'}` sin guardar nada. Nunca se sigue con toda la carpeta. Con adjuntos: 400 `focus_files`.
+- Con documento elegido: `context.service.scopeItems` es el único filtro (contexto, pista pegada a la pregunta, avisos, citas y elección de modelo); no hay búsqueda web, documentos del chat, snapshot, lista de archivos ni «no encontré» sin modelo; el modo parche y el visual pasan a general; no se reescriben los mensajes cortos. No se llama a `prepare` ni a `prune`.
+- Historial: los mensajes del modo se guardan con `focus: <token>` y solo esos se envían (`sinceChoice`). Sin documento elegido el historial es el de siempre.
+- `file.selector.selectFiles({ focused })`: entero si cabe; si no, encabezado, trozos por significado (sin exigir «?») y por palabras, y el resto en orden. `rankFragments` indexa en el turno hasta 400 fragmentos que falten (`maxInline`).
+- Frontend (`modules/documentFinder.js`): la elección se guarda por usuario, proyecto y chat en `localStorage` (`tempest.documentFocus`); `setActiveChat` emite `active-chat-changed`. Los textos de documentos se pintan solo con `textContent`.

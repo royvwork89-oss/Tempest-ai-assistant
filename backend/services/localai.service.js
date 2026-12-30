@@ -5,6 +5,7 @@ const { parsePatch } = require('./patch.parser');
 const memory = require('./memory.service');
 const { getCurrentTimeAnswer, getControlledMemoryAnswer } = require('./localai/memory.answers');
 const { buildSystemPrompt } = require('../config/buildSystemPrompt');
+const { sinceChoice } = require('./context/context.service');
 const { getResponseLanguage } = require('./language.service');
 const { isLoopingText, looksLikeCutReply, removeIncompleteFileBlock } = require('./localai/response.validator');
 const { getMaxTokens, getEffectiveContextSize } = require('./localai/token.profiles');
@@ -428,8 +429,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   // (no 2, como documentaban ARCHITECTURE.md/README.md). Ver DECISIONS.md.
   const rawChatHistory = (options.skipHistory || (options.mode === 'coder' && options.variant === 'patch'))
     ? []
-    : memory.getChatHistory(options)
-      .slice(0, -1)
+    : sinceChoice(memory.getChatHistory(options).slice(0, -1), options.focus)
       .filter(msg => msg.content && msg.content.trim() !== '')
       .filter(isUsefulMessage)
       .map(msg => ({ role: msg.role, content: msg.content }));
@@ -441,7 +441,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   if (responseLanguage.language !== 'es') {
     // Un modelo chico obedece más lo que va junto a la pregunta que el system prompt.
     if (options.variant !== 'patch') processedMessage = `${message.trim()}\n\n(Answer in English only.)`;
-  } else if (isBareTopic(processedMessage)) {
+  } else if (isBareTopic(processedMessage) && !options.focus) {
     processedMessage = `Háblame brevemente sobre: ${cleanedMsg}.`;
   } else if (cleanedMsg.length <= 2) {
     processedMessage = 'Necesito más contexto para responderte.';
@@ -458,6 +458,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     meta,
     skipContextFiles: options.skipContextFiles || false,
     dynamicMaxChars: options.dynamicMaxChars || null,
+    focus: options.focus || null,
   });
 
   // ─── VENTANA DINÁMICA DE HISTORIAL (Fase B) ──────────────────────────────

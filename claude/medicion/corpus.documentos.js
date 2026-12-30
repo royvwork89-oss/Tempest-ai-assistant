@@ -76,8 +76,8 @@ const azar = (semilla) => { let s = semilla; return (n) => (s = (s * 48271) % 21
 const fechaNum = (f) => `${f.d} de ${MESES[f.m]} de ${f.a}`;
 const fechaLetra = (f) => `${DIAS[f.d - 1]} de ${MESES[f.m]} de ${ANIOS[f.a]}`;
 
-function generar() {
-  const r = azar(20261230);
+function generar(semilla) {
+  const r = azar(semilla);
   const fechas = new Set();
   const nuevaFecha = () => {
     for (;;) {
@@ -154,8 +154,59 @@ const AUSENTES_B = [
   'un socio desvió fondos de la cooperativa', 'unos padres pedían convivir con su nieta', 'un municipio demolió un kiosco sin aviso', 'una agencia de viajes canceló un crucero', 'un músico reclamaba que usaron su canción en un anuncio', 'un agricultor peleaba el turno de riego del canal',
 ];
 
-function preparar(destino) {
-  const { docs, r, nuevaFecha, persona } = generar();
+// Casos que se añadieron con el buscador: nombres de dos palabras, apellido primero, fechas en número y erratas.
+function casosCortos({ docs, r, nuevaFecha }, agregar) {
+  const partes = docs.flatMap((doc) => [doc.actor, doc.demandado].map((nombre) => ({ doc, nombre, p: nombre.split(' ') })));
+  const mezcladas = partes.slice();
+  for (let i = mezcladas.length - 1; i > 0; i--) { const j = r(i + 1); [mezcladas[i], mezcladas[j]] = [mezcladas[j], mezcladas[i]]; }
+  const parejaUnica = ({ p }) => partes.filter((x) => x.p[0] === p[0] && x.p[1] === p[1]).length === 1;
+  const unicas = mezcladas.filter(parejaUnica);
+  const dos = [(n) => `Busca la sentencia de ${n}`, (n) => `¿Cuál es el expediente de ${n}?`, (n) => `necesito lo de ${n}`, (n) => `dame el caso de ${n.toLowerCase()}`];
+  unicas.slice(0, 20).forEach(({ doc, p }, i) => agregar('C', 'nombre2', dos[i % 4](`${p[0]} ${p[1]}`), doc));
+  const alReves = [(p) => `${p[1]} ${p[2]} ${p[0]}`, (p) => `${p[1]} ${p[2]}, ${p[0]}`, (p) => `${p[1]} ${p[0]}`, (p) => `${p[1]} ${p[2]} ${p[0]}`.toLowerCase()];
+  unicas.slice(20, 40).forEach(({ doc, p }, i) => agregar('C', 'invertido', dos[i % 4](alReves[i % 4](p)), doc));
+  const cero = (n) => String(n).padStart(2, '0');
+  const numericas = [(f) => `${cero(f.d)}/${cero(f.m + 1)}/${f.a}`, (f) => `${f.d}-${f.m + 1}-${f.a}`, (f) => `${f.d}/${f.m + 1}/${f.a % 100}`, (f) => `${f.a}-${cero(f.m + 1)}-${cero(f.d)}`];
+  const orden = docs.map((_, i) => i);
+  for (let i = orden.length - 1; i > 0; i--) { const j = r(i + 1); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+  orden.slice(0, 20).forEach((n, i) => agregar('C', 'fechanum', PLANTILLAS_FECHA[i % 4](numericas[i % 4](docs[n].fecha)), docs[n]));
+  const errata = [(w) => w.slice(0, 2) + w.slice(3), (w) => w.slice(0, 2) + w[3] + w[2] + w.slice(4), (w) => w.slice(0, 3) + (w[3] === 'n' ? 'm' : 'n') + w.slice(4), (w) => w.slice(0, 3) + w[2] + w.slice(3)];
+  unicas.slice(40, 60).forEach(({ doc, p }, i) => agregar('E', 'errata', PLANTILLAS_NOMBRE[i % 4](`${p[0]} ${errata[i % 4](p[1])} ${p[2]}`), doc));
+  const ausente = () => {
+    for (;;) {
+      const p = [NOMBRES[r(30)], APELLIDOS[r(30)], APELLIDOS[r(30)]];
+      if (!docs.some((d) => d.texto.includes(`${p[0]} ${p[1]}`))) return p;
+    }
+  };
+  for (let i = 0; i < 7; i++) { const p = ausente(); agregar('NC', 'nombre2', dos[i % 4](`${p[0]} ${p[1]}`), null); }
+  for (let i = 0; i < 7; i++) agregar('NC', 'invertido', dos[i % 4](alReves[i % 4](ausente())), null);
+  const sinUsar = () => {
+    for (;;) {
+      const f = nuevaFecha();
+      if (!docs.some((d) => d.texto.includes(fechaNum(f)) || d.texto.includes(fechaLetra(f)))) return f;
+    }
+  };
+  for (let i = 0; i < 6; i++) agregar('NC', 'fechanum', PLANTILLAS_FECHA[i % 4](numericas[i % 4](sinUsar())), null);
+  const parciales = docs.map((_, i) => i);
+  for (let i = parciales.length - 1; i > 0; i--) { const j = r(i + 1); [parciales[i], parciales[j]] = [parciales[j], parciales[i]]; }
+  const apellidoDe = (doc, i) => (i % 2 ? doc.demandado : doc.actor).split(' ')[1];
+  const conDescripcion = [
+    (ap, a, b) => `Busco el asunto de ${ap} en el que ${a}, y la otra parte respondió ${b}`,
+    (ap, a, b) => `¿Cuál es el caso de ${ap} donde ${a} y se alegó ${b}?`,
+    (ap, a, b) => `Quiero el juicio donde ${a}; una de las partes se apellida ${ap} y el demandado decía ${b}`,
+    (ap, a, b) => `¿Tienes lo de ${ap.toLowerCase()}, sobre que ${a}, contestando ${b}?`,
+  ];
+  parciales.slice(0, 20).forEach((n, i) => {
+    const doc = docs[n];
+    const tipo = TIPOS[doc.t];
+    agregar('P', 'apellidodesc', conDescripcion[i % 4](apellidoDe(doc, i), tipo.pide(tipo.objetos[doc.o][1]), DEFENSAS[doc.d].pide), doc);
+  });
+  const solos = [(ap) => `Busca la sentencia de ${ap}`, (ap) => `necesito lo de ${ap}`, (ap) => `¿Cuál es el expediente de ${ap}?`, (ap) => `dame el caso de ${ap.toLowerCase()}`];
+  parciales.slice(20, 40).forEach((n, i) => agregar('S', 'apellido', solos[i % 4](apellidoDe(docs[n], i)), docs[n]));
+}
+
+function preparar(destino, semilla = 20261230) {
+  const { docs, r, nuevaFecha, persona } = generar(semilla);
   fs.rmSync(destino, { recursive: true, force: true });
   fs.mkdirSync(destino, { recursive: true });
   const base = Date.UTC(2025, 0, 1) / 1000;
@@ -185,6 +236,7 @@ function preparar(destino) {
   for (let i = 0; i < 7; i++) agregar('NA', 'nombre', PLANTILLAS_NOMBRE[i % 4](persona()), null);
   for (let i = 0; i < 6; i++) agregar('NA', 'fecha', PLANTILLAS_FECHA[i % 4](fechaNum(nuevaFecha())), null);
   AUSENTES_B.forEach((a, i) => agregar('NB', 'descripcion', PLANTILLAS_B[i % 4](a, DEFENSAS[i % 5].pide), null));
+  casosCortos({ docs, r, nuevaFecha }, agregar);
   return { docs, peticiones };
 }
 

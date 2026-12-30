@@ -6,7 +6,7 @@ const { languageInstruction } = require('./language');
 const { buildPrompt }        = require('./prompts/loaders/prompt.builder');
 const { getProjectContext }  = require('../services/context/context.service');
 
-async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = null, userId, projectId, userMessage = '', question = userMessage, meta = null, skipContextFiles = false, dynamicMaxChars = null, responseLanguage = null }) {
+async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = null, userId, projectId, userMessage = '', question = userMessage, meta = null, skipContextFiles = false, dynamicMaxChars = null, responseLanguage = null, focus = null }) {
   const profile       = fullMemory.profile       || {};
   const projectMemory = fullMemory.projectMemory || {};
 
@@ -23,7 +23,7 @@ async function buildSystemPrompt({ fullMemory = {}, mode = 'general', variant = 
   console.log('[buildSystemPrompt] memory OK');
   const contextBlock = skipContextFiles
     ? ''
-    : await getProjectContext({ projectId, userMessage, question, meta, userId, dynamicMaxChars });
+    : await getProjectContext({ projectId, userMessage, question, meta, userId, dynamicMaxChars, focus });
   console.log('[buildSystemPrompt] context OK' + (skipContextFiles ? ` [SKIPPED — ${mode}${variant ? `/${variant}` : ''}]` : ''));
 
   console.log('[buildSystemPrompt] global:', globalPrompt.slice(0, 50));

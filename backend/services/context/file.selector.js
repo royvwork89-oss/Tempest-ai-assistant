@@ -16,6 +16,7 @@ const SMALL_PROJECT_CHARS = 6000;
 const PREFERRED_BOOST = 1.25;
 const RRF_K = 60;
 const MAX_HEADING_CHARS = 160;
+const FOCUS_HEAD_CHARS = 900;
 const FILES_WORD_RE = /\b(archivos?|documentos?|carpeta|proyecto)\b/i;
 const FILLER = new Set(['resume', 'resumen', 'resumir', 'resumeme', 'lista', 'listar', 'listame', 'enlista',
   'tema', 'punto', 'principal', 'principales', 'clave', 'idea', 'general', 'proyecto', 'carpeta', 'contenido', 'contexto']);
@@ -175,10 +176,69 @@ function wantsMeaning(question = '') {
   return String(question).includes('?') && retriever.tokenize(question).some((w) => !FILLER.has(w));
 }
 
-function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [], allWords = false, moreMeaning = false, fusion = false, skip = [], reorder }) {
+// Un solo documento elegido: entero si cabe; si no, encabezado, lo parecido y el resto en orden.
+function takeFocused(file, question, meaning, room) {
+  if (file.content.length <= room) {
+    file.ranges = [{ start: 0, end: file.content.length }];
+    return 'small';
+  }
+  if (retriever.isGlobalQuestion(question)) {
+    takeSample(file, room);
+    if (size(file.ranges) > 0) return 'global';
+  }
+  takeHead(file, Math.min(FOCUS_HEAD_CHARS, room));
+  let left = room - size(file.ranges);
+  const add = ({ start, end }) => {
+    const extra = end - start - covered(file, start, end);
+    if (extra <= 0 || extra > left) return false;
+    file.ranges.push({ start, end });
+    left -= extra;
+    return true;
+  };
+  const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
+  const byWords = words ? retriever.rankChunks(file.chunks, words).ranked.map((r) => file.chunks[r.index]) : [];
+  const found = Array.from({ length: Math.max(meaning.length, byWords.length) }, (_, i) => [meaning[i], byWords[i]]).flat().filter(Boolean);
+  const matched = found.filter(add).length > 0;
+  file.chunks.forEach(add);
+  return matched ? 'query' : 'global';
+}
+
+function pack(files, report) {
+  const out = [];
+  for (const f of files) {
+    if (f.ranges.length === 0) {
+      if (f.alwaysInclude) report.omitted.push({ name: f.name, reason: 'budget_exceeded' });
+      continue;
+    }
+    const total = f.content.length;
+    const ranges = mergeRanges(f.ranges);
+    const sent = size(ranges);
+    const full = sent >= f.content.trim().length;
+    const label = full
+      ? 'completo'
+      : `PARCIAL: caracteres ${ranges.map((r) => `${r.start + 1}-${r.end}`).join(', ')} de ${total}; lo demás NO lo tienes`;
+    out.push({ ...f, label, content: ranges.map((r) => f.content.slice(r.start, r.end)).join('\n[... se omite texto ...]\n') });
+    report.sentChars += sent;
+    report.used.push({ name: f.name, always: !!f.alwaysInclude, completeness: full ? 'full' : 'partial', sentChars: sent, originalChars: total, ranges });
+  }
+  return out;
+}
+
+const legacyNote = (stale) => `Estos archivos se guardaron recortados y les falta texto: ${listNames(stale)}. Si el dato no está en lo que recibiste, di que hay que volver a cargarlos y no lo inventes.`;
+
+function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [], allWords = false, moreMeaning = false, fusion = false, skip = [], reorder, focused = false }) {
   const files = dedupe(blocks).map((b) => ({ ...b, ranges: [], skip: skip.filter((s) => s.relPath === b.relPath).flatMap((s) => s.ranges), chunks: retriever.splitIntoChunks(b.content) }));
   const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
   if (files.length === 0) return { blocks: [], note: '', report };
+
+  if (focused && files.length === 1) {
+    const [file] = files;
+    report.mode = takeFocused(file, question, meaning.filter((m) => m.relPath === file.relPath), maxChars);
+    if (file.legacy) report.legacy = [{ name: file.name, source: file.source }];
+    const chosen = `El usuario eligió un solo documento y pregunta sobre él: ${file.relPath}. Si el dato no está en lo que recibiste, di que no lo encontraste en ese documento.`;
+    const note = [chosen, file.legacy ? legacyNote([file]) : ''].filter(Boolean).join('\n');
+    return { blocks: pack(files, report), note, report };
+  }
 
   const always = files.filter((f) => f.alwaysInclude);
   takeAlways(always, question, Math.floor(maxChars / 2));
@@ -283,29 +343,10 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
     }
   }
 
-  const out = [];
   const stale = files.filter((f) => f.legacy);
   report.legacy = stale.map((f) => ({ name: f.name, source: f.source }));
-  if (stale.length > 0) {
-    note = [note, `Estos archivos se guardaron recortados y les falta texto: ${listNames(stale)}. Si el dato no está en lo que recibiste, di que hay que volver a cargarlos y no lo inventes.`].filter(Boolean).join('\n');
-  }
-  for (const f of [...new Set([...order, ...files])]) {
-    if (f.ranges.length === 0) {
-      if (f.alwaysInclude) report.omitted.push({ name: f.name, reason: 'budget_exceeded' });
-      continue;
-    }
-    const total = f.content.length;
-    const ranges = mergeRanges(f.ranges);
-    const sent = size(ranges);
-    const full = sent >= f.content.trim().length;
-    const label = full
-      ? 'completo'
-      : `PARCIAL: caracteres ${ranges.map((r) => `${r.start + 1}-${r.end}`).join(', ')} de ${total}; lo demás NO lo tienes`;
-    out.push({ ...f, label, content: ranges.map((r) => f.content.slice(r.start, r.end)).join('\n[... se omite texto ...]\n') });
-    report.sentChars += sent;
-    report.used.push({ name: f.name, always: !!f.alwaysInclude, completeness: full ? 'full' : 'partial', sentChars: sent, originalChars: total, ranges });
-  }
-  return { blocks: out, note, report };
+  if (stale.length > 0) note = [note, legacyNote(stale)].filter(Boolean).join('\n');
+  return { blocks: pack([...new Set([...order, ...files])], report), note, report };
 }
 
 module.exports = { selectFiles, matchesFiles, wantsMeaning, MAX_FRAGMENTS_PER_FILE, SMALL_PROJECT_CHARS };

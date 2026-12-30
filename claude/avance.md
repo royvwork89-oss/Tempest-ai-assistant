@@ -11,6 +11,21 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Buscador de documentos, fases 1 y 2: botón, lista y modo documento (30/12, NEXUS, aprobado; sin commit)
+- Hecho: endpoint `context/find`, «+ → Buscar documento», lista con 10 y «Ver más», «Ver parecidos», «Ver inicio», chip «Solo: nombre ✕» hasta salir. Mismo código para desktop y laptop.
+- Pruebas: 545/545; en la app 30/30 correctas con un solo archivo en contextFiles; sin búsqueda por significado 30/30 entregado y 24/30 contestadas (pruebas.md). Capturas 241D-246D.
+- Sin probar: cliente en otro equipo, PDF y escaneados, sentencias reales, instalable, desktop. «Escaneado: leídas 5 de N» quedó como «solo las primeras 5 páginas» (no se guarda el total), probado solo con prueba automática.
+- Falta del plan: fase 3 (activar con frase) y fase 4 (sentencias reales).
+- DECISIONS (borrador): opciones para «historial desde la elección»: hora enviada por el navegador, o marca por elección en cada mensaje; elegida la marca (no depende del reloj). Si el elegido desaparece se corta con 409 y el chip se queda hasta pulsar ✕; descartado quitarlo solo, porque el siguiente envío iría a toda la carpeta. En modo documento no se usa el «no encontré» sin modelo ni la búsqueda web. Límites: con documentos de chat o adjuntos no se combina; «hazlo en Word» sigue usando la última respuesta, no el documento.
+
+### Buscador de documentos, fase 0: el motor (30/12, NEXUS, plan aprobado; sin commit)
+- Hecho: `services/context/doc.finder.js` y `tests/doc.finder.test.js`; `folder.index.js` solo exporta `bothSizes` y `searchModel`. Sin endpoint ni interfaz: la app no cambia. Añadido por el coordinador: datos parciales devuelven los mejores candidatos con `total`.
+- Pruebas: suite completa 533/533. Medición en `claude/medicion/resultados/doc-motor-<semilla>/` (ver pruebas.md).
+- Cumple: dato exacto 100 % entre 5 (3 semillas); descripción 72, 73 y 82 % entre 10; ausentes con dato exacto 19/20 o más; media ≈0,2 s.
+- No cumple: descripción entre 20 (meta 93 %) da 95, 77 y 88 % según la semilla; es igual a la variante `significado3` sobre los mismos vectores, así que es del método del plan. Algunas búsquedas pasan de 0,5 s (peor 1,17 s, la primera con la caché vacía).
+- Sin probar: sentencias reales, PDF, escaneados, documentos largos, carpetas de miles de archivos, app, endpoint, desktop e instalable.
+- DECISIONS (borrador): elegidos coincidencia por datos sin modelo y media de los 3 mejores fragmentos; errata como «parecido» y nunca otro número de expediente; sin reordenador (plan). Errores resueltos: «se apellida X» se tomaba como nombre (palabras que introducen un nombre añadidas a las de la petición); rehacer el troceado en cada búsqueda daba 0,66 s (ahora se guarda por documento, 0,26 s); tres fechas «ausentes» del corpus sí estaban en otro documento.
+
 ### Buscar el documento entre 300 (30/12, NEXUS, medición aprobada; sin construir nada)
 - Medido (tabla en pruebas.md): con expediente, nombre o fecha, la coincidencia exacta en todo el texto da 100/100 entre los 5 primeros (hoy 38); con una descripción, lo mejor es significado (media de 3 fragmentos) + reordenador: 68 entre 5 y 95 entre 20 (hoy 40). Indexado ~2 min 15 s.
 - DECISIONS (borrador): opciones: coincidencia exacta, significado por documento (mejor fragmento o media de 3), BM25 por documento y reordenador. Ninguna elegida todavía. Descartado mezclar BM25 con el significado (B baja de 33 a 10 entre 5). No hay corte fiable para decir «no está» con descripciones; con dato exacto, sí. Errores resueltos en la medición: el proceso terminaba solo al indexar; reordenador en la misma ejecución agotaba CUDA.
@@ -885,6 +900,7 @@ Ver ARCHITECTURE.md → "Documentos persistentes por chat (v3.1.0)" y `claude/co
 - Borrador para DECISIONS.md: elegida la hora del servidor enviada en [DONE], para que coincida tras recargar; descartada solo la del navegador. Límite: si se detiene o falla, en vivo se ve la hora del navegador y puede variar un segundo al recargar.
 
 - Pedido (30/12, usuario): al terminar, entregar una ficha de rendimiento con todas las mediciones (cuánto acierta al buscar y contestar, cuánto se equivoca, dónde es útil y dónde no, y qué quedó sin probar), para ofrecer Tempest a clientes sin exagerar.
-- Decidido (30/12, usuario): agregar SearXNG (buscador) y Obscura (navegador sin pantalla), las dos opcionales, con instalar, activar, actualizar y desinstalar desde la app. Sin versión asignada y sin construir. Pendiente antes: probar SearXNG en Windows sin Docker (falta permiso de descarga) y revisar peso y licencia de Obscura.
+- Pendiente para después, sin versión y sin empezar (30/12, usuario; lo preguntó por curiosidad, no para implementarlo ya): volver a ofrecer SearXNG y sumar Obscura, ambos opcionales, con instalar, activar, actualizar y desinstalar desde la app, y solo si pasan sus pruebas. Plan sin aprobar en claude/plan-buscador-web.md.
 - Plan del buscador web (SIN APROBAR) en claude/plan-buscador-web.md (30/12, Opus 5.6). Cambia la prueba de SearXNG: se descarta simplexng y se usa el código oficial con commit fijo. Nada construido ni descargado.
-- Plan del buscador de documentos (SIN APROBAR) en claude/plan-buscador-documentos.md (30/12, Opus 5.6). Nada construido.
+- Plan del buscador de documentos (APROBADO) en claude/plan-buscador-documentos.md (30/12, Opus 5.6). Fases 0 a 2 construidas.
+- Prueba pendiente para la ficha de rendimiento (30/12, usuario): en el desktop, las mismas preguntas y documentos con el 3B y con el 8B, comparando correctas, datos inventados, errores sin aviso y segundos. Sin hacer.

@@ -30,6 +30,7 @@ import { createStreamingBubble, finalizeStreamingBubble } from './streaming.js';
 import { refreshChatDocuments } from './chatDocuments.js';
 import { setSendingState, moveChatToTop } from './sidebar.js';
 import { getCreateMode, clearCreateMode } from './createMode.js';
+import { isSearchingDocument, searchDocuments, getDocumentFocus, focusConfig, carryDocumentFocus, markDocumentMissing } from './documentFinder.js';
 import { abortCurrentStream } from '../api.js';
 import { detectDocumentRequest } from './documentRequest.js';
 
@@ -124,6 +125,14 @@ export function resendMessage(text) {
 
 async function sendMessage(override = null) {
   if (_sending) return;
+  if (typeof override !== 'string' && isSearchingDocument()) {
+    const query = _deps.userInput.value.trim();
+    if (!query) return;
+    _deps.userInput.value = '';
+    autoResizeUserInput();
+    searchDocuments(query);
+    return;
+  }
   _sending = true;
 
   const {
@@ -163,6 +172,14 @@ async function sendMessage(override = null) {
     return;
   }
 
+  const focus = createMode ? null : getDocumentFocus();
+  if (focus && files.length > 0) {
+    showErrorToast('Con un documento elegido no se adjuntan archivos: sal con ✕ o quita los adjuntos.');
+    _sending = false;
+    setSendingState(false);
+    return;
+  }
+
   setSendingState(true);
   try {
     await ensureGeneralChatExists();
@@ -173,6 +190,7 @@ async function sendMessage(override = null) {
     setSendingState(false);
     return;
   }
+  carryDocumentFocus(focus);
   const sentChat = getChatState();
   moveChatToTop(sentChat.projectId || 'general', sentChat.chatId);
 
@@ -182,7 +200,7 @@ async function sendMessage(override = null) {
     primaryModel,
     autoProfile: 'balanceado',
     hardwareProfile: HARDWARE_PROFILE,
-    ...(createMode ? { forceFunction: createMode.key } : {}),
+    ...(createMode ? { forceFunction: createMode.key } : focusConfig()),
     assistants: Object.entries(getAssistantsState()).map(([provider, s]) => ({ provider, ...s })),
     ...getWebSearchConfig()
   };
@@ -427,6 +445,13 @@ async function sendMessage(override = null) {
         if (!isResend) userInput.value = message;
         addErrorMessage(chatBox, 'Ese chat o proyecto ya no existe. Envía de nuevo para empezar un chat.');
         await loadSidebar(getSidebarDeps());
+      } else if (streamError?.code === 'FOCUS_MISSING') {
+        bubble.remove();
+        userRow.remove();
+        syncDayBars(chatBox);
+        if (!isResend) userInput.value = message;
+        markDocumentMissing();
+        addErrorMessage(chatBox, errMsg);
       } else if (PATCH_REJECTION_CODES.has(streamError?.code) || streamError?.code === 'CHAT_DAMAGED') {
         // Rechazo esperado del backend, no una falla: el mensaje ya viene
         // redactado para el usuario y explica qué hacer. Se compara por

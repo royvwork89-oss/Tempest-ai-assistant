@@ -5,6 +5,8 @@ const crypto = require('crypto');
 const { loadIndex, saveIndex, loadSettings, getProjectDataPath } = require('../services/context/context.service');
 const { extractText } = require('../services/attachment.service');
 const { MAX_STORAGE_CHARS } = require('../services/chatdocs/chat-docs.store');
+const docFinder = require('../services/context/doc.finder');
+const { loadLinkedFolderManifest } = require('../services/context/linked-folder.service');
 const { spawn } = require('child_process');
 
 function makeId(index) {
@@ -24,6 +26,40 @@ async function listItems(req, res) {
     res.json({ ok: true, items: index.items });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
+  }
+}
+
+const MAX_QUERY_CHARS = 500;
+const MAX_UNREAD_LISTED = 50;
+
+// POST /project/:projectId/context/find  { query, limit, similar }
+async function findDocument(req, res) {
+  try {
+    const { projectId } = req.params;
+    const userId = req.user?.id || 'local-user';
+    const query = typeof req.body?.query === 'string' ? req.body.query.trim().slice(0, MAX_QUERY_CHARS) : '';
+    if (!query) return res.status(400).json({ ok: false, error: 'Escribe qué documento buscas' });
+
+    const projectDataPath = getProjectDataPath(projectId, userId);
+    const { items } = loadIndex(projectId, userId);
+    const found = await docFinder.find({
+      projectDataPath,
+      items,
+      query,
+      limit: Number(req.body?.limit) || undefined,
+      similar: req.body?.similar === true,
+      preview: true,
+    });
+    const broken = Object.entries(loadLinkedFolderManifest(projectDataPath)?.files || {})
+      .filter(([, meta]) => meta.error)
+      .map(([relPath]) => relPath);
+    found.files += broken.length;
+    found.unread += broken.length;
+    found.unreadFiles = [...found.unreadFiles, ...broken].slice(0, MAX_UNREAD_LISTED);
+    res.json(found);
+  } catch (err) {
+    console.warn('[ContextCtrl] No se pudo buscar el documento:', err.message);
+    res.status(500).json({ ok: false, error: 'No pude buscar en los archivos del proyecto' });
   }
 }
 
@@ -735,4 +771,4 @@ async function browsePath(req, res) {
   }
 }
 
-module.exports = { listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, linkedFolderProgress, refreshLinkedFolder, removeLinkedFolder };
+module.exports = { findDocument, listItems, uploadFiles, updateItem, deleteItem, getSettings, updateSettings, createSnapshot, getSnapshotStatus, applyPatch, getAppliedPatches, toggleSnapshot, browsePath, linkedFolderProgress, refreshLinkedFolder, removeLinkedFolder };

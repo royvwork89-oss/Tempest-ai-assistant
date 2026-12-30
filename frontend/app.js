@@ -55,6 +55,7 @@ import { initLogin, getToken, getUser, logout, fetchWithAuth } from './modules/l
 import { makeUniqueChatTitle } from './modules/autoRename.js';
 import { initFileLinks } from './modules/fileLinks.js';
 import { initCreateMode } from './modules/createMode.js';
+import { initDocumentFinder } from './modules/documentFinder.js';
 
 const chatBox = document.getElementById('chatBox');
 const userInput = document.getElementById('userInput');
@@ -409,6 +410,15 @@ initCreateMode({
   imageBtn: document.getElementById('createImageBtn'),
   videoBtn: document.getElementById('createVideoBtn'),
   toolMenuPanel
+});
+
+initDocumentFinder({
+  bar: document.getElementById('documentBar'),
+  panel: document.getElementById('documentFinderPanel'),
+  input: userInput,
+  button: document.getElementById('findDocumentBtn'),
+  toolMenuPanel,
+  otherModeButtons: [document.getElementById('createImageBtn'), document.getElementById('createVideoBtn')]
 });
 
 initAttachments({

@@ -12,15 +12,17 @@ const { createGuard }      = require('../../utils/hidden.orders');
 const { isOn }             = require('../../utils/experiments');
 
 const PROSE_RE = /\.(md|txt)$/i;
+const FOCUS_INLINE_FRAGMENTS = 400;
 
 /**
  * Junta todos los providers y aplica presupuesto.
  * Devuelve { text, report }: el texto para el system prompt y qué archivos se enviaron.
  *
+ * @param {boolean} focused - los items son un solo documento elegido por el usuario
  * @param {number|null} dynamicMaxChars - límite calculado dinámicamente post-model-router;
  *                                        si se pasa, tiene prioridad sobre contextRules.maxCharsTotal
  */
-async function assemble({ items, projectDataPath, settings, userMessage, question = userMessage, dynamicMaxChars = null, filesMaxChars = null }) {
+async function assemble({ items, projectDataPath, settings, userMessage, question = userMessage, dynamicMaxChars = null, filesMaxChars = null, focused = false }) {
   if (isSmallTalk(question)) return { text: '', report: { mode: 'smalltalk' } };
   const rules = settings?.contextRules || {};
 
@@ -38,20 +40,21 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
 
   const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });
   const fileBlocks = [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash));
-  const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > Math.min(filesMax, SMALL_PROJECT_CHARS);
+  const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > (focused ? filesMax : Math.min(filesMax, SMALL_PROJECT_CHARS));
   const limit = [12, 8, 4].find((n) => isOn(`folderMeaning${n}`));
-  const nextRound = isOn('folderNextRound');
+  const nextRound = !focused && isOn('folderNextRound');
   const count = limit || 4;
-  const reranking = isOn('folderRerank');
+  const reranking = !focused && isOn('folderRerank');
   const fusion = isOn('folderFusion');
-  const ranked = large && wantsMeaning(question)
-    ? await folderIndex.rankFragments({ projectDataPath, blocks: fileBlocks, question, limit: reranking ? folderRerank.CANDIDATES : nextRound ? count * 2 : limit })
+  const ranked = large && (focused || wantsMeaning(question))
+    ? await folderIndex.rankFragments({ projectDataPath, blocks: fileBlocks, question, limit: reranking ? folderRerank.CANDIDATES : nextRound ? count * 2 : limit, maxInline: focused ? FOCUS_INLINE_FRAGMENTS : undefined })
     : [];
   const textOf = (relPath, start, end) => `${relPath}\n${fileBlocks.find((b) => b.relPath === relPath)?.content.slice(start, end) || ''}`;
   const select = (meaning, skip, reorder) => selectFiles({
     preferred,
     meaning,
     skip,
+    focused,
     blocks: fileBlocks,
     question,
     maxChars: filesMax,

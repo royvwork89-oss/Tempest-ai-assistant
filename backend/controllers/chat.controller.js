@@ -22,7 +22,7 @@ const { buildSources, withoutQuote } = require('../services/context/source.attac
 const { isOn } = require('../utils/experiments');
 const hiddenOrders = require('../utils/hidden.orders');
 const { isFactQuestion } = require('../services/context/not.found');
-const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, getProjectDataPath } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, getProjectDataPath } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
@@ -397,7 +397,9 @@ async function chat(req, res) {
   const sentAt = new Date().toISOString();
   const receivedAt = Date.parse(sentAt);
   let stoppedAt = null;
-  const saveQuestion = (text) => memory.addChatHistoryMessage('user', text, memoryOptions, { timestamp: sentAt });
+  let focus = null;
+  const focusTag = () => (focus ? { focus: focus.token } : {});
+  const saveQuestion = (text) => memory.addChatHistoryMessage('user', text, memoryOptions, { ...focusTag(), timestamp: sentAt });
   const writeDone = (meta, finishedAt = new Date().toISOString()) => {
     res.write(`data: [DONE] ${JSON.stringify({ ...meta, sentAt, finishedAt })}\n\n`);
     return finishedAt;
@@ -455,6 +457,21 @@ async function chat(req, res) {
 
     const rawTrimmed = rawMessage.trim();
     memoryOptions = buildMemoryOptions(req);
+
+    if (config.focusFile !== undefined && config.focusFile !== null && config.focusFile !== '') {
+      if (files.length > 0) {
+        return res.status(400).json({ ok: false, error: 'focus_files', code: 'focus_files', message: 'Con un documento elegido no se pueden adjuntar archivos: sal con ✕ o quita los adjuntos' });
+      }
+      const chosen = await resolveFocus(memoryOptions.projectId, memoryOptions.userId, config.focusFile, config.focusItem);
+      if (!chosen) {
+        return res.status(409).json({ ok: false, error: 'FOCUS_MISSING', code: 'FOCUS_MISSING', message: 'El documento elegido ya no está en el proyecto. Elige otro, o sal con ✕ para preguntar sobre toda la carpeta.' });
+      }
+      const token = typeof config.focusToken === 'string' && /^[\w-]{1,64}$/.test(config.focusToken) ? config.focusToken : chosen.relPath;
+      focus = { ...chosen, token };
+      config = { ...config, webSearch: false };
+      trace.focus = true;
+    }
+
     trace.userId = memoryOptions.userId;
     trace.projectId = memoryOptions.projectId;
     trace.chatId = memoryOptions.chatId;
@@ -506,7 +523,7 @@ async function chat(req, res) {
     // también copie el Markdown" puede activar Patch Mode sin que el usuario
     // tenga que nombrar el archivo ni usar un verbo específico. Si no hay
     // relación clara, no fuerza nada — sigue el flujo normal de detección.
-    const projectSnapshotItems = loadProjectSnapshotItems(memoryOptions.projectId, memoryOptions.userId);
+    const projectSnapshotItems = focus ? [] : loadProjectSnapshotItems(memoryOptions.projectId, memoryOptions.userId);
     const hasProjectContext = projectSnapshotItems.length > 0;
     const hasProjectFiles = loadProjectFileItems(memoryOptions.projectId, memoryOptions.userId).length > 0;
 
@@ -533,6 +550,12 @@ async function chat(req, res) {
       namesProjectFile: !!findItemNamedInMessage(rawTrimmed, projectSnapshotItems)
     }));
 
+    // Parche y visión leen otros archivos o ninguno: con un documento elegido no aplican.
+    if (focus && ((mode === 'coder' && variant === 'patch') || mode === 'visual')) {
+      mode = 'general';
+      variant = null;
+    }
+
     console.log(`[MODE ROUTER] mode=${mode} variant=${variant} reason="${reason}"`);
 
     const userMessage = buildPrefixedMessage(rawTrimmed, mode, variant);//Construir el mensaje que se enviará al modelo agregando información según el modo detectado.
@@ -550,7 +573,7 @@ async function chat(req, res) {
     // Patch Mode, el modo visual, cualquier mensaje que lleve una imagen (esos
     // siguen por el camino temporal de siempre) y el chat provisional 'default'.
     // Ver DECISIONS.md → documentos del chat.
-    const chatDocsEligible = !forcedFunction && memoryOptions.chatId !== memory.DEFAULT_CHAT_ID &&
+    const chatDocsEligible = !forcedFunction && !focus && memoryOptions.chatId !== memory.DEFAULT_CHAT_ID &&
       !(mode === 'coder' && variant === 'patch') && mode !== 'visual' &&
       !files.some(isImageFile);
     const chatDocsDirInfo = memory.getChatDocsDirInfo(memoryOptions);
@@ -820,10 +843,10 @@ async function chat(req, res) {
     // cuál quiere. Responder con el modelo sería inventar. El aviso viaja como
     // una respuesta normal y se guarda en el historial (si no, la pregunta
     // quedaría huérfana al recargar). Ver chat-docs.service.js.
-    const fileList = files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles
+    const fileList = !focus && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles
       ? await projectFileList(memoryOptions.projectId, memoryOptions.userId, rawTrimmed)
       : null;
-    const missingText = !fileList && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles && !config.webSearch
+    const missingText = !focus && !fileList && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles && !config.webSearch
       ? await projectNotFound(memoryOptions.projectId, memoryOptions.userId, rawTrimmed)
       : null;
     const directText = fileList?.text || missingText;
@@ -1092,7 +1115,7 @@ async function chat(req, res) {
 
     let projectGrounding = { hint: '', absent: [], sources: '' };
     if (!webSearchContext && attachmentNames.length === 0 && !chatDocsPrepared?.selection?.included?.length) {
-      projectGrounding = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed);
+      projectGrounding = await projectQuestionHint(memoryOptions.projectId, memoryOptions.userId, rawTrimmed, focus);
       if (projectGrounding.hint) finalMessage = `${finalMessage}\n\n${projectGrounding.hint}`;
     }
     const askQuote = mode !== 'coder' && !!projectGrounding.sources && rawTrimmed.includes('?');
@@ -1124,7 +1147,7 @@ async function chat(req, res) {
             'context/index.json'
           );
           const ctxIndex = JSON.parse(fs.readFileSync(ctxIndexPath, 'utf8'));
-          const items = ctxIndex.items || [];
+          const items = scopeItems(ctxIndex.items || [], focus);
           items.forEach(item => {
             if (item.enabled !== false) {
               if (!isProjectFile(item)) contextSize += item.sizeBytes || 0;
@@ -1242,6 +1265,7 @@ async function chat(req, res) {
       hardwareProfile: hardwareProfile,
       mode: effectiveMode,
       variant,
+      focus,
       skipContextFiles: (mode === 'coder' && variant === 'patch') || mode === 'visual',
       skipHistory: !!chatDocsRendered?.used?.length && !!(chatDocsPrepared?.newDocsThisTurn || chatDocsPrepared?.compareTurn),
       maxTokens: webSearchContext ? 650 : null,
@@ -1728,7 +1752,7 @@ async function chat(req, res) {
     // chat sigue existiendo; los documentos "usados en este turno" se registran
     // únicamente cuando la respuesta quedó guardada.
     if (fullReply && memory.chatExists(memoryOptions)) {
-      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { ...(sources.length && { sources }), usage, timestamp: finishedAt });
+      memory.addChatHistoryMessage('assistant', fullReply, memoryOptions, { ...focusTag(), ...(sources.length && { sources }), usage, timestamp: finishedAt });
       if (chatDocsRendered?.used?.length) {
         chatDocs.finalizeTurn({
           dirInfo: chatDocsDirInfo,
