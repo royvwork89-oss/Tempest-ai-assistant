@@ -146,7 +146,7 @@ function prepare({ projectDataPath, blocks, config, embedder, busy }) {
 }
 
 // Cuando ninguna palabra coincide, los fragmentos se eligen por significado.
-async function rankFragments({ projectDataPath, blocks, question = '', config, embedder, busy, limit = MAX_MEANING_FRAGMENTS }) {
+async function rankFragments({ projectDataPath, blocks, question = '', config, embedder, busy, limit = MAX_MEANING_FRAGMENTS, maxInline = MAX_INLINE_FRAGMENTS }) {
   if (!blocks || blocks.length === 0 || retriever.rankChunks([], question).queryTerms.length === 0) return [];
   try {
     const search = searchModel({ config, embedder });
@@ -157,7 +157,7 @@ async function rankFragments({ projectDataPath, blocks, question = '', config, e
     let known = store.load(projectDataPath, model);
     const all = uniqueNewest(fragments);
     const missing = all.filter((f) => !known.has(f.hash));
-    if (missing.length > MAX_INLINE_FRAGMENTS) {
+    if (missing.length > maxInline) {
       indexer.start({ projectDataPath, total: all.length, missing, modelId, model, embedder: docEmbedder, busy });
     } else if (missing.length > 0 && !indexer.isIndexing(projectDataPath)) {
       const vectors = await docEmbedder.indexTexts({ texts: missing.map((f) => f.text), modelId });
@@ -186,4 +186,4 @@ async function rankFragments({ projectDataPath, blocks, question = '', config, e
   }
 }
 
-module.exports = { preselect, rankFragments, prepare, fragmentsOf };
+module.exports = { preselect, rankFragments, prepare, fragmentsOf, bothSizes, searchModel };

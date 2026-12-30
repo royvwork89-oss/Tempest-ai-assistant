@@ -13,6 +13,7 @@ export function setActiveChat({ projectId, chatId, mode = 'chat' }) {
   chatState.projectId = projectId || 'general';
   chatState.chatId = chatId || null;
   chatState.mode = mode;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('active-chat-changed'));
 }
 
 export function renameActiveProject(oldId, newId) {

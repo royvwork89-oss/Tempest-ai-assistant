@@ -535,6 +535,15 @@ export async function listContextItems(projectId) {
   return response.json();
 }
 
+export async function findDocuments(projectId, { query, limit, similar }) {
+  const response = await fetch(`${BASE_URL}/project/${encodeURIComponent(projectId)}/context/find`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ query, limit, similar })
+  });
+  return handleUnauthorized(response).json();
+}
+
 export async function uploadContextFiles(projectId, files) {
   const formData = new FormData();
   Array.from(files).forEach(file => formData.append('files', file));

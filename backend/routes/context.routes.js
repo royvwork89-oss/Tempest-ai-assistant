@@ -26,6 +26,7 @@ const upload = multer({
 });
 
 router.get('/project/:projectId/context/items',          authMiddleware, requireExistingProjectParam, ctrl.listItems);
+router.post('/project/:projectId/context/find',          authMiddleware, requireExistingProjectParam, ctrl.findDocument);
 router.post('/project/:projectId/context/upload', authMiddleware, requireExistingProjectParam, upload.array('files', 20), ctrl.uploadFiles);
 router.patch('/project/:projectId/context/item/:id',      authMiddleware, requireExistingProjectParam, localItemEnable, ctrl.updateItem);
 router.delete('/project/:projectId/context/item/:id',     authMiddleware, requireExistingProjectParam, ctrl.deleteItem);

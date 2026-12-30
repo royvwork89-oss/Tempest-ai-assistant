@@ -190,9 +190,9 @@ async function projectNotFound(projectId, userId, question) {
 }
 
 // Va pegado a la pregunta: el modelo chico hace más caso ahí que en el system prompt.
-async function projectBlocks(projectId, userId) {
+async function projectBlocks(projectId, userId, focus) {
   if (!projectId || projectId === 'general') return [];
-  const { items } = loadIndex(projectId, userId);
+  const items = scopeItems(loadIndex(projectId, userId).items, focus);
   if (items.some((i) => i.enabled !== false && !isProjectFile(i))) return [];
   const projectDataPath = getProjectDataPath(projectId, userId);
   return [
@@ -201,8 +201,8 @@ async function projectBlocks(projectId, userId) {
   ];
 }
 
-async function projectQuestionHint(projectId, userId, question) {
-  const blocks = await projectBlocks(projectId, userId);
+async function projectQuestionHint(projectId, userId, question, focus = null) {
+  const blocks = await projectBlocks(projectId, userId, focus);
   const sources = blocks.map((b) => `${b.relPath || b.name}\n${b.content}`).join('\n');
   const words = notFound.isFactQuestion(question) ? notFound.factWords(question) : null;
   if (blocks.length === 0 || !words) return { hint: '', absent: [], sources };
@@ -217,8 +217,26 @@ async function projectQuestionHint(projectId, userId, question) {
   return { hint, absent, sources };
 }
 
+const scopeItems = (items, focus) => (focus ? items.filter((i) => i.id === focus.itemId) : items);
+
+const sinceChoice = (history, focus) => (focus ? history.filter((m) => m.focus === focus.token) : history);
+
+/** Devuelve el archivo elegido solo si sigue en el índice de ese usuario y proyecto y tiene texto. */
+async function resolveFocus(projectId, userId, relPath, itemId) {
+  if (!projectId || projectId === 'general' || typeof relPath !== 'string' || !relPath) return null;
+  const matches = loadIndex(projectId, userId).items.filter((i) => isProjectFile(i) && (i.relPath || i.name) === relPath);
+  const item = matches.find((i) => i.id === itemId) || (matches.length === 1 ? matches[0] : null);
+  if (!item) return null;
+  const projectDataPath = getProjectDataPath(projectId, userId);
+  const blocks = [
+    ...await uploadProvider.provide({ items: [item], projectDataPath }),
+    ...await linkedFolderProvider.provide({ items: [item], projectDataPath }),
+  ];
+  return blocks.some((b) => b.content.trim()) ? { itemId: item.id, relPath } : null;
+}
+
 /** Llamado desde buildSystemPrompt — devuelve string con el bloque de contexto */
-async function getProjectContext({ projectId, userMessage, question = userMessage, userId = 'local-user', dynamicMaxChars = null, meta = null }) {
+async function getProjectContext({ projectId, userMessage, question = userMessage, userId = 'local-user', dynamicMaxChars = null, meta = null, focus = null }) {
   if (!projectId || projectId === 'general') return '';
 
   console.log('[getProjectContext] inicio — projectId:', projectId, '| dynamicMaxChars:', dynamicMaxChars);
@@ -228,9 +246,10 @@ async function getProjectContext({ projectId, userMessage, question = userMessag
   console.log('[getProjectContext] items en index:', index.items.length);
 
   const { text: result, report, sources = [], orders = [] } = await assemble({
-    items: index.items,
+    items: scopeItems(index.items, focus),
     projectDataPath,
-    settings,
+    settings: focus ? { ...settings, fs: { enabled: false } } : settings,
+    focused: !!focus,
     userMessage,
     question,
     dynamicMaxChars,
@@ -258,4 +277,4 @@ function initProject(projectId, userId = 'local-user') {
   }
 }
 
-module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
+module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, sinceChoice, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
