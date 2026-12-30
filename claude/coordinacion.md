@@ -229,3 +229,6 @@ QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendiente
 [reranker carpetas · agente, 30/12 NEXUS] LIBERADOS (sin commit). App cerrada, 3005 y GPU libres, proyectos y chats eval- borrados.
 [buscar documento entre 300 · agente, 30/12 NEXUS] RESERVADOS: claude/medicion/documentos.js y corpus.documentos.js (nuevos), claude/medicion/resultados/doc-*, entradas propias en pruebas.md y avance.md. Turno: GPU (sin app ni puerto 3005).
 [buscar documento entre 300 · agente, 30/12 NEXUS] LIBERADOS (sin commit, código de la app sin cambios). GPU libre; no se abrió la app, el puerto 3005 ni se crearon proyectos.
+
+[pruebas 8B · indomita, 30/12] RESERVADOS: claude/medicion/desktop-pruebas.md (nuevo), claude/medicion/resultados/desktop-*, entradas propias en pruebas.md. Turno: puerto 3005 y GPU de indomita (servidor aislado con datos temporales). No se edita código.
+[pruebas 8B · indomita, 30/12] LIBERADOS: todos los archivos reservados y el turno (puerto 3005 y GPU).

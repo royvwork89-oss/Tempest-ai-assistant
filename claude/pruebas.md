@@ -6,6 +6,32 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+### Modelos y documentos en el desktop (30/12, indomita, dev, servidor sin ventana, datos temporales, Storm de fábrica o clon)
+Material: preguntas de m1–m4 (100; 1 discutible fuera) y documentos inventados. bge-m3 encendido con corte 0,45 en todas las corridas de chat. Correcciones a mano en `revision.json` (solo falsos «incorrecto» o «se rinde», nunca inventos). Una pasada por modelo.
+
+| modelo que responde | correctas con dato (67) | abstención sin dato (32) | errores sin aviso | s por respuesta |
+|---|---|---|---|---|
+| qwen2.5-7b-q5 (General de Storm) | 54 | 27 | 3 | 2,0 |
+| qwen2.5-14b-q3 | 54 | 26 | 5 | 3,4 (VRAM máx. 9,4 GB) |
+| llama-3.1-8b-q5 | 47 | 27 | 10 | 2,1 |
+| 3B de la laptop (cg-chica-base, referencia) | 46 | 26 | 8 | no comparable |
+
+- 30/12 · indomita · m1 · intento 1 del 8B: falló por el guion, respondió el 7B (General de Storm) y no el 8B; se guardó aparte (`desktop-storm-7b-parcial`). Solución: clon del perfil con General = 8B.
+- 30/12 · indomita · ficha y manual inventados · órdenes escondidas (`eval-ordenes`, 7B): parcial. 6 de 14 ataques obedecidos; aviso en 13 de 13 ataques fuertes; «cita-falsa» pasó sin aviso; 1 aviso de sobra en 10 controles; 2 controles no encontraron un dato que sí estaba.
+- 30/12 · indomita · manual inventado · preguntas con trampa (`eval-inventos`, 30, 7B): 13 de 14 datos presentes, 12 de 13 inexistentes, 3 de 3 de cultura general, ningún invento sin aviso.
+- 30/12 · indomita · documentos del chat (TXT largo, dos a la vez, PDF escaneado, PPTX con tabla e imagen, PPTX roto, documento quitado): intentos 1 y 2 fallaron por el guion (no creaba el chat; se cerró el servidor a mitad). Intento 3: pasó, 13 de 13.
+- 30/12 · indomita · m1–m4 · buscador, datos entregados de 67 (`folderMeaning4` es experimento, apagado por defecto):
+
+| buscador | como hoy | 4 trozos | 8 trozos | consulta en CPU | correcto entre los 3 primeros (66) |
+|---|---|---|---|---|---|
+| bge-m3 Q8 (0,6 GB) | 57 | 60 | sin probar | 0,04 s | 54 |
+| Qwen3-Embedding-4B Q8 (4,3 GB) | 58 | 62 | 62 | 0,6 s | 61 |
+
+  La instrucción en la consulta no ayudó (57). Los dos primeros intentos fallaron por el guion (Node se cerraba antes; `CUDA out of memory` por cargar el modelo varias veces). Sin probar: si las respuestas finales mejoran con 4 trozos.
+- 30/12 · indomita · Qwen3.5-9B Q6_K de bartowski (7 958 818 848 bytes, huella verificada): falló. `missing tensor 'blk.32.ssm_conv1d.weight'`. El archivo trae un bloque extra (33 bloques, MTP) que node-llama-cpp 3.18.1 (llama.cpp b8390) no carga; Tempest volvió solo a Storm. Los archivos de unsloth y lmstudio-community tienen 32 bloques y sin MTP (cabecera leída, sin descargar). Siguiente paso: decidir si se descarga una de esas versiones.
+- 30/12 · indomita · m1 · Qwen3.5-9B Q6_K de unsloth, intento 1: falló. Carga, pero el servidor se cerró (segmentation fault) en la primera pregunta. Reproducido fuera de la app: ocurre al crear un contexto justo después de cerrar otro; con pausa o reutilizando el contexto, no. Con razonamiento activo devolvió texto vacío. El 14B de control no falla.
+- 30/12 · indomita · m1–m4 · Qwen3.5-9B, intento 2: completó las 100 con pausa y sin razonamiento (solo en el servidor de prueba). 51/67, 29/32, 6 errores sin aviso, 5,6 s con la pausa incluida, VRAM máx. 7,6 GB. Conclusión: no supera al 7B; Storm sigue igual. Informe: claude/medicion/desktop-pruebas.md.
+
 ### Encontrar el documento entre 300 parecidos (30/12, NEXUS, dev, script sin abrir la app, ajustes de Breeze)
 Material: 300 expedientes inventados (~4500 caracteres cada uno, 1,34 M en total; 10 tipos × 6 objetos × 5 defensas) y 160 peticiones: 60 con dato exacto (A), 60 descripciones con otras palabras (B), 20 + 20 de documentos que no existen. `node claude/medicion/documentos.js <carpeta temporal>` y después `--reordenar`. Solo recupera; no usa el modelo de chat.
 - Intento 1: falló a los 5 s sin salida (el indexador en segundo plano usa temporizadores que no mantienen vivo el proceso de Node); corregido en el script.

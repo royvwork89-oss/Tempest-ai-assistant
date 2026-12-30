@@ -94,6 +94,24 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - DECISIONS (borrador): error: el sidecar ya devolvía los tokens y el controlador guardaba `tokensIn: null`; en Ollama se descartaban. Elegida la cifra del motor; descartado estimar por letras (no cuenta la imagen). Una imagen sin cifra deja el turno sin entrada, sin sumas parciales. Límites: mensajes anteriores siguen «sin dato»; un análisis que falla no guarda lo gastado.
 - Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla.
 
+### Modelos propios para el desktop (30/12, decisión del usuario, indomita)
+- En las funciones nuevas, el desktop (Storm, 12 GB) no repite el modelo de la laptop si hay otro con mejora clara. Se repite solo si no la hay (ejemplo del usuario: transcripción de audio).
+- Búsqueda en documentos: prefiere otro mejor que `bge-m3`. Candidato: Qwen3-Embedding-4B, ya descargado (24/12, 24 preguntas: primero 0,88, con instrucción 0,92; `bge-m3` 0,83).
+- Falta antes de cambiarlo: medirlo con m1–m4, tiempo por consulta en CPU, corte propio (0,45 es de `bge-m3`), instrucción en la consulta, catálogo y reindexado. Sin código tocado.
+- Decisión del usuario (30/12): si un modelo nuevo responde mejor que el actual, cambiará los modelos recomendados de Storm. Se comparan Qwen2.5-14B Q3_K_M y Qwen3.5-9B Q6_K (descarga autorizada por el usuario) con el General actual, qwen2.5-7b-q5, usando las mismas 100 preguntas de m1–m4. El cambio de código va con plan y aprobación.
+- Resultado (30/12, indomita, v4.1.0.75): ningún modelo supera al General actual. 7B 54/67, 14B 54/67 y más lento, Qwen3.5-9B 51/67, Llama 8B 47/67. Qwen3.5-9B además cierra Tempest con el motor actual: no elegirlo en un perfil. Buscador: Qwen3-Embedding-4B entrega 62/67 con 4 trozos y bge-m3 60/67 (hoy 57). Pendiente: medir respuestas finales con 4 trozos y repetir en v4.1.0.76.
+- Requisito del usuario (30/12): reemplazo de un modelo recomendado (sin implementar; plan y aprobación pendientes). Vale para cualquier función (documentos, visión, general...).
+  - La app solo recomienda y descarga el modelo nuevo.
+  - Si el equipo tiene el viejo, en la pestaña Modelos su tarjeta sale en gris, se ve como instalado y ofrece «Reemplazar».
+  - Sin pulsar «Reemplazar» se sigue usando el viejo.
+  - «Reemplazar» abre una ventana con el nombre del modelo viejo y dos opciones: «Eliminar» (borra el archivo del disco) o «Ignorar» (el archivo se queda en el disco).
+  - Con cualquiera de las dos, los perfiles recomendados (Breeze, Storm) pasan al nuevo y el viejo deja de verse y de poder elegirse en ellos.
+  - Puntos añadidos y aprobados por el usuario (30/12):
+    - Primero se descarga el nuevo y se comprueba que carga; solo después se cambia o se borra el viejo.
+    - Antes de eliminar, avisar si otro perfil (propio o clonado) u otra función usa el modelo viejo.
+    - La ventana lleva «Cancelar» y solo un administrador puede reemplazar.
+    - En el buscador de documentos, al cambiar de modelo hay que volver a indexar.
+
 ### Carpetas grandes: plan SIN APROBAR (29/12, Opus 5.6 + Gemini + Codex)
 - Causa probable (leída en el código, sin medir): si alguna palabra coincide solo entra 1 trozo por significado, y las palabras se buscan solo en los archivos preseleccionados.
 - Medir primero: carpeta chica contra 300 archivos con distractores parecidos, y el caso «trozo correcto puesto a mano».
