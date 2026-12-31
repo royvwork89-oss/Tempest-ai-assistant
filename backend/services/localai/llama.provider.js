@@ -355,7 +355,7 @@ async function* stream(messages, options = {}) {
     signal:            options.signal,
     stopOnAbortSignal: true
   }).then(({ stopReason }) => {
-    if (stopReason === 'maxTokens') options.onFinish?.('length');
+    options.onFinish?.({ reason: stopReason === 'maxTokens' ? 'length' : stopReason === 'abort' ? 'aborted' : 'stop' });
     done = true;
     if (resolveFn) { resolveFn(); resolveFn = null; }
   }).catch((err) => {

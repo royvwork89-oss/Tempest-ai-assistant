@@ -14,7 +14,7 @@ const { streamToLocalAI } = require('../services/localai.service');
 async function finishOf(t, reason) {
   t.mock.method(lifecycle, 'stream', async function* (_messages, options) {
     yield 'Hola, esto es una respuesta.';
-    if (reason) options.onFinish?.(reason);
+    if (reason) options.onFinish?.({ reason });
   });
   const meta = {};
   for await (const _ of streamToLocalAI('cuéntame algo sobre los faros', { useMemory: false }, meta)) { /* consumir */ }

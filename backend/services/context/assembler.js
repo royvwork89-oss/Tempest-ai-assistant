@@ -7,7 +7,8 @@ const { budget }           = require('./budgeter');
 const { selectFiles, wantsMeaning, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderIndex          = require('./folder.index');
 const folderRerank         = require('./folder.rerank');
-const { isSmallTalk, isGlobalQuestion } = require('../chatdocs/chat-docs.retriever');
+const { isSmallTalk }      = require('../chatdocs/chat-docs.retriever');
+const { wantsWhole }       = require('./outline');
 const { createGuard }      = require('../../utils/hidden.orders');
 const { isOn }             = require('../../utils/experiments');
 
@@ -36,7 +37,7 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const maxChars = Math.max(dynamicMaxChars ?? rules.maxCharsTotal ?? 18000, 500);
   const snapshotHash = new Map(items.filter((i) => i.source === 'snapshot').map((i) => [i.relPath, i.hash]));
   const codeSent = new Set(snapshotBlocks.filter((b) => !PROSE_RE.test(b.relPath)).map((b) => snapshotHash.get(b.relPath)));
-  const wholeDocument = focused && isGlobalQuestion(question);
+  const wholeDocument = focused && wantsWhole(question);
   const filesMax = Math.min((wholeDocument ? null : filesMaxChars) ?? maxChars, codeSent.size > 0 ? Math.floor(maxChars / 2) : maxChars);
 
   const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });

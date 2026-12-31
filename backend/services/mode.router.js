@@ -85,6 +85,10 @@ function normalize(text) {
         .trim();
 }
 
+const DEFAULT_MESSAGE = 'analiza los archivos adjuntos.';
+
+const isAttachmentOnly = (text) => ['', DEFAULT_MESSAGE].includes(normalize(text));
+
 function isCodeFile(filename) {
     const ext = String(filename || '').split('.').pop().toLowerCase();
     return CODE_EXTENSIONS.has(ext);
@@ -200,7 +204,6 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
         return { mode: configMode, variant: configMode === 'coder' ? 'strict' : null, reason: 'override manual' };
     }
 
-    const DEFAULT_MESSAGE = 'analiza los archivos adjuntos.';
     const text = normalize(rawMessage);
     const hasFiles = files.length > 0;
 
@@ -300,4 +303,4 @@ function detectMode({ rawMessage = '', files = [], configMode = null, hasProject
     return { mode: 'general', variant: null, reason: 'default' };
 }
 
-module.exports = { detectMode };
+module.exports = { detectMode, isAttachmentOnly };

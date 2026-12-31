@@ -11,6 +11,14 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Documentos largos: índice de apartados y aviso (30/12, NEXUS, aprobado; v4.1.0.78)
+- Antes: «No lo encontré» y resumen solo del capítulo I. Después: 12 de 12, resumen con los capítulos 1 a 6 hasta el tope de salida, y aviso de cuánto leyó. Capturas 249A-250A y 249D-250D.
+- Sin probar: desktop, instalable, adjuntos del chat (otro camino), documento real. Pendiente menor: aviso de citas con palabras de la pregunta («enuméralos», «título»).
+
+### Respuestas cortadas: aviso arreglado (30/12, NEXUS, aprobado; v4.1.0.77)
+- Reproducido: corte en ≈498 tokens sin aviso. Consulta en pruebas.md; capturas 247A y 248A (sirven para el «después»).
+- Hecho: los tres motores informan el motivo de corte y «continúa» se envía como instrucción. Aviso 3/3; continúa bien 2/3 con el 3B. Capturas 247D y 248D. No se cambió el tope de tokens. Sin probar: desktop, Ollama/LocalAI con modelo real, instalable.
+
 ### Buscador de documentos, fases 1 y 2: botón, lista y modo documento (30/12, NEXUS, aprobado; sin commit)
 - Hecho: endpoint `context/find`, «+ → Buscar documento», lista con 10 y «Ver más», «Ver parecidos», «Ver inicio», chip «Solo: nombre ✕» hasta salir. Mismo código para desktop y laptop.
 - Pruebas: 545/545; en la app 30/30 correctas con un solo archivo en contextFiles; sin búsqueda por significado 30/30 entregado y 24/30 contestadas (pruebas.md). Capturas 241D-246D.
@@ -107,7 +115,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - La pregunta con imagen guarda la cifra real del motor de visión (Python y Ollama); la salida también es la real, con longitud/4 de respaldo; con segunda llamada al chat se suman las dos. 510/510. «Antes»: captura 239A (consulta «Analiza los archivos adjuntos.»); «después» visto en la app (239D y 240D, NEXUS, Breeze, «analiza esta imagen»: entrada ≈2917, salida ≈768, total completo).
 - Sin probar: en la app con Python y con Ollama (laptop `/api/chat`), Ollama con caché, desktop (`/v1`), instalable.
 - DECISIONS (borrador): error: el sidecar ya devolvía los tokens y el controlador guardaba `tokensIn: null`; en Ollama se descartaban. Elegida la cifra del motor; descartado estimar por letras (no cuenta la imagen). Una imagen sin cifra deja el turno sin entrada, sin sumas parciales. Límites: mensajes anteriores siguen «sin dato»; un análisis que falla no guarda lo gastado.
-- Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla.
+- Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla. Diagnóstico (30/12, Opus 5.6, solo lectura): sin texto, visión recibe la frase de relleno «Analiza los archivos adjuntos.» en vez de la instrucción genérica; causa probable, sin demostrar. Arreglo A aprobado y aplicado (sin commit), 547/547; falta el «después» en la app. «Antes»: 239A.
 
 ### Modelos propios para el desktop (30/12, decisión del usuario, indomita)
 - En las funciones nuevas, el desktop (Storm, 12 GB) no repite el modelo de la laptop si hay otro con mejora clara. Se repite solo si no la hay (ejemplo del usuario: transcripción de audio).
@@ -118,6 +126,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Plan propuesto (30/12, análisis con Claude Opus 5.6, **sin aprobar**): 1) avisar del corte y subir el tope en análisis, preguntas concretas con pocos trozos en un documento elegido, y decir qué parte falta; 2) ventana de 16k por modelo medido y memoria, sin pisar lo puesto a mano, y sugerencia en el editor para modelos desconocidos; 3) buscador Qwen3-Embedding-4B en Storm con «Reemplazar»; 4) 4 trozos, después de medirlo con 300 archivos; 5) contexto a Ollama y LocalAI, OCR de más páginas y órdenes escondidas.
 - Fase 1 aprobada (30/12). En curso: causas confirmadas (el motor no informa del corte; el reparto no cabe en 10.500 caracteres y se envía solo el principio) y variantes del documento elegido midiéndose en una copia temporal. Código de la app sin cambios hasta tener las capturas del «antes».
 - Fase 1 HECHA en indomita (30/12, sin commit): cortes (tope mayor al analizar y aviso) y documento largo (partes de todo el texto y aviso) corregidos; 549/549, adjuntos 13/13, capturas antes/después en `captura de pruebas/fase1-documentos/` (consultas en pruebas.md). Decisión del usuario: conservar la frase «di que no lo encontraste», así que los datos de un documento elegido casi no mejoran (30-32 de 44, antes 28-31) y no inventar queda parecido (27-28 de 32, antes 29). Límite: con ventana de 8k un documento largo se lee al 25 % (fase 2). Sin probar: laptop, Ollama, LocalAI, ventana de Electron, instalador.
+- Unión con NEXUS (30/12, indomita, local, sin subir): queda `onFinish({reason})`, «continúa», `notice` y el índice de apartados de NEXUS; de la fase 1, el tope alto de respuesta, el reparto sin apartados y los datos por partes con la frase. 555/555. Pendiente antes de subir: probar con el modelo y `extraccion-contexto`, cuando el usuario deje libre la tarjeta. Después, avisar a NEXUS con el hash.
 - Decisión del usuario para la fase 2 (30/12): los límites que viven en el código los elige Tempest según el modelo y la VRAM; lo que ya es un ajuste del perfil (ventana, modelo) queda guardado en los perfiles automáticos Storm y Breeze. Falta presentar el plan de la fase 2.
 - La regla de decidir por modelo y memoria la pidió el usuario (30/12): amplía la de «Perfiles de hardware» de CLAUDE.md, falta su permiso para escribirla.
 - Resultado (30/12, indomita, v4.1.0.75): ningún modelo supera al General actual. 7B 54/67, 14B 54/67 y más lento, Qwen3.5-9B 51/67, Llama 8B 47/67. Qwen3.5-9B además cierra Tempest con el motor actual: no elegirlo en un perfil. Buscador: Qwen3-Embedding-4B entrega 62/67 con 4 trozos y bge-m3 60/67 (hoy 57). Pendiente: medir respuestas finales con 4 trozos y repetir en v4.1.0.76.

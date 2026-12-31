@@ -203,8 +203,19 @@ test('analizar un documento elegido largo manda partes de todo el texto y avisa 
   assert.ok(r.report.sentChars <= 10500 && ranges.length >= 4, `${r.report.sentChars} ${ranges.length}`);
   assert.ok(ranges.some((x) => x.start > content.length * 0.25 && x.end < content.length * 0.85));
   assert.ok(ranges[ranges.length - 1].end > content.length * 0.95);
-  assert.equal(r.report.focusPartial, true);
+  assert.equal(r.report.used[0].notice, true);
   assert.doesNotMatch(r.note, /di que no lo encontraste/);
+});
+
+test('preguntar por la estructura de un documento elegido lo manda entero, o con su índice si no cabe', () => {
+  const make = (n) => Array.from({ length: 12 }, (_, i) => `Capítulo ${i + 1}: tema ${i + 1}\n${fill(n, 'Crónica')}`).join('\n\n');
+  const ask = (content) => selectFiles({ blocks: [{ id: 'a', name: 'a.txt', relPath: 'a.txt', content, includeWhenMentioned: true }], question: '¿cuántos capítulos tiene?', maxChars: 10500, focused: true });
+  const short = ask(make(600));
+  assert.ok(make(600).length > 6000);
+  assert.equal(short.report.used[0].completeness, 'full');
+  const long = ask(make(4000));
+  assert.equal(long.report.mode, 'outline');
+  assert.match(long.blocks[0].content, /Capítulo 12: tema 12/);
 });
 
 test('un dato sobre un documento elegido largo manda solo lo relacionado y conserva la frase', () => {
@@ -213,7 +224,6 @@ test('un dato sobre un documento elegido largo manda solo lo relacionado y conse
   const r = selectFiles({ blocks: [block], question: '¿a cuánto asciende el cobro pendiente?', maxChars: 16000, focused: true });
   assert.match(r.blocks[0].content, /4821/);
   assert.ok(r.report.sentChars <= 6000, String(r.report.sentChars));
-  assert.ok(!r.report.focusPartial);
   assert.match(r.note, /di que no lo encontraste/);
 });
 

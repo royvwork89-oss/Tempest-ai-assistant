@@ -14,10 +14,10 @@ const { sumVisionTokens } = require('../services/attachment/vision.tokens');
 const chatDocs = require('../services/chatdocs/chat-docs.service');
 const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
-const { isGlobalQuestion } = require('../services/chatdocs/chat-docs.retriever');
+const { wantsWhole } = require('../services/context/outline');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
-const { detectMode } = require('../services/mode.router');
+const { detectMode, isAttachmentOnly } = require('../services/mode.router');
 const { reviewReply, memoryNotice, QUOTE_INSTRUCTION } = require('../utils/answer.check');
 const { buildSources, withoutQuote } = require('../services/context/source.attach');
 const { isOn } = require('../utils/experiments');
@@ -320,7 +320,7 @@ function loadProjectFileItems(projectId, userId) {
 }
 
 function withContextFiles(payload, report) {
-  const partialAlways = (report?.used || []).filter((u) => (u.always || report.focusPartial) && u.completeness === 'partial').map((u) => ({ ...u, sampling: 'spread' }));
+  const partialAlways = (report?.used || []).filter((u) => (u.always || u.notice) && u.completeness === 'partial').map((u) => ({ ...u, sampling: u.headings ? 'outline' : 'spread' }));
   const legacy = (report?.legacy || []).map((l) => ({ ...l, kind: 'context_legacy' }));
   const omitted = report?.omitted || [];
   if (partialAlways.length + legacy.length + omitted.length === 0) return payload;
@@ -563,7 +563,7 @@ async function chat(req, res) {
 
     if (!forcedFunction) memory.detectUserData(rawTrimmed, memoryOptions);//Revisa si el usuario escribió información que deba guardarse.
 
-    const wholeDocument = isGlobalQuestion(rawTrimmed) && mode !== 'coder';
+    const wholeDocument = wantsWhole(rawTrimmed) && mode !== 'coder';
     const largeContextConfig = getLargeContextConfig(hardwareProfile);
     const modelIsAuto = (config.primaryModel || projectPreferences.defaultModel || 'auto') === 'auto';
     const profileContext = getParamsFor(largeContextConfig?.model)?.contextSize;
@@ -690,7 +690,7 @@ async function chat(req, res) {
     const { context: attachmentContext, meta: legacyAttachmentsMeta } = await buildAttachmentContext(chatDocsEligible ? [] : files, {
       guard: orderGuard,
       maxChars: largeDocsAllowed ? largeContextConfig.maxAttachmentChars : undefined,
-      question: rawTrimmed,
+      question: isAttachmentOnly(rawTrimmed) ? '' : rawTrimmed,
       language: getResponseLanguage(memoryOptions.userId, memoryOptions.projectId).language,
     }); //Hay archivos adjuntos. Necesito convertirlos en contexto.
     const attachmentsMeta = [
