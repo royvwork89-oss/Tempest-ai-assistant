@@ -176,18 +176,20 @@ function wantsMeaning(question = '') {
   return String(question).includes('?') && retriever.tokenize(question).some((w) => !FILLER.has(w));
 }
 
-// Un solo documento elegido: entero si cabe; si no, encabezado, lo parecido y el resto en orden.
+// Un solo documento elegido. Para analizarlo, todo lo que quepa, repartido. Para un dato, encabezado
+// y lo parecido: con el documento entero el modelo encuentra menos datos.
 function takeFocused(file, question, meaning, room) {
-  if (file.content.length <= room) {
+  const whole = retriever.isGlobalQuestion(question);
+  if (file.content.length <= (whole ? room : Math.min(room, SMALL_PROJECT_CHARS))) {
     file.ranges = [{ start: 0, end: file.content.length }];
     return 'small';
   }
-  if (retriever.isGlobalQuestion(question)) {
+  if (whole) {
     takeSample(file, room);
     if (size(file.ranges) > 0) return 'global';
   }
   takeHead(file, Math.min(FOCUS_HEAD_CHARS, room));
-  let left = room - size(file.ranges);
+  let left = Math.min(room, SMALL_PROJECT_CHARS) - size(file.ranges);
   const add = ({ start, end }) => {
     const extra = end - start - covered(file, start, end);
     if (extra <= 0 || extra > left) return false;
@@ -198,9 +200,10 @@ function takeFocused(file, question, meaning, room) {
   const words = retriever.tokenize(question).filter((w) => !FILLER.has(w)).join(' ');
   const byWords = words ? retriever.rankChunks(file.chunks, words).ranked.map((r) => file.chunks[r.index]) : [];
   const found = Array.from({ length: Math.max(meaning.length, byWords.length) }, (_, i) => [meaning[i], byWords[i]]).flat().filter(Boolean);
-  const matched = found.filter(add).length > 0;
+  if (found.filter(add).length > 0) return 'query';
+  left = room - size(file.ranges);
   file.chunks.forEach(add);
-  return matched ? 'query' : 'global';
+  return 'global';
 }
 
 function pack(files, report) {
@@ -235,8 +238,14 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
     const [file] = files;
     report.mode = takeFocused(file, question, meaning.filter((m) => m.relPath === file.relPath), maxChars);
     if (file.legacy) report.legacy = [{ name: file.name, source: file.source }];
-    const chosen = `El usuario eligió un solo documento y pregunta sobre él: ${file.relPath}. Si el dato no está en lo que recibiste, di que no lo encontraste en ese documento.`;
-    const note = [chosen, file.legacy ? legacyNote([file]) : ''].filter(Boolean).join('\n');
+    const whole = retriever.isGlobalQuestion(question);
+    const chosen = `El usuario eligió un solo documento y pregunta sobre él: ${file.relPath}.${whole ? '' : ' Si el dato no está en lo que recibiste, di que no lo encontraste en ese documento.'}`;
+    const sent = size(mergeRanges(file.ranges));
+    report.focusPartial = whole && sent < file.content.trim().length;
+    const partial = report.focusPartial
+      ? `Es largo: recibiste partes repartidas y en orden, el ${Math.max(1, Math.round((sent / file.content.length) * 100))} %. Haz lo que te piden con esas partes y termina aclarando que falta texto. No afirmes cuántas secciones tiene en total.`
+      : '';
+    const note = [chosen, partial, file.legacy ? legacyNote([file]) : ''].filter(Boolean).join('\n');
     return { blocks: pack(files, report), note, report };
   }
 

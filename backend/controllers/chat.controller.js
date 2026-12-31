@@ -14,6 +14,7 @@ const { sumVisionTokens } = require('../services/attachment/vision.tokens');
 const chatDocs = require('../services/chatdocs/chat-docs.service');
 const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
+const { isGlobalQuestion } = require('../services/chatdocs/chat-docs.retriever');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
 const { detectMode } = require('../services/mode.router');
@@ -319,7 +320,7 @@ function loadProjectFileItems(projectId, userId) {
 }
 
 function withContextFiles(payload, report) {
-  const partialAlways = (report?.used || []).filter((u) => u.always && u.completeness === 'partial').map((u) => ({ ...u, sampling: 'spread' }));
+  const partialAlways = (report?.used || []).filter((u) => (u.always || report.focusPartial) && u.completeness === 'partial').map((u) => ({ ...u, sampling: 'spread' }));
   const legacy = (report?.legacy || []).map((l) => ({ ...l, kind: 'context_legacy' }));
   const omitted = report?.omitted || [];
   if (partialAlways.length + legacy.length + omitted.length === 0) return payload;
@@ -562,6 +563,7 @@ async function chat(req, res) {
 
     if (!forcedFunction) memory.detectUserData(rawTrimmed, memoryOptions);//Revisa si el usuario escribió información que deba guardarse.
 
+    const wholeDocument = isGlobalQuestion(rawTrimmed) && mode !== 'coder';
     const largeContextConfig = getLargeContextConfig(hardwareProfile);
     const modelIsAuto = (config.primaryModel || projectPreferences.defaultModel || 'auto') === 'auto';
     const profileContext = getParamsFor(largeContextConfig?.model)?.contextSize;
@@ -595,7 +597,7 @@ async function chat(req, res) {
         : resolveCapability('general-standard', hardwareProfile).modelId;
       const provisionalTokens = chatDocs.computeDocBudgetTokens({
         windowTokens: largeDocsAllowed ? largeContextConfig.contextSize : getEffectiveContextSize(provisionalModel),
-        replyTokens: getMaxTokens(provisionalModel, rawTrimmed, mode, hardwareProfile),
+        replyTokens: getMaxTokens(provisionalModel, rawTrimmed, mode, hardwareProfile, { wholeDocument }),
         historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
         messageTokens: countTokens(rawTrimmed),
       });
@@ -659,7 +661,7 @@ async function chat(req, res) {
         const readModel = resolveCapability('doc-read', hardwareProfile).modelId;
         const normalBudgetTokens = chatDocs.computeDocBudgetTokens({
           windowTokens: getEffectiveContextSize(readModel),
-          replyTokens: getMaxTokens(readModel, rawTrimmed, mode, hardwareProfile),
+          replyTokens: getMaxTokens(readModel, rawTrimmed, mode, hardwareProfile, { wholeDocument }),
           historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
           messageTokens: countTokens(rawTrimmed),
         });
@@ -1197,7 +1199,7 @@ async function chat(req, res) {
     let messageWithoutDocs = null;
     if (chatDocsPrepared?.selection?.outcome === 'select') {
       const docWindowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
-      const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
+      const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument });
       const previousTurns = memory.getChatHistory(memoryOptions).slice(0, -1); // el mensaje actual ya se guardó
       const docSkipHistory = !!(chatDocsPrepared.newDocsThisTurn || chatDocsPrepared.compareTurn);
       const docHistoryTokens = docSkipHistory ? 0 : countTokens(previousTurns.slice(-6).map((m) => m.content).join('\n'));
@@ -1245,7 +1247,7 @@ async function chat(req, res) {
     let dynamicMaxChars = null;
     if (memoryOptions.projectId && memoryOptions.projectId !== 'general') {
       const modelContextTokens = largeContextSize || getEffectiveContextSize(selectedModel);
-      const maxOutputTokens = getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile);
+      const maxOutputTokens = getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument });
       const messageTokens = countTokens(finalMessage);
       const SYSTEM_PROMPT_TOK = 1400; // global + mode + project + memory prompts
       const HISTORY_TOK = 500;  // historial de chat
@@ -1268,7 +1270,9 @@ async function chat(req, res) {
       focus,
       skipContextFiles: (mode === 'coder' && variant === 'patch') || mode === 'visual',
       skipHistory: !!chatDocsRendered?.used?.length && !!(chatDocsPrepared?.newDocsThisTurn || chatDocsPrepared?.compareTurn),
-      maxTokens: webSearchContext ? 650 : null,
+      maxTokens: webSearchContext ? 650
+        : wholeDocument && (focus || chatDocsRendered?.used?.length || projectGrounding.sources) ? getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument })
+        : null,
       dynamicMaxChars,
       grounded: effectiveMode !== 'coder' && !!(webSearchContext || chatDocsRendered?.used?.length || projectGrounding.sources || attachmentNames.length),
       signal: abortController.signal,

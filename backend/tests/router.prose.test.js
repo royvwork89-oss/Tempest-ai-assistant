@@ -84,3 +84,11 @@ test('solo se genera un archivo cuando se pide', async () => {
     assert.strictEqual(detectDocumentRequest(message)?.format, format, message);
   }
 });
+
+test('analizar un documento usa el tope alto de respuesta', () => {
+  for (const [model, hardware] of [['llama-3.1-8b-q5', 'desktop'], ['qwen2.5-3b-q5', 'laptop']]) {
+    const normal = getMaxTokens(model, 'dime qué trata', 'general', hardware);
+    assert.ok(getMaxTokens(model, 'dime qué trata', 'general', hardware, { wholeDocument: true }) > normal, model);
+    assert.strictEqual(getMaxTokens(model, 'dime qué trata', 'general', hardware, { wholeDocument: false }), normal);
+  }
+});

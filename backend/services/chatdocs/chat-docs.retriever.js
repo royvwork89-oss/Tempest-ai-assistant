@@ -296,14 +296,22 @@ const MIN_SPREAD_WINDOWS = 3;
 // con más palabras distintas por carácter. Devuelve [] si no caben al menos
 // MIN_SPREAD_WINDOWS tramos.
 function pickSpread(chunks, budgetChars, maxWindows = Infinity) {
+  for (let length = SPREAD_WINDOW; length >= 1; length--) {
+    const pick = spreadOf(chunks, budgetChars, maxWindows, length);
+    if (pick.indexes.length > 0) return pick;
+  }
+  return { indexes: [], windows: 0 };
+}
+
+function spreadOf(chunks, budgetChars, maxWindows, length) {
   const last = chunks.length - 1;
   const middle = chunks.length - 2;
-  if (middle < SPREAD_WINDOW * MIN_SPREAD_WINDOWS) return { indexes: [], windows: 0 };
+  if (middle < length * MIN_SPREAD_WINDOWS) return { indexes: [], windows: 0 };
 
   const size = (from, to) => chunks[to].end - chunks[from].start;
   const free = budgetChars - size(0, 0) - size(last, last);
-  const windowChars = (size(1, last - 1) / middle) * SPREAD_WINDOW;
-  const fit = Math.min(Math.floor(free / windowChars), Math.floor(middle / SPREAD_WINDOW), maxWindows);
+  const windowChars = (size(1, last - 1) / middle) * length;
+  const fit = Math.min(Math.floor(free / windowChars), Math.floor(middle / length), maxWindows);
 
   const words = chunks.map((c) => tokenize(c.text));
   for (let windows = fit; windows >= MIN_SPREAD_WINDOWS; windows--) {
@@ -314,8 +322,8 @@ function pickSpread(chunks, budgetChars, maxWindows = Infinity) {
       const to = Math.floor(((w + 1) * middle) / windows);
       const center = (from + to) / 2;
       let best = null;
-      for (let i = from; i + SPREAD_WINDOW - 1 <= to; i++) {
-        const end = i + SPREAD_WINDOW - 1;
+      for (let i = from; i + length - 1 <= to; i++) {
+        const end = i + length - 1;
         const distinct = new Set(words.slice(i, end + 1).flat()).size;
         const score = distinct / size(i, end);
         const offset = Math.abs((i + end) / 2 - center);

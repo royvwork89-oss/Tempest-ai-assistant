@@ -1,0 +1,1080 @@
+{
+ "fecha": "2026-12-30T23:34:05.864Z",
+ "equipo": "desktop",
+ "documentos": 300,
+ "fragmentos": 5369,
+ "caracteres": 1335687,
+ "indexado": {
+  "lectura": 0.3274566,
+  "vectores": 177.5490048,
+  "cabeceras": 30.569855
+ },
+ "grupos": {
+  "A": {
+   "n": 60,
+   "motor": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.219
+   },
+   "hoy": {
+    "primero": 28,
+    "cinco": 48,
+    "diez": 48,
+    "veinte": 48,
+    "segundos": 0.767
+   },
+   "exacta": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 22,
+    "cinco": 28,
+    "diez": 32,
+    "veinte": 35,
+    "segundos": 0.094
+   },
+   "significado3": {
+    "primero": 20,
+    "cinco": 33,
+    "diez": 33,
+    "veinte": 40,
+    "segundos": 0.094
+   },
+   "combinada": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.094
+   },
+   "combinada3": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.094
+   },
+   "palabras": {
+    "primero": 45,
+    "cinco": 60,
+    "diez": 65,
+    "veinte": 73,
+    "segundos": 0.063
+   },
+   "fusion": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.157
+   }
+  },
+  "A-expediente": {
+   "n": 20,
+   "motor": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.296
+   },
+   "hoy": {
+    "primero": 15,
+    "cinco": 50,
+    "diez": 50,
+    "veinte": 50,
+    "segundos": 0.879
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 10,
+    "segundos": 0.092
+   },
+   "significado3": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 15,
+    "segundos": 0.092
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.092
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.092
+   },
+   "palabras": {
+    "primero": 25,
+    "cinco": 60,
+    "diez": 60,
+    "veinte": 65,
+    "segundos": 0.069
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.161
+   }
+  },
+  "A-nombre": {
+   "n": 20,
+   "motor": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.192
+   },
+   "hoy": {
+    "primero": 65,
+    "cinco": 75,
+    "diez": 75,
+    "veinte": 75,
+    "segundos": 0.712
+   },
+   "exacta": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 65,
+    "cinco": 80,
+    "diez": 90,
+    "veinte": 90,
+    "segundos": 0.098
+   },
+   "significado3": {
+    "primero": 60,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 95,
+    "segundos": 0.098
+   },
+   "combinada": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.1
+   },
+   "combinada3": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.1
+   },
+   "palabras": {
+    "primero": 95,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.061
+   },
+   "fusion": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.161
+   }
+  },
+  "A-fecha": {
+   "n": 20,
+   "motor": {
+    "primero": 90,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.169
+   },
+   "hoy": {
+    "primero": 5,
+    "cinco": 20,
+    "diez": 20,
+    "veinte": 20,
+    "segundos": 0.709
+   },
+   "exacta": {
+    "primero": 90,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 5,
+    "segundos": 0.091
+   },
+   "significado3": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 10,
+    "segundos": 0.091
+   },
+   "combinada": {
+    "primero": 90,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.091
+   },
+   "combinada3": {
+    "primero": 90,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.091
+   },
+   "palabras": {
+    "primero": 15,
+    "cinco": 20,
+    "diez": 35,
+    "veinte": 55,
+    "segundos": 0.058
+   },
+   "fusion": {
+    "primero": 90,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.149
+   }
+  },
+  "B": {
+   "n": 60,
+   "motor": {
+    "primero": 38,
+    "cinco": 88,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.243
+   },
+   "hoy": {
+    "primero": 33,
+    "cinco": 80,
+    "diez": 80,
+    "veinte": 80,
+    "segundos": 0.781
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.003
+   },
+   "significado": {
+    "primero": 22,
+    "cinco": 65,
+    "diez": 78,
+    "veinte": 83,
+    "segundos": 0.084
+   },
+   "significado3": {
+    "primero": 38,
+    "cinco": 88,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.084
+   },
+   "combinada": {
+    "primero": 22,
+    "cinco": 65,
+    "diez": 78,
+    "veinte": 83,
+    "segundos": 0.087
+   },
+   "combinada3": {
+    "primero": 38,
+    "cinco": 88,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.087
+   },
+   "palabras": {
+    "primero": 2,
+    "cinco": 5,
+    "diez": 20,
+    "veinte": 27,
+    "segundos": 0.057
+   },
+   "fusion": {
+    "primero": 12,
+    "cinco": 32,
+    "diez": 43,
+    "veinte": 55,
+    "segundos": 0.145
+   }
+  },
+  "B con ?": {
+   "n": 30,
+   "motor": {
+    "primero": 43,
+    "cinco": 87,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.242
+   },
+   "hoy": {
+    "primero": 33,
+    "cinco": 77,
+    "diez": 77,
+    "veinte": 77,
+    "segundos": 1.079
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.002
+   },
+   "significado": {
+    "primero": 27,
+    "cinco": 70,
+    "diez": 80,
+    "veinte": 83,
+    "segundos": 0.081
+   },
+   "significado3": {
+    "primero": 43,
+    "cinco": 87,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.081
+   },
+   "combinada": {
+    "primero": 27,
+    "cinco": 70,
+    "diez": 80,
+    "veinte": 83,
+    "segundos": 0.083
+   },
+   "combinada3": {
+    "primero": 43,
+    "cinco": 87,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.083
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 7,
+    "diez": 27,
+    "veinte": 33,
+    "segundos": 0.055
+   },
+   "fusion": {
+    "primero": 13,
+    "cinco": 33,
+    "diez": 43,
+    "veinte": 60,
+    "segundos": 0.139
+   }
+  },
+  "B sin ?": {
+   "n": 30,
+   "motor": {
+    "primero": 33,
+    "cinco": 90,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.245
+   },
+   "hoy": {
+    "primero": 33,
+    "cinco": 83,
+    "diez": 83,
+    "veinte": 83,
+    "segundos": 0.483
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.004
+   },
+   "significado": {
+    "primero": 17,
+    "cinco": 60,
+    "diez": 77,
+    "veinte": 83,
+    "segundos": 0.087
+   },
+   "significado3": {
+    "primero": 33,
+    "cinco": 90,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.087
+   },
+   "combinada": {
+    "primero": 17,
+    "cinco": 60,
+    "diez": 77,
+    "veinte": 83,
+    "segundos": 0.091
+   },
+   "combinada3": {
+    "primero": 33,
+    "cinco": 90,
+    "diez": 97,
+    "veinte": 100,
+    "segundos": 0.091
+   },
+   "palabras": {
+    "primero": 3,
+    "cinco": 3,
+    "diez": 13,
+    "veinte": 20,
+    "segundos": 0.059
+   },
+   "fusion": {
+    "primero": 10,
+    "cinco": 30,
+    "diez": 43,
+    "veinte": 50,
+    "segundos": 0.151
+   }
+  },
+  "C": {
+   "n": 60,
+   "motor": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.151
+   },
+   "hoy": {
+    "primero": 45,
+    "cinco": 65,
+    "diez": 65,
+    "veinte": 65,
+    "segundos": 0.685
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 32,
+    "cinco": 58,
+    "diez": 60,
+    "veinte": 65,
+    "segundos": 0.087
+   },
+   "significado3": {
+    "primero": 37,
+    "cinco": 60,
+    "diez": 63,
+    "veinte": 70,
+    "segundos": 0.087
+   },
+   "combinada": {
+    "primero": 32,
+    "cinco": 58,
+    "diez": 60,
+    "veinte": 65,
+    "segundos": 0.087
+   },
+   "combinada3": {
+    "primero": 37,
+    "cinco": 60,
+    "diez": 63,
+    "veinte": 70,
+    "segundos": 0.087
+   },
+   "palabras": {
+    "primero": 45,
+    "cinco": 68,
+    "diez": 68,
+    "veinte": 68,
+    "segundos": 0.058
+   },
+   "fusion": {
+    "primero": 45,
+    "cinco": 63,
+    "diez": 68,
+    "veinte": 68,
+    "segundos": 0.145
+   }
+  },
+  "C-nombre2": {
+   "n": 20,
+   "motor": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.146
+   },
+   "hoy": {
+    "primero": 50,
+    "cinco": 95,
+    "diez": 95,
+    "veinte": 95,
+    "segundos": 0.663
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 45,
+    "cinco": 85,
+    "diez": 90,
+    "veinte": 95,
+    "segundos": 0.089
+   },
+   "significado3": {
+    "primero": 40,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 100,
+    "segundos": 0.089
+   },
+   "combinada": {
+    "primero": 45,
+    "cinco": 85,
+    "diez": 90,
+    "veinte": 95,
+    "segundos": 0.089
+   },
+   "combinada3": {
+    "primero": 40,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 100,
+    "segundos": 0.089
+   },
+   "palabras": {
+    "primero": 50,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.058
+   },
+   "fusion": {
+    "primero": 60,
+    "cinco": 95,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.147
+   }
+  },
+  "C-invertido": {
+   "n": 20,
+   "motor": {
+    "primero": 95,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.158
+   },
+   "hoy": {
+    "primero": 85,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.689
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 50,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 95,
+    "segundos": 0.086
+   },
+   "significado3": {
+    "primero": 70,
+    "cinco": 90,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.086
+   },
+   "combinada": {
+    "primero": 50,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 95,
+    "segundos": 0.087
+   },
+   "combinada3": {
+    "primero": 70,
+    "cinco": 90,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.087
+   },
+   "palabras": {
+    "primero": 85,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.059
+   },
+   "fusion": {
+    "primero": 70,
+    "cinco": 90,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.146
+   }
+  },
+  "C-fechanum": {
+   "n": 20,
+   "motor": {
+    "primero": 95,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.15
+   },
+   "hoy": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.703
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 5,
+    "segundos": 0.085
+   },
+   "significado3": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 10,
+    "segundos": 0.085
+   },
+   "combinada": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 5,
+    "segundos": 0.085
+   },
+   "combinada3": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 10,
+    "segundos": 0.085
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 5,
+    "segundos": 0.058
+   },
+   "fusion": {
+    "primero": 5,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 5,
+    "segundos": 0.143
+   }
+  },
+  "E-errata": {
+   "n": 20,
+   "motor": {
+    "primero": 100,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.156
+   },
+   "hoy": {
+    "primero": 25,
+    "cinco": 60,
+    "diez": 60,
+    "veinte": 60,
+    "segundos": 0.644
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 45,
+    "cinco": 95,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.079
+   },
+   "significado3": {
+    "primero": 50,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.079
+   },
+   "combinada": {
+    "primero": 45,
+    "cinco": 95,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.081
+   },
+   "combinada3": {
+    "primero": 50,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.081
+   },
+   "palabras": {
+    "primero": 50,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.06
+   },
+   "fusion": {
+    "primero": 60,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.14
+   }
+  },
+  "A+C": {
+   "n": 120,
+   "motor": {
+    "primero": 97,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.185
+   },
+   "hoy": {
+    "primero": 37,
+    "cinco": 57,
+    "diez": 57,
+    "veinte": 57,
+    "segundos": 0.726
+   },
+   "exacta": {
+    "primero": 48,
+    "cinco": 50,
+    "diez": 50,
+    "veinte": 50,
+    "segundos": 0.001
+   },
+   "significado": {
+    "primero": 27,
+    "cinco": 43,
+    "diez": 46,
+    "veinte": 50,
+    "segundos": 0.09
+   },
+   "significado3": {
+    "primero": 28,
+    "cinco": 47,
+    "diez": 48,
+    "veinte": 55,
+    "segundos": 0.09
+   },
+   "combinada": {
+    "primero": 64,
+    "cinco": 79,
+    "diez": 80,
+    "veinte": 83,
+    "segundos": 0.091
+   },
+   "combinada3": {
+    "primero": 67,
+    "cinco": 80,
+    "diez": 82,
+    "veinte": 85,
+    "segundos": 0.091
+   },
+   "palabras": {
+    "primero": 45,
+    "cinco": 64,
+    "diez": 67,
+    "veinte": 71,
+    "segundos": 0.06
+   },
+   "fusion": {
+    "primero": 71,
+    "cinco": 82,
+    "diez": 84,
+    "veinte": 84,
+    "segundos": 0.151
+   }
+  },
+  "P-apellido+descripcion": {
+   "n": 20,
+   "motor": {
+    "primero": 75,
+    "cinco": 100,
+    "diez": 100,
+    "veinte": 100,
+    "segundos": 0.335
+   },
+   "hoy": {
+    "primero": 60,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 90,
+    "segundos": 0.886
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0.002
+   },
+   "significado": {
+    "primero": 35,
+    "cinco": 75,
+    "diez": 80,
+    "veinte": 90,
+    "segundos": 0.079
+   },
+   "significado3": {
+    "primero": 60,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 100,
+    "segundos": 0.079
+   },
+   "combinada": {
+    "primero": 35,
+    "cinco": 75,
+    "diez": 80,
+    "veinte": 90,
+    "segundos": 0.081
+   },
+   "combinada3": {
+    "primero": 60,
+    "cinco": 90,
+    "diez": 90,
+    "veinte": 100,
+    "segundos": 0.081
+   },
+   "palabras": {
+    "primero": 15,
+    "cinco": 20,
+    "diez": 30,
+    "veinte": 50,
+    "segundos": 0.06
+   },
+   "fusion": {
+    "primero": 40,
+    "cinco": 70,
+    "diez": 95,
+    "veinte": 95,
+    "segundos": 0.141
+   }
+  },
+  "S-solo apellido": {
+   "n": 20,
+   "motor": {
+    "primero": 0,
+    "cinco": 15,
+    "diez": 35,
+    "veinte": 65,
+    "segundos": 0.161
+   },
+   "hoy": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 5,
+    "veinte": 5,
+    "segundos": 0.712
+   },
+   "exacta": {
+    "primero": 0,
+    "cinco": 0,
+    "diez": 0,
+    "veinte": 0,
+    "segundos": 0
+   },
+   "significado": {
+    "primero": 5,
+    "cinco": 5,
+    "diez": 25,
+    "veinte": 55,
+    "segundos": 0.074
+   },
+   "significado3": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 35,
+    "veinte": 70,
+    "segundos": 0.074
+   },
+   "combinada": {
+    "primero": 5,
+    "cinco": 5,
+    "diez": 25,
+    "veinte": 55,
+    "segundos": 0.074
+   },
+   "combinada3": {
+    "primero": 0,
+    "cinco": 5,
+    "diez": 35,
+    "veinte": 70,
+    "segundos": 0.074
+   },
+   "palabras": {
+    "primero": 0,
+    "cinco": 10,
+    "diez": 15,
+    "veinte": 45,
+    "segundos": 0.061
+   },
+   "fusion": {
+    "primero": 0,
+    "cinco": 10,
+    "diez": 25,
+    "veinte": 60,
+    "segundos": 0.135
+   }
+  }
+ },
+ "ausentes": {
+  "exactaSinCoincidencia": {
+   "A": "0/60",
+   "NA": "20/20",
+   "B": "60/60",
+   "NB": "20/20"
+  },
+  "significadoB": {
+   "corte": 0.616,
+   "existentesConservados": "48/60",
+   "ausentesDetectados": "18/20"
+  },
+  "significadoA": {
+   "corte": 0.4946,
+   "existentesConservados": "36/60",
+   "ausentesDetectados": "10/20"
+  },
+  "rerankerB": null,
+  "hoyNoEnviaNada": {
+   "NA": 0,
+   "NB": 0
+  }
+ },
+ "motor": {
+  "tipos": {
+   "A": {
+    "exact": 60
+   },
+   "B": {
+    "meaning": 60
+   },
+   "C": {
+    "exact": 60
+   },
+   "E": {
+    "similar": 20
+   },
+   "P": {
+    "exact": 20
+   },
+   "S": {
+    "exact": 20
+   },
+   "NA": {
+    "none": 20
+   },
+   "NB": {
+    "meaning": 20
+   },
+   "NC": {
+    "none": 20
+   }
+  },
+  "peorSegundos": 0.563,
+  "primeraSegundos": 0.51,
+  "mediaSegundos": 0.203,
+  "candidatos": {
+   "P": 50,
+   "S": 50
+  },
+  "fallos": []
+ },
+ "hoyModos": {
+  "A:query": 60,
+  "B:query": 60,
+  "NA:query": 20,
+  "NB:query": 20,
+  "C:query": 55,
+  "C:none": 4,
+  "C:located": 1,
+  "E:query": 20,
+  "NC:query": 19,
+  "NC:located": 1,
+  "P:query": 20,
+  "S:query": 20
+ }
+}

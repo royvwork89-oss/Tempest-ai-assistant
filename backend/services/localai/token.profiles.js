@@ -101,7 +101,8 @@ function isCodeRequest(message) {
     .test(String(message || ''));
 }
 
-function getMaxTokens(model, message, mode = 'general', hardwareProfile = 'laptop') {
+// wholeDocument: analizar o resumir un documento necesita el tope alto para no salir cortado.
+function getMaxTokens(model, message, mode = 'general', hardwareProfile = 'laptop', { wholeDocument = false } = {}) {
   const selectedHardware = HARDWARE_TOKEN_PROFILES[hardwareProfile] ? hardwareProfile : 'laptop';
   const selectedModel = model || 'hermes-q4';
   const hardwareConfig = HARDWARE_TOKEN_PROFILES[selectedHardware];
@@ -109,6 +110,7 @@ function getMaxTokens(model, message, mode = 'general', hardwareProfile = 'lapto
 
   if (mode === 'continue') return modelConfig.continue;
   if (mode === 'coder' || mode === 'coder/strict' || mode === 'coder/hybrid' || mode === 'coder/patch') return modelConfig.code;
+  if (wholeDocument) return Math.max(modelConfig.normal, modelConfig.code);
   if (mode === 'explain') return modelConfig.normal;
   // general o legacy: fallback al regex anterior
   // Un texto pedido (correo, carta, ensayo) necesita el tope alto para no salir cortado.

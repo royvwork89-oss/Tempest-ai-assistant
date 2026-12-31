@@ -481,6 +481,7 @@ async function* stream(messages, options = {}) {
         try { parsed = JSON.parse(data); } catch { continue; }
         if (parsed.error) throw new Error(`LocalAI: ${parsed.error.message || JSON.stringify(parsed.error)}`);
         const delta = parsed.choices && parsed.choices[0] && parsed.choices[0].delta;
+        if (parsed.choices?.[0]?.finish_reason === 'length') options.onFinish?.('length');
         if (delta && typeof delta.content === 'string' && delta.content) yield delta.content;
       }
     }

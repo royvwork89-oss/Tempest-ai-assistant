@@ -514,6 +514,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
 
   let fullReply = '';
   let stopped = false;
+  let finish = 'stop';
   let started = false;
   let queuedAt = null;
 
@@ -552,7 +553,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
     const extras = profileParams.contextExtras(profileValues);
     meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, ...extras, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn })) {
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn, onFinish: (reason) => { finish = reason; } })) {
 
       if (stopped) break;
 
@@ -613,8 +614,8 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     meta.completionTokens = countTokens(fullReply);
     _addTokens(options.primaryModel || 'unknown', meta.promptTokens, meta.completionTokens);
     // stopped=true significa que el detector de loops cortó la generación a propósito.
-    // stopped=false significa que el for-await terminó solo — node-llama-cpp emitió su EOS de forma natural.
-    meta.finishReason = stopped ? 'loop_detected' : 'stop';
+    // stopped=false: el motor terminó solo ('stop') o llegó al tope de tokens de la respuesta ('length').
+    meta.finishReason = stopped ? 'loop_detected' : finish;
     meta.timingPrompt = null;
     meta.timingGeneration = null;
   }

@@ -195,6 +195,28 @@ test('un documento elegido grande manda encabezado y algo aunque nada coincida',
   }
 });
 
+test('analizar un documento elegido largo manda partes de todo el texto y avisa de que es parcial', () => {
+  const content = Array.from({ length: 24 }, (_, i) => `Capítulo ${i + 1}\n${fill(2200, 'Crónica')}`).join('\n\n');
+  const block = { id: 'a', name: 'a.txt', relPath: 'a.txt', content, includeWhenMentioned: true };
+  const r = selectFiles({ blocks: [block], question: 'analiza este documento', maxChars: 10500, focused: true });
+  const ranges = r.report.used[0].ranges;
+  assert.ok(r.report.sentChars <= 10500 && ranges.length >= 4, `${r.report.sentChars} ${ranges.length}`);
+  assert.ok(ranges.some((x) => x.start > content.length * 0.25 && x.end < content.length * 0.85));
+  assert.ok(ranges[ranges.length - 1].end > content.length * 0.95);
+  assert.equal(r.report.focusPartial, true);
+  assert.doesNotMatch(r.note, /di que no lo encontraste/);
+});
+
+test('un dato sobre un documento elegido largo manda solo lo relacionado y conserva la frase', () => {
+  const content = `${fill(12000, 'Registro')}\nEl cobro pendiente asciende a 4821 pesos.\n${fill(12000, 'Bitácora')}`;
+  const block = { id: 'a', name: 'a.txt', relPath: 'a.txt', content, includeWhenMentioned: true };
+  const r = selectFiles({ blocks: [block], question: '¿a cuánto asciende el cobro pendiente?', maxChars: 16000, focused: true });
+  assert.match(r.blocks[0].content, /4821/);
+  assert.ok(r.report.sentChars <= 6000, String(r.report.sentChars));
+  assert.ok(!r.report.focusPartial);
+  assert.match(r.note, /di que no lo encontraste/);
+});
+
 test('en modo documento el fragmento por significado entra sin que las palabras coincidan', () => {
   const content = `${fill(12000, 'Registro')}\nEl cobro pendiente asciende a 4821 pesos.\n${fill(12000, 'Bitácora')}`;
   const at = content.indexOf('El cobro');

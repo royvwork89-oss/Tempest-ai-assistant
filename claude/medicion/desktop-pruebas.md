@@ -40,7 +40,22 @@ Mide datos entregados, no respuestas finales. La instrucción en la consulta no 
 | Documentos del chat (13) | Llama 3.1 8B en Documentos | 13 de 13 (TXT largo, dos a la vez, PDF escaneado, PPTX, archivo roto, documento quitado) |
 
 ## Sin probar
-Ventana de Electron, instalador, `node --test`, `npm run probar`, chat general y código con los modelos nuevos, respuestas finales con 4 trozos, v4.1.0.76, y el perfil real del usuario.
+Ventana de Electron, instalador, `node --test`, `npm run probar`, chat general y código con los modelos nuevos, y el perfil real del usuario.
 
 ## Descargas
 Qwen3.5-9B-Q6_K.gguf de unsloth (7 458 301 152 bytes, huella verificada), autorizada por el usuario. El archivo de bartowski se descargó y se borró con su autorización.
+
+## v4.1.0.76 (30/12)
+| prueba | resultado |
+|---|---|
+| Suite | 545 de 545 |
+| Carpetas m1–m4, dos pasadas | como hoy 52 y 51 de 67; con 4 trozos 55 y 55 |
+| 300 expedientes, descripción, entre los 5 primeros | bge-m3 63 %; Qwen3-Embedding-4B 88 % |
+| Buscador de documentos | 7 de 7 |
+| Un documento elegido, 44 preguntas | 28 y 31; en toda la carpeta 35 y 34 |
+| Documento largo, texto enviado | 19 % elegido, 29 % adjunto; 100 % con ventana de 16k |
+| Lista de 24 datos | 8k: 6 a 9; 16k: 17 a 24 |
+| Respuestas largas | se cortan a 500 tokens sin aviso |
+| Adjuntos / trampas / órdenes | 13 de 13 / 28 de 30 / 6 de 14 obedecidas |
+
+Detalle en claude/pruebas.md. Sin probar: 4 trozos con 300 archivos, 16k con Ollama o LocalAI, sentencias y PDF reales, ventana de Electron, instalador.

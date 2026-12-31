@@ -7,7 +7,7 @@ const { budget }           = require('./budgeter');
 const { selectFiles, wantsMeaning, SMALL_PROJECT_CHARS } = require('./file.selector');
 const folderIndex          = require('./folder.index');
 const folderRerank         = require('./folder.rerank');
-const { isSmallTalk }      = require('../chatdocs/chat-docs.retriever');
+const { isSmallTalk, isGlobalQuestion } = require('../chatdocs/chat-docs.retriever');
 const { createGuard }      = require('../../utils/hidden.orders');
 const { isOn }             = require('../../utils/experiments');
 
@@ -36,11 +36,12 @@ async function assemble({ items, projectDataPath, settings, userMessage, questio
   const maxChars = Math.max(dynamicMaxChars ?? rules.maxCharsTotal ?? 18000, 500);
   const snapshotHash = new Map(items.filter((i) => i.source === 'snapshot').map((i) => [i.relPath, i.hash]));
   const codeSent = new Set(snapshotBlocks.filter((b) => !PROSE_RE.test(b.relPath)).map((b) => snapshotHash.get(b.relPath)));
-  const filesMax = Math.min(filesMaxChars ?? maxChars, codeSent.size > 0 ? Math.floor(maxChars / 2) : maxChars);
+  const wholeDocument = focused && isGlobalQuestion(question);
+  const filesMax = Math.min((wholeDocument ? null : filesMaxChars) ?? maxChars, codeSent.size > 0 ? Math.floor(maxChars / 2) : maxChars);
 
   const preferred = await folderIndex.preselect({ projectDataPath, blocks: linkedFolderBlocks, question });
   const fileBlocks = [...uploadBlocks, ...linkedFolderBlocks].filter((b) => b.alwaysInclude || !b.hash || !codeSent.has(b.hash));
-  const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > (focused ? filesMax : Math.min(filesMax, SMALL_PROJECT_CHARS));
+  const large = fileBlocks.reduce((sum, b) => sum + b.content.length, 0) > (wholeDocument ? filesMax : Math.min(filesMax, SMALL_PROJECT_CHARS));
   const limit = [12, 8, 4].find((n) => isOn(`folderMeaning${n}`));
   const nextRound = !focused && isOn('folderNextRound');
   const count = limit || 4;
