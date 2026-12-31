@@ -319,7 +319,7 @@ function loadProjectFileItems(projectId, userId) {
 }
 
 function withContextFiles(payload, report) {
-  const partialAlways = (report?.used || []).filter((u) => u.always && u.completeness === 'partial').map((u) => ({ ...u, sampling: 'spread' }));
+  const partialAlways = (report?.used || []).filter((u) => (u.always || u.notice) && u.completeness === 'partial').map((u) => ({ ...u, sampling: u.headings ? 'outline' : 'spread' }));
   const legacy = (report?.legacy || []).map((l) => ({ ...l, kind: 'context_legacy' }));
   const omitted = report?.omitted || [];
   if (partialAlways.length + legacy.length + omitted.length === 0) return payload;

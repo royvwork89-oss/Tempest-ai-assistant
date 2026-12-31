@@ -5,6 +5,7 @@ const retriever = require('../chatdocs/chat-docs.retriever');
 const { findNamedDocument } = require('../chatdocs/chat-docs.selector');
 const { allocateCaps } = require('../chatdocs/chat-docs.service');
 const folderMap = require('./folder.map');
+const outline = require('./outline');
 
 const MAX_FRAGMENTS_PER_FILE = 3;
 const MAX_FRAGMENTS = 6;
@@ -224,6 +225,12 @@ function pack(files, report) {
   return out;
 }
 
+// Con un solo documento en juego se avisa cuánto de él se leyó.
+function markPartial(report, file) {
+  const used = file && report.used.find((u) => u.name === file.name);
+  if (used && used.completeness === 'partial') used.notice = true;
+}
+
 const legacyNote = (stale) => `Estos archivos se guardaron recortados y les falta texto: ${listNames(stale)}. Si el dato no está en lo que recibiste, di que hay que volver a cargarlos y no lo inventes.`;
 
 function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning = [], allWords = false, moreMeaning = false, fusion = false, skip = [], reorder, focused = false }) {
@@ -231,13 +238,36 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
   const report = { mode: 'none', total: files.length, duplicates: blocks.length - files.length, sentChars: 0, used: [], omitted: [], legacy: [] };
   if (files.length === 0) return { blocks: [], note: '', report };
 
+  const mentioned = files.filter((f) => f.includeWhenMentioned && findNamedDocument(question, [f]));
+  const target = files.length === 1 ? files[0] : mentioned.length === 1 && !files.some((f) => f.alwaysInclude) ? mentioned[0] : null;
+  const headings = target && target.content.length > maxChars && outline.wantsOutline(question, retriever.isGlobalQuestion(question))
+    ? outline.headingsOf(target.content) : [];
+  if (headings.length >= outline.MIN_HEADINGS) {
+    const index = outline.indexOf(headings);
+    target.ranges = outline.spread(target.content, headings, Math.max(maxChars - index.length, 0));
+    const blocks = pack([target], report);
+    if (blocks.length > 0) {
+      report.mode = 'outline';
+      Object.assign(report.used[0], { notice: true, headings: headings.length });
+      blocks[0].content = `${index}\n\nCOMIENZO DE CADA APARTADO:\n${blocks[0].content}`;
+      if (target.legacy) report.legacy = [{ name: target.name, source: target.source }];
+      const note = [
+        `De ${target.relPath} tienes la lista completa de apartados y solo el comienzo de cada uno. Responde con TODOS los apartados de la lista y no inventes lo que no está.`,
+        target.legacy ? legacyNote([target]) : '',
+      ].filter(Boolean).join('\n');
+      return { blocks, note, report };
+    }
+  }
+
   if (focused && files.length === 1) {
     const [file] = files;
     report.mode = takeFocused(file, question, meaning.filter((m) => m.relPath === file.relPath), maxChars);
     if (file.legacy) report.legacy = [{ name: file.name, source: file.source }];
     const chosen = `El usuario eligió un solo documento y pregunta sobre él: ${file.relPath}. Si el dato no está en lo que recibiste, di que no lo encontraste en ese documento.`;
     const note = [chosen, file.legacy ? legacyNote([file]) : ''].filter(Boolean).join('\n');
-    return { blocks: pack(files, report), note, report };
+    const blocks = pack(files, report);
+    markPartial(report, file);
+    return { blocks, note, report };
   }
 
   const always = files.filter((f) => f.alwaysInclude);
@@ -346,7 +376,9 @@ function selectFiles({ blocks, question = '', maxChars, preferred = [], meaning 
   const stale = files.filter((f) => f.legacy);
   report.legacy = stale.map((f) => ({ name: f.name, source: f.source }));
   if (stale.length > 0) note = [note, legacyNote(stale)].filter(Boolean).join('\n');
-  return { blocks: pack([...new Set([...order, ...files])], report), note, report };
+  const packed = pack([...new Set([...order, ...files])], report);
+  markPartial(report, target);
+  return { blocks: packed, note, report };
 }
 
 module.exports = { selectFiles, matchesFiles, wantsMeaning, MAX_FRAGMENTS_PER_FILE, SMALL_PROJECT_CHARS };

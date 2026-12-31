@@ -11,7 +11,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
-### Respuestas cortadas: aviso arreglado (30/12, NEXUS, aprobado; sin commit)
+### Documentos largos: índice de apartados y aviso (30/12, NEXUS, aprobado; v4.1.0.78)
+- Antes: «No lo encontré» y resumen solo del capítulo I. Después: 12 de 12, resumen con los capítulos 1 a 6 hasta el tope de salida, y aviso de cuánto leyó. Capturas 249A-250A y 249D-250D.
+- Sin probar: desktop, instalable, adjuntos del chat (otro camino), documento real. Pendiente menor: aviso de citas con palabras de la pregunta («enuméralos», «título»).
+
+### Respuestas cortadas: aviso arreglado (30/12, NEXUS, aprobado; v4.1.0.77)
 - Reproducido: corte en ≈498 tokens sin aviso. Consulta en pruebas.md; capturas 247A y 248A (sirven para el «después»).
 - Hecho: los tres motores informan el motivo de corte y «continúa» se envía como instrucción. Aviso 3/3; continúa bien 2/3 con el 3B. Capturas 247D y 248D. No se cambió el tope de tokens. Sin probar: desktop, Ollama/LocalAI con modelo real, instalable.
 
