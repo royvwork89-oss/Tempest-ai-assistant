@@ -90,10 +90,12 @@ function getContextSize(model) {
 }
 
 // Contexto que se usa de verdad: el del perfil activo si es de usuario y define
-// uno para este modelo; si no, el de MODEL_CONTEXT_SIZES.
-function getEffectiveContextSize(model) {
-  const params = require('../profiles/profile.params').getParamsFor(model);
-  return (params && params.contextSize) || getContextSize(model);
+// uno para este modelo; en un perfil automático, el de fábrica de la función; si
+// no, el de MODEL_CONTEXT_SIZES. Sin fnKey, la función que atiende la petición.
+function getEffectiveContextSize(model, fnKey) {
+  const profileParams = require('../profiles/profile.params');
+  const params = profileParams.getParamsFor(model, fnKey);
+  return (params && params.contextSize) || profileParams.getFactoryContext(model, fnKey) || getContextSize(model);
 }
 
 function isCodeRequest(message) {

@@ -267,11 +267,14 @@ router.post('/model-files/inspect', authMiddleware, adminMiddleware, localInspec
       return res.status(404).json({ ok: false, error: 'El archivo no existe' });
     }
     const info = await engine.inspectModel(filePath);
+    const { suggestWindow } = require('../services/engine/window.fit');
+    info.windowThatFits = await suggestWindow({ engine, modelPath: filePath, gpuLayers: info.suggested.gpuLayers, trainContext: info.trainContextSize });
     if (modelId && MODEL_CONTEXT_SIZES[modelId]) {
       info.suggested.contextSize = MODEL_CONTEXT_SIZES[modelId];
       info.suggested.contextOrigin = 'suggested';
     } else {
-      info.suggested.contextOrigin = 'read';
+      info.suggested.contextSize = Math.min(info.suggested.contextSize, info.windowThatFits);
+      info.suggested.contextOrigin = 'suggested';
     }
     res.json({ ok: true, info });
   } catch (err) {

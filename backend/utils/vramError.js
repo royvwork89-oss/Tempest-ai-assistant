@@ -2,7 +2,7 @@ const VRAM_ERROR_MESSAGE = 'No hay suficiente memoria de video libre para respon
 
 function isVramError(error) {
   return !!error && (error.name === 'InsufficientMemoryError' ||
-    /too large for the available VRAM/i.test(error.message || ''));
+    /too large for the available VRAM|not enough VRAM|failed to create context/i.test(error.message || ''));
 }
 
 module.exports = { isVramError, VRAM_ERROR_MESSAGE };

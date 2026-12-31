@@ -7,6 +7,8 @@ test('reconoce los errores de falta de memoria de video', () => {
   byName.name = 'InsufficientMemoryError';
   assert.strictEqual(isVramError(byName), true);
   assert.strictEqual(isVramError(new Error('A context size of 512 is too large for the available VRAM')), true);
+  assert.strictEqual(isVramError(new Error('Not enough VRAM to fit the model with the specified settings')), true);
+  assert.strictEqual(isVramError(new Error('Failed to create context')), true);
 });
 
 test('no confunde otros errores con falta de memoria', () => {

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { sendToLocalAI, streamToLocalAI, generateTitleFromText, generateSideText } = require('../services/localai.service');
+const { sendToLocalAI, streamToLocalAI, generateTitleFromText, generateSideText, resolveModelPath } = require('../services/localai.service');
 const memory = require('../services/memory.service');
 const {
   buildAttachmentContext,
@@ -30,7 +30,9 @@ const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/mode
 const { pickMediaFunction, isDocumentContext, hasCodeTypes } = require('../services/model.router/task.detector');
 const imageGeneration = require('../services/image.generation.service');
 const videoGeneration = require('../services/video.generation.service');
-const { getParamsFor, useFunction } = require('../services/profiles/profile.params');
+const { getParamsFor, getEffectiveGpuLayers, useFunction } = require('../services/profiles/profile.params');
+const { getEngine, resolveChatEngineId } = require('../services/engine/engine.registry');
+const { fitWindow } = require('../services/engine/window.fit');
 const { resolveInstalled: resolveCapability } = require('../services/model.router/installed.fallback');
 const { loadManifest, readFileContent } = require('../services/context/snapshot.service');
 const { loadStore, searchSimilar } = require('../services/context/vector.store');
@@ -56,7 +58,7 @@ const { isVramError, VRAM_ERROR_MESSAGE } = require('../utils/vramError');
 const { getUserLogConsent, canSeeTokens } = require('../services/auth.service');
 const { search: webSearch, formatResultsAsContext, buildContextualQuery, getSnippetMaxChars, getEffectiveRecord: getEffectiveSearchRecord } = require('../services/search/search.service');
 const { resolveSearchQuery } = require('../services/search/query.rewriter');
-const { getMaxTokens, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens, allowsLargeContext } = require('../services/localai/token.profiles');
+const { getMaxTokens, getContextSize, getEffectiveContextSize, getLargeContextConfig, getDocFragmentTokens, allowsLargeContext } = require('../services/localai/token.profiles');
 const { countTokens } = require('../services/localai/llama.provider');
 const { DATA_DIR, OUTPUTS_DIR } = require('../config/appPaths');
 const fileOwner = require('../services/fileOwner.service');
@@ -64,6 +66,8 @@ const { isSafeSegment, isReservedProject } = require('../utils/pathSegment');
 // Rate limiting búsqueda web — 3 segundos entre búsquedas por usuario
 const _searchCooldowns = new Map();
 const SEARCH_COOLDOWN_MS = 3000;
+const LARGE_WINDOW_FROM = 8192;
+const SMALLEST_FITTED_WINDOW = 4096;
 function orderNotices(found, trace, memoryOptions) {
   if (found.length === 0) return '';
   trace.orders = { count: found.length, kinds: [...new Set(found.flatMap((f) => f.kinds))] };
@@ -581,7 +585,9 @@ async function chat(req, res) {
     const chatDocsDirInfo = memory.getChatDocsDirInfo(memoryOptions);
     const chosenModel = config.primaryModel || projectPreferences.defaultModel || 'auto';
     const docReadModel = chosenModel !== 'auto' ? chosenModel : resolveCapability('doc-read', hardwareProfile).modelId;
-    const docFragmentTokens = getDocFragmentTokens(hardwareProfile, getEffectiveContextSize(docReadModel));
+    const docFragmentTokens = getDocFragmentTokens(hardwareProfile, getEffectiveContextSize(docReadModel, 'documents'));
+    const documentsWindow = modelIsAuto ? getEffectiveContextSize(docReadModel, 'documents') : 0;
+    const documentsEnlarged = documentsWindow > getContextSize(docReadModel);
     let docPreviousFragments = {};
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
@@ -596,7 +602,7 @@ async function chat(req, res) {
         ? preferredModel
         : resolveCapability('general-standard', hardwareProfile).modelId;
       const provisionalTokens = chatDocs.computeDocBudgetTokens({
-        windowTokens: largeDocsAllowed ? largeContextConfig.contextSize : getEffectiveContextSize(provisionalModel),
+        windowTokens: largeDocsAllowed ? largeContextConfig.contextSize : documentsEnlarged ? documentsWindow : getEffectiveContextSize(provisionalModel),
         replyTokens: getMaxTokens(provisionalModel, rawTrimmed, mode, hardwareProfile, { wholeDocument }),
         historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
         messageTokens: countTokens(rawTrimmed),
@@ -660,7 +666,7 @@ async function chat(req, res) {
       if (largeDocsAllowed && !chatDocsPrepared.shortCircuit && chatDocsPrepared.selection?.outcome === 'select') {
         const readModel = resolveCapability('doc-read', hardwareProfile).modelId;
         const normalBudgetTokens = chatDocs.computeDocBudgetTokens({
-          windowTokens: getEffectiveContextSize(readModel),
+          windowTokens: getEffectiveContextSize(readModel, 'documents'),
           replyTokens: getMaxTokens(readModel, rawTrimmed, mode, hardwareProfile, { wholeDocument }),
           historyTokens: chatDocs.HISTORY_RESERVE_TOKENS,
           messageTokens: countTokens(rawTrimmed),
@@ -1169,7 +1175,7 @@ async function chat(req, res) {
         autoProfile: config.autoProfile || 'balanceado',
         hardware: hardwareProfile,
         needsLargeContext,
-        hasChatDocs: (chatDocsPrepared?.selection?.included?.length || 0) > 0,
+        hasChatDocs: (chatDocsPrepared?.selection?.included?.length || 0) > 0 || (!!focus && wholeDocument && documentsEnlarged),
       });
       selectedModel = routerDecision.model;
       if (routerDecision.replaced) trace.modelFallback = { from: routerDecision.replaced, to: routerDecision.model };
@@ -1191,6 +1197,25 @@ async function chat(req, res) {
       trace.routerFunction = { fn: manual.fn, wanted: manual.fn, trigger: manual.trigger };
     }
 
+    // Una ventana grande se comprueba contra la VRAM libre y baja solo en este
+    // mensaje; el perfil no cambia.
+    let fittedWindow = null;
+    const wantedWindow = getEffectiveContextSize(selectedModel);
+    const safeWindow = Math.max(getContextSize(selectedModel), LARGE_WINDOW_FROM);
+    if (!largeContextSize && wantedWindow > safeWindow && resolveChatEngineId(selectedEngine) === 'node-llama-cpp') {
+      fittedWindow = await fitWindow({
+        engine: getEngine('node-llama-cpp'),
+        modelPath: resolveModelPath(selectedModel),
+        gpuLayers: getEffectiveGpuLayers(selectedModel),
+        wanted: wantedWindow,
+        normal: safeWindow,
+        floor: SMALLEST_FITTED_WINDOW,
+        busy: require('../services/engine/model.lifecycle').getState().activeLeases > 0,
+      });
+      trace.window = { wanted: wantedWindow, used: fittedWindow };
+      if (fittedWindow < wantedWindow) console.warn(`[WINDOW] ${selectedModel}: ${wantedWindow} no cabe en la VRAM libre, se usa ${fittedWindow}`);
+    }
+
     // Documentos del chat: con el modelo y la ventana YA decididos se arma el
     // bloque con el presupuesto real (ventana − sistema − respuesta − historial −
     // mensaje − margen). Lo que no cabe NO se recorta en silencio: el encabezado
@@ -1198,7 +1223,7 @@ async function chat(req, res) {
     let chatDocsRendered = null;
     let messageWithoutDocs = null;
     if (chatDocsPrepared?.selection?.outcome === 'select') {
-      const docWindowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
+      const docWindowTokens = largeContextSize || fittedWindow || getEffectiveContextSize(selectedModel);
       const docReplyTokens = webSearchContext ? 650 : getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument });
       const previousTurns = memory.getChatHistory(memoryOptions).slice(0, -1); // el mensaje actual ya se guardó
       const docSkipHistory = !!(chatDocsPrepared.newDocsThisTurn || chatDocsPrepared.compareTurn);
@@ -1246,7 +1271,7 @@ async function chat(req, res) {
     // Calcular presupuesto de contexto dinámico para el modelo seleccionado
     let dynamicMaxChars = null;
     if (memoryOptions.projectId && memoryOptions.projectId !== 'general') {
-      const modelContextTokens = largeContextSize || getEffectiveContextSize(selectedModel);
+      const modelContextTokens = largeContextSize || fittedWindow || getEffectiveContextSize(selectedModel);
       const maxOutputTokens = getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument });
       const messageTokens = countTokens(finalMessage);
       const SYSTEM_PROMPT_TOK = 1400; // global + mode + project + memory prompts
@@ -1493,7 +1518,7 @@ async function chat(req, res) {
     // todavía no se emitió ningún token — el fallo ocurre al crear el contexto, antes
     // de generar, así que reintentar es seguro (no hay salida parcial que descartar).
     if (chatDocsPrepared?.compareTurn && chatDocsRendered?.used?.length >= 2) {
-      const windowTokens = largeContextSize || getEffectiveContextSize(selectedModel);
+      const windowTokens = largeContextSize || fittedWindow || getEffectiveContextSize(selectedModel);
       try {
         const twoStep = await chatDocs.summarizeForCompare({
           selection: chatDocsPrepared.selection,
@@ -1537,7 +1562,7 @@ async function chat(req, res) {
     }
 
     let memoryRetried = false;
-    let contextSizeOverride = largeContextSize;
+    let contextSizeOverride = largeContextSize || (streamOptions.primaryModel === selectedModel ? fittedWindow : null);
     while (true) {
       try {
         for await (const token of streamToLocalAI(finalMessage, { ...streamOptions, contextSizeOverride, rawQuestion: rawTrimmed }, streamMeta)) {
@@ -1555,6 +1580,8 @@ async function chat(req, res) {
           trace.memoryRetried = true;
           const baseContextSize = contextSizeOverride || getEffectiveContextSize(streamOptions.primaryModel);
           contextSizeOverride = Math.max(1024, Math.floor(baseContextSize / 2));
+          // El texto se armó para la ventana comprobada: en la mitad no cabría.
+          if (fittedWindow && (streamMeta.promptTokens || 0) + (streamOptions.maxTokens || 0) > contextSizeOverride) throw streamErr;
           console.warn(`[MEMORY RETRY] InsufficientMemoryError con modelo=${streamOptions.primaryModel} (contextSize base=${baseContextSize}) — reintentando con contextSize=${contextSizeOverride}`);
           continue;
         }

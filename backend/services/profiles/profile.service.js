@@ -24,11 +24,19 @@ function _knownModelIds() {
   try { return require('../localai.service').getKnownModelIds(); } catch { return null; }
 }
 
-function _defaultParams(modelId) {
+// Ventanas de fábrica por función, cuando no es la general del modelo.
+const FACTORY_CONTEXT = { desktop: { documents: 16384 } };
+const CONTEXT_FUNCTIONS = ['general', 'codeFast', 'codeHeavy', 'patch', 'explain', 'documents'];
+
+function _factoryContext(hardwareClass, key, modelId) {
+  return FACTORY_CONTEXT[hardwareClass]?.[key] || getContextSize(modelId);
+}
+
+function _defaultParams(modelId, contextSize = getContextSize(modelId)) {
   const p = (value) => ({ value, origin: 'suggested', suggested: value });
   return {
     gpuLayers: p(99),
-    contextSize: p(getContextSize(modelId)),
+    contextSize: p(contextSize),
     temperature: p(0.3),
     repeatPenalty: p(1.18)
   };
@@ -80,9 +88,9 @@ const NOT_CLONED = [...MEDIA_FUNCTIONS, 'docSearch'];
 
 function buildAutoProfile(hardwareClass) {
   const table = matrix.MATRIX[hardwareClass];
-  const fn = (alias, engine) => {
+  const fn = (alias, engine, key) => {
     const modelId = table[alias].modelId;
-    return { enabled: true, engine, model: { modelId, path: null }, mmprojPath: null, params: _defaultParams(modelId) };
+    return { enabled: true, engine, model: { modelId, path: null }, mmprojPath: null, params: _defaultParams(modelId, _factoryContext(hardwareClass, key, modelId)) };
   };
   return {
     id: AUTO_IDS[hardwareClass],
@@ -97,7 +105,7 @@ function buildAutoProfile(hardwareClass) {
       codeHeavy: fn('coder-heavy', 'node-llama-cpp'),
       patch: fn('coder-patch', 'node-llama-cpp'),
       explain: fn('explain-deep', 'node-llama-cpp'),
-      documents: fn('doc-read', 'node-llama-cpp'),
+      documents: fn('doc-read', 'node-llama-cpp', 'documents'),
       docSearch: _autoDocSearch(table['doc-search']?.modelId),
       vision: fn('visual', 'ollama'),
       imageGen: _autoImageGen(table['image-gen'].modelId),
@@ -185,7 +193,7 @@ function _autoPool(profile) {
 
 function ensureStore() {
   const current = store.read();
-  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoDocSearch(_withAutoDubbing(_withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current)))));
+  if (current) return current.schemaVersion < store.SCHEMA_VERSION ? _upgrade(current) : _withAutoContext(_withAutoDocSearch(_withAutoDubbing(_withAutoVideoSound(_withAutoVideoGen(_withAutoImageGen(current))))));
 
   _quarantineCorruptStore();
   const backedUp = store.backupLegacySettings();
@@ -241,6 +249,25 @@ function _withAutoVideoSound(data) {
     for (const p of d.profiles.filter(stale)) {
       const kept = p.functions.videoSound;
       p.functions.videoSound = { ..._autoVideoSound(expected(p)), enabled: kept ? kept.enabled === true : false };
+    }
+  });
+  return store.read();
+}
+
+// Los perfiles automáticos ya creados reciben la ventana de fábrica vigente.
+function _withAutoContext(data) {
+  const outdated = (p) => (p.origin !== 'auto' ? [] : CONTEXT_FUNCTIONS.filter((key) => {
+    const current = p.functions?.[key]?.params?.contextSize;
+    const modelId = p.functions?.[key]?.model?.modelId;
+    return current && current.origin === 'suggested' && modelId && current.value !== _factoryContext(p.hardwareClass, key, modelId);
+  }));
+  if (!data.profiles.some((p) => outdated(p).length)) return data;
+  store.mutate((d) => {
+    for (const p of d.profiles) {
+      for (const key of outdated(p)) {
+        const value = _factoryContext(p.hardwareClass, key, p.functions[key].model.modelId);
+        p.functions[key].params.contextSize = { value, origin: 'suggested', suggested: value };
+      }
     }
   });
   return store.read();

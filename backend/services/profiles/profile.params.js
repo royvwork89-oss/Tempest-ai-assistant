@@ -30,12 +30,12 @@ function _values(params) {
 // Parámetros del perfil activo para un modelo (id del catálogo o ruta). Solo
 // aplica a perfiles del usuario; con un perfil automático devuelve null y
 // siguen mandando los valores de token.profiles.js.
-function getParamsFor(modelKey) {
+function getParamsFor(modelKey, fnKey) {
   if (!modelKey) return null;
   let active;
   try { active = require('./profile.service').getActiveProfile(); } catch { return null; }
   if (!active || active.origin !== 'user' || !active.functions) return null;
-  const current = _currentFunction.getStore();
+  const current = fnKey || _currentFunction.getStore();
   for (const name of current ? [current, ...FUNCTION_KEYS] : FUNCTION_KEYS) {
     const fn = active.functions[name];
     if (fn && fn.enabled && _modelKey(fn) === modelKey) {
@@ -44,6 +44,17 @@ function getParamsFor(modelKey) {
     }
   }
   return null;
+}
+
+// Ventana de fábrica de una función en un perfil automático; null si no aplica.
+function getFactoryContext(modelKey, fnKey) {
+  const key = fnKey || _currentFunction.getStore();
+  if (!modelKey || !key) return null;
+  let active;
+  try { active = require('./profile.service').getActiveProfile(); } catch { return null; }
+  const fn = active?.origin === 'auto' ? active.functions?.[key] : null;
+  if (!fn || fn.enabled === false || _modelKey(fn) !== modelKey) return null;
+  return _values(fn.params).contextSize || null;
 }
 
 // Opciones de contexto de llama.cpp que no tienen valor por defecto en Tempest.
@@ -59,4 +70,4 @@ function getEffectiveGpuLayers(modelKey) {
   return params && Number.isInteger(params.gpuLayers) ? params.gpuLayers : DEFAULT_GPU_LAYERS;
 }
 
-module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getEffectiveGpuLayers, useFunction, contextExtras };
+module.exports = { DEFAULT_GPU_LAYERS, getParamsFor, getFactoryContext, getEffectiveGpuLayers, useFunction, contextExtras };

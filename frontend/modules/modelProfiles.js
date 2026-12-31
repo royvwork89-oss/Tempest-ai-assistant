@@ -414,7 +414,7 @@ function refreshFunctionInfo(fnKey) {
   el.textContent = missing
     ? 'Este modelo no está detectado en este equipo: elige otro o agrégalo en la pestaña Modelos.'
     : info
-    ? `Leído del GGUF: ${info.totalLayers} capas · entrenado con ${info.trainContextSize || '?'} tokens${info.hasChatTemplate ? '' : ' · sin plantilla de chat'}`
+    ? `Leído del GGUF: ${info.totalLayers} capas · entrenado con ${info.trainContextSize || '?'} tokens${info.hasChatTemplate ? '' : ' · sin plantilla de chat'}${_draft[fnKey]?.engine === 'node-llama-cpp' && info.windowThatFits ? ` · en este equipo cabe un contexto de ${info.windowThatFits} (estimado)` : ''}`
     : '';
 }
 
