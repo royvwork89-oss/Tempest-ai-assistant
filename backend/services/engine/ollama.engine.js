@@ -473,12 +473,16 @@ async function* stream(messages, options = {}) {
         if (parsed.error) throw new Error(`Ollama: ${_errorText(parsed)}`);
         const text = parsed.message && parsed.message.content;
         if (typeof text === 'string' && text) yield text;
-        if (parsed.done) return;
+        if (parsed.done) {
+          options.onFinish?.({ reason: parsed.done_reason === 'length' ? 'length' : 'stop' });
+          return;
+        }
       }
     }
     const last = parseLine(buffer);
     if (last && last.error) throw new Error(`Ollama: ${_errorText(last)}`);
     if (last && last.message && typeof last.message.content === 'string' && last.message.content) yield last.message.content;
+    if (last && last.done) options.onFinish?.({ reason: last.done_reason === 'length' ? 'length' : 'stop' });
   } catch (err) {
     if (_isAbort(err, options)) return;
     throw err;

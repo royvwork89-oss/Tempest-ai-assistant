@@ -34,6 +34,7 @@
  * @property {() => LoadedModelInfo|null} getLoadedModelInfo
  * @property {(messages: Array, opts?: Object) => Promise<string>} generate
  * @property {(messages: Array, opts?: Object) => AsyncGenerator<string>} stream
+ *   - opts.onFinish({reason}): 'length' si cortó por maxTokens, 'stop' si terminó solo, 'aborted' si se detuvo
  * @property {(text: string) => number} countTokens
  */
 

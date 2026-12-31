@@ -16,7 +16,7 @@ const { getResponseLanguage } = require('../services/language.service');
 const chatDocsStore = require('../services/chatdocs/chat-docs.store');
 const tableService = require('../services/tables/table.service');
 const tableStore = require('../services/tables/table.store');
-const { detectMode } = require('../services/mode.router');
+const { detectMode, isAttachmentOnly } = require('../services/mode.router');
 const { reviewReply, memoryNotice, QUOTE_INSTRUCTION } = require('../utils/answer.check');
 const { buildSources, withoutQuote } = require('../services/context/source.attach');
 const { isOn } = require('../utils/experiments');
@@ -688,7 +688,7 @@ async function chat(req, res) {
     const { context: attachmentContext, meta: legacyAttachmentsMeta } = await buildAttachmentContext(chatDocsEligible ? [] : files, {
       guard: orderGuard,
       maxChars: largeDocsAllowed ? largeContextConfig.maxAttachmentChars : undefined,
-      question: rawTrimmed,
+      question: isAttachmentOnly(rawTrimmed) ? '' : rawTrimmed,
       language: getResponseLanguage(memoryOptions.userId, memoryOptions.projectId).language,
     }); //Hay archivos adjuntos. Necesito convertirlos en contexto.
     const attachmentsMeta = [

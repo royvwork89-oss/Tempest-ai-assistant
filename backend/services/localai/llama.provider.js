@@ -340,7 +340,7 @@ async function* stream(messages, options = {}) {
     return new Promise(resolve => { resolveFn = resolve; });
   }
 
-  const inferencePromise = session.prompt(lastUser, {
+  const inferencePromise = session.promptWithMeta(lastUser, {
     temperature:   options.temperature   ?? 0.35,
     topP:          options.topP          ?? 0.9,
     repeatPenalty: { penalty: options.repeatPenalty ?? 1.18 },
@@ -354,7 +354,8 @@ async function* stream(messages, options = {}) {
     // camino que un final exitoso, sin manejo especial necesario acá.
     signal:            options.signal,
     stopOnAbortSignal: true
-  }).then(() => {
+  }).then(({ stopReason }) => {
+    options.onFinish?.({ reason: stopReason === 'maxTokens' ? 'length' : stopReason === 'abort' ? 'aborted' : 'stop' });
     done = true;
     if (resolveFn) { resolveFn(); resolveFn = null; }
   }).catch((err) => {

@@ -11,6 +11,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Respuestas cortadas: aviso arreglado (30/12, NEXUS, aprobado; sin commit)
+- Reproducido: corte en ≈498 tokens sin aviso. Consulta en pruebas.md; capturas 247A y 248A (sirven para el «después»).
+- Hecho: los tres motores informan el motivo de corte y «continúa» se envía como instrucción. Aviso 3/3; continúa bien 2/3 con el 3B. Capturas 247D y 248D. No se cambió el tope de tokens. Sin probar: desktop, Ollama/LocalAI con modelo real, instalable.
+
 ### Buscador de documentos, fases 1 y 2: botón, lista y modo documento (30/12, NEXUS, aprobado; sin commit)
 - Hecho: endpoint `context/find`, «+ → Buscar documento», lista con 10 y «Ver más», «Ver parecidos», «Ver inicio», chip «Solo: nombre ✕» hasta salir. Mismo código para desktop y laptop.
 - Pruebas: 545/545; en la app 30/30 correctas con un solo archivo en contextFiles; sin búsqueda por significado 30/30 entregado y 24/30 contestadas (pruebas.md). Capturas 241D-246D.
@@ -107,7 +111,7 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - La pregunta con imagen guarda la cifra real del motor de visión (Python y Ollama); la salida también es la real, con longitud/4 de respaldo; con segunda llamada al chat se suman las dos. 510/510. «Antes»: captura 239A (consulta «Analiza los archivos adjuntos.»); «después» visto en la app (239D y 240D, NEXUS, Breeze, «analiza esta imagen»: entrada ≈2917, salida ≈768, total completo).
 - Sin probar: en la app con Python y con Ollama (laptop `/api/chat`), Ollama con caché, desktop (`/v1`), instalable.
 - DECISIONS (borrador): error: el sidecar ya devolvía los tokens y el controlador guardaba `tokensIn: null`; en Ollama se descartaban. Elegida la cifra del motor; descartado estimar por letras (no cuenta la imagen). Una imagen sin cifra deja el turno sin entrada, sin sumas parciales. Límites: mensajes anteriores siguen «sin dato»; un análisis que falla no guarda lo gastado.
-- Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla.
+- Error abierto, sin investigar (29/12, NEXUS, Breeze): al adjuntar una imagen sin texto, la respuesta fue una negativa a analizarla. Diagnóstico (30/12, Opus 5.6, solo lectura): sin texto, visión recibe la frase de relleno «Analiza los archivos adjuntos.» en vez de la instrucción genérica; causa probable, sin demostrar. Arreglo A aprobado y aplicado (sin commit), 547/547; falta el «después» en la app. «Antes»: 239A.
 
 ### Carpetas grandes: plan SIN APROBAR (29/12, Opus 5.6 + Gemini + Codex)
 - Causa probable (leída en el código, sin medir): si alguna palabra coincide solo entra 1 trozo por significado, y las palabras se buscan solo en los archivos preseleccionados.

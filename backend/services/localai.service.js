@@ -1,4 +1,4 @@
-const { isBareTopic } = require('../utils/short.topic');
+const { isBareTopic, isContinueRequest } = require('../utils/short.topic');
 const fs = require('fs');
 const cleanReply = require('../utils/cleanReply');
 const { parsePatch } = require('./patch.parser');
@@ -441,6 +441,8 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   if (responseLanguage.language !== 'es') {
     // Un modelo chico obedece más lo que va junto a la pregunta que el system prompt.
     if (options.variant !== 'patch') processedMessage = `${message.trim()}\n\n(Answer in English only.)`;
+  } else if (isContinueRequest(processedMessage) && rawChatHistory.at(-1)?.role === 'assistant') {
+    processedMessage = 'Continúa tu respuesta anterior justo donde se quedó, sin repetirla y sin disculparte.';
   } else if (isBareTopic(processedMessage) && !options.focus) {
     processedMessage = `Háblame brevemente sobre: ${cleanedMsg}.`;
   } else if (cleanedMsg.length <= 2) {
@@ -516,6 +518,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   let stopped = false;
   let started = false;
   let queuedAt = null;
+  let engineReason = null;
 
   try {
     const isPatchMode = options.mode === 'coder' && options.variant === 'patch';
@@ -552,7 +555,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
     const extras = profileParams.contextExtras(profileValues);
     meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, ...extras, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn })) {
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn, onFinish: ({ reason }) => { engineReason = reason; } })) {
 
       if (stopped) break;
 
@@ -612,9 +615,9 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     meta.promptTokens = countTokens(messages.map(m => m.content || '').join(' '));
     meta.completionTokens = countTokens(fullReply);
     _addTokens(options.primaryModel || 'unknown', meta.promptTokens, meta.completionTokens);
-    // stopped=true significa que el detector de loops cortó la generación a propósito.
-    // stopped=false significa que el for-await terminó solo — node-llama-cpp emitió su EOS de forma natural.
-    meta.finishReason = stopped ? 'loop_detected' : 'stop';
+    // loop_detected: lo cortó el detector de repeticiones. Si no, manda lo que diga el motor
+    // ('length' = llegó al tope de tokens); el botón Detener queda como 'aborted'.
+    meta.finishReason = stopped ? 'loop_detected' : options.signal?.aborted ? 'aborted' : (engineReason || 'stop');
     meta.timingPrompt = null;
     meta.timingGeneration = null;
   }
