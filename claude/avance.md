@@ -11,6 +11,16 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Aviso sobrante de «cuántos» y pendientes antiguos (31/12, NEXUS; v4.1.0.86)
+- Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
+- Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
+
+### Carpeta con imágenes y cita por nombre de archivo, Breeze (31/12, NEXUS; v4.1.0.84)
+- Modos de imágenes por carpeta: pasan por la API. En el chat, la etiqueta se leyó con un carácter de más y el dibujo se describe con errores. Cita solo con el nombre: no concluyente en la app. Aviso de cita confuso en respuestas correctas (por decidir). Capturas 256D y 257D.
+
+### Repreguntas en documentos largos, Breeze (31/12, NEXUS; v4.1.0.83)
+- 577/577. Repreguntas en la app: 14 de 14 sin inventos (incluidas las dos que fallan en Storm, con documento más sencillo). Resumen como segundo mensaje: correcto pero muy corto. Aviso sobrante en «¿Y cuántos eran?». Sin probar: órdenes escondidas, Ollama/LocalAI, instalable. Captura 255D.
+
 ### Breeze con la v4.1.0.81 (31/12, NEXUS; v4.1.0.82)
 - Bajada de work, 570/570. «¿Cuántos capítulos?»: 12 de 12. Resumen: ahora llega a los 12 capítulos, pero Breeze lee menos (5 % contra 8 %) y 4 de 24 frases traen números cambiados sin aviso. Capturas 253D y 254D.
 - Además (30/12): imagen sin texto, parcial (la describe con errores); detector de la hora, pasó. Falta: cita con solo el nombre del archivo, modo de imágenes por carpeta, prueba del buscador por el usuario.
