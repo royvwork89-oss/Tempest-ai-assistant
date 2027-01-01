@@ -18,4 +18,4 @@ function offTopic(quote, answer, question = '') {
   return [...roots(quote)].filter((r) => saidRoots.has(r)).length < MIN_SHARED;
 }
 
-module.exports = { offTopic, STOPWORDS };
+module.exports = { offTopic, roots, STOPWORDS };

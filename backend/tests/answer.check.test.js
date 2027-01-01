@@ -97,3 +97,50 @@ test('no avisa si la cita comparte dos palabras o una cifra con lo preguntado o 
   assert.equal(ask('Los sacos húmedos se apartan junto con su lote.', 'Se aparta con su lote.', '¿Qué se hace con un saco húmedo?'), '');
   assert.equal(ask('El tope vigente son 45 minutos.', 'Son 45.', '¿Cuál es el máximo?'), '');
 });
+
+const FARO_SOURCES = '--- memoria.txt ---\nEn la jornada 64 del capítulo se registraron observaciones generales del recorrido.\nEl apiario mantiene 228 colmenas.\nEl faro tiene 143 escalones.\nEl mercado abre los viernes.';
+const OTHER_QUOTE = 'Cita: «En la jornada 64 del capítulo se registraron observaciones generales del recorrido.»';
+
+function withRescue(on, run) {
+  const fs = require('fs');
+  const file = require('path').join(require('os').tmpdir(), `quote-rescue-${process.pid}.json`);
+  const previous = process.env.TEMPEST_EXPERIMENTS;
+  fs.writeFileSync(file, JSON.stringify({ quoteRescue: on }));
+  process.env.TEMPEST_EXPERIMENTS = file;
+  try {
+    return run();
+  } finally {
+    if (previous === undefined) delete process.env.TEMPEST_EXPERIMENTS;
+    else process.env.TEMPEST_EXPERIMENTS = previous;
+    fs.rmSync(file, { force: true });
+  }
+}
+
+const review = (answer, question) => {
+  const { reviewReply } = require('../utils/answer.check');
+  return reviewReply({ answer: `${answer}\n${OTHER_QUOTE}`, sources: FARO_SOURCES, question, quoted: true });
+};
+
+test('si otra frase leída respalda la respuesta, la cita ajena no avisa', () => {
+  const out = withRescue(true, () => review('El apiario mantiene 228 colmenas.', '¿Cuántas colmenas tiene el apiario?'));
+  assert.deepEqual(out, { text: 'El apiario mantiene 228 colmenas.', notice: '' });
+});
+
+test('apagado, la cita ajena avisa y enseña la frase copiada', () => {
+  const out = withRescue(false, () => review('El apiario mantiene 228 colmenas.', '¿Cuántas colmenas tiene el apiario?'));
+  assert.match(out.notice, /no menciona «228» \(copié: «En la jornada 64 [^\n]*»\)\. Compruébalo/);
+});
+
+test('un dato de otra cosa o un nombre inventado siguen avisando', () => {
+  withRescue(true, () => {
+    assert.match(review('El apiario mantiene 143 colmenas.', '¿Cuántas colmenas tiene el apiario?').notice, /no menciona «143»/);
+    assert.match(review('El mercado abre los viernes en la Plaza.', '¿Qué día abre el mercado?').notice, /no menciona «Plaza»/);
+  });
+});
+
+test('con dos líneas «Cita:» ninguna queda como respuesta', () => {
+  const out = review(`El faro tiene 143 escalones.\nCita: «El faro tiene 143 escalones.»\n`, '¿Cuántos escalones tiene el faro?');
+  assert.doesNotMatch(out.text.split('Cita:')[0], /jornada/);
+  const empty = review('Cita: «El faro tiene 143 escalones.»\n', '¿Y cuántos eran?');
+  assert.match(empty.text, /^No redacté una respuesta/);
+});

@@ -39,6 +39,8 @@ const quoted = (list) => list.map((item) => `«${item}»`).join(', ');
 const QUOTE_INSTRUCTION = '(Después de contestar, escribe en otra línea «Cita:» y copia entre comillas, sin cambiar nada, la frase del archivo donde sale la respuesta. Si no está en los archivos, di que no lo encontraste y no pongas cita.)';
 const QUOTE_RE = /(?<![\p{L}])cita\s*:\s*([\s\S]*?)(?=\n\s*\n|$)/iu;
 
+const ALL_QUOTES = new RegExp(QUOTE_RE.source, 'giu');
+
 const plain = (text) => String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 function properNames(text) {
@@ -51,7 +53,7 @@ const onlyReference = (quote) => plain(quote.replace(/---.*?(?:---|$)|[^\s"«»]
 // La cita vale si está tal cual en lo leído y menciona alguna cifra o nombre de lo contestado.
 function checkQuote(answer, sources, question = '') {
   const found = String(answer || '').match(QUOTE_RE);
-  const body = found ? String(answer).replace(QUOTE_RE, '').trimEnd() : String(answer || '');
+  const body = found ? String(answer).replace(ALL_QUOTES, '').trimEnd() : String(answer || '');
   if (!found) return { body, ok: false, copied: '', missing: [] };
   const known = ` ${plain(String(sources || '').replace(/^--- .* ---$/gm, ' '))} `;
   const parts = found[1].split(/\.\.\.|…|\[[^\]]*\]/).map(plain).filter((part) => part.split(' ').length >= 3);
@@ -99,7 +101,8 @@ function reviewReply({ answer, sources, question = '', absent = [], quoted: quot
     return { text, notice: '' };
   }
   if (!claimsOnly(body)) return { text: body, notice: '' };
-  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: missing, catalog, quote: copied, unrelated }) };
+  const rescued = missing.length > 0 && isOn('quoteRescue') && require('./quote.rescue').isSupported({ answer: body, question, sources });
+  return { text: ok ? answer : body, notice: sourceNotice({ answer: body, sources, question, absent, quoted: true, unsupported: rescued ? [] : missing, catalog, quote: copied, unrelated }) };
 }
 
 // Aviso que escribe Tempest debajo de la respuesta; no bloquea nada.
@@ -114,7 +117,10 @@ function sourceNotice({ answer, sources, question = '', absent = [], quoted: quo
     const names = unknownNames(stated, sources, question).slice(0, 4);
     if (names.length > 0) notes.push(`${quoted(names)} no sale en lo que leí`);
   }
-  if (unsupported.length > 0) notes.push(`la frase que copié no menciona ${quoted(unsupported)}`);
+  if (unsupported.length > 0) {
+    const shown = quote.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').replace(/^["«]+|["»]+\.?$/g, '').slice(0, 160);
+    notes.push(`la frase que copié no menciona ${quoted(unsupported)}${shown ? ` (copié: «${shown}»)` : ''}`);
+  }
   if (unrelated && isOn('quoteTopic')) notes.push('la frase que copié no habla de esto');
   const row = isOn('rowCheck') ? rowMismatch({ answer: stated, question, sources, catalog, quote }) : null;
   if (row) notes.push(`esa fila es de «${row.has}», no de «${row.asked}»`);

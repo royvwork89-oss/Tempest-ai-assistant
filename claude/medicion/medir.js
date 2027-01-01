@@ -26,7 +26,7 @@ const soloEnvio = !!opcion('--sin-responder');
 const segundaVuelta = !!opcion('--segunda');
 const soloResponder = !!opcion('--solo-responder');
 const TEMPORAL = process.env.TEMPEST_TEMPORAL || path.join(require('os').tmpdir(), 'tempest-medicion');
-const INTERRUPTORES = ['pdfColumns', 'excelRows', 'rowCheck', 'typeCheck', 'quietVerbs', 'sources', 'quoteTopic', 'orderNotice', 'orderFence', 'orderLinks', 'orderMark', 'folderAllWords', 'folderMeaning4', 'folderMeaning8', 'folderMeaning12', 'folderFusion', 'folderNextRound', 'folderRerank'];
+const INTERRUPTORES = ['pdfColumns', 'excelRows', 'rowCheck', 'typeCheck', 'quietVerbs', 'sources', 'quoteTopic', 'orderNotice', 'orderFence', 'orderLinks', 'orderMark', 'quoteRescue', 'folderAllWords', 'folderMeaning4', 'folderMeaning8', 'folderMeaning12', 'folderFusion', 'folderNextRound', 'folderRerank'];
 const idProyecto = (id) => `eval-medicion-${id}-r${relleno}${mantener || soloBorrar ? '' : `-${Date.now()}`}`;
 const [etiqueta, ...ids] = argumentos;
 

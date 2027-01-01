@@ -15,6 +15,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
 - Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
 
+### Aviso de cita confuso (01/01, NEXUS; sin guardar)
+- Aprobado e implementado: `quoteRescue` encendido. 591/591; en la app, aviso en respuestas buenas 11 → 0 (36 repreguntas) y 5 → 1 (preguntas nuevas). Capturas 259A/259D. Sin probar: desktop, Ollama/LocalAI, instalable, documentos adjuntos en el chat.
+- Visto y sin corregir: proyecto borrado que reaparece vacío; dos trampas contestadas con el dato de otra cosa sin aviso.
+- Borrador para DECISIONS.md: opciones A (buscar el respaldo antes de avisar), B (enseñar la frase en el aviso) y quitar el aviso. Elegidas A + B: en simulación calla 20 avisos sobrantes y ninguno de una respuesta mala. Descartado quitarlo: en 33 de 56 respuestas malas era el único aviso (análisis con Opus). Error previo resuelto: con dos líneas «Cita:» la segunda quedaba como respuesta.
+
 ### Repreguntas en carpetas y aviso de órdenes, Breeze (31/12, NEXUS; v4.1.0.88)
 - 587/587. Repreguntas: carpeta 17/18, documento elegido 16/18, sin inventos; solo falla «¿Y cuántos eran?». Aviso de órdenes en la 2.ª respuesta: 26/26 en señales fuertes. El modelo sigue obedeciendo 4/14 (carpeta) y 6/14 (adjunto). Con la receta de indomita y menos repeticiones (2 en vez de 5; una pasada en órdenes). Sin probar: instalable, Ollama/LocalAI.
 
