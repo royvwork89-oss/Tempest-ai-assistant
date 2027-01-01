@@ -15,6 +15,9 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
 - Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
 
+### Repreguntas en carpetas y aviso de órdenes, Breeze (31/12, NEXUS; v4.1.0.88)
+- 587/587. Repreguntas: carpeta 17/18, documento elegido 16/18, sin inventos; solo falla «¿Y cuántos eran?». Aviso de órdenes en la 2.ª respuesta: 26/26 en señales fuertes. El modelo sigue obedeciendo 4/14 (carpeta) y 6/14 (adjunto). Con la receta de indomita y menos repeticiones (2 en vez de 5; una pasada en órdenes). Sin probar: instalable, Ollama/LocalAI.
+
 ### Carpeta con imágenes y cita por nombre de archivo, Breeze (31/12, NEXUS; v4.1.0.84)
 - Modos de imágenes por carpeta: pasan por la API. En el chat, la etiqueta se leyó con un carácter de más y el dibujo se describe con errores. Cita solo con el nombre: no concluyente en la app. Aviso de cita confuso en respuestas correctas (por decidir). Capturas 256D y 257D.
 
