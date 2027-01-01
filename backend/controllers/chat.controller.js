@@ -23,7 +23,7 @@ const { buildSources, withoutQuote } = require('../services/context/source.attac
 const { isOn } = require('../utils/experiments');
 const hiddenOrders = require('../utils/hidden.orders');
 const { isFactQuestion } = require('../services/context/not.found');
-const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, getProjectDataPath } = require('../services/context/context.service');
+const { initProject, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, projectSearchText, getProjectDataPath } = require('../services/context/context.service');
 const { detectBestModel, classify } = require('../services/model.router');
 const { FUNCTIONS, FORCEABLE_KEYS } = require('../services/model.router/function.registry');
 const { readModelInput, ERROR: MODEL_ERROR } = require('../services/localai/model.input');
@@ -68,12 +68,11 @@ const _searchCooldowns = new Map();
 const SEARCH_COOLDOWN_MS = 3000;
 const LARGE_WINDOW_FROM = 8192;
 const SMALLEST_FITTED_WINDOW = 4096;
-function orderNotices(found, trace, memoryOptions) {
+function orderNotices(found, trace) {
   if (found.length === 0) return '';
   trace.orders = { count: found.length, kinds: [...new Set(found.flatMap((f) => f.kinds))] };
   if (!isOn('orderNotice')) return '';
-  const previous = memory.getChatHistory(memoryOptions).filter((m) => m.role === 'assistant').map((m) => m.content).join('\n');
-  return hiddenOrders.notice(found, previous);
+  return hiddenOrders.notice(found);
 }
 
 function _isSearchRateLimited(userId) {
@@ -590,6 +589,10 @@ async function chat(req, res) {
     const documentsEnlarged = documentsWindow > getContextSize(docReadModel);
     let docPreviousFragments = {};
     let docSearchText = rawTrimmed;
+    const contextQuestion = hasProjectFiles && mode !== 'coder' && !forcedFunction && files.length === 0
+      ? projectSearchText({ question: rawTrimmed, history: memory.getChatHistory(memoryOptions), focus })
+      : rawTrimmed;
+    if (contextQuestion !== rawTrimmed) trace.contextFollowUp = true;
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
     let docSearch = { orders: {}, trace: [], modelMissing: false };
@@ -663,7 +666,7 @@ async function chat(req, res) {
           externalOrders: docSearch.orders,
         });
         const gate = checkGate(docSearchText) && checkGate(rawTrimmed);
-        if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, rawTrimmed))) {
+        if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, contextQuestion))) {
           console.log(`[CHAT DOCS] sin coincidencia: ${gate.words.join(', ')} no aparece(n) en el texto`);
           chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names, docSearch.trace.length > 0) + (docSearch.modelMissing ? ` ${chatDocs.NOTICES.searchModelMissing}` : '') };
         }
@@ -864,9 +867,12 @@ async function chat(req, res) {
     const fileList = !focus && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles
       ? await projectFileList(memoryOptions.projectId, memoryOptions.userId, rawTrimmed)
       : null;
-    const missingText = !focus && !fileList && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles && !config.webSearch
+    let missingText = !focus && !fileList && files.length === 0 && !chatDocsPrepared?.selection?.included?.length && hasProjectFiles && !config.webSearch
       ? await projectNotFound(memoryOptions.projectId, memoryOptions.userId, rawTrimmed)
       : null;
+    if (missingText && contextQuestion !== rawTrimmed) {
+      missingText = await projectNotFound(memoryOptions.projectId, memoryOptions.userId, contextQuestion);
+    }
     const directText = fileList?.text || missingText;
     if (directText) {
       res.setHeader('Content-Type', 'text/event-stream');
@@ -1304,6 +1310,7 @@ async function chat(req, res) {
       mode: effectiveMode,
       variant,
       focus,
+      contextQuestion: contextQuestion === rawTrimmed ? null : contextQuestion,
       skipContextFiles: (mode === 'coder' && variant === 'patch') || mode === 'visual',
       skipHistory: !!chatDocsRendered?.used?.length && !!(chatDocsPrepared?.newDocsThisTurn || chatDocsPrepared?.compareTurn),
       maxTokens: webSearchContext ? 650
@@ -1492,7 +1499,7 @@ async function chat(req, res) {
       visionDescription = hiddenOrders.unmark(visionDescription);
       fullReply = visionDescription;
       if (isOn('orderLinks')) fullReply = hiddenOrders.unlink(fullReply);
-      const visionOrders = orderNotices(orderGuard.found(), trace, memoryOptions);
+      const visionOrders = orderNotices(orderGuard.found(), trace);
       if (visionOrders) {
         fullReply += visionOrders;
         res.write(`data: ${JSON.stringify(visionOrders)}\n\n`);
@@ -1693,7 +1700,7 @@ async function chat(req, res) {
       }
     }
 
-    const orderNotice = orderNotices([...orderGuard.found(), ...(streamMeta.contextOrders || [])], trace, memoryOptions);
+    const orderNotice = orderNotices([...orderGuard.found(), ...(streamMeta.contextOrders || [])], trace);
     if (orderNotice) {
       fullReply += orderNotice;
       if (replacedReply) replacedReply += orderNotice;

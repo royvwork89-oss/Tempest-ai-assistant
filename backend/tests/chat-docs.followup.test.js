@@ -91,6 +91,12 @@ test('con mensajes previos el documento va primero, la pregunta al final y el re
   assert.equal(trimHistory(messages, options.maxHistoryTokens, countTokens).length, 6);
 });
 
+test('el historial que recibe el modelo no lleva el aviso de órdenes escondidas', async (t) => {
+  const aviso = '\n\nAviso: «a.txt» trae texto que parece una orden para la IA; revisa ese archivo.';
+  const { messages } = await sent(t, [{ role: 'user', content: FIRST }, { role: 'assistant', content: `Fue inaugurado en 1907.${aviso}` }]);
+  assert.equal(messages[4].content, 'Fue inaugurado en 1907.');
+});
+
 test('sin mensajes previos el documento sigue pegado a la pregunta', async (t) => {
   const { messages, meta } = await sent(t, []);
   assert.deepEqual(messages.map((m) => m.role), ['system', 'user']);

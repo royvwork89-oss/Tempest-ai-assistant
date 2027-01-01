@@ -174,6 +174,19 @@ function isFollowUp(message) {
   return FOLLOW_UP_START_RE.test(text) || FOLLOW_UP_REF_RE.test(text) || FOLLOW_UP_MORE_RE.test(text);
 }
 
+const MAX_PREVIOUS_QUESTION_CHARS = 300;
+
+// La última pregunta completa del usuario + la repregunta; el mensaje solo si no
+// es una repregunta o no hay con qué unirla. `previousMessages`: mensajes
+// anteriores del usuario, del más viejo al más nuevo; nunca respuestas.
+function withPreviousQuestion(message, previousMessages = []) {
+  if (!isFollowUp(message)) return message;
+  const question = previousMessages.findLast((m) => m && !isFollowUp(m) && !isSmallTalk(m));
+  if (!question || isGlobalQuestion(question) || isCompareRequest(question) || isSaveRequest(question)) return message;
+  const joined = `${question.slice(0, MAX_PREVIOUS_QUESTION_CHARS)} ${message}`;
+  return isGlobalQuestion(joined) ? message : joined;
+}
+
 // Parte el texto en fragmentos de ~TARGET_CHUNK_CHARS respetando líneas en blanco
 // y, si un bloque no tiene ninguna, líneas simples; como último recurso corta
 // duro. Cubre el texto completo sin huecos ni solapes.
@@ -386,6 +399,7 @@ module.exports = {
   looksLikeDocQuestion,
   isSmallTalk,
   isFollowUp,
+  withPreviousQuestion,
   queryWords,
   findMissingWords,
   splitIntoChunks,

@@ -242,8 +242,6 @@ function skipDocumentsForSmallTalk(prepared, message) {
 
 // ─── Repreguntas: con qué texto se busca ─────────────────────────────────────
 
-const MAX_PREVIOUS_QUESTION_CHARS = 300;
-
 // Una repregunta ("¿quién lo hizo?") que no encuentra nada por sí sola se busca
 // junto con la última pregunta completa del usuario. Solo cambia la búsqueda: al
 // modelo se le muestra siempre el mensaje tal cual. `previousMessages` son los
@@ -251,16 +249,14 @@ const MAX_PREVIOUS_QUESTION_CHARS = 300;
 function resolveSearchText({ prepared, message, previousMessages = [], readText, fragmentTokens = null }) {
   const selection = prepared?.selection;
   if (!fragmentTokens || selection?.outcome !== 'select' || selection.compare) return message;
-  if ((prepared.attachedNow || []).length > 0 || !retriever.isFollowUp(message)) return message;
-  const question = previousMessages.findLast((m) => m && !retriever.isFollowUp(m) && !retriever.isSmallTalk(m));
-  if (!question || retriever.isGlobalQuestion(question) || retriever.isCompareRequest(question) || retriever.isSaveRequest(question)) return message;
+  if ((prepared.attachedNow || []).length > 0) return message;
+  const joined = retriever.withPreviousQuestion(message, previousMessages);
+  if (joined === message) return message;
   const found = (selection.included || []).some((d) => {
     const { words, allMissing } = retriever.findMissingWords(readText(d.id) || '', message);
     return words.length > 0 && !allMissing;
   });
-  if (found) return message;
-  const joined = `${question.slice(0, MAX_PREVIOUS_QUESTION_CHARS)} ${message}`;
-  return retriever.isGlobalQuestion(joined) ? message : joined;
+  return found ? message : joined;
 }
 
 // ─── Compuerta: la pregunta no tiene nada que ver con el texto ───────────────

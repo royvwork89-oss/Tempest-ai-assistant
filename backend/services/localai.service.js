@@ -1,4 +1,5 @@
 const { isBareTopic, isContinueRequest } = require('../utils/short.topic');
+const { withoutNotice } = require('../utils/hidden.orders');
 const fs = require('fs');
 const cleanReply = require('../utils/cleanReply');
 const { parsePatch } = require('./patch.parser');
@@ -437,7 +438,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     : sinceChoice(memory.getChatHistory(options).slice(0, -1), options.focus)
       .filter(msg => msg.content && msg.content.trim() !== '')
       .filter(isUsefulMessage)
-      .map(msg => ({ role: msg.role, content: msg.content }));
+      .map(msg => ({ role: msg.role, content: (msg.role === 'assistant' && withoutNotice(msg.content)) || msg.content }));
 
   const documentTurn = options.documentContext && rawChatHistory.length > 0 ? options.documentContext : null;
   const documentMessages = documentTurn
@@ -467,7 +468,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     userId: options.userId,
     projectId: options.projectId,
     userMessage: message,
-    question: shortcutText,
+    question: options.contextQuestion || shortcutText,
     meta,
     skipContextFiles: options.skipContextFiles || false,
     dynamicMaxChars: options.dynamicMaxChars || null,

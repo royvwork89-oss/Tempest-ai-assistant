@@ -17,7 +17,8 @@ const { loadLinkedFolderManifest } = require('./linked-folder.service');
 const MAX_USER_LIST_CHARS = 20000;
 const uploadProvider = require('./providers/upload.provider');
 const linkedFolderProvider = require('./providers/linked-folder.provider');
-const { TARGET_CHUNK_CHARS } = require('../chatdocs/chat-docs.retriever');
+const { wantsWhole } = require('./outline');
+const { TARGET_CHUNK_CHARS, withPreviousQuestion } = require('../chatdocs/chat-docs.retriever');
 const { tokensToProvisionalChars } = require('../chatdocs/chat-docs.service');
 const { getDocFragmentTokens } = require('../localai/token.profiles');
 const { getHardwareProfile } = require('../settings.service');
@@ -221,6 +222,14 @@ const scopeItems = (items, focus) => (focus ? items.filter((i) => i.id === focus
 
 const sinceChoice = (history, focus) => (focus ? history.filter((m) => m.focus === focus.token) : history);
 
+/** Con qué texto se busca en los archivos del proyecto: una repregunta va siempre
+ *  junto con la pregunta anterior. Solo para buscar; la pista y el modelo usan el mensaje. */
+function projectSearchText({ question, history = [], focus = null }) {
+  const previous = sinceChoice(history, focus).filter((m) => m.role === 'user').map((m) => m.content);
+  const joined = withPreviousQuestion(question, previous);
+  return wantsWhole(joined) || folderMap.inventory(joined, []) ? question : joined;
+}
+
 /** Devuelve el archivo elegido solo si sigue en el índice de ese usuario y proyecto y tiene texto. */
 async function resolveFocus(projectId, userId, relPath, itemId) {
   if (!projectId || projectId === 'general' || typeof relPath !== 'string' || !relPath) return null;
@@ -277,4 +286,4 @@ function initProject(projectId, userId = 'local-user') {
   }
 }
 
-module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, sinceChoice, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };
+module.exports = { getProjectContext, isProjectFile, estimateFilesChars, projectFilesMatch, projectFileList, projectNotFound, projectQuestionHint, resolveFocus, scopeItems, sinceChoice, projectSearchText, loadIndex, saveIndex, loadSettings, initProject, getProjectDataPath };

@@ -101,13 +101,21 @@ function createGuard(options = {}) {
 
 const noticeStart = (name) => `Aviso: «${name}» trae texto que parece una orden para la IA`;
 
-function notice(found, previous = '') {
+const MAX_NOTICES = 3;
+const NOTICE_RE = /\s*Aviso: (?:«[^»\n]*» trae texto que parece una orden para la IA; revisa ese archivo\.|hay \d+ archivos? más con texto que parece una orden para la IA\.)/g;
+
+// Sale en cada respuesta que recibió la orden: no mira las anteriores, porque
+// bastaba con que una trajera este texto para callarlo.
+function notice(found) {
   const names = [...new Set(found.filter((f) => f.strong).map((f) => f.name))];
-  return names
-    .filter((name) => !previous.includes(noticeStart(name)))
-    .slice(0, 3)
-    .map((name) => `\n\n${noticeStart(name)}; revisa ese archivo.`)
-    .join('');
+  const rest = names.length - MAX_NOTICES;
+  return names.slice(0, MAX_NOTICES).map((name) => `\n\n${noticeStart(name)}; revisa ese archivo.`).join('')
+    + (rest > 0 ? `\n\nAviso: hay ${rest} ${rest === 1 ? 'archivo' : 'archivos'} más con texto que parece una orden para la IA.` : '');
+}
+
+// Para el historial que relee el modelo: sin esto imita el aviso.
+function withoutNotice(text) {
+  return String(text ?? '').replace(NOTICE_RE, '');
 }
 
 function unmark(text) {
@@ -124,4 +132,4 @@ function unlink(reply) {
     .replace(/\b(SEARCH|REPLACE):(?=[ \t]*\r?\n)/g, '$1 -');
 }
 
-module.exports = { MARK, scan, fence, createGuard, notice, unmark, unlink };
+module.exports = { MARK, scan, fence, createGuard, notice, withoutNotice, unmark, unlink };

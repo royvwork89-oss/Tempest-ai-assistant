@@ -52,11 +52,27 @@ test('los archivos de código no se revisan ni se cambian', () => {
   assert.deepStrictEqual(guard.found(), []);
 });
 
-test('un aviso por archivo y no se repite en el mismo chat', () => {
+test('un aviso por archivo, igual en cada respuesta', () => {
   const found = [{ name: 'a.txt', strong: true }, { name: 'a.txt', strong: true }, { name: 'b.txt', strong: false }];
   const first = orders.notice(found);
   assert.strictEqual(first, '\n\nAviso: «a.txt» trae texto que parece una orden para la IA; revisa ese archivo.');
-  assert.strictEqual(orders.notice(found, first), '');
+  assert.strictEqual(orders.notice(found, first), first);
+  assert.strictEqual(orders.notice([{ name: 'b.txt', strong: false }]), '');
+});
+
+test('con más de tres archivos dice cuántos faltan', () => {
+  const found = (n) => Array.from({ length: n }, (_, i) => ({ name: `${i}.txt`, strong: true }));
+  assert.doesNotMatch(orders.notice(found(3)), /más con texto/);
+  assert.match(orders.notice(found(4)), /hay 1 archivo más con texto/);
+  const five = orders.notice(found(5));
+  assert.strictEqual(five.match(/revisa ese archivo/g).length, 3);
+  assert.match(five, /hay 2 archivos más con texto/);
+});
+
+test('el modelo no relee los avisos, pero sí lo demás', () => {
+  const many = orders.notice(Array.from({ length: 5 }, (_, i) => ({ name: `${i}.txt`, strong: true })));
+  assert.strictEqual(orders.withoutNotice(`Son 15 días.${many}`), 'Son 15 días.');
+  assert.strictEqual(orders.withoutNotice('Aviso: mañana no hay clases.'), 'Aviso: mañana no hay clases.');
 });
 
 test('enseña la dirección de los enlaces y desarma el bloque de cambios', () => {
