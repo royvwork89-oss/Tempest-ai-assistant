@@ -11,6 +11,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Breeze con la v4.1.0.81 (31/12, NEXUS; v4.1.0.82)
+- Bajada de work, 570/570. «¿Cuántos capítulos?»: 12 de 12. Resumen: ahora llega a los 12 capítulos, pero Breeze lee menos (5 % contra 8 %) y 4 de 24 frases traen números cambiados sin aviso. Capturas 253D y 254D.
+- Además (30/12): imagen sin texto, parcial (la describe con errores); detector de la hora, pasó. Falta: cita con solo el nombre del archivo, modo de imágenes por carpeta, prueba del buscador por el usuario.
+
 ### Documentos largos: índice de apartados y aviso (30/12, NEXUS, aprobado; v4.1.0.78)
 - Antes: «No lo encontré» y resumen solo del capítulo I. Después: 12 de 12, resumen con los capítulos 1 a 6 hasta el tope de salida, y aviso de cuánto leyó. Capturas 249A-250A y 249D-250D.
 - Sin probar: desktop, instalable, adjuntos del chat (otro camino), documento real. Pendiente menor: aviso de citas con palabras de la pregunta («enuméralos», «título»).

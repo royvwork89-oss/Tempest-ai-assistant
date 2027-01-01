@@ -6,6 +6,12 @@ Formato por intento: fecha · equipo · documento (descripción genérica, nunca
 
 ## v4.1 — Búsqueda en documentos
 
+- 31/12 · NEXUS (dev, npm start, Breeze, v4.1.0.81) · suite automática · cambio antes: ninguno (versión bajada de work) · **pasó** 570/570.
+- 31/12 · NEXUS (dev) · manual inventado de 12 capítulos, «¿Cuántos capítulos tiene el manual? Enuméralos con su título.» · **pasó**: 12 de 12; ≈3 615 de entrada, 18 % leído, igual que en v4.1.0.78; sigue el aviso sobrante de citas · captura 253D.
+- 31/12 · NEXUS (dev) · mismo manual, «Haz un resumen del manual, capítulo por capítulo» · **parcial**: llega a los 12 capítulos (antes 6), corta en ≈900 tokens en la última frase del XII, con aviso; lee menos que antes (5 % contra 8 %, 2 941 caracteres); de 24 frases, 4 traen un número equivocado (I oficina 102 por 101; V 11 días por 10; VII oficina 102 por 107; XI 11 días por 16), sin aviso · captura 254D.
+- 30/12 · NEXUS (dev, npm start, Breeze, v4.1.0.78) · imagen inventada (casa, sol, pasto) · adjunta sin texto · cambio antes: arreglo A (adjunto sin texto = sin pregunta) · **parcial**: ya no se niega y la describe, pero con errores (ve dos colores de tejas y un círculo rojo que no existen) · ≈2 929 tokens de entrada, 20 s · capturas 239A/239D.
+- 30/12 · NEXUS (dev) · sin documento · «Estudié varios temas, aunque horas después no me acordaba. Dame un consejo corto.» · cambio antes: detector de la hora (23/12) · **pasó**: da el consejo, no la hora · captura 251D.
+- 30/12 · NEXUS (dev) · sin documento · «¿Qué hora es?» · **pasó**: responde la hora · captura 252D.
 ### Modelos y documentos en el desktop (30/12, indomita, dev, servidor sin ventana, datos temporales, Storm de fábrica o clon)
 Material: preguntas de m1–m4 (100; 1 discutible fuera) y documentos inventados. bge-m3 encendido con corte 0,45 en todas las corridas de chat. Correcciones a mano en `revision.json` (solo falsos «incorrecto» o «se rinde», nunca inventos). Una pasada por modelo.
 
