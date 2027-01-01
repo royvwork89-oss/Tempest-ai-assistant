@@ -240,6 +240,29 @@ function skipDocumentsForSmallTalk(prepared, message) {
   return { ...prepared, selection: { ...prepared.selection, included: [] }, smallTalk: true };
 }
 
+// ─── Repreguntas: con qué texto se busca ─────────────────────────────────────
+
+const MAX_PREVIOUS_QUESTION_CHARS = 300;
+
+// Una repregunta ("¿quién lo hizo?") que no encuentra nada por sí sola se busca
+// junto con la última pregunta completa del usuario. Solo cambia la búsqueda: al
+// modelo se le muestra siempre el mensaje tal cual. `previousMessages` son los
+// mensajes anteriores del usuario, del más viejo al más nuevo; nunca respuestas.
+function resolveSearchText({ prepared, message, previousMessages = [], readText, fragmentTokens = null }) {
+  const selection = prepared?.selection;
+  if (!fragmentTokens || selection?.outcome !== 'select' || selection.compare) return message;
+  if ((prepared.attachedNow || []).length > 0 || !retriever.isFollowUp(message)) return message;
+  const question = previousMessages.findLast((m) => m && !retriever.isFollowUp(m) && !retriever.isSmallTalk(m));
+  if (!question || retriever.isGlobalQuestion(question) || retriever.isCompareRequest(question) || retriever.isSaveRequest(question)) return message;
+  const found = (selection.included || []).some((d) => {
+    const { words, allMissing } = retriever.findMissingWords(readText(d.id) || '', message);
+    return words.length > 0 && !allMissing;
+  });
+  if (found) return message;
+  const joined = `${question.slice(0, MAX_PREVIOUS_QUESTION_CHARS)} ${message}`;
+  return retriever.isGlobalQuestion(joined) ? message : joined;
+}
+
 // ─── Compuerta: la pregunta no tiene nada que ver con el texto ───────────────
 
 // Decide ANTES de elegir modelo si hay que responder sin llamarlo. Solo actúa
@@ -309,14 +332,14 @@ function mergeRanges(chunks, indexes) {
 // Arma el bloque de un documento largo con solo los fragmentos que coinciden con
 // la pregunta. Devuelve null si no hay nada que buscar o no cabe: el llamador
 // cae entonces a completo, muestra repartida o principio y final.
-function buildFragmentPart({ doc, text, total, tokens, query, previous, externalOrder, allowedTokens, countTokens }) {
+function buildFragmentPart({ doc, text, total, tokens, query, searchText = query, previous, externalOrder, allowedTokens, countTokens }) {
   if (allowedTokens < MIN_USEFUL_TOKENS) return null;
 
   const chunks = retriever.splitIntoChunks(text);
   if (chunks.length < 2) return null;
 
   let budgetChars = Math.floor(allowedTokens * (total / tokens) * 0.9);
-  let pick = retriever.pickFragments(chunks, query, { budgetChars, previousIndexes: previous, externalOrder });
+  let pick = retriever.pickFragments(chunks, searchText, { budgetChars, previousIndexes: previous, externalOrder });
   if (pick.indexes.length === 0) return null;
 
   let indexes = pick.indexes;
@@ -483,14 +506,14 @@ function buildSpreadPart({ doc, text, total, tokens, cap, countTokens }) {
  * @param {number|null} [p.fragmentTokens] - por encima de esto un documento se envía por fragmentos; null = nunca
  * @returns {{block:string, used:Array, omitted:Array}}
  */
-function renderForModel({ selection, readText, countTokens, budgetTokens, query = '', previousFragments = {}, fragmentTokens = null, externalOrders = {}, guard = null }) {
+function renderForModel({ selection, readText, countTokens, budgetTokens, query = '', searchText = query, previousFragments = {}, fragmentTokens = null, externalOrders = {}, guard = null }) {
   const used = [];
   const omitted = (selection?.excluded || []).map((d) => ({ id: d.id, name: d.name, reason: d.reason }));
   const parts = [];
   let index = 0;
   const compare = !!selection?.compare;
   const docs = selection?.included || [];
-  const caps = planCaps({ docs, readText, countTokens, budgetTokens, query, previousFragments, fragmentTokens, compare, externalOrders });
+  const caps = planCaps({ docs, readText, countTokens, budgetTokens, query: searchText, previousFragments, fragmentTokens, compare, externalOrders });
 
   for (const [position, doc] of docs.entries()) {
     const cap = caps[position];
@@ -505,7 +528,7 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
 
     if (fragmentTokens && tokens > fragmentTokens) {
       const frag = buildFragmentPart({
-        doc, text, total, tokens, query, previous: compare ? undefined : previousFragments?.[doc.id],
+        doc, text, total, tokens, query, searchText, previous: compare ? undefined : previousFragments?.[doc.id],
         externalOrder: externalOrders?.[doc.id],
         allowedTokens: Math.min(fragmentTokens, cap), countTokens,
       });
@@ -570,7 +593,7 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
     });
   }
 
-  if (used.length === 0 && omitted.length === 0) return { block: '', used, omitted };
+  if (used.length === 0 && omitted.length === 0) return { block: '', context: '', closing: '', used, omitted };
 
   if (guard) {
     parts.forEach((part, i) => {
@@ -596,18 +619,28 @@ function renderForModel({ selection, readText, countTokens, budgetTokens, query 
   if (used.length === 0) {
     lines.push('', 'En este mensaje no recibiste el contenido de ningún documento. No afirmes qué dicen.');
   }
+  let answerNow = '';
+  let closing = '';
   if (query) {
     if (compare && used.length >= 2) {
       lines.push('', `El usuario pide COMPARAR ${used.map((u, i) => `el Documento ${i + 1} (${u.name})`).join(' con ')}. Di primero lo que dice cada uno por separado y después en qué coinciden y en qué difieren. No atribuyas a uno lo que dice el otro.`);
     } else if (used.length >= 2) {
       lines.push('', `Hay ${used.length} documentos: ${used.map((u, i) => `${i + 1}. ${u.name}`).join('; ')}. Usa el que corresponda a la pregunta; si pide analizarlos o compararlos, responde con una sección por cada documento.`);
     }
-    const ready = retriever.isGlobalQuestion(query) && used.length > 0 ? ' El contenido ya está arriba: no pidas que te lo compartan; contesta con lo que dice.' : '';
-    lines.push('', `Responde ahora a esto: «${query}»${ready}`);
+    closing = retriever.isGlobalQuestion(query) && used.length > 0 ? 'El contenido ya está arriba: no pidas que te lo compartan; contesta con lo que dice.' : '';
+    answerNow = `Responde ahora a esto: «${query}»${closing && ` ${closing}`}`;
   }
-  lines.push('--- FIN DOCUMENTOS ---');
+  const END = '--- FIN DOCUMENTOS ---';
 
-  return { block: lines.join('\n'), used, omitted };
+  // `block` va pegado a la pregunta; `context` es lo mismo sin la pregunta, para
+  // ponerlo antes de la conversación, y `closing` lo que acompaña a la pregunta.
+  return {
+    block: [...lines, ...(answerNow ? ['', answerNow] : []), END].join('\n'),
+    context: [...lines, END].join('\n'),
+    closing,
+    used,
+    omitted,
+  };
 }
 
 // ─── Comparación en dos pasos ────────────────────────────────────────────────
@@ -684,6 +717,7 @@ module.exports = {
   skipDocumentsForSmallTalk,
   checkNoMatchGate,
   searchDocuments,
+  resolveSearchText,
   allocateCaps,
   renderForModel,
   summarizeForCompare,

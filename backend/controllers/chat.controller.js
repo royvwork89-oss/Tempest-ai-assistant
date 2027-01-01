@@ -589,6 +589,7 @@ async function chat(req, res) {
     const documentsWindow = modelIsAuto ? getEffectiveContextSize(docReadModel, 'documents') : 0;
     const documentsEnlarged = documentsWindow > getContextSize(docReadModel);
     let docPreviousFragments = {};
+    let docSearchText = rawTrimmed;
     let docsNeedLargeWindow = false;
     let chatDocsPrepared = null;
     let docSearch = { orders: {}, trace: [], modelMissing: false };
@@ -632,12 +633,19 @@ async function chat(req, res) {
       }
       chatDocsPrepared = chatDocs.skipDocumentsForSmallTalk(chatDocsPrepared, rawTrimmed);
       if (!chatDocsPrepared.shortCircuit) {
+        docSearchText = chatDocs.resolveSearchText({
+          prepared: chatDocsPrepared,
+          message: rawTrimmed,
+          previousMessages: memory.getChatHistory(memoryOptions).filter((m) => m.role === 'user').map((m) => m.content),
+          readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
+          fragmentTokens: docFragmentTokens,
+        });
         docSearch = await chatDocs.searchDocuments({
           config: require('../services/profiles/profile.service').getActiveProfile()?.functions?.docSearch,
           dirInfo: chatDocsDirInfo,
           selection: chatDocsPrepared.selection,
           readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
-          message: rawTrimmed,
+          message: docSearchText,
           fragmentTokens: docFragmentTokens,
           signal: abortController.signal,
         });
@@ -647,13 +655,14 @@ async function chat(req, res) {
       // llama al modelo (un 3B con el documento entero inventa en vez de decir
       // "no aparece"). Ver DECISIONS.md → documentos del chat.
       if (!chatDocsPrepared.shortCircuit) {
-        const gate = chatDocs.checkNoMatchGate({
+        const checkGate = (message) => chatDocs.checkNoMatchGate({
           selection: chatDocsPrepared.selection,
           readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
-          message: rawTrimmed,
+          message,
           fragmentTokens: docFragmentTokens,
           externalOrders: docSearch.orders,
         });
+        const gate = checkGate(docSearchText) && checkGate(rawTrimmed);
         if (gate && !(hasProjectFiles && await projectFilesMatch(memoryOptions.projectId, memoryOptions.userId, rawTrimmed))) {
           console.log(`[CHAT DOCS] sin coincidencia: ${gate.words.join(', ')} no aparece(n) en el texto`);
           chatDocsPrepared.shortCircuit = { reason: 'no_match', text: chatDocs.NOTICES.noMatch(gate.words, gate.names, docSearch.trace.length > 0) + (docSearch.modelMissing ? ` ${chatDocs.NOTICES.searchModelMissing}` : '') };
@@ -674,7 +683,7 @@ async function chat(req, res) {
         const estimatedTokens = chatDocs.estimateSentTokens({
           selection: chatDocsPrepared.selection,
           readText: (id) => chatDocsStore.getDocumentText(chatDocsDirInfo, id),
-          query: rawTrimmed,
+          query: docSearchText,
           previousFragments: docPreviousFragments,
           fragmentTokens: docFragmentTokens,
           externalOrders: docSearch.orders,
@@ -688,6 +697,7 @@ async function chat(req, res) {
         errors: chatDocsPrepared.errors.length,
         shortCircuit: chatDocsPrepared.shortCircuit?.reason || null,
         outcome: chatDocsPrepared.selection?.outcome || null,
+        followUp: docSearchText !== rawTrimmed,
       };
     }
 
@@ -1240,6 +1250,7 @@ async function chat(req, res) {
         countTokens,
         budgetTokens: docBudgetTokens,
         query: rawTrimmed,
+        searchText: docSearchText,
         previousFragments: docPreviousFragments,
         fragmentTokens: docFragmentTokens,
         externalOrders: docSearch.orders,
@@ -1299,6 +1310,9 @@ async function chat(req, res) {
         : wholeDocument && (focus || chatDocsRendered?.used?.length || projectGrounding.sources) ? getMaxTokens(selectedModel, rawTrimmed, mode, hardwareProfile, { wholeDocument })
         : null,
       dynamicMaxChars,
+      documentContext: chatDocsRendered?.block
+        ? { text: chatDocsRendered.context, question: [messageWithoutDocs, chatDocsRendered.closing].filter(Boolean).join('\n\n') }
+        : null,
       grounded: effectiveMode !== 'coder' && !!(webSearchContext || chatDocsRendered?.used?.length || projectGrounding.sources || attachmentNames.length),
       signal: abortController.signal,
       onQueued: () => {
@@ -1742,6 +1756,7 @@ async function chat(req, res) {
       historyMaxTokens: streamMeta.historyMaxTokens ?? null,
       historyTokensUsed: streamMeta.historyTokensUsed ?? null,
       historyMessagesIncluded: streamMeta.historyMessagesIncluded ?? null,
+      documentFirst: streamMeta.documentFirst ?? null,
       historyMessagesTotal: streamMeta.historyMessagesTotal ?? null,
       systemPromptTokens: streamMeta.systemPromptTokens ?? null,
       // Cuánto ocupó el mensaje actual y si por eso hubo que mandar menos

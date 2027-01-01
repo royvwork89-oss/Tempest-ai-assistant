@@ -388,6 +388,11 @@ async function generateTitleFromText(text, type = 'chat', model = null) {
 
 // ─── STREAMING ────────────────────────────────────────────────────────────────
 
+// Con mensajes previos, el documento va antes de la conversación y la pregunta al
+// final: pegado detrás de la pregunta, el modelo negaba datos que sí había
+// recibido. No va en el system para no dar peso a órdenes escondidas en él.
+const DOCUMENT_ACK = 'Leí los documentos. Respondo con lo que dicen.';
+
 async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta = {}) {
   const fullMemory = memory.getFullMemory(options);
 
@@ -434,18 +439,24 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
       .filter(isUsefulMessage)
       .map(msg => ({ role: msg.role, content: msg.content }));
 
-  let processedMessage = message.trim();
+  const documentTurn = options.documentContext && rawChatHistory.length > 0 ? options.documentContext : null;
+  const documentMessages = documentTurn
+    ? [{ role: 'user', content: documentTurn.text }, { role: 'assistant', content: DOCUMENT_ACK }]
+    : [];
+  const documentTokens = documentMessages.reduce((sum, m) => sum + countTokens(m.content), 0);
+
+  let processedMessage = (documentTurn ? documentTurn.question : message).trim();
   const cleanedMsg = processedMessage.replace(/[¿?¡!]/g, '').trim();
   const responseLanguage = getResponseLanguage(options.userId, options.projectId);
   // La reescritura de mensajes cortos es en español: con otro idioma arrastraba la respuesta.
   if (responseLanguage.language !== 'es') {
     // Un modelo chico obedece más lo que va junto a la pregunta que el system prompt.
-    if (options.variant !== 'patch') processedMessage = `${message.trim()}\n\n(Answer in English only.)`;
+    if (options.variant !== 'patch') processedMessage = `${processedMessage}\n\n(Answer in English only.)`;
   } else if (isContinueRequest(processedMessage) && rawChatHistory.at(-1)?.role === 'assistant') {
     processedMessage = 'Continúa tu respuesta anterior justo donde se quedó, sin repetirla y sin disculparte.';
-  } else if (isBareTopic(processedMessage) && !options.focus) {
+  } else if (isBareTopic(processedMessage) && !options.focus && !documentTurn) {
     processedMessage = `Háblame brevemente sobre: ${cleanedMsg}.`;
-  } else if (cleanedMsg.length <= 2) {
+  } else if (cleanedMsg.length <= 2 && !documentTurn) {
     processedMessage = 'Necesito más contexto para responderte.';
   }
 
@@ -479,7 +490,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
   // Ver DECISIONS.md.
   const effectiveContextSize = options.contextSizeOverride || getEffectiveContextSize(options.primaryModel || 'hermes-q4');
   const reservedForReply = options.maxTokens || getMaxTokens(options.primaryModel, message, options.mode || 'general', options.hardwareProfile || 'laptop');
-  const currentMessageTokens = countTokens(processedMessage);
+  const currentMessageTokens = countTokens(processedMessage) + documentTokens;
   const roomForHistory = Math.floor((effectiveContextSize - systemPromptTokens - currentMessageTokens - reservedForReply) * 0.95);
   const maxHistoryTokens = Math.max(1, Math.min(baseHistoryTokens, roomForHistory));
 
@@ -506,9 +517,11 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
 
   const messages = [
     { role: 'system', content: systemPrompt },
+    ...documentMessages,
     ...chatHistory,
     { role: 'user', content: processedMessage }
   ];
+  meta.documentFirst = !!documentTurn;
 
   // Estimar tokens de entrada con el prompt completo real
   const totalPromptChars = messages.reduce((sum, m) => sum + (m.content?.length || 0), 0);
@@ -555,7 +568,7 @@ async function* streamToLocalAI(message, options = DEFAULT_MEMORY_OPTIONS, meta 
     const gpuLayers = profileParams.getEffectiveGpuLayers(options.primaryModel || 'hermes-q4');
     const extras = profileParams.contextExtras(profileValues);
     meta.appliedParams = { contextSize, gpuLayers, temperature, repeatPenalty, ...extras, fromProfile: Object.keys(profileValues).length > 0 };
-    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens, signal: options.signal, onQueued, onTurn, onFinish: ({ reason }) => { engineReason = reason; } })) {
+    for await (const rawToken of lifecycle.stream(messages, { modelPath, gpuLayers, ...extras, engineId: options.engineId, temperature, repeatPenalty, maxTokens, contextSize, maxHistoryTokens: maxHistoryTokens + documentTokens, signal: options.signal, onQueued, onTurn, onFinish: ({ reason }) => { engineReason = reason; } })) {
 
       if (stopped) break;
 

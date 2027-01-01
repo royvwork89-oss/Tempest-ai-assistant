@@ -146,6 +146,34 @@ function findMissingWords(text, query) {
   return { words, missing, allMissing: missing.length === words.length };
 }
 
+const FOLLOW_UP_MAX_WORDS = 8;
+const FOLLOW_UP_START_RE = /^\W*(y|e|pero|entonces)\s/;
+const FOLLOW_UP_REF_RE = /\b(eso|esto|ese|esa|esos|esas|aquello|ella|ellos|ellas|lo|le|les|su|sus)\b/;
+const FOLLOW_UP_MORE_RE = /\b(mas (detalles?|informacion|datos)|algo mas|(cuentame|dime) mas)\b/;
+const ARTICLES = new Set(['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'del', 'al']);
+
+// ¿El mensaje nombra un tema propio? Un número, un nombre con mayúscula o una
+// palabra con artículo delante ("¿y la torre?").
+function namesOwnTopic(message) {
+  const words = String(message || '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return words.some((word, i) => {
+    if (tokenize(word).length === 0) return false;
+    return /\d/.test(word) || (i > 0 && (/^\p{Lu}/u.test(word) || ARTICLES.has(normalize(words[i - 1]))));
+  });
+}
+
+// ¿Depende de lo que se preguntó antes? Se decide por la forma de la frase, sin
+// palabras de tema.
+function isFollowUp(message) {
+  if (isGlobalQuestion(message) || isCompareRequest(message) || isSaveRequest(message) || isSmallTalk(message)) return false;
+  const text = normalize(message || '');
+  const count = text.split(/[^a-z0-9ñ]+/).filter(Boolean).length;
+  if (count === 0) return false;
+  if (tokenize(message).length === 0) return true;
+  if (count > FOLLOW_UP_MAX_WORDS || namesOwnTopic(message)) return false;
+  return FOLLOW_UP_START_RE.test(text) || FOLLOW_UP_REF_RE.test(text) || FOLLOW_UP_MORE_RE.test(text);
+}
+
 // Parte el texto en fragmentos de ~TARGET_CHUNK_CHARS respetando líneas en blanco
 // y, si un bloque no tiene ninguna, líneas simples; como último recurso corta
 // duro. Cubre el texto completo sin huecos ni solapes.
@@ -357,6 +385,7 @@ module.exports = {
   isSaveRequest,
   looksLikeDocQuestion,
   isSmallTalk,
+  isFollowUp,
   queryWords,
   findMissingWords,
   splitIntoChunks,
