@@ -43,3 +43,22 @@ test('un documento largo leído a medias se avisa; con varios archivos no', () =
   const several = selectFiles({ blocks: [block(manual), other], question: '¿Cada cuánto se entrega el registro?', maxChars: 4800 });
   assert.ok(several.report.used.every((u) => !u.notice));
 });
+
+const SENTENCES = (n) => `Cada área entrega su registro en la oficina ${100 + n}. Se revisa cada ${2 + n} semanas con el formato 3.5 de la casa. `;
+const report = `ÍNDICE\n\n${ROMAN.map((r, i) => `CAPÍTULO ${r}. TEMA ${i + 1}\n\n${SENTENCES(i + 1).repeat(20)}`).join('\n\n')}`;
+const pieces = (room) => outline.spread(report, outline.headingsOf(report), room).map((r) => report.slice(r.start, r.end).trimEnd());
+
+test('el reparto por apartados acaba cada trozo en fin de frase y no pasa del espacio', () => {
+  const parts = pieces(3000);
+  assert.equal(parts.length, 12);
+  for (const part of parts) assert.match(part, /\.$/);
+  assert.doesNotMatch(parts.join('\n'), /formato 3\.$/m);
+  assert.ok(outline.spread(report, outline.headingsOf(report), 3000).reduce((sum, r) => sum + r.end - r.start, 0) <= 3000);
+  assert.match(parts[4], /oficina 105\./);
+});
+
+test('si no cabe ni una frase, corta en un espacio y no deja el apartado vacío', () => {
+  const parts = pieces(600);
+  assert.equal(parts.length, 12);
+  for (const part of parts) assert.match(part, /CAPÍTULO [IVX]+\. TEMA \d+\s+\S+/);
+});

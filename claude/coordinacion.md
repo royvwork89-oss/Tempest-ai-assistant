@@ -246,3 +246,5 @@ QA, cuando liberen router y barra: «antes» de tres fallos vistos por pendiente
 [aviso de órdenes escondidas · indomita, 31/12] RESERVADOS hasta su commit: chat.controller.js, localai.service.js, hidden.orders.js, hidden.orders.test.js, chat-docs.followup.test.js, contratos.md, y desde las repreguntas en contexto también context.service.js, chat-docs.{retriever,service}.js. Terminado y guardado en v4.1.0.87: LIBERADOS.
 [aviso de cita confuso · laptop, 01/01] RESERVADOS: backend/utils/{answer.check,quote.topic,quote.rescue(nuevo)}.js, tests/answer.check.test.js, claude/contratos.md (solo las líneas de la cita). Turno: app, puertos 3005 y 9222, GPU de NEXUS.
 [aviso de cita confuso · laptop, 01/01] LIBERADOS (591 pruebas, sin commit). App cerrada, puertos 3005 y 9222 libres, GPU libre.
+[números en resúmenes · laptop, 01/01] RESERVADOS: backend/services/context/outline.js, tests/outline.test.js, claude/contratos.md (solo la línea del reparto por apartados). Turno: app, puertos 3005 y 9222, GPU de NEXUS.
+[números en resúmenes · laptop, 01/01] LIBERADOS (593 pruebas, sin commit). App cerrada, puertos 3005 y 9222 libres, GPU libre.

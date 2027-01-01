@@ -15,6 +15,11 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
 - Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
 
+### Números cambiados en resúmenes (01/01, NEXUS; sin guardar)
+- `outline.spread` termina cada trozo en fin de frase y pasa lo que sobra al siguiente. 593/593. Manual: cifras mal 4,8 → 1,6 por resumen; segundo documento: 0 en 5. Sin probar: desktop, Ollama/LocalAI, instalable.
+- Queda: cifras de otro capítulo cuando el trozo no trae el dato. Opción siguiente: avisar comparando cada cifra con su capítulo (apagado de fábrica).
+- Borrador para DECISIONS.md: opciones A (no cortar frases) y B (comprobar cada cifra contra su capítulo). Elegida A porque ataca el origen y no añade avisos (análisis con Opus). B queda sin hacer por riesgo de falsas alarmas.
+
 ### Aviso de cita confuso (01/01, NEXUS; sin guardar)
 - Aprobado e implementado: `quoteRescue` encendido. 591/591; en la app, aviso en respuestas buenas 11 → 0 (36 repreguntas) y 5 → 1 (preguntas nuevas). Capturas 259A/259D. Sin probar: desktop, Ollama/LocalAI, instalable, documentos adjuntos en el chat.
 - Visto y sin corregir: proyecto borrado que reaparece vacío; dos trampas contestadas con el dato de otra cosa sin aviso.

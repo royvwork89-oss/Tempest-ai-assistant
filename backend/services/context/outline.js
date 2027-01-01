@@ -7,6 +7,7 @@ const STRUCTURE_QUESTION = /(cu[aá]nt[oa]s|cu[aá]les|qu[eé]|lista\w*|enumera\
 const NAMED_HEADING = /\b(cap[ií]tulo|t[ií]tulo|secci[oó]n|anexo)\s+([IVXLC]+|\d+)\b/iu;
 const MIN_HEADINGS = 3;
 const MAX_INDEX_CHARS = 1500;
+const SENTENCE_STOP = /[.!?](?=\s|$)|\n(?=[ \t]*\r?\n)/g;
 
 function headingsOf(text) {
   const byLabel = new Map();
@@ -40,16 +41,24 @@ function indexOf(headings) {
   return lines.join('\n');
 }
 
-// El mismo trozo del comienzo de cada apartado, para que ninguno quede fuera.
+// El mismo trozo del comienzo de cada apartado, para que ninguno quede fuera. Acaba en fin de frase: el modelo completa lo que ve cortado.
 function spread(content, headings, room) {
-  const share = Math.floor(room / headings.length);
+  let left = room;
   return headings.map((h, i) => {
+    const share = Math.max(Math.floor(left / (headings.length - i)), 0);
     const limit = headings[i + 1]?.start ?? content.length;
     let end = Math.min(h.start + share, limit);
     if (end < limit) {
+      const body = h.start + h.title.length;
+      const stop = [...content.slice(body, end + 1).matchAll(SENTENCE_STOP)]
+        .map((m) => body + m.index + 1)
+        .filter((at) => at <= end && content.slice(body, at).trim().length > 1)
+        .pop();
       const space = content.lastIndexOf(' ', end);
-      if (space > h.start + share / 2) end = space;
+      if (stop) end = stop;
+      else if (space > h.start + share / 2) end = space;
     }
+    left -= end - h.start;
     return { start: h.start, end };
   }).filter((r) => r.end > r.start);
 }
