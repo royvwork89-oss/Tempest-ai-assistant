@@ -11,6 +11,9 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Carpeta con imágenes y cita por nombre de archivo, Breeze (31/12, NEXUS; v4.1.0.84)
+- Modos de imágenes por carpeta: pasan por la API. En el chat, la etiqueta se leyó con un carácter de más y el dibujo se describe con errores. Cita solo con el nombre: no concluyente en la app. Aviso de cita confuso en respuestas correctas (por decidir). Capturas 256D y 257D.
+
 ### Repreguntas en documentos largos, Breeze (31/12, NEXUS; v4.1.0.83)
 - 577/577. Repreguntas en la app: 14 de 14 sin inventos (incluidas las dos que fallan en Storm, con documento más sencillo). Resumen como segundo mensaje: correcto pero muy corto. Aviso sobrante en «¿Y cuántos eran?». Sin probar: órdenes escondidas, Ollama/LocalAI, instalable. Captura 255D.
 
