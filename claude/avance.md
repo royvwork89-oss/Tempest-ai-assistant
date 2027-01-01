@@ -11,6 +11,10 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Aviso sobrante de «cuántos» y pendientes antiguos (31/12, NEXUS; v4.1.0.86)
+- Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
+- Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
+
 ### Carpeta con imágenes y cita por nombre de archivo, Breeze (31/12, NEXUS; v4.1.0.84)
 - Modos de imágenes por carpeta: pasan por la API. En el chat, la etiqueta se leyó con un carácter de más y el dibujo se describe con errores. Cita solo con el nombre: no concluyente en la app. Aviso de cita confuso en respuestas correctas (por decidir). Capturas 256D y 257D.
 

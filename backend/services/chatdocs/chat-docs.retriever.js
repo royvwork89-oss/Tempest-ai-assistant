@@ -19,7 +19,7 @@ const STOPWORDS = new Set((
   'el la los las un una unos unas de del al a en y o u que qué es son se su sus lo le les me mi te tu ' +
   'transcripcion pdf adjunto por para con sin sobre como cómo más mas pero si sí no ya muy hay este esta esto ese esa eso ' +
   'dice dicen habla hablame háblame cuenta documento archivo texto quiero conocer fondo mucho poco ' +
-  'tambien también donde dónde cuando cuándo cual cuál quien quién algo todo todos ' +
+  'tambien también donde dónde cuando cuándo cual cuál quien quién algo todo todos cuanto cuanta cuantos cuantas ' +
   'menciona mencionan dime dinos explica explicame pasa paso ocurre ocurren trata tratan significa ' +
   'existe existen aparece aparecen cosa cosas ademas segun puedes puedo favor entonces ' +
   'fue fueron era eran ser sido estaba estaban ahora ' +
