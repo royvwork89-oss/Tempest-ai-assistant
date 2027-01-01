@@ -11,6 +11,9 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - El release de v3.2.0 quedó sin publicar.
 
 ## Hecho
+### Repreguntas en documentos largos, Breeze (31/12, NEXUS; v4.1.0.83)
+- 577/577. Repreguntas en la app: 14 de 14 sin inventos (incluidas las dos que fallan en Storm, con documento más sencillo). Resumen como segundo mensaje: correcto pero muy corto. Aviso sobrante en «¿Y cuántos eran?». Sin probar: órdenes escondidas, Ollama/LocalAI, instalable. Captura 255D.
+
 ### Breeze con la v4.1.0.81 (31/12, NEXUS; v4.1.0.82)
 - Bajada de work, 570/570. «¿Cuántos capítulos?»: 12 de 12. Resumen: ahora llega a los 12 capítulos, pero Breeze lee menos (5 % contra 8 %) y 4 de 24 frases traen números cambiados sin aviso. Capturas 253D y 254D.
 - Además (30/12): imagen sin texto, parcial (la describe con errores); detector de la hora, pasó. Falta: cita con solo el nombre del archivo, modo de imágenes por carpeta, prueba del buscador por el usuario.
