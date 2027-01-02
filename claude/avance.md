@@ -15,6 +15,12 @@ Versión en curso: v4.x (lo que queda del bloque 4.0 de ROADMAP.md)
 - Quitado el aviso sobrante (579/579, app). De «Pendientes de v3.2.1» ya están resueltos en el código (revisado, sin repetir sus pruebas en la app): «fue», alias del router en el registro, nombre de usuario fijo, «Guarda este documento» y «Analiza estos documentos». ROADMAP.md sin tocar: falta permiso.
 - Sin corregir: aviso de «enuméralos/título» (está en `services/context/`, que puede tocar indomita).
 
+### Aviso de «enuméralos/título» (01/01, NEXUS; sin guardar)
+- Corregido en `not.found.factWords`. 594/594, app. Sin probar: desktop, documento adjunto en el chat, instalable.
+- Queda: aviso sobrante de cifras con listas numeradas (`answer.check`, `claimsOnly`).
+
+- Numeración de listas: ya no cuenta como cifra (596/596). La instrucción interna ya no vale como cita (597/597, sin probar en la app).
+
 ### Números cambiados en resúmenes (01/01, NEXUS; sin guardar)
 - `outline.spread` termina cada trozo en fin de frase y pasa lo que sobra al siguiente. 593/593. Manual: cifras mal 4,8 → 1,6 por resumen; segundo documento: 0 en 5. Sin probar: desktop, Ollama/LocalAI, instalable.
 - Queda: cifras de otro capítulo cuando el trozo no trae el dato. Opción siguiente: avisar comparando cada cifra con su capítulo (apagado de fábrica).

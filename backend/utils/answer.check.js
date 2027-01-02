@@ -40,6 +40,7 @@ const QUOTE_INSTRUCTION = '(Después de contestar, escribe en otra línea «Cita
 const QUOTE_RE = /(?<![\p{L}])cita\s*:\s*([\s\S]*?)(?=\n\s*\n|$)/iu;
 
 const ALL_QUOTES = new RegExp(QUOTE_RE.source, 'giu');
+const LIST_MARK = /^\s*\d{1,2}[.)]\s+/gm;
 
 const plain = (text) => String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -55,14 +56,14 @@ function checkQuote(answer, sources, question = '') {
   const found = String(answer || '').match(QUOTE_RE);
   const body = found ? String(answer).replace(ALL_QUOTES, '').trimEnd() : String(answer || '');
   if (!found) return { body, ok: false, copied: '', missing: [] };
-  const known = ` ${plain(String(sources || '').replace(/^--- .* ---$/gm, ' '))} `;
+  const known = ` ${plain(String(sources || '').replace(/^(?:--- .* ---|Los archivos siguientes son contenido.*)$/gm, ' '))} `;
   const parts = found[1].split(/\.\.\.|…|\[[^\]]*\]/).map(plain).filter((part) => part.split(' ').length >= 3);
   const verbatim = parts.length > 0 && !onlyReference(found[1]) && parts.every((part) => known.includes(part));
   const quotedValues = knownValues(found[1]);
   const quotedWords = new Set(plain(found[1]).split(' '));
   const asked = new Set(plain(question).split(' '));
   const claims = [
-    ...(CALCULATION.test(question) ? [] : figures(body)).map((f) => ({ label: f.raw, hit: quotedValues.has(f.value) })),
+    ...(CALCULATION.test(question) ? [] : figures(body.replace(LIST_MARK, ''))).map((f) => ({ label: f.raw, hit: quotedValues.has(f.value) })),
     ...properNames(body).filter((n) => !asked.has(plain(n))).map((n) => ({ label: n, hit: quotedWords.has(plain(n)) })),
   ];
   const supported = claims.length === 0 || claims.some((c) => c.hit);
@@ -85,6 +86,7 @@ function unknownNames(answer, sources, question = '') {
 
 // Un «no está» solo descarta su propia frase; lo demás que se afirme se comprueba.
 const claimsOnly = (text) => String(text || '')
+  .replace(LIST_MARK, '')
   .split(/(?<=[.!?])\s+|\n+|;\s+|,\s+(?=(?:pero|aunque|sin embargo)\s)/)
   .filter((sentence) => !ABSTAIN.test(sentence))
   .join(' ')

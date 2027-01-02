@@ -16,3 +16,11 @@ test('las palabras de apoyo no cuentan y el aviso menciona lo recortado', () => 
   assert.match(notFound.notice({ words: ['vales'], truncated: true }), /quedó fuera/);
   assert.doesNotMatch(notFound.notice({ words: ['vales'], truncated: false }), /quedó fuera/);
 });
+
+test('las órdenes sobre la forma de la respuesta no se buscan en los archivos', () => {
+  assert.equal(notFound.factWords('¿Cuántos capítulos tiene el manual? Enuméralos con su título.'), 'capítulos manual');
+  assert.equal(notFound.factWords('¿Qué talleres hay? Lístalos y dime sus horarios.'), notFound.factWords('¿Qué talleres hay? sus horarios'));
+  assert.equal(notFound.factWords('¿Cuántas salas hay? Menciónalas con sus nombres.'), 'salas');
+  assert.match(notFound.factWords('¿Cuál es el título del contrato?'), /título contrato/);
+  assert.match(notFound.factWords('¿Qué dice la lista de precios?'), /lista precios/);
+});

@@ -15,7 +15,11 @@ function isFactQuestion(question) {
   return FACT_RE.test(text.slice(Math.max(text.lastIndexOf('¿'), 0))) && !GENERAL_RE.test(text) && !CHAT_RE.test(text) && !MATH_RE.test(text);
 }
 
-const factWords = (question) => (String(question).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+// Cómo se pide la respuesta («enuméralos», «con su título») no es un dato que deba estar en los archivos.
+const COMMAND_RE = /(?<=(?:^|[.?!¿,;]|(?<![\p{L}])y)\s*)(?:enum[eé]ra|l[ií]sta|menci[oó]na|n[oó]mbra|[ií]ndica|expl[ií]ca|descr[ií]be|mu[eé]stra|res[uú]me|d[ií])(?:me|nos)?(?:l[oa]s?)?(?![\p{L}])/giu;
+const FORMAT_RE = /(?<![\p{L}])con\s+sus?\s+(?:respectivos?\s+)?(?:t[ií]tulos?|nombres?|n[uú]meros?)(?![\p{L}])/giu;
+
+const factWords = (question) => (String(question).toLowerCase().replace(COMMAND_RE, ' ').replace(FORMAT_RE, ' ').match(/[\p{L}\p{N}]+/gu) || [])
   .filter((w) => !WEAK_WORDS.has(w) && retriever.tokenize(w).length > 0)
   .join(' ');
 
